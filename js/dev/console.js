@@ -1,0 +1,201 @@
+// ============================================================
+//  開発用コンソールコマンド
+//  ブラウザの開発者ツール（F12）のコンソールで dev.help() と打つと一覧が出る
+//  短い別名：br（例 br.manila()）
+// ============================================================
+(() => {
+  const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
+  const log = (...a) => console.log('%c[dev]', 'color:#ff4040;font-weight:bold', ...a);
+  const needWorld = name => {
+    if (world.name !== name) { log(`このコマンドは ${name} の中でだけ使えます（今は ${world.name}）`); return false; }
+    return true;
+  };
+
+  // タイトルや起動画面を飛ばして、本編を動かせる状態にする
+  function quickStart() {
+    initAudio();
+    if (actx.state === 'suspended') actx.resume();
+    if (bus) bus.gain.setTargetAtTime(1, actx.currentTime, .1);
+    clearTimeout(introTimer);
+    for (const id of ['boot', 'play', 'intro', 'title', 'msg', 'pause', 'reader']) $(id).classList.remove('show');
+    msgClose = null;
+    $('osd').style.display = '';
+    $('recInd').innerHTML = '<span class="dot blink">&#9679;</span> REC';
+    recording = true;
+    animFn = null;
+    fadeTo(0, .01);
+  }
+  function ensureLevel0() {
+    if (scene === 'level0' && level0) return;
+    quickStart();
+    if (level0) enterLevel0(false); else enterLevel0(true);
+    placePlayer(level0.spawn);
+    state = 'game';
+  }
+  // 出口・入口の手前に立って、そちらを向く
+  function standInFront(cx, cy, back = 1) {
+    const w = world, MW = w.MW;
+    for (const [ox, oy] of N4) {
+      const x = cx + ox, y = cy + oy;
+      if (w.map[y * MW + x]) continue;
+      let b = back;
+      while (b > 0 && solid(cx + .5 + ox * (b + .5), cy + .5 + oy * (b + .5))) b -= .5;
+      placePlayer({ x: cx + .5 + ox * (b + .5), y: cy + .5 + oy * (b + .5), a: Math.atan2(-oy, -ox) });
+      return true;
+    }
+    return false;
+  }
+
+  const dev = {
+    help() {
+      console.log(`%cBackrooms:REC 開発用コマンド`, 'font-weight:bold;font-size:14px');
+      console.table({
+        'dev.start()': 'イントロを飛ばして Level 0 を新しく始める',
+        'dev.title()': 'タイトルに戻る',
+        'dev.manila()': '目の前の壁に Manila Room の入口を出す（Level 0）',
+        'dev.enterManila()': 'Manila Room に直接入る',
+        'dev.leaveManila("W"|"E")': 'Manila Room から出る（W:元の場所 / E:知らない場所）',
+        'dev.level1()': 'Level 1 に直接行く（"pit" を渡すと落下で到着）',
+        'dev.exits()': '今いる階層の出口一覧',
+        'dev.exit(n)': 'n 番目の出口の手前にワープ（既定 0）',
+        'dev.tp(x, y)': '座標へワープ',
+        'dev.where()': '今の場所・向き・状態',
+        'dev.map()': '今いる階層の地図を文字で表示（@ が自分）',
+        'dev.noclip()': '壁抜けの切り替え',
+        'dev.speed(n)': '移動速度の倍率（既定 1）',
+        'dev.light("bright"|"dark")': 'Manila Room の照明を最も明るく / 暗くの直前にする',
+        'dev.mood("mania"|"depress"|null)': 'Manila Room の異常を起こす / 止める',
+        'dev.thumps()': '壁の外を回る打撃音を鳴らす',
+        'dev.blackout()': 'Level 1 の停電をすぐ起こす',
+        'dev.sound(name)': 'growl / scream / machine / drip / shuffle / heartbeat / thump / fall / gulp',
+        'dev.tear()': 'テープの傷み（コマ止まり＋横ずれ）を起こす',
+        'dev.fps()': '1 秒間のフレーム数と描画時間を測る',
+      });
+    },
+
+    start() { quickStart(); scene = 'title'; enterLevel0(true); placePlayer(level0.spawn); state = 'game'; log('Level 0 を新しく始めました'); },
+    title() { quickStart(); backToTitle(); log('タイトルに戻りました'); },
+
+    // ---- Manila Room ----
+    manila() {
+      ensureLevel0();
+      removeManilaDoor();
+      const dx = Math.cos(cam.a), dy = Math.sin(cam.a);
+      for (let d = .3; d < 12; d += .05) {
+        const x = Math.floor(cam.x + dx * d), y = Math.floor(cam.y + dy * d);
+        if (!solid(x + .5, y + .5)) continue;
+        if (level0.map[y * level0.MW + x] !== T_WALL || x <= 0 || y <= 0 || x >= level0.MW - 1 || y >= level0.MH - 1) break;
+        level0.map[y * level0.MW + x] = T_MANILA;
+        manilaDoor = { cx: x, cy: y, life: 999, seen: false };
+        log(`入口を (${x}, ${y}) に出しました。距離 ${d.toFixed(1)}`);
+        return;
+      }
+      log('目の前に入口を出せる壁がありません。向きを変えて、もう一度試してください');
+    },
+    enterManila() {
+      ensureLevel0();
+      if (!manilaDoor) dev.manila();
+      enterManila();
+      log('Manila Room に入ります');
+    },
+    leaveManila(side = 'W') { if (needWorld('manila')) leaveManila(side); },
+    light(which = 'bright') {
+      if (!needWorld('manila')) return;
+      calm = 0;
+      manilaT = which === 'dark' ? LIGHT_PERIOD - 1.5 : LIGHT_PERIOD * .5 - 1.5;
+      log(`照明をもうすぐ最も${which === 'dark' ? '暗く' : '明るく'}なる位置にしました`);
+    },
+    mood(m = 'mania') {
+      if (!needWorld('manila')) return;
+      if (m === null) { calm = 60; mood = null; log('異常を止めました（60 秒間起きません）'); return; }
+      calm = 0; manilaT = LIGHT_PERIOD * .5; mood = m;
+      log(`${m} を起こしました`);
+    },
+    thumps() { thumpsAround(); log('打撃音を鳴らしています'); },
+
+    // ---- Level 1 ----
+    level1(how = 'stairs') { quickStart(); arriveLevel1(how); log(`Level 1 へ（${how}）`); },
+    blackout() {
+      if (!needWorld('level1')) return;
+      blackout.phase = 'none'; blackout.t = 0;
+      log('停電を起こします');
+    },
+
+    // ---- 移動・確認 ----
+    exits() {
+      const list = (world.exits || []).map((e, i) => ({ n: i, type: e.type, x: e.x, y: e.y,
+        dist: Math.hypot(e.x + .5 - cam.x, e.y + .5 - cam.y).toFixed(1) }));
+      if (world.name === 'level0' && manilaDoor) list.push({ n: '-', type: 'manila', x: manilaDoor.cx, y: manilaDoor.cy,
+        dist: Math.hypot(manilaDoor.cx + .5 - cam.x, manilaDoor.cy + .5 - cam.y).toFixed(1) });
+      if (world.name === 'manila') list.push({ n: '-', type: 'exit W', x: 0, y: 3 }, { n: '-', type: 'exit E', x: 6, y: 3 });
+      console.table(list);
+      return list;
+    },
+    exit(n = 0) {
+      const e = (world.exits || [])[n];
+      if (!e) { log('その番号の出口はありません。dev.exits() で確認してください'); return; }
+      if (e.type === 'pit') {
+        // 穴は床なので、2 マス手前に立つ
+        for (const [ox, oy] of N4) {
+          for (const b of [2.5, 2, 1.5]) {
+            const x = e.x + .5 + ox * b, y = e.y + .5 + oy * b;
+            if (!solid(x, y) && !solid(e.x + .5 + ox * .6, e.y + .5 + oy * .6)) {
+              placePlayer({ x, y, a: Math.atan2(-oy, -ox) }); cam.pitch = -50;
+              log(`穴の手前に移動しました (${e.x}, ${e.y})`); return;
+            }
+          }
+        }
+      } else if (standInFront(e.x, e.y, 2)) { log(`${e.type} の手前に移動しました (${e.x}, ${e.y})`); return; }
+      log('手前に立てる場所が見つかりませんでした');
+    },
+    tp(x, y) {
+      if (solid(x, y)) log('そこは壁の中です（noclip 中ならそのまま入れます）');
+      cam.x = x; cam.y = y;
+      log(`(${x}, ${y}) に移動しました`);
+    },
+    where() {
+      const info = { world: world.name, scene, state, x: +cam.x.toFixed(2), y: +cam.y.toFixed(2),
+        angleDeg: Math.round(((cam.a * 180 / Math.PI) % 360 + 360) % 360), light: +lightLevel.toFixed(2), noclip, speedMul };
+      console.table(info);
+      return info;
+    },
+    map() {
+      const w = world, ch = { 0: ' ', [T_WALL]: '#', [T_STAIRS]: 'S', [T_MANILA]: 'M', [T_EXIT]: 'E', [T_SHELF]: '=', [T_L2DOOR]: 'D' };
+      const px = Math.floor(cam.x), py = Math.floor(cam.y);
+      const rows = [];
+      for (let y = 0; y < w.MH; y++) {
+        let s = '';
+        for (let x = 0; x < w.MW; x++) {
+          const i = y * w.MW + x;
+          s += x === px && y === py ? '@' : w.floor[i] === F_HOLE ? 'O' : (ch[w.map[i]] ?? '?');
+        }
+        rows.push(s);
+      }
+      console.log(rows.join('\n'));
+      log('# 壁  = 棚  S 階段  O 穴  M Manila 入口  E 出入口  D Level 2 の扉  @ 自分');
+    },
+    noclip() { noclip = !noclip; log(`壁抜け：${noclip ? 'ON' : 'OFF'}`); },
+    speed(n = 1) { speedMul = n; log(`速度 ×${n}`); },
+
+    // ---- 演出 ----
+    sound(name = 'growl') {
+      const s = { growl, scream, machine, drip, shuffle: shuffleSteps, heartbeat: () => heartbeat(.3),
+        thump: () => thump(0), fall: fallSound, gulp }[name];
+      if (!s) { log('その音はありません'); return; }
+      initAudio(); s(); log(`${name} を鳴らしました`);
+    },
+    tear() { freeze = .15; glitch = .3; if (actx) staticBurst(.15, .08); },
+    async fps() {
+      let f = 0; const t0 = performance.now();
+      await new Promise(r => { const c = () => { f++; performance.now() - t0 < 1000 ? requestAnimationFrame(c) : r(); }; requestAnimationFrame(c); });
+      const hh = handheld(0); const t1 = performance.now();
+      for (let i = 0; i < 10; i++) render(hh);
+      const ms = (performance.now() - t1) / 10;
+      log(`${f} fps / 描画 ${ms.toFixed(1)} ms`);
+      return { fps: f, renderMs: +ms.toFixed(1) };
+    },
+  };
+
+  window.dev = window.br = dev;
+  log('開発用コマンドが使えます。dev.help() で一覧');
+})();

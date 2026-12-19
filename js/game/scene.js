@@ -1,0 +1,128 @@
+// ---------- シーン管理・本編共通の画面処理 ----------
+// scene：'title'（タイトル背景）/ 'level0' / 'manila'
+let scene = 'title';
+let animFn = null;   // 演出中だけ毎フレーム呼ばれる関数
+
+// 画面全体を色で覆う / 戻す
+function fadeTo(opacity, sec, color = '#000') {
+  const f = $('flash');
+  if (opacity > 0) f.style.background = color;
+  f.style.transition = `opacity ${sec}s`;
+  f.style.opacity = opacity;
+}
+
+// 画面下の短いお知らせ
+let toastTimer = null;
+function toast(text, sec = 4) {
+  const t = $('toast');
+  t.textContent = text;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), sec * 1000);
+}
+// 調べられる物の案内
+function setPrompt(text) {
+  if (IS_TOUCH) text = text.replace(/^\[E\]\s*/, '');   // スマホは「調べる」ボタンで操作する
+  const p = $('prompt');
+  if (p.textContent !== text) p.textContent = text;
+  p.classList.toggle('show', !!text);
+}
+
+function placePlayer(p) {
+  Object.assign(cam, { x: p.x, y: p.y, a: p.a, ta: p.a, pitch: 0, h: world.eye, zoom: 1, tzoom: 1 });
+  walkAmt = 0;
+}
+
+// ---------- マウス（ポインターロック） ----------
+function lockMouse() {
+  const el = $('screen');
+  if (!el.requestPointerLock || document.pointerLockElement) return;
+  try { const p = el.requestPointerLock(); if (p && p.catch) p.catch(() => {}); } catch (e) { /* 使えない環境ではキーボードだけで遊ぶ */ }
+}
+function unlockMouse() { if (document.pointerLockElement) document.exitPointerLock(); }
+
+// ---------- 一時停止 ----------
+function pauseGame() {
+  if (state !== 'game' && state !== 'reading') return;
+  closeReader();
+  state = 'pause';
+  for (const k in keys) keys[k] = false;
+  setPrompt('');
+  unlockMouse();
+  $('pause').classList.add('show');
+}
+function resumeGame() {
+  if (state !== 'pause') return;
+  $('pause').classList.remove('show');
+  state = 'game';
+  lockMouse();
+}
+
+// ---------- 本編の開始 / 終了 ----------
+function startGame() {
+  doGlitch(.6);
+  $('title').classList.remove('show');
+  state = 'transition';
+  lockMouse(); // クリック・キー入力の直後でないと許可されない
+  setTimeout(() => {
+    enterLevel0(true);
+    placePlayer(level0.spawn);
+    toast(IS_TOUCH ? '左：移動（端まで倒すと走る）　　右をドラッグ：視点　　調べる：ボタン'
+      : 'WASD / ↑↓：移動　　マウス / ←→：視点　　SHIFT：走る　　E：調べる　　ESC：一時停止', 8);
+    state = 'game';
+  }, 500);
+}
+
+function backToTitle() {
+  unlockMouse();
+  animFn = null; fxFilter = '';
+  setPrompt(''); closeReader();
+  $('pause').classList.remove('show');
+  world = titleWorld; scene = 'title';
+  resetTitleCam(); lightLevel = 1;
+  setLevelName('LEVEL 0');
+  fadeTo(0, .6);
+  doGlitch(.4);
+  $('title').classList.add('show');
+  openMenu('main');
+  state = 'title';
+}
+
+// Level 1 に着いた（階段を降りた / 穴に落ちた）
+function arriveLevel1(how) {
+  animFn = null;
+  setPrompt('');
+  enterLevel1(how);
+}
+
+// ---------- 記録（REWIND で続きから） ----------
+// 新しい階層に着くたびに、その階層を localStorage に残す
+const SAVE_KEY = 'brrec-save';
+const LEVEL_LABEL = { level1: 'LEVEL 1' };
+function loadSave() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SAVE_KEY));
+    return s && LEVEL_LABEL[s.level] ? s : null;
+  } catch (e) { return null; }
+}
+function saveProgress(level) {
+  localStorage.setItem(SAVE_KEY, JSON.stringify({ level, t: Date.now() }));
+}
+
+// REWIND：テープを巻き戻して、最後に着いた階層の入口から再生する
+function rewindTape() {
+  const s = loadSave();
+  if (!s) return;
+  $('title').classList.remove('show');
+  state = 'transition';
+  lockMouse();
+  doGlitch(.5);
+  $('recInd').innerHTML = '&#9664;&#9664; REW';
+  if (actx) noiseHit(1.3, 'bandpass', 2400, 3, .18, .05);   // 早戻しの音
+  fadeTo(1, .5);
+  setTimeout(() => {
+    $('recInd').innerHTML = '<span class="dot blink">&#9679;</span> REC';
+    blip(1500, .07, 'square', .05);
+    if (s.level === 'level1') arriveLevel1('rewind');
+  }, 1400);
+}

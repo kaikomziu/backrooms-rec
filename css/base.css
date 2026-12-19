@@ -1,0 +1,22 @@
+/* 基本・画面全体・VHS フィルター */
+:root { --osd:#f2f0e2; --red:#ff2a2a; --size:clamp(18px,2.4vw,30px); }
+* { margin:0; padding:0; box-sizing:border-box; }
+html,body { width:100%; height:100%; background:#000; overflow:hidden; }
+body { font-family:'VT323','Courier New',monospace; color:var(--osd); user-select:none; }
+
+#screen { position:fixed; inset:0; }
+canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
+#noise { opacity:.12; mix-blend-mode:screen; image-rendering:pixelated; }
+.scan { position:absolute; inset:0; pointer-events:none;
+  background:repeating-linear-gradient(to bottom,rgba(0,0,0,0) 0,rgba(0,0,0,0) 2px,rgba(0,0,0,.24) 3px,rgba(0,0,0,0) 4px); }
+.vignette { position:absolute; inset:0; pointer-events:none;
+  background:radial-gradient(ellipse at center,transparent 42%,rgba(0,0,0,.85) 100%); }
+.shade { position:absolute; inset:0; pointer-events:none;
+  background:linear-gradient(to bottom,rgba(0,0,0,.25),rgba(0,0,0,.05) 35%,rgba(0,0,0,.45)); }
+
+/* VHS フィルター強度 */
+body.vhs-off #noise, body.vhs-off .scan { display:none; }
+body.vhs-low #noise { opacity:.06; }
+body.vhs-low .scan { opacity:.5; }
+
+.osd-text { text-shadow:2px 0 rgba(255,0,40,.55),-2px 0 rgba(0,190,255,.45),0 0 6px rgba(255,255,255,.25); }

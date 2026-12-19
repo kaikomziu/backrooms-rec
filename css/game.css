@@ -1,0 +1,19 @@
+/* 本編の画面（案内・お知らせ・パンフレット・一時停止） */
+#prompt, #toast { position:absolute; left:50%; transform:translateX(-50%); pointer-events:none; white-space:nowrap;
+  font-family:'BIZ UDGothic','MS Gothic',monospace; letter-spacing:.12em; opacity:0; transition:opacity .4s; }
+#prompt { bottom:22vh; font-size:clamp(14px,1.6vw,22px); }
+#toast { bottom:15vh; font-size:clamp(12px,1.3vw,18px); opacity:0; max-width:90vw; white-space:normal; text-align:center; }
+#prompt.show, #toast.show { opacity:.9; }
+
+#reader { background:rgba(0,0,0,.6); z-index:2; }
+#reader .paper { width:min(560px,86vw); max-height:80vh; overflow:auto; padding:2.2em 2.4em 1.4em;
+  background:#ece4cf; color:#2a241a; box-shadow:0 0 40px rgba(0,0,0,.6); transform:rotate(-1deg);
+  font-family:'BIZ UDMincho','Yu Mincho','MS Mincho',serif; text-align:left; line-height:1.9; }
+#reader h2 { font-size:1.2em; letter-spacing:.08em; margin-bottom:.8em; border-bottom:1px solid #8a7b5c; padding-bottom:.3em; }
+#reader p { margin:.6em 0; font-size:.98em; }
+#reader .nav { margin-top:1.4em; font-family:'BIZ UDGothic','MS Gothic',monospace; font-size:.75em; opacity:.6; text-align:center; }
+
+#pause { background:rgba(0,0,0,.55); z-index:2; cursor:pointer; }
+#pause .big { font-size:clamp(28px,4vw,56px); letter-spacing:.3em; }
+#pause .small { margin-top:2.4vh; font-size:clamp(14px,1.6vw,22px); letter-spacing:.3em; opacity:.75;
+  font-family:'VT323','BIZ UDGothic','MS Gothic',monospace; }

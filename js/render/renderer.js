@@ -1,0 +1,315 @@
+// ---------- レイキャスト描画 ----------
+const W = 480, H = 270;
+const low = document.createElement('canvas'); low.width = W; low.height = H;
+const lctx = low.getContext('2d');
+const img = lctx.createImageData(W, H);
+const buf = new Uint32Array(img.data.buffer);
+const tmp = new Uint32Array(W * H);
+const zbuf = new Float32Array(W);
+const view = document.getElementById('view'), vctx = view.getContext('2d');
+let lightLevel = 1;
+const FOG = [26, 22, 11]; // 今いるワールドの霧の色（描画のたびに入れ替える）
+const seen = { manila: false }; // このフレームで画面に映った特別な壁
+
+// 明るい所は急に白く切れず、なだらかに飽和する（フィルム / 撮像素子の肩）
+const TONE = new Uint8Array(1024);
+for (let v = 0; v < 1024; v++) TONE[v] = v <= 185 ? v : Math.min(255, 185 + 70 * (1 - Math.exp(-(v - 185) / 70)));
+
+// 色 × 明るさ、遠くは暗がりに沈める
+function shade(r, g, b, L, f) {
+  const k = L * f, q = 1 - f;
+  let R = r * k + FOG[0] * q, G = g * k + FOG[1] * q, B = b * k + FOG[2] * q;
+  if (R > 1023) R = 1023; if (G > 1023) G = 1023; if (B > 1023) B = 1023;
+  return 0xff000000 | (TONE[B | 0] << 16) | (TONE[G | 0] << 8) | TONE[R | 0];
+}
+
+// 各マスの周囲 8 マスのどれが壁か（床・天井の隅を暗くするのに使う）
+// bit 0:右 1:左 2:下 3:上 4:右下 5:左下 6:右上 7:左上
+function neighborMask(w) {
+  if (w.nmask) return w.nmask;
+  const { MW, MH, map } = w, m = new Uint8Array(MW * MH);
+  const S = (x, y) => x < 0 || y < 0 || x >= MW || y >= MH || (map[y * MW + x] && map[y * MW + x] !== 0) ? 1 : 0;
+  for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) {
+    m[y * MW + x] = S(x + 1, y) | S(x - 1, y) << 1 | S(x, y + 1) << 2 | S(x, y - 1) << 3 |
+      S(x + 1, y + 1) << 4 | S(x - 1, y + 1) << 5 | S(x + 1, y - 1) << 6 | S(x - 1, y - 1) << 7;
+  }
+  return (w.nmask = m);
+}
+// 壁との距離から、隅にたまる影の強さ（1:影なし）
+const AO_R = .42;
+function cornerAO(m, u, v) {
+  if (!m) return 1;
+  let d = 1;
+  if (m & 1) d = Math.min(d, 1 - u);
+  if (m & 2) d = Math.min(d, u);
+  if (m & 4) d = Math.min(d, 1 - v);
+  if (m & 8) d = Math.min(d, v);
+  if (m & 16) d = Math.min(d, Math.hypot(1 - u, 1 - v));
+  if (m & 32) d = Math.min(d, Math.hypot(u, 1 - v));
+  if (m & 64) d = Math.min(d, Math.hypot(1 - u, v));
+  if (m & 128) d = Math.min(d, Math.hypot(u, v));
+  if (d >= AO_R) return 1;
+  const k = 1 - d / AO_R;
+  return 1 - k * k;
+}
+
+function render(hh) {
+  const w = world, MW = w.MW, MH = w.MH, map = w.map, tex = w.tex, fogK = w.fogK;
+  FOG[0] = w.fog[0]; FOG[1] = w.fog[1]; FOG[2] = w.fog[2];
+  const a = cam.a + hh.yaw;
+  const dirX = Math.cos(a), dirY = Math.sin(a);
+  const fov = .95 / cam.zoom;   // 視野を広めに（約 87°）
+  const F = (W / 2) / fov; // 焦点距離（正方形ピクセルになるように）
+  const plX = -dirY * fov, plY = dirX * fov;
+  const bob = settings.bob ? (1 - Math.abs(Math.sin(cam.phase))) * 3.6 * walkAmt : 0;
+  const horizon = H / 2 + bob + hh.pitch + cam.pitch;
+  const eye = cam.h;                         // 目の高さ（床 0 / 天井 1）
+  const rd0x = dirX - plX, rd0y = dirY - plY, rd1x = dirX + plX, rd1y = dirY + plY;
+  const LL = lightLevel * 1.25;
+  const nm = neighborMask(w);
+  seen.manila = false;
+
+  // 床と天井
+  for (let y = 0; y < H; y++) {
+    const floor = y > horizon;
+    const p = floor ? y - horizon : horizon - y;
+    const row = y * W;
+    if (p < .5) { const c = shade(0, 0, 0, 0, 0); for (let x = 0; x < W; x++) buf[row + x] = c; continue; }
+    const dist = F * (floor ? eye : 1 - eye) / p;
+    const sx = dist * (rd1x - rd0x) / W, sy = dist * (rd1y - rd0y) / W;
+    let fx = cam.x + dist * rd0x, fy = cam.y + dist * rd0y;
+    const f = Math.exp(-dist * fogK);
+    const lvl = dist > 3 ? 'far' : 'near';
+    for (let x = 0; x < W; x++) {
+      const cx = Math.floor(fx), cy = Math.floor(fy);
+      const inside = cx >= 0 && cy >= 0 && cx < MW && cy < MH, ci = cy * MW + cx;
+      const ti = (((fy - cy) * TS) & TM) * TS + (((fx - cx) * TS) & TM);
+      const ao = inside && dist < 14 ? cornerAO(nm[ci], fx - cx, fy - cy) : 1;
+      if (floor) {
+        if (inside && w.floor[ci] === F_HOLE) {
+          // 床に開いた穴：縁はめくれたカーペット、中は底の見えない闇
+          const u = fx - cx, v = fy - cy, e = Math.min(u, v, 1 - u, 1 - v);
+          if (e > .1) { const d = Math.max(0, 14 - (e - .1) * 120); buf[row + x] = 0xff000000 | ((d * .6) << 16) | ((d * .8) << 8) | d; }
+          else { const t = floorTex[lvl]; buf[row + x] = shade(t.r[ti], t.g[ti], t.b[ti], sampleL(w, w.fmap, fx, fy) * LL * (.3 + e * 4), f); }
+        } else {
+          const fv = inside ? w.floorVar[ci] : 0;
+          const t = (tex.floors && inside ? tex.floors[fv] : tex.floor)[lvl];
+          let c = shade(t.r[ti], t.g[ti], t.b[ti], sampleL(w, w.fmap, fx, fy) * LL * .95 * (.42 + .58 * ao), f);
+          // 水たまり：床で跳ね返った視線の先（天井）に点いた灯りがあれば、映り込ませる
+          if (fv === w.wetVar && puddleMask[ti]) {
+            const k = 1 + (1 - eye) / eye;
+            const rx = cam.x + (fx - cam.x) * k, ry = cam.y + (fy - cam.y) * k;
+            const rcx = Math.floor(rx), rcy = Math.floor(ry);
+            if (rcx >= 0 && rcy >= 0 && rcx < MW && rcy < MH && w.lightGrid[rcy * MW + rcx] === 2) {
+              // 水面はざらついているので、映った灯りは奥行き方向に縦長くにじむ
+              const lt = tex.light.far, ux = (fx - cam.x) / dist, uy = (fy - cam.y) / dist;
+              let hit = 0;
+              for (let s = -3; s <= 3; s++) {
+                const qx = rx + ux * s * .09, qy = ry + uy * s * .09, qcx = Math.floor(qx), qcy = Math.floor(qy);
+                if (qcx !== rcx || qcy !== rcy) continue;
+                if (lt.r[(((qy - qcy) * TS) & TM) * TS + (((qx - qcx) * TS) & TM)] > 250) hit += 1 - Math.abs(s) * .22;
+              }
+              if (hit > 0) {
+                // 波紋でゆらぐ明るさを足す
+                const a = Math.min(1, hit * .5) * puddleMask[ti] / 255 * .6 * lightLevel * f * (.8 + .2 * Math.sin(fx * 23 + fy * 17 + performance.now() * .004));
+                const R = Math.min(255, (c & 255) + 235 * a), G = Math.min(255, (c >> 8 & 255) + 240 * a), B = Math.min(255, (c >> 16 & 255) + 230 * a);
+                c = 0xff000000 | (B << 16) | (G << 8) | R;
+              }
+            }
+          }
+          buf[row + x] = c;
+        }
+      } else {
+        const lg = inside ? w.lightGrid[ci] : 0;
+        if (lg === 2) {
+          const t = tex.light[lvl], lit = t.r[ti] > 250;
+          buf[row + x] = shade(t.r[ti], t.g[ti], t.b[ti], lit ? 1.25 * lightLevel : sampleL(w, w.lmap, fx, fy) * LL * .85, lit ? Math.max(f, .7) : f);
+        } else if (lg === 1) {
+          const t = tex.deadLight[lvl];
+          buf[row + x] = shade(t.r[ti], t.g[ti], t.b[ti], sampleL(w, w.lmap, fx, fy) * LL * .78 * (.6 + .4 * ao), f);
+        } else {
+          const t = tex.ceil[inside ? w.ceilVar[ci] : 0][lvl];
+          buf[row + x] = shade(t.r[ti], t.g[ti], t.b[ti], sampleL(w, w.lmap, fx, fy) * LL * .78 * (.6 + .4 * ao), f);
+        }
+      }
+      fx += sx; fy += sy;
+    }
+  }
+
+  // 壁
+  for (let x = 0; x < W; x++) {
+    const camX = 2 * x / W - 1;
+    const rdx = dirX + plX * camX, rdy = dirY + plY * camX;
+    let mx = Math.floor(cam.x), my = Math.floor(cam.y);
+    const ddx = Math.abs(1 / rdx), ddy = Math.abs(1 / rdy);
+    let stepX, stepY, sdx, sdy, side = 0, type = 0;
+    if (rdx < 0) { stepX = -1; sdx = (cam.x - mx) * ddx; } else { stepX = 1; sdx = (mx + 1 - cam.x) * ddx; }
+    if (rdy < 0) { stepY = -1; sdy = (cam.y - my) * ddy; } else { stepY = 1; sdy = (my + 1 - cam.y) * ddy; }
+    for (let i = 0; i < 80 && !type; i++) {
+      if (sdx < sdy) { sdx += ddx; mx += stepX; side = 0; } else { sdy += ddy; my += stepY; side = 1; }
+      type = (mx < 0 || my < 0 || mx >= MW || my >= MH) ? T_WALL : map[my * MW + mx];
+    }
+    if (!type) { zbuf[x] = 1e9; continue; }
+    const perp = Math.max(.05, side === 0 ? sdx - ddx : sdy - ddy);
+    zbuf[x] = perp;
+    const start = horizon - F * (1 - eye) / perp, lh = F / perp;
+    const hx = cam.x + perp * rdx, hy = cam.y + perp * rdy;
+    let wx = side === 0 ? hy : hx;
+    wx -= Math.floor(wx);
+    let tx = (wx * TS) | 0;
+    if ((side === 0 && rdx > 0) || (side === 1 && rdy < 0)) tx = TM - tx;
+    // 入隅：手前のマスの左右に壁があれば、角に近いほど暗い
+    let cornerK = 1;
+    {
+      const ox = side === 0 ? mx - stepX : mx, oy = side === 1 ? my - stepY : my;
+      const along = side === 0 ? hy - Math.floor(hy) : hx - Math.floor(hx);
+      const sA = side === 0 ? solid(ox + .5, oy - .5) : solid(ox - .5, oy + .5);
+      const sB = side === 0 ? solid(ox + .5, oy + 1.5) : solid(ox + 1.5, oy + .5);
+      let d = 1;
+      if (sA) d = Math.min(d, along);
+      if (sB) d = Math.min(d, 1 - along);
+      if (d < .35) { const k = 1 - d / .35; cornerK = 1 - .45 * k * k; }
+    }
+    // 壁の手前側で光を拾う
+    const Lw = sampleL(w, w.lmap, hx - (side === 0 ? stepX * .05 : 0), hy - (side === 1 ? stepY * .05 : 0)) * LL * (side ? .88 : 1) * cornerK;
+    const f = Math.exp(-perp * fogK);
+    const lvl = perp > 3 ? 'far' : 'near';
+    let t;
+    if (type === T_WALL) t = tex.walls[(mx >= 0 && my >= 0 && mx < MW && my < MH) ? w.wallVar[my * MW + mx] : 0][lvl];
+    else { t = (tex.doors[type] || tex.walls[0])[lvl]; if (type === T_MANILA && perp < 9) seen.manila = true; }
+    const glow = type === T_MANILA || type === T_EXIT ? 1.12 : 1;  // 入口の奥は自前の明かり
+    const y0 = Math.max(0, Math.ceil(start)), y1 = Math.min(H - 1, Math.floor(start + lh));
+    for (let y = y0; y <= y1; y++) {
+      const v = (y - start) / lh;          // 0:上端 1:下端
+      const z = 1 - v;
+      let l = Lw * (.7 + .42 * z) * glow;  // 天井の照明に近い上ほど明るい
+      if (z < .12) { const q = z / .12; l *= .42 + .58 * q * (2 - q); }   // 床との境目の陰
+      else if (z > .955) l *= .78 + (1 - z) / .045 * .22; // 天井との境目の陰
+      const ty = ((v * TS) | 0) & TM, ti = ty * TS + tx;
+      // 入口の奥（向こう側の部屋）は、こちらの照明に関係なく明るい
+      if (glow > 1 && tx >= 32 && tx <= 95 && ty >= 20) l = Math.max(l, .9);
+      buf[y * W + x] = shade(t.r[ti], t.g[ti], t.b[ti], l, f);
+    }
+  }
+
+  // 置物（遠い順に描き、壁より奥の部分は隠す）
+  if (w.sprites.length) {
+    const det = dirX * plY - plX * dirY;
+    const list = w.sprites.map(s => {
+      const sx = s.x - cam.x, sy = s.y - cam.y;
+      const depth = (sx * plY - plX * sy) / det;
+      return { s, depth, camX: (dirX * sy - sx * dirY) / det / depth };
+    }).filter(o => o.depth > .08).sort((p, q) => q.depth - p.depth);
+    for (const { s, depth, camX } of list) {
+      const t = s.tex, scrX = (camX + 1) * W / 2;
+      const hp = F * s.h / depth, wp = F * s.w / depth;
+      const bottom = horizon + F * eye / depth, top = bottom - hp;
+      const left = scrX - wp / 2;
+      const x0 = Math.max(0, Math.ceil(left)), x1 = Math.min(W - 1, Math.floor(left + wp));
+      const y0 = Math.max(0, Math.ceil(top)), y1 = Math.min(H - 1, Math.floor(bottom));
+      const L = sampleL(w, w.lmap, s.x, s.y) * LL, f = Math.exp(-depth * fogK);
+      // 床に落ちる影：置物の真下を楕円状に暗くする（宙に浮いて見えないように）
+      {
+        const r = s.w * .55, dn = Math.max(.1, depth - r), df = depth + r;
+        const yA = horizon + F * eye / df, yB = horizon + F * eye / dn;
+        const cy = (yA + yB) / 2, ry = Math.max(1, (yB - yA) / 2), rx = wp * .62;
+        const sy0 = Math.max(0, Math.ceil(yA)), sy1 = Math.min(H - 1, Math.floor(yB));
+        const sx0 = Math.max(0, Math.ceil(scrX - rx)), sx1 = Math.min(W - 1, Math.floor(scrX + rx));
+        for (let y = sy0; y <= sy1; y++) for (let x = sx0; x <= sx1; x++) {
+          if (depth - r >= zbuf[x]) continue;
+          const ex = (x - scrX) / rx, ey = (y - cy) / ry, e = ex * ex + ey * ey;
+          if (e >= 1) continue;
+          const k = 1 - .55 * (1 - e) * (1 - e), i = y * W + x, c = buf[i];
+          buf[i] = 0xff000000 | (((c >> 16 & 255) * k) << 16) | (((c >> 8 & 255) * k) << 8) | ((c & 255) * k);
+        }
+      }
+      for (let x = x0; x <= x1; x++) {
+        if (depth >= zbuf[x]) continue;
+        const u = Math.min(SS - 1, ((x - left) / wp * SS) | 0);
+        for (let y = y0; y <= y1; y++) {
+          const vv = Math.min(SS - 1, ((y - top) / hp * SS) | 0), i = vv * SS + u;
+          if (!t.a[i]) continue;
+          buf[y * W + x] = shade(t.r[i], t.g[i], t.b[i], L * (.75 + .3 * (1 - vv / SS)), f);
+        }
+      }
+    }
+  }
+
+  if (settings.vhs !== 'OFF') tapeDamage();
+  lctx.putImageData(img, 0, 0);
+}
+
+// テープの劣化：色ずれ・ヘッド切替ノイズ・ドロップアウト
+function tapeDamage() {
+  tmp.set(buf);
+  for (let y = 0; y < H; y++) {
+    const row = y * W;
+    for (let x = 2; x < W - 2; x++) {
+      const i = row + x;
+      buf[i] = 0xff000000 | (tmp[i + 2] & 0xff0000) | (tmp[i] & 0xff00) | (tmp[i - 2] & 0xff);
+    }
+  }
+  for (let y = H - 6; y < H; y++) {
+    const row = y * W, off = 4 + (rnd() * 14) | 0;
+    for (let x = W - 1; x >= off; x--) buf[row + x] = buf[row + x - off];
+    for (let x = 0; x < off; x++) { const v = (rnd() * 200) | 0; buf[row + x] = 0xff000000 | (v << 16) | (v << 8) | v; }
+  }
+  const n = settings.vhs === 'HIGH' ? 2 : 1;
+  for (let k = 0; k < n; k++) {
+    if (rnd() < .1) {
+      const y = (rnd() * H) | 0, x0 = (rnd() * W) | 0, len = 8 + (rnd() * 70) | 0;
+      for (let x = x0; x < Math.min(W, x0 + len); x++) {
+        const v = 180 + (rnd() * 75) | 0;
+        buf[y * W + x] = 0xff000000 | (v << 16) | (v << 8) | v;
+      }
+    }
+  }
+}
+
+// 光のにじみ（明るい所だけ抜き出して、ぼかして足す）
+const bloomA = document.createElement('canvas'); bloomA.width = W / 4; bloomA.height = H / 4;
+const bA = bloomA.getContext('2d', { willReadFrequently: true });
+const bloomB = document.createElement('canvas'); bloomB.width = W / 12; bloomB.height = H / 12;
+const bB = bloomB.getContext('2d');
+function makeBloom() {
+  bA.drawImage(low, 0, 0, bloomA.width, bloomA.height);
+  const d = bA.getImageData(0, 0, bloomA.width, bloomA.height), p = d.data;
+  for (let i = 0; i < p.length; i += 4) {
+    const lum = p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11;
+    const m = lum > 175 ? (lum - 175) / 80 : 0;
+    p[i] *= m; p[i + 1] *= m; p[i + 2] *= m * .85;
+  }
+  bA.putImageData(d, 0, 0);
+  bB.clearRect(0, 0, bloomB.width, bloomB.height);
+  bB.drawImage(bloomA, 0, 0, bloomB.width, bloomB.height);
+}
+
+// 画面へ拡大転送（残像・にじみ・手ブレの回転と微振動、グリッチ時は横ずれ）
+let glitch = 0;
+function present(hh) {
+  const vw = view.width, vh = view.height;
+  vctx.setTransform(1, 0, 0, 1, 0, 0);
+  vctx.translate(vw / 2 + hh.jx, vh / 2 + hh.jy);
+  vctx.rotate(hh.roll);
+  vctx.scale(1.035, 1.035);     // 手ぶれの傾きで端が見えない程度に
+  // 縦横比を保ったまま画面を覆うように拡大
+  const s = Math.max(vw / W, vh / H), dw = W * s, dh = H * s;
+  vctx.translate(-dw / 2, -dh / 2);
+  // ビデオっぽい残像：前のフレームに少し重ねる
+  vctx.globalAlpha = settings.vhs === 'OFF' ? 1 : .62;
+  if (glitch > 0) {
+    const strips = 18, sh = H / strips;
+    for (let i = 0; i < strips; i++) {
+      const off = rnd() < .4 ? (rnd() - .5) * 60 : 0;
+      vctx.drawImage(low, 0, i * sh, W, sh, off * s, i * sh * s, dw, sh * s + 1);
+    }
+  } else {
+    vctx.drawImage(low, 0, 0, dw, dh);
+  }
+  makeBloom();
+  vctx.globalCompositeOperation = 'lighter';
+  vctx.globalAlpha = .22; vctx.drawImage(bloomA, 0, 0, dw, dh);
+  vctx.globalAlpha = .3; vctx.drawImage(bloomB, 0, 0, dw, dh);
+  vctx.globalCompositeOperation = 'source-over';
+  vctx.globalAlpha = 1;
+}

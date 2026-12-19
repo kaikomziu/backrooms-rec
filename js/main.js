@@ -1,0 +1,51 @@
+// ============================================================
+//  Backrooms:REC  エントリーポイント
+//  方針：ゲームの画面ではなく「回収されたビデオテープ」に見せる
+//  スクリプトは index.html に書いた順で読み込まれ、グローバルを共有する
+// ============================================================
+
+// ---------- メインループ ----------
+let lastT = performance.now(), flickerT = 0, noiseFrame = 0, freeze = 0, nextTear = 18;
+
+// Level 0 の蛍光灯のちらつき（たまに）
+function updateFlicker(dt) {
+  flickerT -= dt;
+  if (flickerT < 0) {
+    if (rnd() < .5) { lightLevel = .55 + rnd() * .2; if (humGain) humGain.gain.setValueAtTime(.03, actx.currentTime); }
+    flickerT = rnd() < .3 ? .05 + rnd() * .08 : 2 + rnd() * 6;
+  } else if (flickerT > .2 && lightLevel < 1) {
+    lightLevel = 1; if (humGain) humGain.gain.setValueAtTime(.07, actx.currentTime);
+  }
+}
+
+function loop(t) {
+  const dt = Math.min(.05, (t - lastT) / 1000); lastT = t;
+
+  if (scene === 'title') updateCam(dt);
+  else if (state === 'game') updatePlayer(dt);
+  if (animFn) animFn(dt);
+
+  if (scene === 'manila') updateManila(dt);
+  else if (scene === 'level1') updateLevel1(dt);
+  else updateFlicker(dt);
+  if (scene === 'level0' && state === 'game') updateLevel0(dt);
+
+  // ときどきテープが傷んでいる箇所を通過する（コマ止まり＋横ずれ）
+  nextTear -= dt;
+  if (nextTear < 0 && settings.vhs !== 'OFF' && state !== 'boot') {
+    freeze = .08 + rnd() * .15; glitch = Math.max(glitch, .2);
+    if (actx) staticBurst(.15, .08);
+    nextTear = 15 + rnd() * 25;
+  }
+
+  const hh = handheld(t / 1000);
+  if (freeze > 0) freeze -= dt;
+  else { render(hh); present(hh); }
+  updateLens(dt);
+  if (glitch > 0) glitch -= dt;
+  if ((noiseFrame++ & 1) === 0) drawNoise(dt * 2);
+  if (state !== 'boot') updateOSD(dt);
+  requestAnimationFrame(loop);
+}
+saveSettings();
+requestAnimationFrame(loop);

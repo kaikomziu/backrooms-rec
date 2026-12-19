@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#000000">
+<title>Backrooms:REC</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/base.css">
+<link rel="stylesheet" href="css/osd.css">
+<link rel="stylesheet" href="css/title.css">
+<link rel="stylesheet" href="css/screens.css">
+<link rel="stylesheet" href="css/game.css">
+<link rel="stylesheet" href="css/touch.css">
+</head>
+<body class="vhs-high">
+<div id="screen">
+  <canvas id="view"></canvas>
+  <div class="shade"></div>
+  <canvas id="noise" width="160" height="90"></canvas>
+  <div class="scan"></div>
+  <div class="vignette"></div>
+
+  <div id="osd" class="osd-text" style="display:none">
+    <div class="frame"><b></b><b></b><b></b><b></b></div>
+    <div class="c tl"><span id="recInd">STBY</span><br><span style="opacity:.8">SP</span> <span id="af">AF</span></div>
+    <div class="c tr">TAPE 01 <span class="bat" id="bat"><i></i><i></i><i></i></span><br><span id="counter">0:00:00</span></div>
+    <div class="c bl" id="stamp">NOV.12.1996<br>AM 3:14:07</div>
+    <div class="c bc" id="zoom">W &#9646;&#9646;&#9647;&#9647;&#9647; T</div>
+    <div class="c br"><span id="levelName">LEVEL 0</span><br><span style="opacity:.8">STBL &#9639;</span></div>
+  </div>
+
+  <div id="title" class="osd-text">
+    <div class="evid">EVIDENCE NO.0412-B</div>
+    <div class="logo"><span class="main" data-t="BACKROOMS">BACKROOMS</span><span class="rec">:REC</span></div>
+    <div class="sub">RECOVERED FOOTAGE &mdash; DO NOT DUPLICATE</div>
+    <ul id="menu"></ul>
+    <div class="hint">&#8593;&#8595; SELECT &nbsp; ENTER OK</div>
+    <div class="credit">v<span id="ver"></span> &middot; 制作：かるわか &middot; AI（Claude Code）で作成 &middot; 非公式ファンゲーム</div>
+  </div>
+
+  <div id="prompt" class="osd-text"></div>
+  <div id="toast" class="osd-text"></div>
+  <div id="reader" class="layer"><div class="paper"><div class="page"></div><div class="nav"></div></div></div>
+  <div id="pause" class="layer osd-text">
+    <div class="big">&#10074;&#10074; PAUSE</div>
+    <div class="small">CLICK TO RESUME</div>
+    <div class="small quit" id="pauseQuit">[Q] タイトルへ戻る</div>
+  </div>
+
+  <div id="msg" class="layer osd-text"></div>
+  <div id="intro" class="layer osd-text"><div class="txt"></div><div class="skip">PRESS ANY KEY TO SKIP</div></div>
+  <div id="play" class="layer osd-text">PLAY &#9654;</div>
+  <div id="boot" class="layer show osd-text">
+    <div class="big blink">INSERT TAPE</div>
+    <div class="small">CLICK OR PRESS ANY KEY</div>
+  </div>
+  <div id="flash"></div>
+</div>
+
+<!-- 読み込み順に意味がある（下のファイルは上のファイルの定義を使う） -->
+<script src="js/core/version.js"></script>
+<script src="js/core/settings.js"></script>
+<script src="js/core/random.js"></script>
+<script src="js/world/textures.js"></script>
+<script src="js/world/lightmap.js"></script>
+<script src="js/world/map.js"></script>
+<script src="js/camera/camera.js"></script>
+<script src="js/render/renderer.js"></script>
+<script src="js/render/lens.js"></script>
+<script src="js/render/noise.js"></script>
+<script src="js/audio/audio.js"></script>
+<script src="js/ui/osd.js"></script>
+<script src="js/ui/menu.js"></script>
+<script src="js/ui/screens.js"></script>
+<script src="js/game/scene.js"></script>
+<script src="js/game/player.js"></script>
+<script src="js/game/level0.js"></script>
+<script src="js/game/manila.js"></script>
+<script src="js/game/level1.js"></script>
+<script src="js/ui/input.js"></script>
+<script src="js/ui/touch.js"></script>
+<script src="js/main.js"></script>
+<!-- 開発用（コンソールで dev.help()）。手元で開いたときだけ読み込む -->
+<script>
+  if (['localhost', '127.0.0.1', ''].includes(location.hostname)) document.write('<script src="js/dev/console.js"><\/script>');
+</script>
+</body>
+</html>

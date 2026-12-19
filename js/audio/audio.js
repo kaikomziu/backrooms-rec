@@ -1,0 +1,205 @@
+// ---------- サウンド（WebAudio で合成。カメラ内蔵マイクで拾った音のつもり） ----------
+// bus：環境音をまとめる経路（内蔵マイク風の帯域制限つき）
+let actx = null, master = null, bus = null, humGain = null, noiseBuf = null;
+function initAudio() {
+  if (actx) return;
+  actx = new (window.AudioContext || window.webkitAudioContext)();
+  master = actx.createGain(); master.connect(actx.destination);
+  // 内蔵マイクっぽく帯域を狭める
+  const micHP = actx.createBiquadFilter(); micHP.type = 'highpass'; micHP.frequency.value = 90;
+  const micLP = actx.createBiquadFilter(); micLP.type = 'lowpass'; micLP.frequency.value = 6500;
+  bus = actx.createGain(); bus.connect(micHP); micHP.connect(micLP); micLP.connect(master);
+  saveSettings();
+
+  noiseBuf = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate);
+  const wd = noiseBuf.getChannelData(0);
+  for (let i = 0; i < wd.length; i++) wd[i] = Math.random() * 2 - 1;
+
+  // 蛍光灯のハム音
+  humGain = actx.createGain(); humGain.gain.value = .07;
+  const lp = actx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420;
+  const o1 = actx.createOscillator(); o1.type = 'sawtooth'; o1.frequency.value = 60;
+  const o2 = actx.createOscillator(); o2.type = 'sine'; o2.frequency.value = 120;
+  const g2 = actx.createGain(); g2.gain.value = .6;
+  o1.connect(lp); o2.connect(g2); g2.connect(lp); lp.connect(humGain); humGain.connect(bus);
+  o1.start(); o2.start();
+  // テープ走行モーターのかすかな唸り
+  const o3 = actx.createOscillator(); o3.type = 'sine'; o3.frequency.value = 7800;
+  const g3 = actx.createGain(); g3.gain.value = .003; o3.connect(g3); g3.connect(master); o3.start();
+  // 部屋鳴り（ブラウンノイズ）
+  const len = actx.sampleRate * 3, nb = actx.createBuffer(1, len, actx.sampleRate), d = nb.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < len; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.5; }
+  const ns = actx.createBufferSource(); ns.buffer = nb; ns.loop = true;
+  const ng = actx.createGain(); ng.gain.value = .12; ns.connect(ng); ng.connect(bus); ns.start();
+  // テープヒス
+  const hs = actx.createBufferSource(); hs.buffer = noiseBuf; hs.loop = true;
+  const hf = actx.createBiquadFilter(); hf.type = 'highpass'; hf.frequency.value = 4000;
+  const hg = actx.createGain(); hg.gain.value = .012; hs.connect(hf); hf.connect(hg); hg.connect(master); hs.start();
+  // 撮影者の息づかい（ゆっくり揺れるノイズ）
+  const bs = actx.createBufferSource(); bs.buffer = noiseBuf; bs.loop = true;
+  const bf = actx.createBiquadFilter(); bf.type = 'bandpass'; bf.frequency.value = 650; bf.Q.value = .8;
+  const bg = actx.createGain(); bg.gain.value = .02;
+  const lfo = actx.createOscillator(); lfo.frequency.value = .27;
+  const lg = actx.createGain(); lg.gain.value = .02;
+  lfo.connect(lg); lg.connect(bg.gain);
+  bs.connect(bf); bf.connect(bg); bg.connect(bus); bs.start(); lfo.start();
+}
+// ノイズの一部を切り出して鳴らす
+function noiseHit(dur, type, freq, q, vol, attack = .01) {
+  if (!actx) return;
+  const t = actx.currentTime;
+  const s = actx.createBufferSource(); s.buffer = noiseBuf;
+  const f = actx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q;
+  const g = actx.createGain();
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attack);
+  g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  s.connect(f); f.connect(g); g.connect(bus);
+  s.start(t, rnd() * 1.5, dur + .05);
+}
+// 湿ったカーペットを踏む足音
+function footstep() {
+  if (scene === 'level1') {
+    // コンクリート：硬い足音が倉庫に反響する
+    noiseHit(.09, 'bandpass', 1100 + rnd() * 400, 1.2, .22);
+    noiseHit(.12, 'lowpass', 180, 1, .25);
+    setTimeout(() => noiseHit(.25, 'bandpass', 900, 1, .06), 180);
+  } else if (scene === 'manila') {
+    noiseHit(.12, 'bandpass', 700 + rnd() * 200, 1.5, .2);       // フローリング
+    noiseHit(.14, 'lowpass', 220, 1, .25);
+  } else {
+    noiseHit(.16, 'lowpass', 260 + rnd() * 120, 1, .35);          // 湿ったカーペット
+    noiseHit(.22, 'bandpass', 1800 + rnd() * 800, 1.5, .05, .03);
+  }
+  if (rnd() < .15) rustle();
+}
+// カメラを握り直す衣擦れ
+function rustle() { noiseHit(.35 + rnd() * .3, 'bandpass', 900 + rnd() * 900, .6, .07, .08); }
+
+function blip(freq = 900, dur = .05, type = 'square', vol = .08) {
+  if (!actx) return;
+  const o = actx.createOscillator(), g = actx.createGain(), t = actx.currentTime;
+  o.type = type; o.frequency.value = freq;
+  g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t + dur + .02);
+}
+function staticBurst(dur = .4, vol = .25) {
+  if (!actx) return;
+  const len = actx.sampleRate * dur, b = actx.createBuffer(1, len, actx.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
+  const s = actx.createBufferSource(), g = actx.createGain(); g.gain.value = vol;
+  s.buffer = b; s.connect(g); g.connect(master); s.start();
+}
+
+// ---------- 本編用の効果音 ----------
+// 壁の向こうから聞こえる音（こもらせて、左右に振る）
+function behindWall(pan = 0, cutoff = 500) {
+  const f = actx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cutoff;
+  const p = actx.createStereoPanner(); p.pan.value = pan;
+  f.connect(p); p.connect(bus);
+  return f;
+}
+// 獣の唸り声
+function growl() {
+  if (!actx) return;
+  const t = actx.currentTime, dur = 1.6 + rnd() * 1.4, out = behindWall(rnd() * 2 - 1, 380);
+  const o = actx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(70 + rnd() * 30, t);
+  o.frequency.linearRampToValueAtTime(48 + rnd() * 20, t + dur);
+  const lfo = actx.createOscillator(); lfo.frequency.value = 9 + rnd() * 8;
+  const lg = actx.createGain(); lg.gain.value = 18; lfo.connect(lg); lg.connect(o.frequency);
+  const g = actx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.35, t + .3);
+  g.gain.linearRampToValueAtTime(.25, t + dur * .7); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(g); g.connect(out); o.start(t); lfo.start(t); o.stop(t + dur + .1); lfo.stop(t + dur + .1);
+}
+// 遠くの人の叫び声
+function scream() {
+  if (!actx) return;
+  const t = actx.currentTime, dur = 1 + rnd() * .8, out = behindWall(rnd() * 2 - 1, 1400);
+  const o = actx.createOscillator(); o.type = 'sawtooth';
+  const f0 = 500 + rnd() * 300;
+  o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f0 * 1.4, t + .25); o.frequency.linearRampToValueAtTime(f0 * .8, t + dur);
+  const vib = actx.createOscillator(); vib.frequency.value = 6; const vg = actx.createGain(); vg.gain.value = 25;
+  vib.connect(vg); vg.connect(o.frequency);
+  const bp = actx.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1100; bp.Q.value = 2;
+  const g = actx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.12, t + .1); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+  o.connect(bp); bp.connect(g); g.connect(out); o.start(t); vib.start(t); o.stop(t + dur + .1); vib.stop(t + dur + .1);
+}
+// 機械の音（規則的にガシャンと鳴る）
+function machine() {
+  if (!actx) return;
+  const t = actx.currentTime, out = behindWall(rnd() * 2 - 1, 700), n = 5 + (rnd() * 5 | 0);
+  for (let k = 0; k < n; k++) {
+    const s = actx.createBufferSource(); s.buffer = noiseBuf;
+    const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 260 + (k % 2) * 140; f.Q.value = 4;
+    const g = actx.createGain(), tt = t + k * .42;
+    g.gain.setValueAtTime(0, tt); g.gain.linearRampToValueAtTime(.5, tt + .01); g.gain.exponentialRampToValueAtTime(.001, tt + .25);
+    s.connect(f); f.connect(g); g.connect(out); s.start(tt, rnd(), .3);
+  }
+  const o = actx.createOscillator(); o.type = 'square'; o.frequency.value = 50;
+  const g = actx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.05, t + .3); g.gain.linearRampToValueAtTime(0, t + n * .42);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t + n * .42 + .1);
+}
+// 壁に何かが頭を打ち付ける音
+function thump(pan) {
+  if (!actx) return;
+  const t = actx.currentTime, out = behindWall(pan, 220);
+  const o = actx.createOscillator(); o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(40, t + .15);
+  const g = actx.createGain(); g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .25);
+  o.connect(g); g.connect(out); o.start(t); o.stop(t + .3);
+}
+// 自分の心音
+function heartbeat(vol = .25) {
+  if (!actx) return;
+  [0, .16].forEach((d, k) => {
+    const t = actx.currentTime + d;
+    const o = actx.createOscillator(); o.frequency.setValueAtTime(k ? 50 : 60, t); o.frequency.exponentialRampToValueAtTime(30, t + .12);
+    const g = actx.createGain(); g.gain.setValueAtTime(vol * (k ? .7 : 1), t); g.gain.exponentialRampToValueAtTime(.001, t + .16);
+    o.connect(g); g.connect(master); o.start(t); o.stop(t + .2);
+  });
+}
+// 水を飲む音
+function gulp() {
+  for (let k = 0; k < 3; k++) setTimeout(() => noiseHit(.18, 'bandpass', 380 + rnd() * 120, 3, .3, .02), k * 420);
+}
+// 落下：風を切る音 → 着地
+function fallSound() {
+  if (!actx) return;
+  const t = actx.currentTime;
+  const s = actx.createBufferSource(); s.buffer = noiseBuf; s.loop = true;
+  const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.Q.value = .7;
+  f.frequency.setValueAtTime(300, t); f.frequency.exponentialRampToValueAtTime(2500, t + 1.4);
+  const g = actx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.5, t + 1.2); g.gain.linearRampToValueAtTime(0, t + 1.45);
+  s.connect(f); f.connect(g); g.connect(master); s.start(t); s.stop(t + 1.5);
+  setTimeout(() => { noiseHit(.5, 'lowpass', 160, 1, 1.2, .005); staticBurst(.6, .35); }, 1450);
+}
+// 階段を降りる足音（反響つき）
+function stairStep(k) {
+  noiseHit(.2, 'lowpass', 300 + k * 10, 1, .4);
+  setTimeout(() => noiseHit(.3, 'lowpass', 260, 1, .12), 140);
+}
+
+// 天井から落ちる水滴（左右どこかで、反響つき）
+function drip() {
+  if (!actx) return;
+  const t = actx.currentTime, p = actx.createStereoPanner(); p.pan.value = rnd() * 2 - 1; p.connect(bus);
+  const vol = .03 + rnd() * .05;
+  [0, .23, .46].forEach((d, k) => {
+    const o = actx.createOscillator(), g = actx.createGain(), f0 = 1400 + rnd() * 900;
+    o.frequency.setValueAtTime(f0, t + d); o.frequency.exponentialRampToValueAtTime(f0 * .45, t + d + .06);
+    g.gain.setValueAtTime(vol * Math.pow(.35, k), t + d); g.gain.exponentialRampToValueAtTime(.0001, t + d + .08);
+    o.connect(g); g.connect(p); o.start(t + d); o.stop(t + d + .1);
+  });
+}
+// 暗闇の中、どこかを引きずるように歩く足音
+function shuffleSteps() {
+  if (!actx) return;
+  const pan = rnd() * 2 - 1, n = 4 + (rnd() * 4 | 0), out = behindWall(pan, 900);
+  for (let k = 0; k < n; k++) {
+    const t = actx.currentTime + k * (.5 + rnd() * .2);
+    const s = actx.createBufferSource(); s.buffer = noiseBuf;
+    const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 500 + rnd() * 300; f.Q.value = 1;
+    const g = actx.createGain();
+    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.25, t + .05); g.gain.exponentialRampToValueAtTime(.001, t + .35);
+    s.connect(f); f.connect(g); g.connect(out); s.start(t, rnd(), .4);
+  }
+}

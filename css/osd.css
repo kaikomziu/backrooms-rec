@@ -1,0 +1,28 @@
+/* カメラ OSD */
+#osd { position:absolute; inset:0; pointer-events:none; font-size:var(--size); letter-spacing:.08em; }
+#osd .c { position:absolute; }
+#osd .tl { top:5vh; left:5vw; }
+#osd .tr { top:5vh; right:5vw; text-align:right; }
+#osd .bl { bottom:5vh; left:5vw; }
+#osd .br { bottom:5vh; right:5vw; text-align:right; }
+#osd .bc { top:15vh; font-size:.75em; left:50%; transform:translateX(-50%); white-space:nowrap; opacity:0; transition:opacity .4s; }
+#osd .bc.show { opacity:1; }
+#af { opacity:0; }
+#af.hunt { animation:blink .35s steps(1) infinite; }
+.dot { color:var(--red); text-shadow:0 0 10px rgba(255,0,0,.8); }
+.blink { animation:blink 1s steps(1) infinite; }
+@keyframes blink { 50% { opacity:0; } }
+.bat { display:inline-block; width:1.6em; height:.75em; border:2px solid var(--osd); position:relative; vertical-align:middle; margin-left:.3em; }
+.bat::after { content:''; position:absolute; right:-6px; top:25%; width:4px; height:50%; background:var(--osd); }
+.bat i { position:absolute; top:2px; bottom:2px; left:2px; width:calc(33% - 3px); background:var(--osd); }
+.bat i:nth-child(2) { left:calc(33% + 1px); }
+.bat i:nth-child(3) { left:calc(66% + 0px); }
+.bat.low i:nth-child(3) { display:none; }
+.bat.empty i:nth-child(2), .bat.empty i:nth-child(3) { display:none; }
+.bat.empty { animation:blink .8s steps(1) infinite; }
+.frame { position:absolute; inset:3vh 3vw; pointer-events:none; }
+.frame b { position:absolute; width:4vw; height:4vw; border:2px solid rgba(242,240,226,.8); }
+.frame b:nth-child(1) { top:0; left:0; border-right:0; border-bottom:0; }
+.frame b:nth-child(2) { top:0; right:0; border-left:0; border-bottom:0; }
+.frame b:nth-child(3) { bottom:0; left:0; border-right:0; border-top:0; }
+.frame b:nth-child(4) { bottom:0; right:0; border-left:0; border-top:0; }
