@@ -5,7 +5,7 @@ let manilaTimer = 0;    // 次に入口が現れるまでの秒数
 
 function enterLevel0(fresh) {
   if (fresh || !level0) {
-    level0 = buildLevel0((Math.random() * 1e9) | 0);
+    level0 = buildLevel0(levelSeed()); level0.seed = lastSeed;
     manilaDoor = null;
     manilaTimer = 45 + Math.random() * 60;
   }

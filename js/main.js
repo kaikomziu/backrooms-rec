@@ -48,6 +48,7 @@ function loop(t) {
   if ((noiseFrame++ & 1) === 0) drawNoise(dt * 2);
   if (state !== 'boot') updateOSD(dt);
   updateVideoLight(dt);
+  mpUpdate(dt);
   requestAnimationFrame(loop);
 }
 saveSettings();

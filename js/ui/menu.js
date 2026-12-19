@@ -8,6 +8,7 @@ const menus = {
     (s => s
       ? { ic: '&#9664;&#9664;', label: 'REWIND', note: LEVEL_LABEL[s.level], act: rewindTape }
       : { ic: '&#9664;&#9664;', label: 'REWIND', note: 'NO RECORDING', disabled: true })(loadSave()),
+    { ic: '&#8644;', label: 'MULTIPLAYER', note: 'ONLINE', act: () => mpOpenLobby() },
     { ic: '&#9881;', label: 'SETUP', act: () => openMenu('settings') },
     { ic: '&#9167;', label: 'EJECT', act: eject },
   ],
@@ -23,7 +24,7 @@ const menus = {
       left: () => settings.sens = Math.max(1, settings.sens - 1),
       right: () => settings.sens = Math.min(10, settings.sens + 1),
       act: () => settings.sens = settings.sens % 10 + 1 },
-    { label: 'BACK', act: () => openMenu('main', 2) },
+    { label: 'BACK', act: () => openMenu('main', 3) },
   ],
 };
 function cycleVhs(d) { const o = ['OFF', 'LOW', 'HIGH']; settings.vhs = o[(o.indexOf(settings.vhs) + d + 3) % 3]; }

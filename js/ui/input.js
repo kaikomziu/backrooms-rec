@@ -9,6 +9,8 @@ addEventListener('keydown', e => {
     keys[e.code] = true;
     if (e.code === 'KeyE') interact();
     if (e.code === 'KeyF') toggleVideoLight();
+    if (MP.active && (e.code === 'KeyT' || e.code === 'Enter')) { e.preventDefault(); mpChatOpen(); }
+    if (MP.active && e.code === 'KeyV') mpToggleMic();
     if (e.code === 'Escape') pauseGame();
     if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
     return;
@@ -33,7 +35,7 @@ addEventListener('keydown', e => {
   else if (k === 'ArrowLeft' || k === 'a' || k === 'A') side(-1);
   else if (k === 'ArrowRight' || k === 'd' || k === 'D') side(1);
   else if (k === 'Enter' || k === ' ' || k === 'z' || k === 'Z') { e.preventDefault(); activate(); }
-  else if (k === 'Escape' && menuMode === 'settings') { blip(600, .05); openMenu('main', 2); }
+  else if (k === 'Escape' && menuMode === 'settings') { blip(600, .05); openMenu('main', 3); }
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });

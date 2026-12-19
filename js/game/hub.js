@@ -1,5 +1,6 @@
 // ---------- The Hub ----------
-// ・終わりの見えないコンクリートのトンネル。ここには何も入ってこられない（停電も怪物も起きない）
+// ・終わりの見えない道路トンネル。オレンジ色の照明が壁に並び、天井にはジェットファンが吊られている
+//   ここには何も入ってこられない（停電も怪物も起きない）
 // ・茶色い扉には番号があり、開けるとその番号の階層へ行ける（0 と 1 以外はまだ作られていない）
 // ・黒い扉はこちらからは開かない。Level 1 で手順を踏んだ人は、黒い扉のどれかから出てくる
 // ・40 マスごとの避難所には、いくら取っても減らない食料とアーモンドウォーターがある
@@ -8,7 +9,8 @@ let hub = null;
 let hubFlickerT = 20, hubFarDoorT = 40, hubShelterSeen = false;
 
 function enterHub(how) {
-  if (!hub) hub = buildHub((Math.random() * 1e9) | 0);
+  if (!hub || (forcedSeed !== null && hub.seed !== forcedSeed)) { hub = buildHub(levelSeed()); hub.seed = lastSeed; }
+  forcedSeed = null;
   world = hub; scene = 'hub';
   fxFilter = '';
   setLevelName('THE HUB');
@@ -26,9 +28,9 @@ function enterHub(how) {
   const wts = ds.map(d => Math.exp(-Math.abs(d.x - hub.x0) / 20));
   let r = Math.random() * wts.reduce((a, b) => a + b, 0), door = ds[0];
   for (let k = 0; k < ds.length; k++) { r -= wts[k]; if (r <= 0) { door = ds[k]; break; } }
-  // 扉に背を向けて立つ
+  // 扉に背を向けて立つ（北の扉なら y=1 の行、南の扉なら HUB_S - 1 の行）
   const north = door.y === 0, turn = (Math.random() - .5) * .7;
-  placePlayer({ x: door.x + .5, y: north ? 1.55 : 3.45, a: (north ? Math.PI / 2 : -Math.PI / 2) + turn });
+  placePlayer({ x: door.x + .5, y: north ? 1.55 : HUB_S - .55, a: (north ? Math.PI / 2 : -Math.PI / 2) + turn });
 
   state = 'transition';
   fadeTo(1, .01);
@@ -43,7 +45,7 @@ function enterHub(how) {
   setTimeout(() => fadeTo(0, 2.4), 700);
   setTimeout(() => { if (state === 'transition' && scene === 'hub') state = 'game'; }, 1500);
   setTimeout(() => toast(how === 'rewind' ? '……テープはここから続いている。'
-    : '背後で、重い扉が閉まった。……コンクリートのトンネルだ。', 5), 2300);
+    : '背後で、重い扉が閉まった。……オレンジ色の照明が続く、広いトンネルだ。', 5), 2300);
   if (how !== 'rewind') setTimeout(() => { if (scene === 'hub') toast('静かだ。ここには何もいない気がする。', 5); }, 8000);
 }
 
@@ -68,7 +70,7 @@ function updateHub(dt) {
   else if (off < -HUB_WRAP) cam.x += HUB_P;
 
   // 初めて避難所に入ったとき
-  if (!hubShelterSeen && cam.y > 4.6) {
+  if (!hubShelterSeen && cam.y > HUB_S + .6) {
     hubShelterSeen = true;
     toast('小さな部屋。水と食料が置いてある。……誰が補充しているのだろう。', 5);
   }

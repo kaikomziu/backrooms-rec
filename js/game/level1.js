@@ -9,7 +9,7 @@ let blackout = { phase: 'none', t: 60 }, nextDrip = 1, crateT = 4, grafT = 1, sh
 let route = null;   // The Hub への手順の進み具合
 
 function enterLevel1(how) {
-  level1 = buildLevel1((Math.random() * 1e9) | 0);
+  level1 = buildLevel1(levelSeed()); level1.seed = lastSeed;
   world = level1; scene = 'level1';
   fxFilter = '';
   setLevelName('LEVEL 1');
@@ -71,7 +71,9 @@ function updateBlackout(dt) {
   if (b.phase === 'none') {
     // 普段：たまにちらつく
     updateFlicker(dt);
-    if (b.t < 0) { b.phase = 'warn'; b.t = 2.4; }
+    // マルチプレイでは、停電は部屋の主が決めて全員に知らせる
+    if (MP.active && !MP.isHost) b.t = Math.max(b.t, 5);
+    if (b.t < 0) { b.phase = 'warn'; b.t = 2.4; mpSend({ t: 'bo' }); }
   } else if (b.phase === 'warn') {
     // 前触れ：激しく点滅する
     lightLevel = Math.random() < .45 ? .1 : .9;
@@ -296,6 +298,7 @@ CELL_USE[T_STEELDOOR] = {
     noiseHit(.7, 'bandpass', 260, 3, .5, .02);      // 重い扉が軋む
     setTimeout(() => noiseHit(.4, 'lowpass', 150, 1, .5), 500);
     level1.map[c.i] = 0; level1.nmask = null;
+    mpCells([[c.i, 0]]);
     route.doorOpen = true;
   },
 };
@@ -307,6 +310,7 @@ function updateRoute() {
     route.revealed = true;
     for (const [x, y] of r.seals) level1.map[y * level1.MW + x] = 0;
     level1.nmask = null;
+    mpCells(r.seals.map(([x, y]) => [y * level1.MW + x, 0]));
     setTimeout(() => noiseHit(1.2, 'lowpass', 90, 1, .35, .3), 600);   // 遠くで何かが動いたような低い音
   }
 }

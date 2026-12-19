@@ -1,0 +1,431 @@
+// ---------- マルチプレイ（最大 4 人で同じ階層を探索する） ----------
+// ・部屋の主（作った人。いなくなったら ID がいちばん小さい人）が地形の種・停電・通路の組み替えを決める
+// ・誰かが別の階層へ移ると、全員が一緒にその階層へ移る（同じ種で作るので同じ地形になる）
+// ・位置は 0.1 秒ごとに送り合う。声は WebRTC の音声で、近いほど大きく、左右にも振り分けて聞こえる
+// ・文字のチャットは T キー（スマホは「チャット」ボタン）
+const MP = {
+  active: false, myId: '', name: '', roomId: '', isPublic: true, isHost: false, hostId: '',
+  mesh: null, peers: new Map(), unsub: [], hb: null, sendT: 0, started: false,
+  cur: { key: '', seed: 0, at: 0 }, cellLog: {}, l2: null,
+  mic: null, micOn: false, micLevel: 0, analyser: null, joinWait: null,
+};
+
+// ---------- 他のプレイヤーの姿：カメラを構えた人（服の色は人ごとに違う） ----------
+const MP_COLORS = [[70, 82, 104], [110, 70, 52], [64, 92, 70], [120, 108, 76]];
+const mpSprites = MP_COLORS.map(([jr, jg, jb]) => makeSprite((x, y) => {
+  const cx = 32, dx = x - cx;
+  // 頭（髪・顔）
+  if (y >= 4 && y < 15 && Math.hypot(dx * .9, y - 9.5) < 5.8) return y < 8 || Math.abs(dx) > 4 ? [34, 28, 24] : [196, 160, 132];
+  // 顔の前に構えたビデオカメラと赤い録画ランプ
+  if (y >= 9 && y < 15 && dx >= 2 && dx < 12) return dx === 10 && y === 10 ? [230, 40, 30] : y === 12 && dx > 8 ? [90, 96, 110] : [28, 28, 30];
+  // 首・上着
+  if (y >= 15 && y < 17 && Math.abs(dx) < 3) return [180, 146, 120];
+  if (y >= 17 && y < 40) {
+    const half = 11 + Math.min(4, (y - 17) * .6);
+    if (Math.abs(dx) < half) {
+      const v = (Math.abs(dx) > half - 2 ? -18 : 0) + ((x * 7 + y * 3) % 5) - 2;
+      if (dx > 2 && y < 26 && Math.abs(dx - 6) < 3) return [40, 36, 34];                  // カメラを支える腕
+      return [jr + v, jg + v, jb + v];
+    }
+  }
+  // ズボン・靴
+  if (y >= 40 && y < 61 && (Math.abs(dx + 5) < 5 || Math.abs(dx - 5) < 5)) return [46 + ((y * 3) % 4), 46, 52];
+  if (y >= 61 && (Math.abs(dx + 6) < 6 || Math.abs(dx - 6) < 6)) return [22, 20, 20];
+  return null;
+}));
+
+// ---------- 送る ----------
+function mpSend(obj) { if (MP.active && MP.mesh) MP.mesh.broadcast(obj); }
+const mpKey = () => MP.cur.key + ':' + MP.cur.seed;
+// 壁や扉の変化（鉄の扉を開けた など）を全員に。あとから来た人のために覚えておく
+function mpCells(list) {
+  if (!MP.active || !list.length) return;
+  const k = mpKey();
+  (MP.cellLog[k] = MP.cellLog[k] || []).push(...list);
+  mpSend({ t: 'cells', k, c: list });
+}
+// Level 2 の通路の開け閉め（部屋の主だけが送る）
+function mpL2Edges() {
+  if (!MP.active || !level2) return;
+  MP.l2 = { k: mpKey(), e: level2.edges.map(e => e.open ? 1 : 0).join('') };
+  mpSend({ t: 'l2', ...MP.l2 });
+}
+
+// ---------- 受け取った変化を今の階層に当てはめる ----------
+function mpApplyCells(list) {
+  if (!world || !world.map) return;
+  for (const [i, v] of list) world.map[i] = v;
+  world.nmask = null;
+  if (world === level1 && level1.route) {
+    const r = level1.route, MW = level1.MW;
+    if (!level1.map[r.door[1] * MW + r.door[0]]) route.doorOpen = true;
+    if (r.seals.every(([x, y]) => !level1.map[y * MW + x])) route.revealed = true;
+  }
+}
+function mpApplyL2(e) {
+  if (world !== level2) return;
+  level2.edges.forEach((ed, i) => {
+    const open = e[i] === '1';
+    if (ed.open === open || ed.fixed) return;
+    if (ed.cells.some(c => level2.map[c] !== 0 && level2.map[c] !== T_WALL)) return;
+    for (const c of ed.cells) level2.map[c] = open ? 0 : T_WALL;
+    ed.open = open;
+  });
+  level2.nmask = null; bakeLight(level2);
+}
+// 階層に入ったとき、その階層でもう起きていた変化を当てはめる
+function mpCatchUp() {
+  const k = mpKey();
+  if (MP.cellLog[k]) mpApplyCells(MP.cellLog[k]);
+  if (MP.l2 && MP.l2.k === k) mpApplyL2(MP.l2.e);
+}
+
+// ---------- 階層の出入りを見張る ----------
+// 自分が別の階層に入ったら、全員に知らせる（受け取って移ったときは MP.cur が先に合っているので送らない）
+const MP_WORLDS = { level0: () => level0, level1: () => level1, hub: () => hub, level2: () => level2, manila: () => null };
+function mpWrap(name, key) {
+  const orig = window[name];
+  window[name] = function (...args) {
+    const r = orig.apply(this, args);
+    if (key !== 'manila') mpEntered(key, args[0]);
+    else setTimeout(() => mpEntered('manila', args[0]), 450);   // Manila Room は少し遅れて切り替わる
+    return r;
+  };
+}
+function mpEntered(key, how) {
+  const w = MP_WORLDS[key](), seed = w ? w.seed : 0;
+  const same = MP.cur.key === key && MP.cur.seed === seed;
+  MP.cur = { key, seed, at: same ? MP.cur.at : performance.now() };
+  if (!MP.active) return;
+  mpCatchUp();
+  if (same) return;
+  mpSend({ t: 'go', key, seed, how, l0: level0 ? level0.seed : 0 });
+  if (MP.isHost) mpBackend.updateRoom(MP.roomId, { level: key });
+}
+['enterLevel0', 'enterLevel1', 'enterHub', 'enterLevel2', 'enterManila'].forEach((n, i) => mpWrap(n, ['level0', 'level1', 'hub', 'level2', 'manila'][i]));
+
+// 誰かが別の階層へ移った → 一緒に移る
+function mpGo(m, fromName) {
+  if (MP.cur.key === m.key && MP.cur.seed === m.seed) return;
+  // ほぼ同時に別々に移ったときは、種の小さい方にそろえる（全員が同じ結論になる）
+  if (MP.cur.key === m.key && performance.now() - MP.cur.at < 6000 && m.seed > MP.cur.seed) return;
+  MP.cur = { key: m.key, seed: m.seed, at: performance.now() };
+  // 開いている画面を閉じて、移動の演出へ
+  if (state === 'msg' && msgClose) { const c = msgClose; msgClose = null; $('msg').classList.remove('show'); }
+  closeReader(); $('pause').classList.remove('show');
+  if (state === 'chat') mpChatClose();
+  animFn = null; setPrompt(''); moveMul = 1;
+  if (scene === 'hub' && m.key !== 'hub') hubLeave();
+  if (m.l0 && m.key !== 'level0' && (!level0 || level0.seed !== m.l0)) { forcedSeed = m.l0; level0 = buildLevel0(levelSeed()); level0.seed = lastSeed; }
+  state = 'transition';
+  doGlitch(.5);
+  if (m.key === 'level0') {
+    if (scene === 'manila' && level0 && level0.seed === m.seed) leaveManila('E');
+    else { forcedSeed = m.seed; enterLevel0(true); placePlayer(level0.spawn); fadeTo(0, 1.5); state = 'game'; }
+  } else if (m.key === 'manila') {
+    enterManila();
+  } else if (m.key === 'level1') {
+    forcedSeed = m.seed; arriveLevel1(m.how === 'pit' ? 'pit' : m.how === 'hub' ? 'hub' : 'stairs');
+  } else if (m.key === 'hub') {
+    forcedSeed = m.seed; enterHub('a-door');
+  } else if (m.key === 'level2') {
+    forcedSeed = m.seed; enterLevel2(m.how === 'door' ? 'door' : 'elevator');
+  }
+  forcedSeed = null;
+  mpCatchUp();
+  if (fromName) setTimeout(() => toast(`${fromName} が ${MP_LABEL[m.key]} へ進んだ。……全員、一緒に移っていた。`, 4.5), 2600);
+}
+const MP_LABEL = { level0: 'LEVEL 0', manila: 'THE MANILA ROOM', level1: 'LEVEL 1', hub: 'THE HUB', level2: 'LEVEL 2' };
+
+// ---------- 部屋に入る / 作る / 抜ける ----------
+function mpNewId() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
+
+async function mpCreateRoom(name, roomName, isPublic) {
+  await mpBackend.init();
+  MP.myId = mpNewId(); MP.name = name;
+  const room = await mpBackend.createRoom({ name: roomName, isPublic, hostId: MP.myId, level: 'level0' });
+  await mpJoin(room, true);
+  MP.started = true;
+  // 部屋の主はそのまま Level 0 から始める
+  mpCloseLobby();
+  startGame();
+  setTimeout(() => toast(`部屋 ID：${room.$id}　${isPublic ? '（部屋一覧に出ています）' : '（ID を教えた人だけが入れます）'}`, 8), 9000);
+}
+
+async function mpJoinById(name, code) {
+  await mpBackend.init();
+  let room;
+  try { room = await mpBackend.getRoom(code); } catch (e) { throw new Error('その ID の部屋は見つかりません'); }
+  const members = await mpBackend.listMembers(room.$id);
+  if (!members.length) throw new Error('その部屋には誰もいません');
+  if (members.length >= (room.maxMembers || MP_CONF.maxMembers)) throw new Error('満員です（最大 4 人）');
+  MP.myId = mpNewId(); MP.name = name;
+  await mpJoin(room, false);
+  // 部屋の主から今の階層を教えてもらうまで待つ
+  mpLobbyStatus('接続しています……');
+  MP.joinWait = setTimeout(() => {
+    if (MP.started) return;
+    mpLeave();
+    mpLobbyStatus('つながりませんでした。回線の都合で直接つながらないことがあります。', true);
+  }, 20000);
+}
+
+async function mpJoin(room, asHost) {
+  MP.active = true; MP.started = false;
+  MP.roomId = room.$id; MP.isPublic = room.isPublic; MP.hostId = room.hostId; MP.isHost = asHost;
+  MP.cellLog = {}; MP.l2 = null; MP.cur = { key: '', seed: 0, at: 0 };
+  MP.mesh = new MpMesh({
+    myId: MP.myId,
+    send: (to, payload) => mpBackend.sendSignal(MP.roomId, MP.myId, to, payload),
+    getAudio: () => (MP.micOn && MP.mic ? MP.mic.getAudioTracks()[0] : null),
+    on: { open: mpPeerOpen, message: mpMessage, close: mpPeerClose, stream: mpPeerStream },
+  });
+  MP.unsub.push(mpBackend.onSignals(MP.myId, async s => {
+    mpBackend.deleteSignal(s.id);
+    try { await MP.mesh.handle(s.from, s.payload); } catch (e) { console.warn('[mp] signal', e); }
+  }));
+  MP.unsub.push(mpBackend.onMembers((kind, m) => {
+    if (!MP.active || m.roomId !== MP.roomId || m.peerId === MP.myId) return;
+    if (kind !== 'delete') MP.mesh.meet(m.peerId);
+  }));
+  await mpBackend.upsertMember(MP.myId, { roomId: MP.roomId, name: MP.name });
+  const heartbeat = async () => {
+    if (!MP.active) return;
+    try {
+      await mpBackend.upsertMember(MP.myId, { roomId: MP.roomId, name: MP.name });
+      for (const m of await mpBackend.listMembers(MP.roomId)) if (m.peerId !== MP.myId) MP.mesh.meet(m.peerId);
+      if (MP.isHost) mpBackend.updateRoom(MP.roomId, { hostId: MP.myId });
+    } catch (e) { /* 次の回にやり直す */ }
+  };
+  MP.hb = setInterval(heartbeat, MP_CONF.heartbeat * 1000);
+  heartbeat();
+  mpBackend.sweep();
+  mpInfo();
+}
+
+function mpLeave() {
+  if (!MP.active) return;
+  MP.active = false;
+  clearInterval(MP.hb); clearTimeout(MP.joinWait);
+  for (const u of MP.unsub) { try { u(); } catch (e) { /* 無視 */ } }
+  MP.unsub = [];
+  if (MP.mesh) MP.mesh.closeAll();
+  for (const id of [...MP.peers.keys()]) mpRemovePeer(id);
+  mpBackend.removeMember(MP.myId);
+  if (MP.mic) { MP.mic.getTracks().forEach(t => t.stop()); MP.mic = null; }
+  MP.micOn = false;
+  mpInfo();
+}
+addEventListener('pagehide', () => { if (MP.active) mpBackend.removeMember(MP.myId); });
+
+// タイトルに戻ったら部屋から抜ける
+{
+  const orig = backToTitle;
+  window.backToTitle = function () { mpLeave(); return orig.apply(this, arguments); };
+}
+
+// ---------- 相手とのやりとり ----------
+function mpPeer(id) {
+  let p = MP.peers.get(id);
+  if (!p) {
+    const tag = document.createElement('div');
+    tag.className = 'mpTag osd-text';
+    $('screen').appendChild(tag);
+    p = { id, name: '……', key: '', seed: 0, x: 0, y: 0, a: 0, tx: 0, ty: 0, ta: 0, light: 0, talk: 0,
+      sprite: { x: 0, y: 0, w: .34, h: .7, tex: mpSprites[MP.peers.size % mpSprites.length], mp: true }, spriteWorld: null, tag, audio: null };
+    MP.peers.set(id, p);
+  }
+  return p;
+}
+function mpPeerOpen(id) {
+  mpPeer(id);
+  MP.mesh.sendTo(id, { t: 'hello', n: MP.name, need: !MP.started && !MP.isHost });
+  mpInfo();
+}
+function mpPeerClose(id) {
+  const p = MP.peers.get(id);
+  if (p && MP.started) toast(`${p.name} との通信が途切れた。`, 3.5);
+  mpRemovePeer(id);
+  // 部屋の主がいなくなったら、残った中で ID がいちばん小さい人が引き継ぐ
+  if (id === MP.hostId) {
+    const ids = [MP.myId, ...MP.peers.keys()].sort();
+    MP.hostId = ids[0]; MP.isHost = MP.hostId === MP.myId;
+    if (MP.isHost) mpBackend.updateRoom(MP.roomId, { hostId: MP.myId, level: MP.cur.key });
+  }
+  mpInfo();
+}
+function mpRemovePeer(id) {
+  const p = MP.peers.get(id);
+  if (!p) return;
+  if (p.spriteWorld) { const i = p.spriteWorld.sprites.indexOf(p.sprite); if (i >= 0) p.spriteWorld.sprites.splice(i, 1); }
+  p.tag.remove();
+  if (p.audio) { try { p.audio.src.disconnect(); p.audio.el.srcObject = null; } catch (e) { /* 無視 */ } }
+  MP.peers.delete(id);
+}
+
+function mpMessage(id, m) {
+  const p = mpPeer(id);
+  if (m.t === 'hello') {
+    const first = p.name === '……';
+    p.name = String(m.n || '???').slice(0, 12);
+    if (first && MP.started && m.need) toast(`${p.name} が入ってきた。`, 3.5);
+    // 入ってきたばかりの人には、部屋の主が今の様子を教える
+    if (m.need && MP.isHost && MP.started) {
+      MP.mesh.sendTo(id, { t: 'state', key: MP.cur.key, seed: MP.cur.seed, l0: level0 ? level0.seed : 0, cells: MP.cellLog, l2: MP.l2 });
+    }
+  } else if (m.t === 'state') {
+    if (MP.started) return;
+    MP.started = true; clearTimeout(MP.joinWait);
+    MP.cellLog = m.cells || {}; MP.l2 = m.l2 || null;
+    mpCloseLobby();
+    $('title').classList.remove('show');
+    resetVideoLight();
+    lockMouse();
+    mpGo({ key: m.key, seed: m.seed, l0: m.l0, how: 'stairs' }, null);
+    setTimeout(() => toast(`部屋 ${MP.roomId} に入った。T：チャット　V：マイク`, 6), 2600);
+  } else if (m.t === 'p') {
+    p.tx = m.x; p.ty = m.y; p.ta = m.a; p.key = m.k; p.seed = m.s; p.light = m.l; p.talk = m.m;
+    if (!p.seen) { p.x = m.x; p.y = m.y; p.a = m.a; p.seen = true; }
+  } else if (m.t === 'go') {
+    if (MP.started) mpGo(m, p.name);
+  } else if (m.t === 'cells') {
+    (MP.cellLog[m.k] = MP.cellLog[m.k] || []).push(...m.c);
+    if (m.k === mpKey()) mpApplyCells(m.c);
+  } else if (m.t === 'l2') {
+    MP.l2 = { k: m.k, e: m.e };
+    if (m.k === mpKey()) mpApplyL2(m.e);
+  } else if (m.t === 'bo') {
+    if (scene === 'level1' && blackout.phase === 'none') { blackout.phase = 'warn'; blackout.t = 2.4; }
+  } else if (m.t === 'chat') {
+    mpChatLine(p.name, String(m.x || '').slice(0, 120));
+  }
+}
+
+// ---------- 声 ----------
+function mpPeerStream(id, stream) {
+  if (!actx) return;
+  const p = mpPeer(id);
+  if (p.audio) return;
+  // Chrome では、受け取った音を一度 audio 要素につながないと WebAudio に流れてこない
+  const el = new Audio(); el.srcObject = stream; el.muted = true; el.play().catch(() => {});
+  const src = actx.createMediaStreamSource(stream), gain = actx.createGain(), pan = actx.createStereoPanner();
+  gain.gain.value = 0;
+  src.connect(gain); gain.connect(pan); pan.connect(master);
+  p.audio = { el, src, gain, pan };
+}
+async function mpToggleMic() {
+  if (!MP.active) return;
+  if (!MP.mic) {
+    try {
+      MP.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+      const src = actx.createMediaStreamSource(MP.mic);
+      MP.analyser = actx.createAnalyser(); MP.analyser.fftSize = 256;
+      src.connect(MP.analyser);
+    } catch (e) { toast('マイクが使えません（ブラウザの許可を確かめてください）。', 4); return; }
+  }
+  MP.micOn = !MP.micOn;
+  MP.mic.getAudioTracks().forEach(t => t.enabled = MP.micOn);
+  MP.mesh.refreshAudio();
+  blip(MP.micOn ? 1500 : 900, .04, 'square', .04);
+  mpInfo();
+}
+
+// ---------- 文字のチャット ----------
+let mpChatPrev = 'game';
+function mpChatOpen() {
+  if (!MP.active || state !== 'game') return;
+  mpChatPrev = state; state = 'chat';
+  for (const k in keys) keys[k] = false;
+  touchMove.x = touchMove.y = 0;
+  const box = $('mpChat');
+  box.classList.add('show');
+  const inp = box.querySelector('input');
+  inp.value = '';
+  setTimeout(() => inp.focus(), 0);
+}
+function mpChatClose(send) {
+  const box = $('mpChat'), inp = box.querySelector('input');
+  const text = inp.value.trim();
+  box.classList.remove('show'); inp.blur();
+  if (send && text) { mpSend({ t: 'chat', x: text.slice(0, 120) }); mpChatLine(MP.name, text.slice(0, 120)); }
+  if (state === 'chat') { state = 'game'; lockMouse(); }
+}
+function mpChatLine(name, text) {
+  const log = $('mpLog'), line = document.createElement('div');
+  const n = document.createElement('b'); n.textContent = name + '：';
+  line.appendChild(n); line.appendChild(document.createTextNode(text));
+  log.appendChild(line);
+  while (log.children.length > 6) log.firstChild.remove();
+  setTimeout(() => line.classList.add('old'), 12000);
+  blip(1700, .02, 'triangle', .03);
+}
+
+// ---------- 画面右上の部屋の表示 ----------
+function mpInfo() {
+  const el = $('mpInfo');
+  if (!MP.active) { el.classList.remove('show'); $('mpTouch').classList.remove('show'); return; }
+  el.classList.add('show');
+  $('mpTouch').classList.toggle('show', IS_TOUCH);
+  el.textContent = `ROOM ${MP.roomId}${MP.isPublic ? '' : ' (PRIVATE)'}  ${MP.peers.size + 1}/${MP_CONF.maxMembers}  MIC ${MP.micOn ? 'ON' : 'OFF'}`;
+  $('mpMicBtn').classList.toggle('ready', MP.micOn);
+}
+
+// ---------- 毎フレーム ----------
+function mpUpdate(dt) {
+  if (!MP.active) return;
+  // 自分の声の大きさ（話しているか）
+  if (MP.analyser && MP.micOn) {
+    const a = new Uint8Array(MP.analyser.fftSize); MP.analyser.getByteTimeDomainData(a);
+    let s = 0; for (const v of a) s += (v - 128) ** 2;
+    MP.micLevel = Math.sqrt(s / a.length);
+  } else MP.micLevel = 0;
+  // 位置を送る
+  MP.sendT -= dt;
+  if (MP.sendT < 0 && MP.started && MP.cur.key) {
+    MP.sendT = .1;
+    mpSend({ t: 'p', x: +cam.x.toFixed(2), y: +cam.y.toFixed(2), a: +cam.a.toFixed(2), k: MP.cur.key, s: MP.cur.seed, l: vlight.on ? 1 : 0, m: MP.micLevel > 6 ? 1 : 0 });
+  }
+  // 他のプレイヤーを動かして描く
+  const rect = $('view').getBoundingClientRect(), sx = rect.width / W, sy = rect.height / H;
+  const dirX = Math.cos(cam.a), dirY = Math.sin(cam.a), fov = .95 / cam.zoom, F = (W / 2) / fov;
+  const plX = -dirY * fov, plY = dirX * fov, det = dirX * plY - plX * dirY;
+  for (const p of MP.peers.values()) {
+    const here = p.seen && p.key === MP.cur.key && p.seed === MP.cur.seed && scene !== 'title';
+    const s = p.sprite;
+    if (here && p.spriteWorld !== world) {
+      if (p.spriteWorld) { const i = p.spriteWorld.sprites.indexOf(s); if (i >= 0) p.spriteWorld.sprites.splice(i, 1); }
+      world.sprites.push(s); p.spriteWorld = world; p.x = p.tx; p.y = p.ty;
+    } else if (!here && p.spriteWorld) {
+      const i = p.spriteWorld.sprites.indexOf(s); if (i >= 0) p.spriteWorld.sprites.splice(i, 1);
+      p.spriteWorld = null;
+    }
+    const k = Math.min(1, dt * 10);
+    p.x += (p.tx - p.x) * k; p.y += (p.ty - p.y) * k;
+    s.x = p.x; s.y = p.y; s.lit = p.light ? .5 : 0;
+    // 声：同じ階層にいて、近いほど大きい。左右にも振り分ける
+    const dx = p.x - cam.x, dy = p.y - cam.y, d = Math.hypot(dx, dy);
+    if (p.audio) {
+      const vol = here ? Math.max(0, Math.min(1, 1.25 - d / 12)) : 0;
+      p.audio.gain.gain.setTargetAtTime(vol * 1.4, actx.currentTime, .08);
+      let rel = Math.atan2(dy, dx) - cam.a; rel = Math.atan2(Math.sin(rel), Math.cos(rel));
+      p.audio.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, Math.sin(rel) * 1.2)) * (d > .5 ? 1 : d * 2), actx.currentTime, .08);
+    }
+    // 名札：画面上の頭の位置に出す（壁の向こうなら出さない）
+    let show = false;
+    if (here && d < 16) {
+      const depth = (dx * plY - plX * dy) / det;
+      if (depth > .2) {
+        const camX = (dirX * dy - dx * dirY) / det / depth, scrX = (camX + 1) * W / 2;
+        const xi = Math.round(scrX);
+        if (xi >= 0 && xi < W && depth < zbuf[xi] + .05) {
+          const horizon = H / 2 + cam.pitch, top = horizon + F * cam.h / depth - F * s.h / depth;
+          p.tag.style.transform = `translate(${(scrX * sx).toFixed(0)}px, ${(top * sy - 4).toFixed(0)}px) translate(-50%, -100%)`;
+          p.tag.style.opacity = Math.max(.25, 1 - d / 16).toFixed(2);
+          show = true;
+        }
+      }
+    }
+    p.tag.textContent = p.name + (p.talk ? ' ◀))' : '');
+    p.tag.style.display = show ? '' : 'none';
+  }
+}

@@ -96,6 +96,15 @@ function arriveLevel1(how) {
   enterLevel1(how);
 }
 
+// ---------- 階層の乱数の種 ----------
+// マルチプレイでは部屋の主と同じ種で作る（同じ地形になる）。forcedSeed に入れておくと次の 1 回だけそれを使う
+let forcedSeed = null, lastSeed = 0;
+function levelSeed() {
+  lastSeed = forcedSeed !== null ? forcedSeed : (Math.random() * 1e9) | 0;
+  forcedSeed = null;
+  return lastSeed;
+}
+
 // ---------- 記録（REWIND で続きから） ----------
 // 新しい階層に着くたびに、その階層を localStorage に残す
 const SAVE_KEY = 'brrec-save';
@@ -107,6 +116,7 @@ function loadSave() {
   } catch (e) { return null; }
 }
 function saveProgress(level) {
+  if (typeof MP !== 'undefined' && MP.active) return;   // マルチプレイ中は記録しない
   localStorage.setItem(SAVE_KEY, JSON.stringify({ level, t: Date.now() }));
 }
 

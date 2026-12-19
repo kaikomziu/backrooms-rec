@@ -8,7 +8,7 @@ let l2 = null;       // この階層の状態（歩いた距離・暑さ など�
 const L2_DEATH = 560;   // これだけ歩くと、もう動けなくなる（m）
 
 function enterLevel2(how) {
-  level2 = buildLevel2((Math.random() * 1e9) | 0);
+  level2 = buildLevel2(levelSeed()); level2.seed = lastSeed;
   world = level2; scene = 'level2';
   fxFilter = '';
   setLevelName('LEVEL 2');
@@ -86,6 +86,7 @@ function steamHiss(vol = .4) {
 // ---------- 構造の組み変わり ----------
 // 見えていない、離れた所の通路を 1〜2 本閉じて、別の所を開ける（どこにも行けなくならないように確かめる）
 function restructureLevel2(k) {
+  if (MP.active && !MP.isHost) return;          // マルチプレイでは部屋の主だけが組み替え、全員に知らせる
   const w = level2, MW = w.MW;
   const far = e => e.cells.every(c => {
     const x = c % MW + .5, y = ((c / MW) | 0) + .5;
@@ -111,7 +112,10 @@ function restructureLevel2(k) {
     for (const c of e.cells) w.map[c] = 0;
     e.open = true; changed = true;
   }
-  if (changed) { w.nmask = null; bakeLight(w); }
+  if (changed) {
+    w.nmask = null; bakeLight(w);
+    mpL2Edges();   // 通路の開け閉めを全員に（'0'/'1' の並び）
+  }
 }
 function level2Connected() {
   const w = level2, d = bfs(w, Math.floor(cam.x), Math.floor(cam.y));
@@ -168,6 +172,8 @@ function boiled() {
   setTimeout(() => {
     unlockMouse();
     moveMul = 1; fxFilter = '';
-    showMsg('<div>SIGNAL LOST</div><div class="jp">パイプに囲まれて、もう一歩も動けない。<br>熱気の中で、テープはここで途切れている。</div><div class="k">PRESS ENTER</div>', backToTitle);
+    // マルチプレイでは、着いた場所からやり直す（部屋からは抜けない）
+    const again = () => { placePlayer(level2.spawn); l2.walked = 0; l2.warned = 0; l2.dead = false; l2.lastX = cam.x; l2.lastY = cam.y; fadeTo(0, 1.5); state = 'game'; lockMouse(); };
+    showMsg('<div>SIGNAL LOST</div><div class="jp">パイプに囲まれて、もう一歩も動けない。<br>熱気の中で、テープはここで途切れている。</div><div class="k">PRESS ENTER</div>', MP.active ? again : backToTitle);
   }, 2800);
 }

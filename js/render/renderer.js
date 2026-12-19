@@ -246,7 +246,7 @@ function render(hh) {
       const left = scrX - wp / 2;
       const x0 = Math.max(0, Math.ceil(left)), x1 = Math.min(W - 1, Math.floor(left + wp));
       const y0 = Math.max(0, Math.ceil(top)), y1 = Math.min(H - 1, Math.floor(bottom));
-      const L = sampleL(w, w.lmap, s.x, s.y) * LL + (VL ? VL * 1.35 / (1 + depth * depth * .16) * SPOT[(H >> 1) * W + Math.max(0, Math.min(W - 1, scrX | 0))] : 0);
+      const L = sampleL(w, w.lmap, s.x, s.y) * LL + (s.lit || 0) + (VL ? VL * 1.35 / (1 + depth * depth * .16) * SPOT[(H >> 1) * W + Math.max(0, Math.min(W - 1, scrX | 0))] : 0);
       const f = Math.exp(-depth * fogK);
       if (s.shadow) {
         // 影のようなもの：光を返さない暗がり。輪郭はちらつきながら揺らぐ
@@ -265,8 +265,8 @@ function render(hh) {
         }
         continue;
       }
-      // 床に落ちる影：置物の真下を楕円状に暗くする（宙に浮いて見えないように）
-      {
+      // 床に落ちる影：置物の真下を楕円状に暗くする（宙に浮いて見えないように。吊り下げた物などは noShadow で付けない）
+      if (!s.noShadow) {
         const r = s.w * .55, dn = Math.max(.1, depth - r), df = depth + r;
         const yA = horizon + F * eye / df, yB = horizon + F * eye / dn;
         const cy = (yA + yB) / 2, ry = Math.max(1, (yB - yA) / 2), rx = wp * .62;

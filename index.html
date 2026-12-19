@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="css/screens.css">
 <link rel="stylesheet" href="css/game.css">
 <link rel="stylesheet" href="css/touch.css">
+<link rel="stylesheet" href="css/mp.css">
 </head>
 <body class="vhs-high">
 <div id="screen">
@@ -87,12 +88,17 @@
 <script src="js/game/hub.js"></script>
 <script src="js/world/level2map.js"></script>
 <script src="js/game/level2.js"></script>
+<script src="js/net/backend.js"></script>
+<script src="js/net/mesh.js"></script>
+<script src="js/net/multiplayer.js"></script>
+<script src="js/ui/mplobby.js"></script>
 <script src="js/ui/input.js"></script>
 <script src="js/ui/touch.js"></script>
 <script src="js/main.js"></script>
 <!-- 開発用（コンソールで dev.help()）。手元で開いたときだけ読み込む -->
 <script>
   if (['localhost', '127.0.0.1', ''].includes(location.hostname)) document.write('<script src="js/dev/console.js"><\/script>');
+  if (['localhost', '127.0.0.1'].includes(location.hostname) && location.search.includes('mpmock')) document.write('<script src="js/dev/mpmock.js"><\/script>');
 </script>
 </body>
 </html>
