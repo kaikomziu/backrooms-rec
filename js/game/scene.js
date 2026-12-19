@@ -64,11 +64,12 @@ function startGame() {
   $('title').classList.remove('show');
   state = 'transition';
   lockMouse(); // クリック・キー入力の直後でないと許可されない
+  resetVideoLight();
   setTimeout(() => {
     enterLevel0(true);
     placePlayer(level0.spawn);
-    toast(IS_TOUCH ? '左：移動（端まで倒すと走る）　　右をドラッグ：視点　　調べる：ボタン'
-      : 'WASD / ↑↓：移動　　マウス / ←→：視点　　SHIFT：走る　　E：調べる　　ESC：一時停止', 8);
+    toast(IS_TOUCH ? '左：移動（端まで倒すと走る）　　右をドラッグ：視点　　調べる・ライト：ボタン'
+      : 'WASD / ↑↓：移動　　マウス / ←→：視点　　SHIFT：走る　　E：調べる　　F：ライト　　ESC：一時停止', 8);
     state = 'game';
   }, 500);
 }
@@ -98,7 +99,7 @@ function arriveLevel1(how) {
 // ---------- 記録（REWIND で続きから） ----------
 // 新しい階層に着くたびに、その階層を localStorage に残す
 const SAVE_KEY = 'brrec-save';
-const LEVEL_LABEL = { level1: 'LEVEL 1' };
+const LEVEL_LABEL = { level1: 'LEVEL 1', hub: 'THE HUB', level2: 'LEVEL 2' };
 function loadSave() {
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -113,6 +114,7 @@ function saveProgress(level) {
 function rewindTape() {
   const s = loadSave();
   if (!s) return;
+  resetVideoLight();
   $('title').classList.remove('show');
   state = 'transition';
   lockMouse();
@@ -124,5 +126,7 @@ function rewindTape() {
     $('recInd').innerHTML = '<span class="dot blink">&#9679;</span> REC';
     blip(1500, .07, 'square', .05);
     if (s.level === 'level1') arriveLevel1('rewind');
+    else if (s.level === 'level2') { animFn = null; setPrompt(''); enterLevel2('rewind'); }
+    else if (s.level === 'hub') { animFn = null; setPrompt(''); enterHub('rewind'); }
   }, 1400);
 }

@@ -102,8 +102,7 @@ function updateManila(dt) {
   if (state !== 'game') return;
   const hit = touchingCell();
   if (hit && hit.t === T_EXIT) return leaveManila(hit.cx === 0 ? 'W' : 'E');
-  const u = usableNear();
-  setPrompt(u ? (u.use === 'pamphlet' ? '[E] パンフレットを読む' : '[E] アーモンドウォーターを飲む') : '');
+  setPrompt(useLabel());
 }
 
 function thumpsAround() {
@@ -117,13 +116,8 @@ function thumpsAround() {
 }
 
 // ---------- 調べる ----------
-function interact() {
-  const s = usableNear();
-  if (!s) return;
-  if (s.use === 'pamphlet') openReader();
-  else if (s.use === 'water') drinkWater();
-  else if (s.use === 'crate') openCrate(s);
-}
+SPRITE_USE.pamphlet = () => openReader();
+SPRITE_USE.water = () => drinkWater();
 function drinkWater() {
   gulp();
   calm = 35; mood = null;

@@ -26,3 +26,57 @@
 .frame b:nth-child(2) { top:0; right:0; border-left:0; border-bottom:0; }
 .frame b:nth-child(3) { bottom:0; left:0; border-right:0; border-top:0; }
 .frame b:nth-child(4) { bottom:0; right:0; border-left:0; border-top:0; }
+
+/* 階層移動のときに左上（REC 表示の下）に出す階層名カード。js/ui/osd.js の showLevelCard で .show を付ける */
+#lvCard { position:absolute; top:calc(5vh + var(--size) * 2.6); left:5vw; pointer-events:none;
+  display:inline-block; letter-spacing:.08em; white-space:nowrap; visibility:hidden; }
+#lvCard.show { visibility:visible; }
+#lvCard .lv-kick { font-size:calc(var(--size) * .72); opacity:0; letter-spacing:.18em; }
+#lvCard .lv-mark { color:var(--red); text-shadow:0 0 8px rgba(255,0,0,.7); }
+#lvCard .lv-jp { font-family:'BIZ UDGothic','MS Gothic',monospace; font-size:.8em; letter-spacing:.2em; }
+#lvCard .lv-time { opacity:.75; }
+#lvCard .lv-name { font-size:clamp(30px,4.4vw,58px); line-height:1; letter-spacing:.12em; opacity:0; }
+#lvCard .lv-line { height:2px; margin-top:.35em; background:var(--osd); opacity:.85; transform:scaleX(0); transform-origin:left center;
+  box-shadow:2px 0 rgba(255,0,40,.55),-2px 0 rgba(0,190,255,.45); }
+
+/* 再生（全体 4.2 秒：滑り込み → 表示 → 右へ抜けて消える） */
+#lvCard.show .lv-kick { animation:lvKick 4.2s linear both; }
+#lvCard.show .lv-name { animation:lvName 4.2s both; }
+#lvCard.show .lv-line { animation:lvLine 4.2s both; }
+
+/* 小さい文字：テープのノイズのようにチラついてから点く */
+@keyframes lvKick {
+  0%, 3% { opacity:0; }
+  4% { opacity:1; } 6% { opacity:.2; } 8% { opacity:1; } 9% { opacity:.4; } 11%, 84% { opacity:1; }
+  100% { opacity:0; }
+}
+/* 階層名：左から滑り込みつつ字間が詰まる（ease-out）→ 最後は右へ抜けながら消える（ease-in） */
+@keyframes lvName {
+  0% { opacity:0; transform:translateX(-.7em); letter-spacing:.45em; filter:blur(3px);
+       animation-timing-function:cubic-bezier(.16,1,.3,1); }
+  18% { opacity:1; transform:translateX(0); letter-spacing:.12em; filter:blur(0); }
+  80% { opacity:1; transform:translateX(0); letter-spacing:.12em; filter:blur(0);
+        animation-timing-function:cubic-bezier(.45,0,.75,.2); }
+  100% { opacity:0; transform:translateX(.35em); letter-spacing:.2em; filter:blur(2px); }
+}
+/* 下線：左から伸びて、最後は右へ縮む */
+@keyframes lvLine {
+  0%, 6% { transform:scaleX(0); transform-origin:left center; animation-timing-function:cubic-bezier(.65,0,.35,1); }
+  30% { transform:scaleX(1); transform-origin:left center; }
+  76% { transform:scaleX(1); transform-origin:right center; animation-timing-function:cubic-bezier(.65,0,.35,1); }
+  96%, 100% { transform:scaleX(0); transform-origin:right center; }
+}
+
+/* 横向きのスマホ（高さが低い画面）：文字を小さくして、上の真ん中の一時停止ボタンに届かないように */
+@media (max-height: 500px) {
+  #lvCard { top:calc(5vh + var(--size) * 2.8); }
+  #lvCard .lv-name { font-size:clamp(20px,8.5vh,34px); }
+  #lvCard .lv-kick { font-size:clamp(11px,3.2vh,15px); }
+}
+
+/* 動きを減らす設定の人には、フェードだけにする */
+@media (prefers-reduced-motion: reduce) {
+  #lvCard.show .lv-kick, #lvCard.show .lv-name { animation:lvFade 4.2s ease both; }
+  #lvCard.show .lv-line { animation:lvFade 4.2s ease both; transform:none; }
+  @keyframes lvFade { 0% { opacity:0; } 12%, 85% { opacity:1; } 100% { opacity:0; } }
+}

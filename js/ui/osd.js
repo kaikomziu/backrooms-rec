@@ -23,5 +23,52 @@ function updateOSD(dt) {
   z.innerHTML = 'W ' + '&#9646;'.repeat(lv + 1) + '&#9647;'.repeat(10 - lv) + ' T';
 }
 
-// 右下の階層名
-function setLevelName(name) { document.getElementById('levelName').textContent = name; }
+// ---------- 階層移動のときに左上に出す階層名カード ----------
+// 暗転が明けてから出すための待ち時間（ミリ秒）と、表示しきる長さ（CSS のアニメーションと揃える）
+const LV_CARD_DELAY = 800, LV_CARD_LEN = 4200;
+let lvCardEl = null, lvCardTimer = null, lvCardEnd = null;
+
+// 表示用の要素を作って #screen に入れる（#osd のすぐ後ろ＝一時停止などのレイヤーより下）
+function lvCardInit() {
+  if (lvCardEl) return lvCardEl;
+  const el = document.createElement('div');
+  el.id = 'lvCard';
+  el.className = 'osd-text';
+  el.setAttribute('aria-live', 'polite');
+  el.innerHTML =
+    '<div class="lv-kick"><span class="lv-mark">&#9656;</span> <span class="lv-jp">現在地</span> <span class="lv-time"></span></div>' +
+    '<div class="lv-name"></div>' +
+    '<div class="lv-line"></div>';
+  const screen = document.getElementById('screen'), osd = document.getElementById('osd');
+  screen.insertBefore(el, osd ? osd.nextSibling : document.getElementById('flash'));
+  return (lvCardEl = el);
+}
+
+// カードを隠す（タイトルに戻ったときなど）
+function hideLevelCard() {
+  clearTimeout(lvCardTimer); clearTimeout(lvCardEnd);
+  if (lvCardEl) lvCardEl.classList.remove('show');
+}
+
+// カードを最初から再生する
+function showLevelCard(name) {
+  const el = lvCardInit();
+  hideLevelCard();
+  lvCardTimer = setTimeout(() => {
+    if (typeof scene !== 'undefined' && scene === 'title') return;  // 待っている間にタイトルへ戻った
+    const h = Math.floor(clock / 3600) % 24, m = Math.floor(clock / 60) % 60, s = Math.floor(clock) % 60;
+    el.querySelector('.lv-name').textContent = name;
+    el.querySelector('.lv-time').textContent = `${h < 12 ? 'AM' : 'PM'} ${(h % 12) || 12}:${p2(m)}:${p2(s)}`;
+    el.classList.remove('show');
+    void el.offsetWidth;  // アニメーションを頭から再生し直すためにリフローさせる
+    el.classList.add('show');
+    lvCardEnd = setTimeout(() => el.classList.remove('show'), LV_CARD_LEN + 100);
+  }, LV_CARD_DELAY);
+}
+
+// 右下の階層名（＋左上のカード）
+function setLevelName(name) {
+  document.getElementById('levelName').textContent = name;
+  if (typeof scene !== 'undefined' && scene === 'title') hideLevelCard();
+  else showLevelCard(name);
+}

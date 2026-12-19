@@ -8,6 +8,13 @@ const tmp = new Uint32Array(W * H);
 const zbuf = new Float32Array(W);
 const view = document.getElementById('view'), vctx = view.getContext('2d');
 let lightLevel = 1;
+let videoLight = 0;   // カメラのビデオライトの強さ（0:消灯 〜 1）。game/videolight.js が決める
+// ビデオライトの照らす範囲（画面の中心ほど明るい円。カメラに付いているので画面上の位置は動かない）
+const SPOT = new Float32Array(W * H);
+for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+  const r = Math.hypot((x - W / 2) / (W * .3), (y - H / 2) / (H * .46));
+  SPOT[y * W + x] = (r < 1 ? Math.pow(1 - r * r, 1.4) : 0) + .1 * Math.max(0, 1 - r / 2.2);
+}
 const FOG = [26, 22, 11]; // 今いるワールドの霧の色（描画のたびに入れ替える）
 const seen = { manila: false }; // このフレームで画面に映った特別な壁
 
@@ -22,6 +29,9 @@ function shade(r, g, b, L, f) {
   if (R > 1023) R = 1023; if (G > 1023) G = 1023; if (B > 1023) B = 1023;
   return 0xff000000 | (TONE[B | 0] << 16) | (TONE[G | 0] << 8) | TONE[R | 0];
 }
+
+// 床を這う霧の濃さのゆらぎ（0.24〜1）
+const fogAt = (x, y, t) => .62 + .38 * Math.sin(x * .9 + t * .23) * Math.sin(y * .8 - t * .17);
 
 // 各マスの周囲 8 マスのどれが壁か（床・天井の隅を暗くするのに使う）
 // bit 0:右 1:左 2:下 3:上 4:右下 5:左下 6:右上 7:左上
@@ -55,7 +65,11 @@ function cornerAO(m, u, v) {
 
 function render(hh) {
   const w = world, MW = w.MW, MH = w.MH, map = w.map, tex = w.tex, fogK = w.fogK;
-  FOG[0] = w.fog[0]; FOG[1] = w.fog[1]; FOG[2] = w.fog[2];
+  // 霧の色は照明が落ちると一緒に暗くなる（停電中に霧だけ光って見えないように）
+  const VL = videoLight, fl = Math.min(1, lightLevel * 1.05 + VL * .25);
+  FOG[0] = w.fog[0] * fl; FOG[1] = w.fog[1] * fl; FOG[2] = w.fog[2] * fl;
+  const gfog = w.groundFog || 0, tNow = performance.now() / 1000;
+  const graf = w.graffiti, seenAt = w.seenAt;
   const a = cam.a + hh.yaw;
   const dirX = Math.cos(a), dirY = Math.sin(a);
   const fov = .95 / cam.zoom;   // 視野を広めに（約 87°）
@@ -80,7 +94,11 @@ function render(hh) {
     let fx = cam.x + dist * rd0x, fy = cam.y + dist * rd0y;
     const f = Math.exp(-dist * fogK);
     const lvl = dist > 3 ? 'far' : 'near';
+    const lampK = VL ? VL * 1.35 / (1 + dist * dist * .16) : 0;   // ビデオライトの届き方
+    const gk = floor && gfog ? gfog * (1 - Math.exp(-dist * .22)) : 0; // 床を這う霧（遠いほど厚く見える）
+    let fogA = 0, fogB = null;
     for (let x = 0; x < W; x++) {
+      const lamp = lampK ? lampK * SPOT[row + x] : 0;
       const cx = Math.floor(fx), cy = Math.floor(fy);
       const inside = cx >= 0 && cy >= 0 && cx < MW && cy < MH, ci = cy * MW + cx;
       const ti = (((fy - cy) * TS) & TM) * TS + (((fx - cx) * TS) & TM);
@@ -94,7 +112,16 @@ function render(hh) {
         } else {
           const fv = inside ? w.floorVar[ci] : 0;
           const t = (tex.floors && inside ? tex.floors[fv] : tex.floor)[lvl];
-          let c = shade(t.r[ti], t.g[ti], t.b[ti], sampleL(w, w.fmap, fx, fy) * LL * .95 * (.42 + .58 * ao), f);
+          // 霧はゆっくり流れて、濃い所と薄い所ができる（8 ピクセルごとに計算して間を補間）
+          let ff = f;
+          if (gk) {
+            if ((x & 7) === 0) {
+              fogA = fogB === null || x === 0 ? fogAt(fx, fy, tNow) : fogB;
+              fogB = fogAt(fx + sx * 8, fy + sy * 8, tNow);
+            }
+            ff = f * (1 - gk * (fogA + (fogB - fogA) * (x & 7) / 8));
+          }
+          let c = shade(t.r[ti], t.g[ti], t.b[ti], sampleL(w, w.fmap, fx, fy) * LL * .95 * (.42 + .58 * ao) + lamp, ff);
           // 水たまり：床で跳ね返った視線の先（天井）に点いた灯りがあれば、映り込ませる
           if (fv === w.wetVar && puddleMask[ti]) {
             const k = 1 + (1 - eye) / eye;
@@ -123,13 +150,13 @@ function render(hh) {
         const lg = inside ? w.lightGrid[ci] : 0;
         if (lg === 2) {
           const t = tex.light[lvl], lit = t.r[ti] > 250;
-          buf[row + x] = shade(t.r[ti], t.g[ti], t.b[ti], lit ? 1.25 * lightLevel : sampleL(w, w.lmap, fx, fy) * LL * .85, lit ? Math.max(f, .7) : f);
+          buf[row + x] = shade(t.r[ti], t.g[ti], t.b[ti], lit ? 1.25 * lightLevel + lamp * .5 : sampleL(w, w.lmap, fx, fy) * LL * .85 + lamp * .8, lit ? Math.max(f, .7) : f);
         } else if (lg === 1) {
           const t = tex.deadLight[lvl];
-          buf[row + x] = shade(t.r[ti], t.g[ti], t.b[ti], sampleL(w, w.lmap, fx, fy) * LL * .78 * (.6 + .4 * ao), f);
+          buf[row + x] = shade(t.r[ti], t.g[ti], t.b[ti], sampleL(w, w.lmap, fx, fy) * LL * .78 * (.6 + .4 * ao) + lamp * .8, f);
         } else {
           const t = tex.ceil[inside ? w.ceilVar[ci] : 0][lvl];
-          buf[row + x] = shade(t.r[ti], t.g[ti], t.b[ti], sampleL(w, w.lmap, fx, fy) * LL * .78 * (.6 + .4 * ao), f);
+          buf[row + x] = shade(t.r[ti], t.g[ti], t.b[ti], sampleL(w, w.lmap, fx, fy) * LL * .78 * (.6 + .4 * ao) + lamp * .8, f);
         }
       }
       fx += sx; fy += sy;
@@ -177,7 +204,14 @@ function render(hh) {
     let t;
     if (type === T_WALL) t = tex.walls[(mx >= 0 && my >= 0 && mx < MW && my < MH) ? w.wallVar[my * MW + mx] : 0][lvl];
     else { t = (tex.doors[type] || tex.walls[0])[lvl]; if (type === T_MANILA && perp < 9) seen.manila = true; }
+    // マスごとに決まった絵（番号の扉など）があればそれを使う
+    if (w.cellTex) { const ct = w.cellTex.get(my * MW + mx); if (ct) t = ct[lvl]; }
     const glow = type === T_MANILA || type === T_EXIT ? 1.12 : 1;  // 入口の奥は自前の明かり
+    const inMap = mx >= 0 && my >= 0 && mx < MW && my < MH, wi = my * MW + mx;
+    if (seenAt && inMap) seenAt[wi] = tNow;                      // この壁は今見えている（落書きの変化に使う）
+    const gr = graf && inMap && type === T_WALL && graf[wi] ? GRAFFITI[graf[wi] - 1] : null;
+    const lampK = VL ? VL * 1.35 / (1 + perp * perp * .16) : 0;
+    const gwk = gfog ? gfog * (1 - Math.exp(-perp * .3)) : 0;
     const y0 = Math.max(0, Math.ceil(start)), y1 = Math.min(H - 1, Math.floor(start + lh));
     for (let y = y0; y <= y1; y++) {
       const v = (y - start) / lh;          // 0:上端 1:下端
@@ -188,7 +222,12 @@ function render(hh) {
       const ty = ((v * TS) | 0) & TM, ti = ty * TS + tx;
       // 入口の奥（向こう側の部屋）は、こちらの照明に関係なく明るい
       if (glow > 1 && tx >= 32 && tx <= 95 && ty >= 20) l = Math.max(l, .9);
-      buf[y * W + x] = shade(t.r[ti], t.g[ti], t.b[ti], l, f);
+      if (lampK) l += lampK * SPOT[y * W + x];
+      let r = t.r[ti], g = t.g[ti], b = t.b[ti];
+      if (gr) { const m = gr.m[ti]; if (m) { const k = m / 255 * .82; r += (gr.col[0] - r) * k; g += (gr.col[1] - g) * k; b += (gr.col[2] - b) * k; } }
+      // 床を這う霧が壁の下のほうを覆う
+      const ff = gwk && z < .32 ? f * (1 - gwk * (1 - z / .32) * (1 - z / .32)) : f;
+      buf[y * W + x] = shade(r, g, b, l, ff);
     }
   }
 
@@ -207,7 +246,25 @@ function render(hh) {
       const left = scrX - wp / 2;
       const x0 = Math.max(0, Math.ceil(left)), x1 = Math.min(W - 1, Math.floor(left + wp));
       const y0 = Math.max(0, Math.ceil(top)), y1 = Math.min(H - 1, Math.floor(bottom));
-      const L = sampleL(w, w.lmap, s.x, s.y) * LL, f = Math.exp(-depth * fogK);
+      const L = sampleL(w, w.lmap, s.x, s.y) * LL + (VL ? VL * 1.35 / (1 + depth * depth * .16) * SPOT[(H >> 1) * W + Math.max(0, Math.min(W - 1, scrX | 0))] : 0);
+      const f = Math.exp(-depth * fogK);
+      if (s.shadow) {
+        // 影のようなもの：光を返さない暗がり。輪郭はちらつきながら揺らぐ
+        const al = s.alpha ?? 1, seed = (tNow * 30) | 0;
+        for (let x = x0; x <= x1; x++) {
+          if (depth >= zbuf[x]) continue;
+          const u = Math.min(SS - 1, ((x - left) / wp * SS) | 0);
+          for (let y = y0; y <= y1; y++) {
+            const vv = Math.min(SS - 1, ((y - top) / hp * SS) | 0), a = t.a[vv * SS + u] / 255 * al;
+            if (!a) continue;
+            const hsh = ((x * 73856093) ^ (y * 19349663) ^ (seed * 83492791)) >>> 0;
+            if ((hsh % 1000) / 1000 > a) continue;
+            const i = y * W + x, c = buf[i], k = .12;
+            buf[i] = 0xff000000 | (((c >> 16 & 255) * k) << 16) | (((c >> 8 & 255) * k) << 8) | ((c & 255) * k);
+          }
+        }
+        continue;
+      }
       // 床に落ちる影：置物の真下を楕円状に暗くする（宙に浮いて見えないように）
       {
         const r = s.w * .55, dn = Math.max(.1, depth - r), df = depth + r;

@@ -3,6 +3,7 @@ const keys = {};
 let mouseDX = 0, mouseDY = 0;
 const PLAYER_R = .22;
 const WALK_SPEED = 1.3, RUN_SPEED = 2.3;
+let moveMul = 1;   // 階層の状態で足が重くなる（Level 2 の暑さなど）
 let noclip = false, speedMul = 1; // 開発用（dev.noclip() / dev.speed()）
 
 // その位置に立てるか（壁・入口・置物）
@@ -32,7 +33,7 @@ function updatePlayer(dt) {
   let moving = false;
   const len = Math.hypot(fwd, str);
   if (len > .01) {
-    const sp = (run ? RUN_SPEED : WALK_SPEED) * speedMul * dt / Math.max(1, len);
+    const sp = (run ? RUN_SPEED : WALK_SPEED) * speedMul * moveMul * dt / Math.max(1, len);
     const dx = Math.cos(cam.a), dy = Math.sin(cam.a);
     const mx = (dx * fwd - dy * str) * sp, my = (dy * fwd + dx * str) * sp;
     const ox = cam.x, oy = cam.y;
@@ -58,6 +59,44 @@ function touchingCell() {
   }
   return null;
 }
+
+// 目の前の壁（1 マス以内）。{ t:種類, cx, cy, i:マス番号, d:距離 } か null
+function facingCell(maxD = 1.25) {
+  const dx = Math.cos(cam.a), dy = Math.sin(cam.a);
+  for (let d = .1; d <= maxD; d += .05) {
+    const x = cam.x + dx * d, y = cam.y + dy * d;
+    if (!solid(x, y)) continue;
+    const cx = Math.floor(x), cy = Math.floor(y);
+    return { t: cellAt(world, x, y), cx, cy, i: cy * world.MW + cx, d };
+  }
+  return null;
+}
+// 調べられる壁の登録：CELL_USE[種類] = { label: c => 案内文（空なら調べられない）, use: c => 実行 }
+// 各階層のファイルが自分の壁の種類を登録する
+const CELL_USE = {};
+// 調べられる置物の案内文：SPRITE_LABEL[use] = 文字列 または s => 文字列
+const SPRITE_LABEL = { pamphlet: '[E] パンフレットを読む', water: '[E] アーモンドウォーターを飲む', crate: '[E] 木箱を開ける' };
+// 今 E で何ができるかの案内（なければ ''）
+function useLabel() {
+  const s = usableNear();
+  if (s) { const l = SPRITE_LABEL[s.use]; return typeof l === 'function' ? l(s) : l || ''; }
+  const c = facingCell(), u = c && CELL_USE[c.t];
+  if (u && u.label(c)) return u.label(c);
+  return FLOOR_USE.map(f => f.label()).find(l => l) || '';
+}
+// 足元でできること（水たまりの水をすする など）：{ label: () => 案内文 or '', use: () => 実行 }
+const FLOOR_USE = [];
+// E / 「調べる」ボタン
+function interact() {
+  const s = usableNear();
+  if (s) { (SPRITE_USE[s.use] || (() => {}))(s); return; }
+  const c = facingCell(), u = c && CELL_USE[c.t];
+  if (u && u.label(c)) { u.use(c); return; }
+  const f = FLOOR_USE.find(f => f.label());
+  if (f) f.use();
+}
+// 置物を調べたときの処理：SPRITE_USE[use] = s => 実行
+const SPRITE_USE = {};
 
 // 目の前にある、調べられる置物
 function usableNear() {

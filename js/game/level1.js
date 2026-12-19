@@ -1,10 +1,12 @@
 // ---------- Level 1（霧のかかったコンクリートの倉庫） ----------
-// ・どこまでも続く倉庫。棚、太い柱、水たまり、床を這う霧
-// ・ときどき照明がまとめて落ちる（停電）。暗い間は何かが歩き回る音がする
-// ・物資の入った木箱が置かれていることがある
-// ・どこかにある金属の扉から Level 2 へ
+// ・壁も床もコンクリート。鉄筋がむき出しの所がある。蛍光灯、床を這う霧、結露した水たまり
+// ・物資の入った木箱が、見ていない間に現れたり消えたりする。中身は役に立つ物と、意味の分からない物が混ざる
+// ・照明がちらつき、ときどき長く消える。暗い間は影のようなものが現れる（光を嫌う）。物資が消えることもある
+// ・壁の落書きは、見ていない間や暗い間に描き変わる
+// ・着いた場所から The Hub へ行く手順がある（map.js の buildLevel1 を参照）
 let level1 = null;
-let blackout = { phase: 'none', t: 60 }, nextDrip = 1;
+let blackout = { phase: 'none', t: 60 }, nextDrip = 1, crateT = 4, grafT = 1, shadowT = 0;
+let route = null;   // The Hub への手順の進み具合
 
 function enterLevel1(how) {
   level1 = buildLevel1((Math.random() * 1e9) | 0);
@@ -12,8 +14,11 @@ function enterLevel1(how) {
   fxFilter = '';
   setLevelName('LEVEL 1');
   saveProgress('level1');            // タイトルの REWIND からここに戻れる
-  placePlayer(level1.spawn);
-  blackout = { phase: 'none', t: 45 + Math.random() * 40 };
+  route = { doorOpen: false, revealed: false, visitedB: false, failed: false };
+  // The Hub の「1」の扉から来たときは、倉庫のどこかに出る。それ以外は、まっすぐな廊下の端に着く
+  placePlayer(how === 'hub' ? level1.randomSpot() : level1.spawn);
+  for (let k = 0; k < 18; k++) spawnCrate(true);
+  blackout = { phase: 'none', t: 55 + Math.random() * 45 };
   lightLevel = 1;
   doGlitch(.4);
   state = 'transition';
@@ -32,25 +37,31 @@ function enterLevel1(how) {
     if (actx) setTimeout(rustle, 900);
     fadeTo(0, 1.6);
   } else {
-    // 階段の下 / 巻き戻し：暗闇から目が慣れていく
+    // 階段の下 / 巻き戻し / The Hub から：暗闇から目が慣れていく
     fadeTo(0, 2.2);
     setTimeout(() => { if (state === 'transition') state = 'game'; }, 900);
   }
-  setTimeout(() => toast(how === 'rewind' ? '……テープはここから続いている。' : '霧が出ている。……倉庫だろうか。', 5), 2200);
+  const msg = how === 'rewind' ? '……テープはここから続いている。'
+    : how === 'hub' ? '扉を抜けると、霧の立ち込める倉庫だった。'
+    : '霧が低く立ち込めている。目の前に、まっすぐな廊下が続いている。';
+  setTimeout(() => toast(msg, 5), 2200);
 }
 
 function updateLevel1(dt) {
   updateBlackout(dt);
+  updateShadows(dt);
+  updateCrates(dt);
+  updateGraffiti(dt);
 
   // 天井からの水滴
   nextDrip -= dt;
   if (nextDrip < 0) { drip(); nextDrip = .8 + Math.random() * 2.5; }
 
   if (state !== 'game') return;
+  updateRoute();
   const hit = touchingCell();
   if (hit && hit.t === T_L2DOOR) return openLevel2Door();
-  const u = usableNear();
-  setPrompt(u && u.use === 'crate' ? '[E] 木箱を開ける' : '');
+  setPrompt(useLabel());
 }
 
 // ---------- 停電 ----------
@@ -60,47 +71,271 @@ function updateBlackout(dt) {
   if (b.phase === 'none') {
     // 普段：たまにちらつく
     updateFlicker(dt);
-    if (b.t < 0) { b.phase = 'warn'; b.t = 2.2; }
+    if (b.t < 0) { b.phase = 'warn'; b.t = 2.4; }
   } else if (b.phase === 'warn') {
     // 前触れ：激しく点滅する
     lightLevel = Math.random() < .45 ? .1 : .9;
     if (humGain) humGain.gain.setValueAtTime(lightLevel * .07, actx.currentTime);
     if (b.t < 0) {
-      b.phase = 'dark'; b.t = 8 + Math.random() * 6;
+      // 本当は数分〜数時間続くこともあるらしい。ここでは 30 秒前後
+      b.phase = 'dark'; b.t = 24 + Math.random() * 18;
       if (actx) { noiseHit(.4, 'lowpass', 120, 1, .6); humGain.gain.setTargetAtTime(0, actx.currentTime, .05); }
-      b.nextSound = 1.5;
+      b.nextSound = 1.5; shadowT = 3 + Math.random() * 3;
+      if (!vlight.on) setTimeout(() => state === 'game' && scene === 'level1' && toast('真っ暗だ。……ライトを点けないと。', 3.5), 1200);
     }
   } else if (b.phase === 'dark') {
-    // 真っ暗：何かが歩き回る
-    lightLevel = .04;
+    lightLevel = .035;
     b.nextSound -= dt;
-    if (b.nextSound < 0) { Math.random() < .7 ? shuffleSteps() : growl(); b.nextSound = 2 + Math.random() * 3; }
+    if (b.nextSound < 0) { Math.random() < .7 ? shuffleSteps() : growl(); b.nextSound = 2.5 + Math.random() * 3.5; }
     if (b.t < 0) { b.phase = 'back'; b.t = 1.4; }
   } else if (b.phase === 'back') {
     lightLevel = Math.random() < .6 ? 1 : .2;
     if (b.t < 0) {
-      b.phase = 'none'; b.t = 70 + Math.random() * 60; lightLevel = 1;
+      b.phase = 'none'; b.t = 80 + Math.random() * 70; lightLevel = 1;
       if (humGain) humGain.gain.setTargetAtTime(.07, actx.currentTime, .1);
+      // 明かりが戻ると、影は残らない
+      for (const s of level1.sprites) if (s.shadow) s.fade = true;
     }
   }
 }
 
-// ---------- 木箱 ----------
-const CRATE_LOOT = [
-  { text: 'アーモンドウォーターの瓶が入っていた。一口飲んだ。', drink: true },
-  { text: '缶詰がいくつか。ラベルは読めない言語で書かれている。' },
-  { text: '懐中電灯が入っていた。……電池が切れている。' },
-  { text: '空っぽだった。誰かが先に開けたらしい。' },
-  { text: '紙切れが一枚。「灯りが消えたら、その場で動くな」' },
-  { text: '湿った毛布が丸めて入っていた。' },
+// ---------- 影のようなもの ----------
+// 暗い間だけ現れて、ゆっくり近づいてくる。群れることはほとんどない。光を嫌い、ライトを向けると崩れて消える
+// 触れられると、持ち物（ライトの電池）を少し持っていかれる
+function inView(x, y, maxD = 14, half = .95) {
+  const dx = x - cam.x, dy = y - cam.y, d = Math.hypot(dx, dy);
+  if (d > maxD) return false;
+  let a = Math.atan2(dy, dx) - cam.a;
+  a = Math.atan2(Math.sin(a), Math.cos(a));
+  return Math.abs(a) < half;
+}
+function updateShadows(dt) {
+  const w = level1, list = w.sprites;
+  if (blackout.phase === 'dark') {
+    shadowT -= dt;
+    const count = list.filter(s => s.shadow).length;
+    if (shadowT < 0 && count < 2) {
+      shadowT = 6 + Math.random() * 6;
+      // 見ていない方向の、少し離れた所に現れる
+      for (let k = 0; k < 60; k++) {
+        const a = Math.random() * Math.PI * 2, d = 5 + Math.random() * 5;
+        const x = cam.x + Math.cos(a) * d, y = cam.y + Math.sin(a) * d;
+        if (solid(x, y) || inView(x, y, 20, .8)) continue;
+        list.push({ x, y, w: .55, h: .95, tex: shadowSprite, shadow: true, alpha: 0 });
+        break;
+      }
+    }
+  }
+  for (let i = list.length - 1; i >= 0; i--) {
+    const s = list[i];
+    if (!s.shadow) continue;
+    const dx = cam.x - s.x, dy = cam.y - s.y, d = Math.hypot(dx, dy);
+    // ライトを向けられている
+    const lit = videoLight > .3 && d < 9 && inView(s.x, s.y, 9, .38);
+    if (s.fade || lit) {
+      s.alpha -= dt * (lit ? 1.4 : .8);
+      if (lit && !s.hissed) { s.hissed = true; noiseHit(.6, 'highpass', 2500, 1, .12, .05); }
+      if (lit) { s.x -= dx / d * dt * .8; s.y -= dy / d * dt * .8; }
+      if (s.alpha <= 0) list.splice(i, 1);
+      continue;
+    }
+    s.alpha = Math.min(1, s.alpha + dt * .5);
+    // ゆっくり近づく（壁は避けて滑る）
+    const sp = .75 * dt;
+    const nx = s.x + dx / d * sp, ny = s.y + dy / d * sp;
+    if (!solid(nx, s.y)) s.x = nx;
+    if (!solid(s.x, ny)) s.y = ny;
+    if (d < .7 && state === 'game') {
+      list.splice(i, 1);
+      doGlitch(.6); scream(); heartbeat(.35);
+      const lost = Math.min(vlight.battery, .35);
+      vlight.battery -= lost;
+      toast(lost > .05 ? '何かが体をすり抜けた。……ライトの電池が、減っている。' : '何かが体をすり抜けていった。', 4.5);
+    }
+  }
+}
+
+// ---------- 木箱：見ていない間に現れたり消えたりする ----------
+function spawnCrate(initial) {
+  const w = level1, MW = w.MW;
+  for (let k = 0; k < 200; k++) {
+    const x = 1 + (Math.random() * (MW - 2) | 0), y = 1 + (Math.random() * (w.MH - 2) | 0), i = y * MW + x;
+    if (w.map[i] || w.reach[i] < 0 || w.inRoute(x, y)) continue;
+    if (![[1, 0], [-1, 0], [0, 1], [0, -1]].some(([dx, dy]) => w.map[(y + dy) * MW + x + dx])) continue;   // 壁際に置く
+    if (w.sprites.some(s => Math.hypot(s.x - x, s.y - y) < 3)) continue;
+    if (!initial && (Math.hypot(x - cam.x, y - cam.y) < 5 || inView(x + .5, y + .5, 22))) continue;
+    w.sprites.push({ x: x + .5 + (Math.random() - .5) * .3, y: y + .5 + (Math.random() - .5) * .3, w: .4, h: .3, tex: crateClosed, r: .26, use: 'crate' });
+    return;
+  }
+}
+function updateCrates(dt) {
+  crateT -= dt;
+  if (crateT > 0) return;
+  crateT = 5 + Math.random() * 6;
+  const list = level1.sprites;
+  const crates = list.filter(s => s.tex === crateClosed || s.tex === crateOpened);
+  // 停電中は、物資がよく消える
+  const loseRate = blackout.phase === 'dark' ? .9 : .4;
+  const hidden = crates.filter(s => !inView(s.x, s.y, 22) && Math.hypot(s.x - cam.x, s.y - cam.y) > 4);
+  if (hidden.length && Math.random() < loseRate) list.splice(list.indexOf(hidden[(Math.random() * hidden.length) | 0]), 1);
+  if (crates.length < 20 && Math.random() < .7) spawnCrate(false);
+}
+
+// 中身：役に立つ物と、意味の分からない物が一緒に入っている（開けてみるまで分からない）
+const CRATE_USEFUL = [
+  { name: '電池', battery: .6 },
+  { name: 'アーモンドウォーターの瓶', drink: true },
+  { name: '缶詰' },
+  { name: '防水シート' },
+  { name: '錆びたバール' },
+  { name: '畳まれた作業着' },
+  { name: '包帯と痛み止め' },
+  { name: '電池', battery: .6 },
 ];
+const CRATE_JUNK = [
+  { name: '車の部品の詰め合わせ' },
+  { name: 'クレヨンの箱' },
+  { name: '使い終わった注射器', bad: true },
+  { name: '端が焼け焦げた紙' },
+  { name: '生きているネズミ', mouse: true },
+  { name: '固まったまま動かないネズミ', bad: true },
+  { name: '靴ひも' },
+  { name: '小銭' },
+  { name: '人の髪の束', bad: true },
+];
+const pick = a => a[(Math.random() * a.length) | 0];
+SPRITE_USE.crate = s => openCrate(s);
 function openCrate(s) {
   s.tex = crateOpened; s.use = null;
   noiseHit(.25, 'bandpass', 600, 2, .3, .01);   // 蓋をこじ開ける音
   setTimeout(rustle, 250);
-  const loot = CRATE_LOOT[(Math.random() * CRATE_LOOT.length) | 0];
-  if (loot.drink) { setTimeout(gulp, 600); calm = 35; }
-  toast(loot.text, 5);
+  const items = [];
+  if (Math.random() < .8) items.push(pick(CRATE_USEFUL));
+  for (let k = 0, n = 1 + (Math.random() < .5 ? 1 : 0); k < n; k++) items.push(pick(CRATE_JUNK));
+  items.sort(() => Math.random() - .5);
+  let after = '';
+  for (const it of items) {
+    if (it.battery) { addBattery(it.battery); after = 'ライトの電池を入れ替えた。'; }
+    if (it.drink) { setTimeout(gulp, 600); calm = 35; after = after || 'アーモンドウォーターを一口飲んだ。少し落ち着く。'; }
+    if (it.mouse) setTimeout(() => { for (let k = 0; k < 3; k++) setTimeout(() => blip(3200 + Math.random() * 800, .04, 'triangle', .03), k * 90); }, 400);
+    if (it.bad) setTimeout(() => heartbeat(.15), 500);
+  }
+  toast(`木箱の中：${items.map(i => i.name).join('、')}。${after}`, 5.5);
+}
+
+// ---------- 壁の落書き：見ていない間に描き変わる ----------
+function updateGraffiti(dt) {
+  grafT -= dt;
+  if (grafT > 0) return;
+  grafT = .5;
+  const w = level1, now = performance.now() / 1000, dark = blackout.phase === 'dark';
+  for (let k = 0; k < (dark ? 40 : 12); k++) {
+    const i = (Math.random() * w.MW * w.MH) | 0;
+    if (!w.graffiti[i] || w.inRoute(i % w.MW, (i / w.MW) | 0)) continue;
+    if (!dark && now - w.seenAt[i] < 3) continue;          // 今見ている壁は変わらない
+    if (Math.random() < .5) w.graffiti[i] = 1 + ((Math.random() * GRAFFITI.length) | 0);
+  }
+}
+
+// ---------- 水たまりの水 ----------
+// 霧や水たまりは、ただの水らしい。困ったときは、すすって喉を潤せる
+FLOOR_USE.push({
+  label: () => {
+    if (scene !== 'level1') return '';
+    const i = Math.floor(cam.y) * level1.MW + Math.floor(cam.x);
+    if (level1.floorVar[i] !== level1.wetVar) return '';
+    // 足元が本当に水たまりの所だけ（マスの中でも乾いた所がある）
+    const ti = (((cam.y * TS) | 0) & TM) * TS + (((cam.x * TS) | 0) & TM);
+    return puddleMask[ti] > 120 ? '[E] 水たまりの水をすする' : '';
+  },
+  use: () => {
+    gulp(); calm = Math.max(calm, 15);
+    toast('水たまりの水をすすった。冷たくて、何の味もしない。', 3.5);
+  },
+});
+
+// ---------- エレベーター・階段 ----------
+CELL_USE[T_ELEVATOR] = {
+  label: () => scene === 'level1' ? '[E] エレベーターを呼ぶ' : '[E] エレベーターのボタンを押す',
+  use: () => {
+    blip(900, .05, 'square', .04);
+    if (scene !== 'level1') { setTimeout(() => toast('ボタンを押しても反応しない。もう戻れないらしい。', 3.5), 1200); return; }
+    rideElevator();
+  },
+};
+// Level 1 のエレベーター：乗ると下へ降りていき、Level 2 に着く
+function rideElevator() {
+  state = 'transition'; setPrompt('');
+  setTimeout(() => { blip(1320, .25, 'sine', .07); setTimeout(() => blip(1050, .35, 'sine', .07), 260); }, 1400);   // 到着のチャイム
+  setTimeout(() => noiseHit(.9, 'bandpass', 300, 2, .35, .1), 1900);   // 扉が開く
+  setTimeout(() => toast('エレベーターが来た。乗り込むと、扉が勝手に閉まった。', 3.5), 2300);
+  setTimeout(() => fadeTo(1, 1.2), 2600);
+  // 降りていく：低い唸りと揺れ
+  for (let k = 0; k < 6; k++) setTimeout(() => noiseHit(1.2, 'lowpass', 80 + k * 6, 1, .35, .3), 3600 + k * 900);
+  setTimeout(() => { animFn = null; enterLevel2('elevator'); }, 9200);
+}
+CELL_USE[T_STAIRWELL] = {
+  label: () => '[E] 階段を上る',
+  use: () => {
+    state = 'transition'; setPrompt('');
+    fadeTo(1, 1.4);
+    for (let k = 0; k < 8; k++) setTimeout(() => stairStep(k), 200 + k * 380);
+    setTimeout(() => {
+      placePlayer(level1.randomSpot());
+      fadeTo(0, 1.6);
+      state = 'game';
+      toast('上の階に出た。……と思ったが、同じような倉庫が続いている。', 4.5);
+    }, 3400);
+  },
+};
+
+// ---------- The Hub への手順 ----------
+CELL_USE[T_STEELDOOR] = {
+  label: () => '[E] 鉄の扉を開ける',
+  use: c => {
+    noiseHit(.7, 'bandpass', 260, 3, .5, .02);      // 重い扉が軋む
+    setTimeout(() => noiseHit(.4, 'lowpass', 150, 1, .5), 500);
+    level1.map[c.i] = 0; level1.nmask = null;
+    route.doorOpen = true;
+  },
+};
+function updateRoute() {
+  const r = level1.route;
+  const cx = Math.floor(cam.x), cy = Math.floor(cam.y);
+  // 行き止まりに着いた：振り返らないうちに、着いた場所の周りが変わる
+  if (!route.revealed && cx === r.deadEnd[0] && cy === r.deadEnd[1]) {
+    route.revealed = true;
+    for (const [x, y] of r.seals) level1.map[y * level1.MW + x] = 0;
+    level1.nmask = null;
+    setTimeout(() => noiseHit(1.2, 'lowpass', 90, 1, .35, .3), 600);   // 遠くで何かが動いたような低い音
+  }
+}
+CELL_USE[T_DOOR_A] = { label: () => '[E] 「A」の扉を開ける', use: c => letterDoorUse('A', c) };
+CELL_USE[T_DOOR_B] = { label: () => '[E] 「B」の扉を開ける', use: c => letterDoorUse('B', c) };
+function letterDoorUse(which, c) {
+  const r = level1.route, inDup = c.cx > r.room.x1 + 5;
+  state = 'transition'; setPrompt('');
+  noiseHit(.5, 'bandpass', 320, 3, .4, .02);
+  fadeTo(1, .6);
+  setTimeout(() => {
+    if (which === 'B') {
+      // 先は、今いた部屋とまったく同じ部屋（入ってきた側に立っている）
+      route.visitedB = true;
+      placePlayer({ x: r.room.x0 + 2.5 + r.dup.dx, y: r.room.y0 + .6 + r.dup.dy, a: Math.PI / 2 });
+      fadeTo(0, 1.2); state = 'game';
+      if (!inDup) setTimeout(() => toast('……さっきと、同じ部屋？', 3), 1300);
+    } else if (route.visitedB) {
+      // B の先の部屋で A を開ける：The Hub へ
+      doGlitch(.8);
+      enterHub('a-door');
+    } else {
+      // 手順を守らずに A を開けた：倉庫のどこかに放り出される
+      placePlayer(level1.randomSpot());
+      doGlitch(.5);
+      fadeTo(0, 1.4); state = 'game';
+      setTimeout(() => toast('扉の先は、見覚えのない倉庫の一角だった。', 4), 1500);
+    }
+  }, 700);
 }
 
 // ---------- 出口：Level 2 へ ----------
@@ -113,7 +348,7 @@ function openLevel2Door() {
   animFn = dt => { cam.x += Math.cos(cam.a) * dt * .2; cam.y += Math.sin(cam.a) * dt * .2; walkAmt = .8; };
   setTimeout(() => {
     animFn = null;
-    unlockMouse();
-    showMsg('<div>LEVEL 2</div><div class="jp">金属の扉の向こうへ進んだ。<br>この先（Level 2）はまだ作られていません。</div><div class="k">PRESS ENTER</div>', backToTitle);
+    animFn = null;
+    enterLevel2('door');
   }, 2200);
 }

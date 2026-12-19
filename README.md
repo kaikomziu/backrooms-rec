@@ -12,13 +12,14 @@
 | 視点 | マウス / ←→ | 画面右をドラッグ |
 | 走る | Shift | スティックを端まで倒す |
 | 調べる | E | 「調べる」ボタン |
+| ライト | F | 「ライト」ボタン |
 | 一時停止 | Esc | 上の「❚❚」 |
 
 ## クレジット
 
 - 制作：かるわか
 - AI（Claude Code）で作成
-- 非公式のファンゲームです。The Backrooms と各階層（Level 0・The Manila Room・Level 1）の設定は、Backrooms Wiki（fandom、CC BY-SA）の記事を元にしています。文章・画像・音はすべてこのゲームのために作ったものです。
+- 非公式のファンゲームです。The Backrooms と各階層（Level 0・The Manila Room・Level 1・The Hub・Level 2）の設定は、Backrooms Wiki（fandom、CC BY-SA）の記事を元にしています。文章・画像・音はすべてこのゲームのために作ったものです。
 
 ## 手元で動かす
 

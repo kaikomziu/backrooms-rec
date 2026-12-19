@@ -27,6 +27,8 @@ function loop(t) {
 
   if (scene === 'manila') updateManila(dt);
   else if (scene === 'level1') updateLevel1(dt);
+  else if (scene === 'hub') updateHub(dt);
+  else if (scene === 'level2') updateLevel2(dt);
   else updateFlicker(dt);
   if (scene === 'level0' && state === 'game') updateLevel0(dt);
 
@@ -45,6 +47,7 @@ function loop(t) {
   if (glitch > 0) glitch -= dt;
   if ((noiseFrame++ & 1) === 0) drawNoise(dt * 2);
   if (state !== 'boot') updateOSD(dt);
+  updateVideoLight(dt);
   requestAnimationFrame(loop);
 }
 saveSettings();

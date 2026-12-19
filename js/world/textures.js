@@ -344,3 +344,296 @@ function crateSprite(opened) {
   });
 }
 const crateClosed = crateSprite(false), crateOpened = crateSprite(true);
+
+// ============ Level 1（リメイクで追加） ============
+// canvas に描いた絵をテクスチャにする（base の上に draw(ctx) で描き足す）
+function canvasTex(base, draw) {
+  const cv = document.createElement('canvas'); cv.width = cv.height = TS;
+  const ctx = cv.getContext('2d'), im = ctx.createImageData(TS, TS);
+  for (let i = 0; i < TS * TS; i++) { im.data[i * 4] = base.r[i]; im.data[i * 4 + 1] = base.g[i]; im.data[i * 4 + 2] = base.b[i]; im.data[i * 4 + 3] = 255; }
+  ctx.putImageData(im, 0, 0);
+  draw(ctx);
+  const d = ctx.getImageData(0, 0, TS, TS).data;
+  const t = { r: new Uint8Array(TS * TS), g: new Uint8Array(TS * TS), b: new Uint8Array(TS * TS) };
+  for (let i = 0; i < TS * TS; i++) { t.r[i] = d[i * 4]; t.g[i] = d[i * 4 + 1]; t.b[i] = d[i * 4 + 2]; }
+  return t;
+}
+
+// 鉄筋がむき出しになった壁（コンクリートが欠け、錆びた棒が見える）
+const rebarWall = (() => {
+  const base = concreteVariant(0), fb = makeFbm(5);
+  return makeTex((x, y) => {
+    const i = y * TS + x;
+    let r = base.r[i], g = base.g[i], b = base.b[i];
+    const chip = fb(x, y) + Math.sin(x * .05 + 1) * .3 - .25;           // 欠けた部分
+    if (chip > 0 && y > 18 && y < 108) {
+      const k = Math.min(1, chip * 5);
+      r -= 38 * k; g -= 40 * k; b -= 40 * k;                             // 奥のざらついた面
+      const bar = (y % 26 < 4) || (x % 30 < 4);                          // 格子状の鉄筋
+      if (bar && chip > .08) {
+        const edge = (y % 26 === 0 || x % 30 === 0) ? 1.25 : 1;
+        return [(118 + (rnd() - .5) * 20) * edge, (66 + (rnd() - .5) * 12) * edge, 40 * edge];
+      }
+      if (Math.abs(chip - .02) < .03) { r += 22; g += 22; b += 20; }     // 欠けの縁は白っぽい
+    }
+    return [r, g, b];
+  });
+})();
+const level1WallTexR = [...level1WallTex, withMip(rebarWall)];   // 3 番が鉄筋
+
+// 壁の落書き（何を表すのか分からない粗い絵・図）。mask は塗料の濃さ 0〜255
+const GRAFFITI = (() => {
+  const R = mulberry32(4123);
+  const jit = (v, a = 2.5) => v + (R() - .5) * a;
+  const drawers = [
+    c => { c.beginPath(); c.arc(64, 40, 12, 0, 7); c.moveTo(64, 52); c.lineTo(64, 86); c.moveTo(44, 64); c.lineTo(84, 60); c.moveTo(64, 86); c.lineTo(48, 112); c.moveTo(64, 86); c.lineTo(82, 110); c.stroke(); },  // 人の形
+    c => { c.beginPath(); c.ellipse(64, 62, 38, 20, 0, 0, 7); c.stroke(); c.beginPath(); c.arc(64, 62, 9, 0, 7); c.fill(); },              // 目
+    c => { c.strokeRect(40, 30, 48, 80); c.beginPath(); c.moveTo(20, 70); c.lineTo(36, 70); c.lineTo(30, 62); c.moveTo(36, 70); c.lineTo(30, 78); c.stroke(); },  // 扉と矢印
+    c => { for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(jit(28), 30 + k * 18); c.lineTo(jit(100), 30 + k * 18); c.stroke(); } for (let k = 0; k < 4; k++) { c.beginPath(); c.moveTo(30 + k * 22, jit(26)); c.lineTo(30 + k * 22, jit(90)); c.stroke(); } c.beginPath(); c.arc(74, 58, 5, 0, 7); c.fill(); },  // 図面のような格子
+    c => { c.beginPath(); for (let a = 0; a < 18; a += .2) { const r = a * 2.4; c.lineTo(64 + Math.cos(a) * r, 64 + Math.sin(a) * r); } c.stroke(); },                    // 渦
+    c => { c.beginPath(); c.moveTo(30, 100); c.lineTo(64, 24); c.lineTo(98, 100); c.closePath(); c.stroke(); c.beginPath(); c.arc(64, 74, 10, 0, 7); c.stroke(); },        // 三角と円
+    c => { for (let k = 0; k < 6; k++) { c.beginPath(); c.moveTo(26, 30 + k * 13); for (let x = 26; x < 104; x += 6) c.lineTo(x, 30 + k * 13 + (R() - .5) * 9); c.stroke(); } },  // 読めない文字の列
+    c => { c.beginPath(); c.arc(64, 64, 34, 0, 7); c.stroke(); for (let k = 0; k < 7; k++) { const a = k / 7 * 6.28; c.beginPath(); c.moveTo(64 + Math.cos(a) * 34, 64 + Math.sin(a) * 34); c.lineTo(64 + Math.cos(a) * 50, 64 + Math.sin(a) * 50); c.stroke(); } },  // 太陽のような円
+    c => { c.beginPath(); c.moveTo(30, 96); c.lineTo(30, 50); c.lineTo(64, 28); c.lineTo(98, 50); c.lineTo(98, 96); c.closePath(); c.stroke(); c.fillRect(54, 70, 20, 26); },  // 家
+    c => { for (let k = 0; k < 5; k++) { c.beginPath(); c.moveTo(40 + k * 12, 34); c.lineTo(40 + k * 12, 96); c.stroke(); } c.beginPath(); c.moveTo(32, 70); c.lineTo(100, 58); c.stroke(); },  // 数を数える線
+    c => { c.beginPath(); c.moveTo(24, 40); c.lineTo(104, 40); c.lineTo(104, 96); c.lineTo(60, 96); c.lineTo(60, 68); c.lineTo(24, 68); c.closePath(); c.stroke(); c.font = 'bold 22px monospace'; c.fillText('X', 76, 78); },  // 間取り図と印
+    c => { c.beginPath(); c.moveTo(20, 64); for (let x = 20; x < 108; x += 4) c.lineTo(x, 64 + Math.sin(x * .2) * 22 * Math.sin(x * .03)); c.stroke(); },  // 波形
+  ];
+  return drawers.map((d, k) => {
+    const cv = document.createElement('canvas'); cv.width = cv.height = TS;
+    const c = cv.getContext('2d');
+    c.strokeStyle = c.fillStyle = '#fff'; c.lineWidth = 3 + R() * 3; c.lineCap = c.lineJoin = 'round';
+    c.translate(64, 64); c.rotate((R() - .5) * .3); c.translate(-64, -64);
+    d(c);
+    const src = c.getImageData(0, 0, TS, TS).data, m = new Uint8Array(TS * TS);
+    // かすれ：ところどころ塗料が乗っていない
+    for (let i = 0; i < TS * TS; i++) m[i] = src[i * 4 + 3] * (R() < .12 ? .35 : .9);
+    const cols = [[30, 28, 26], [120, 30, 26], [26, 34, 60], [235, 232, 220]];
+    return { m, col: cols[k % cols.length] };
+  });
+})();
+
+// 開けられる鉄の扉（灰色・重い蝶番・取っ手）
+const steelDoorTex = withMip(paintOver(concreteVariant(0), (x, y) => {
+  if (x < 30 || x > 97 || y < 14) return null;
+  if (x < 33 || x > 94 || y < 17) return [58, 60, 62];
+  if (x >= 36 && x <= 40 && (Math.abs(y - 34) < 5 || Math.abs(y - 100) < 5)) return [40, 40, 42];   // 蝶番
+  if (x >= 82 && x <= 89 && y >= 64 && y <= 69) return [175, 172, 165];                            // 取っ手
+  const v = (rnd() - .5) * 7 + ((y - 17) % 36 < 2 ? -14 : 0) + Math.sin(x * .3) * 2;
+  const rust = Math.max(0, Math.sin(x * .11 + y * .07) * Math.sin(y * .05) - .7) * 120;
+  return [96 + v + rust * .5, 99 + v - rust * .1, 102 + v - rust * .3];
+}));
+
+// 紺色に塗られた鉄の扉に、白い塗料で「A」「B」
+function letterDoor(ch) {
+  const base = paintOver(concreteVariant(0), (x, y) => {
+    if (x < 30 || x > 97 || y < 14) return null;
+    if (x < 33 || x > 94 || y < 17) return [24, 28, 44];
+    if (x >= 82 && x <= 88 && y >= 64 && y <= 69) return [170, 168, 160];
+    const v = (rnd() - .5) * 6 - (Math.sin(x * .7) > .97 ? 18 : 0);
+    return [30 + v, 42 + v, 82 + v];
+  });
+  return withMip(canvasTex(base, c => {
+    c.fillStyle = 'rgba(236,234,226,.92)'; c.font = 'bold 40px "Arial Black", sans-serif'; c.textAlign = 'center';
+    c.save(); c.translate(64, 52); c.rotate(-.05); c.fillText(ch, 0, 0); c.restore();
+    c.fillStyle = 'rgba(236,234,226,.6)'; c.fillRect(57, 56, 2, 10); c.fillRect(70, 55, 2, 7);   // 塗料の垂れ
+  }));
+}
+const doorATex = letterDoor('A'), doorBTex = letterDoor('B');
+
+// 使われていないエレベーター（扉 2 枚・階数表示・呼びボタン）
+const elevatorTex = withMip(paintOver(concreteVariant(0), (x, y) => {
+  if (y >= 8 && y <= 14 && x >= 50 && x <= 77) return x % 7 < 5 ? [60, 30, 26] : [30, 30, 30];          // 消えた階数表示
+  if (x >= 104 && x <= 110 && y >= 58 && y <= 72) return y === 64 || y === 65 ? [40, 40, 40] : [150, 150, 145];   // 呼びボタン
+  if (x < 24 || x > 103 || y < 18) return null;
+  if (x < 27 || x > 100 || y < 21) return [82, 84, 86];
+  if (x === 63 || x === 64) return [30, 30, 32];                                                    // 扉の合わせ目
+  const v = (rnd() - .5) * 5 + Math.sin(y * 1.7) * 2;
+  return [138 + v, 141 + v, 143 + v];
+}));
+
+// 上へ続く階段の入口（壁の開口から、コンクリートの段が見える）
+const stairwellTex = withMip(paintOver(concreteVariant(0), (x, y) => {
+  if (x < 20 || x > 107 || y < 10) return null;
+  if (x < 23 || x > 104) return [70, 70, 68];
+  // 段：下ほど手前（明るく大きい）、上ほど奥（暗い）
+  const step = Math.floor((127 - y) / 12), k = (127 - y) % 12;
+  const dark = Math.max(.25, 1 - step * .1);
+  const nose = k < 2 ? 1.25 : 1;
+  const v = (rnd() - .5) * 8;
+  if (x > 90 && x < 94 && y > 20) return [60, 60, 58];                                              // 手すりの柱
+  if (y > 20 && y < 24 && x > 30) return [70, 70, 68];                                              // 手すり
+  return [(112 + v) * dark * nose, (110 + v) * dark * nose, (104 + v) * dark * nose];
+}));
+
+// 影のようなもの（人の形をした暗がり。輪郭はぼやけている）
+const shadowSprite = (() => {
+  const t = { r: new Uint8Array(SS * SS), g: new Uint8Array(SS * SS), b: new Uint8Array(SS * SS), a: new Uint8Array(SS * SS) };
+  for (let y = 0; y < SS; y++) for (let x = 0; x < SS; x++) {
+    const dx = x - 32;
+    const head = Math.hypot(dx, y - 10) / 6.5;
+    const body = y > 14 ? Math.abs(dx) / (11 - Math.max(0, y - 40) * .12 + Math.sin(y * .4) * 1.2) : 9;
+    const d = Math.min(head, body);
+    const a = Math.max(0, Math.min(1, (1.25 - d) * 1.6)) * (y > 58 ? (64 - y) / 6 : 1);
+    const i = y * SS + x;
+    t.r[i] = 6; t.g[i] = 6; t.b[i] = 8; t.a[i] = a * 255;
+  }
+  return t;
+})();
+
+// ============ Level 2（Pipe Dreams：パイプが這う、薄暗いコンクリートの通路） ============
+// 汚れた古いコンクリート（黒ずみ・剥がれ・錆の垂れ）
+function l2Concrete() {
+  const fb = makeFbm(7), fb2 = makeFbm(5);
+  return makeTex((x, y) => {
+    const n = fb(x, y), m = fb2(x, y);
+    let v = n * 14 + (rnd() - .5) * 12;
+    let r = 150 + v, g = 144 + v, b = 128 + v;
+    if (m > .35) { const k = Math.min(1, (m - .35) * 3); r -= 70 * k; g -= 72 * k; b -= 66 * k; }    // 黒カビ
+    if (m < -.5) { r += 18; g += 16; b += 12; }                                                     // 塗装の剥がれ
+    const rust = Math.max(0, Math.sin(x * .21 + 2) - .86) * Math.max(0, 1 - y / 128) * 6;            // 錆の垂れ
+    r += rust * 30; g += rust * 8; b -= rust * 10;
+    if (y >= 122) { r *= .6; g *= .6; b *= .6; }
+    return [r, g, b];
+  });
+}
+// 壁を水平に走るパイプを描き足す。pipes: [中心 y, 半径, 色の明るさ, 留め具の色]
+function l2PipeWall(pipes, seedShift = 0) {
+  const base = l2Concrete();
+  return makeTex((x, y) => {
+    const i = y * TS + x;
+    let c = [base.r[i], base.g[i], base.b[i]];
+    for (const [cy, rad, br, clamp] of pipes) {
+      const d = (y - cy) / rad;
+      // 支え金具（ブラケット）の影
+      if (Math.abs(d) < 1.6 && (x + seedShift) % 64 < 5 && y > cy) c = [c[0] * .55, c[1] * .55, c[2] * .55];
+      if (Math.abs(d) >= 1) continue;
+      const s = Math.sqrt(1 - d * d), lit = .35 + .65 * s * (d < 0 ? 1 : .8) + (d > -.55 && d < -.35 ? .35 : 0);   // 円筒の陰影と照り
+      const v = (rnd() - .5) * 8;
+      const onClamp = clamp && (x + seedShift + cy * 3) % 48 < 4;
+      if (onClamp) c = [(170 + v) * lit, (30 + v) * lit, (30 + v) * lit];                      // 赤い留め具
+      else c = [(br + v) * lit, (br + v + 2) * lit, (br + v + 6) * lit];
+    }
+    return c;
+  });
+}
+// 密度ごとの壁（0:少ない 〜 3:壁一面がパイプ）
+const l2WallTex = [
+  l2PipeWall([[30, 8, 168, true], [52, 6, 140, false]], 0),
+  l2PipeWall([[22, 7, 165, true], [40, 9, 176, true], [60, 5, 130, false], [100, 6, 120, false]], 17),
+  l2PipeWall([[12, 6, 150, false], [27, 8, 172, true], [45, 9, 178, true], [63, 7, 150, true], [80, 6, 135, false], [100, 8, 120, true]], 33),
+  l2PipeWall([[8, 7, 150, true], [24, 8, 170, false], [41, 9, 178, true], [59, 8, 160, true], [76, 8, 150, false], [93, 8, 140, true], [110, 8, 125, false]], 49),
+].map(withMip);
+
+// 天井：暗いコンクリートを、通路の向きに沿ってパイプが走る（0: x 方向 / 1: y 方向）
+function l2Ceil(alongX) {
+  const fb = makeFbm(5);
+  const pipes = [[22, 9], [44, 6], [62, 11], [88, 7], [108, 9]];
+  return makeTex((x, y) => {
+    const along = alongX ? y : x, across = alongX ? x : y;
+    for (const [c, r] of pipes) {
+      const d = (along - c) / r;
+      if (Math.abs(d) < 1) {
+        const s = Math.sqrt(1 - d * d), v = (rnd() - .5) * 8;
+        const clamp = (across + c * 5) % 40 < 3;
+        const br = clamp ? 60 : 120 + c % 3 * 15;
+        return [(br + v) * (.35 + .65 * s), (br + v) * (.35 + .65 * s), (br + v + 4) * (.35 + .65 * s)];
+      }
+    }
+    const v = fb(x, y) * 10 + (rnd() - .5) * 8;
+    return [34 + v, 31 + v, 28 + v];
+  });
+}
+const l2CeilTex = [withMip(l2Ceil(true)), withMip(l2Ceil(false))];
+// 天井の照明：かごに入った裸電球（周りはパイプの天井）
+function l2Bulb(on) {
+  const base = l2Ceil(true);
+  return withMip(makeTex((x, y) => {
+    const d = Math.hypot(x - 64, y - 64);
+    if (d < 9) return on ? [255, 236, 190] : [70, 64, 52];
+    if (d < 15 && ((x + y) % 6 < 2 || Math.abs(x - 64) < 1 || Math.abs(y - 64) < 1)) return [40, 38, 34];   // かご
+    if (d < 20) return [28, 26, 24];
+    const i = y * TS + x; return [base.r[i], base.g[i], base.b[i]];
+  }));
+}
+const l2LightTex = l2Bulb(true), l2DeadLightTex = l2Bulb(false);
+
+// 床：すり減ったレンガ敷き / コンクリートの通路
+const l2FloorTex = [
+  withMip(blurTex(makeTex((x, y) => {
+    const row = y >> 3, off = row % 2 ? 8 : 0, bx = (x + off) & 15;
+    const joint = (y & 7) === 0 || bx === 0;
+    const h = Math.sin((((x + off) >> 4) * 13 + row * 7) * 12.9898) * 43758.5 % 1;
+    const v = (rnd() - .5) * 14 + h * 18;
+    if (joint) return [40 + v * .3, 36 + v * .3, 32];
+    return [108 + v, 92 + v, 84 + v];
+  }), 1)),
+  withMip(blurTex(makeTex((x, y) => {
+    const v = (rnd() - .5) * 16;
+    const wet = Math.sin(x * .05) * Math.sin(y * .07) > .55 ? -18 : 0;
+    return [96 + v + wet, 92 + v + wet, 86 + v + wet];
+  }), 1)),
+];
+
+// 鍵のかかった鉄の扉（錆だらけ）
+const l2DoorTex = withMip(paintOver(l2Concrete(), (x, y) => {
+  if (x < 32 || x > 95 || y < 16) return null;
+  if (x < 35 || x > 92 || y < 19) return [50, 44, 38];
+  if (x >= 82 && x <= 88 && y >= 66 && y <= 70) return [120, 110, 96];
+  const rust = Math.max(0, Math.sin(x * .17) * Math.sin(y * .09 + 1) + .2) * 60;
+  const v = (rnd() - .5) * 10;
+  return [88 + v + rust * .8, 80 + v + rust * .3, 72 + v - rust * .2];
+}));
+// 換気ダクトの格子
+const l2VentTex = withMip(paintOver(l2PipeWall([[30, 8, 168, true]], 5), (x, y) => {
+  if (x < 28 || x > 99 || y < 56 || y > 112) return null;
+  if (x < 31 || x > 96 || y < 59 || y > 109) return [90, 92, 94];
+  return (y - 59) % 7 < 3 ? [30, 30, 32] : [112, 114, 116];
+}));
+// 金属の棚（工具や配管の部品が雑に置かれている）
+const l2ShelfTex = withMip(paintOver(l2Concrete(), (x, y) => {
+  if (x < 8 || x > 119 || y < 14) return null;
+  if (x < 12 || x > 115) return [70, 74, 78];
+  if ([30, 64, 98].some(b => y >= b && y < b + 4)) return [92, 96, 100];
+  const slot = (x / 21) | 0, shelf = y < 30 ? 0 : y < 64 ? 1 : 2;
+  const h = Math.abs(Math.sin((slot * 7 + shelf) * 37.7) * 999 % 1);
+  const top = shelf === 0 ? 14 : shelf === 1 ? 34 : 68;
+  if (y > top + 10 + h * 14 && h > .3) { const v = (rnd() - .5) * 10; return h > .7 ? [120 + v, 70 + v, 40] : [96 + v, 98 + v, 96 + v]; }
+  return [20, 19, 18];
+}));
+
+// 円形の部屋の機械：柱時計のような、蒸気で回り続ける機械（コマ送りで回る）
+const l2ClockFrames = (() => {
+  const frames = [];
+  for (let k = 0; k < 12; k++) {
+    const a = k / 12 * Math.PI * 2, sw = Math.sin(k / 12 * Math.PI * 2) * 6;
+    frames.push(makeSprite((x, y) => {
+      const dx = x - 32;
+      // 台座と胴（真鍮）
+      if (y >= 56) return Math.abs(dx) < 16 ? [96, 72, 36] : null;
+      if (y >= 8 && Math.abs(dx) < 12) {
+        // 文字盤
+        const fx = x - 32, fy = y - 20, d = Math.hypot(fx, fy);
+        if (d < 10) {
+          // 回る針
+          const t = fx * Math.cos(a) + fy * Math.sin(a), n = Math.abs(-fx * Math.sin(a) + fy * Math.cos(a));
+          if (n < 1.2 && t > 0 && t < 8) return [30, 24, 18];
+          if (d > 8.6) return [150, 116, 56];
+          return [214, 204, 172];
+        }
+        // 振り子
+        const px = 32 + sw * (y - 32) / 20;
+        if (y > 32 && y < 52 && Math.abs(x - px) < 1.2) return [180, 150, 80];
+        if (y > 48 && y < 54 && Math.abs(x - (32 + sw)) < 3.5) return [200, 168, 90];
+        // 胴の板と縁
+        if (Math.abs(dx) > 10) return [120, 88, 44];
+        return [62, 46, 26];
+      }
+      // 頭の飾りと蒸気の管
+      if (y >= 2 && y < 8 && Math.abs(dx) < 14 - (8 - y)) return [130, 98, 48];
+      if (y < 56 && y > 12 && (Math.abs(dx - 18) < 2 || Math.abs(dx + 18) < 2)) return [110, 110, 112];
+      return null;
+    }));
+  }
+  return frames;
+})();

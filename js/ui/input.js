@@ -8,6 +8,7 @@ addEventListener('keydown', e => {
   if (state === 'game') {
     keys[e.code] = true;
     if (e.code === 'KeyE') interact();
+    if (e.code === 'KeyF') toggleVideoLight();
     if (e.code === 'Escape') pauseGame();
     if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
     return;

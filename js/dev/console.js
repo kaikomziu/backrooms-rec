@@ -56,6 +56,9 @@
         'dev.enterManila()': 'Manila Room に直接入る',
         'dev.leaveManila("W"|"E")': 'Manila Room から出る（W:元の場所 / E:知らない場所）',
         'dev.level1()': 'Level 1 に直接行く（"pit" を渡すと落下で到着）',
+        'dev.level2()': 'Level 2 に直接行く',
+        'dev.heat(m)': 'Level 2 で歩いた距離を m にする（暑さ・パイプの密度）',
+        'dev.restructure()': 'Level 2 の通路の組み変わりをすぐ起こす',
         'dev.exits()': '今いる階層の出口一覧',
         'dev.exit(n)': 'n 番目の出口の手前にワープ（既定 0）',
         'dev.tp(x, y)': '座標へワープ',
@@ -67,6 +70,9 @@
         'dev.mood("mania"|"depress"|null)': 'Manila Room の異常を起こす / 止める',
         'dev.thumps()': '壁の外を回る打撃音を鳴らす',
         'dev.blackout()': 'Level 1 の停電をすぐ起こす',
+        'dev.route(n)': 'Level 1 の The Hub への手順へ（0:鉄の扉 1:行き止まり 2:A・B の部屋 3:同じ部屋）',
+        'dev.hub()': 'The Hub に直接行く',
+        'dev.battery(n)': 'ライトの電池を 0〜1 にする',
         'dev.sound(name)': 'growl / scream / machine / drip / shuffle / heartbeat / thump / fall / gulp',
         'dev.tear()': 'テープの傷み（コマ止まり＋横ずれ）を起こす',
         'dev.fps()': '1 秒間のフレーム数と描画時間を測る',
@@ -115,11 +121,31 @@
 
     // ---- Level 1 ----
     level1(how = 'stairs') { quickStart(); arriveLevel1(how); log(`Level 1 へ（${how}）`); },
+    level2() { quickStart(); animFn = null; setPrompt(''); enterLevel2('elevator'); log('Level 2 へ'); },
+    heat(m = 300) { if (!needWorld('level2')) return; l2.walked = m; log(`歩いた距離 ${m}m（上限 ${L2_DEATH}m）`); },
+    restructure() { if (!needWorld('level2')) return; restructureLevel2(0); log('組み変えた'); },
     blackout() {
       if (!needWorld('level1')) return;
       blackout.phase = 'none'; blackout.t = 0;
       log('停電を起こします');
     },
+
+    route(n = 0) {
+      if (!needWorld('level1')) return;
+      const r = world.route;
+      if (n >= 1 && !route.doorOpen) { world.map[r.door[1] * world.MW + r.door[0]] = 0; world.nmask = null; route.doorOpen = true; }
+      if (n >= 2 && !route.revealed) { route.revealed = true; for (const [x, y] of r.seals) world.map[y * world.MW + x] = 0; world.nmask = null; }
+      if (n === 3) route.visitedB = true;
+      const spots = [
+        { x: r.sx + .5, y: r.door[1] + 1.6, a: -Math.PI / 2 },
+        { x: r.sx + .5, y: r.deadEnd[1] + 1.5, a: -Math.PI / 2 },
+        { x: r.room.x0 + 2.5, y: r.room.y0 + 1.5, a: Math.PI / 2 },
+        { x: r.room.x0 + 2.5 + r.dup.dx, y: r.room.y0 + 1.5 + r.dup.dy, a: Math.PI / 2 },
+      ];
+      placePlayer(spots[n]); log(['鉄の扉の前', '行き止まりの手前', 'A・B の部屋', '同じ内装の部屋（A で The Hub へ）'][n]);
+    },
+    hub() { quickStart(); animFn = null; setPrompt(''); enterHub('rewind'); log('The Hub へ'); },
+    battery(n = 1) { vlight.battery = Math.max(0, Math.min(1, n)); log(`電池 ${Math.round(vlight.battery * 100)}%`); },
 
     // ---- 移動・確認 ----
     exits() {
@@ -160,7 +186,8 @@
       return info;
     },
     map() {
-      const w = world, ch = { 0: ' ', [T_WALL]: '#', [T_STAIRS]: 'S', [T_MANILA]: 'M', [T_EXIT]: 'E', [T_SHELF]: '=', [T_L2DOOR]: 'D' };
+      const w = world, ch = { 0: ' ', [T_WALL]: '#', [T_STAIRS]: 'S', [T_MANILA]: 'M', [T_EXIT]: 'E', [T_SHELF]: '=', [T_L2DOOR]: 'D',
+        [T_STEELDOOR]: '|', [T_DOOR_A]: 'A', [T_DOOR_B]: 'B', [T_ELEVATOR]: 'L', [T_STAIRWELL]: '^', [T_HUBDOOR]: 'H', [T_BLACKDOOR]: 'K' };
       const px = Math.floor(cam.x), py = Math.floor(cam.y);
       const rows = [];
       for (let y = 0; y < w.MH; y++) {
