@@ -1049,3 +1049,331 @@ const l4DeskSprite = makeSprite((x, y) => {
   if (y > 41 && y < 52 && dx > 22 && Math.abs(dx - 24 - (y - 42) * .3) < 1) return [20, 20, 20];
   return null;
 });
+
+// ============ Level 5（The Hotel：鮮やかな装飾の、果てしないホテル） ============
+// クリーム色のダマスク柄の壁紙と、下半分は黒クルミ材の腰板（kind 1：真鍮の壁掛け灯 2：小さな額）
+function l5Wall(kind) {
+  const fb = makeFbm(4);
+  return makeTex((x, y) => {
+    const v = fb(x, y) * 4 + (rnd() - .5) * 6;
+    if (y > 121) return [40 + v, 26 + v, 18 + v];                                  // 幅木
+    if (y > 84) {                                                                  // 腰板
+      const px = x % 64, py = y - 84;
+      const frame = px < 6 || px > 57 || py < 5 || py > 32;
+      const g = Math.sin(y * .9 + x * .06) * 5;
+      return frame ? [92 + v + g, 58 + v + g, 34 + v] : [74 + v + g, 44 + v + g, 26 + v];
+    }
+    if (y > 78) return [178 + v, 138 + v, 70 + v];                                 // 金色の見切り
+    // ダマスク柄（ひし形の連なり）
+    const dx = Math.abs(((x + 16) % 32) - 16), dy = Math.abs(((y + 20) % 40) - 20);
+    const motif = Math.abs(dx * 1.25 + dy - 14) < 1.6 || (dx < 2 && dy < 6);
+    let c = motif ? [206 + v, 176 + v, 112 + v] : [226 + v, 208 + v, 166 + v];
+    if (kind === 1) {                                                              // 壁掛け灯
+      const lx = x - 64, ly = y - 40;
+      if (Math.abs(lx) < 3 && ly > 4 && ly < 20) c = [150, 110, 50];
+      if (Math.hypot(lx, ly + 2) < 9 && ly < 4) c = [255, 236, 190];
+      else if (Math.hypot(lx, ly) < 26) c = c.map((q, k) => q + (26 - Math.hypot(lx, ly)) * [1.6, 1.2, .5][k]);
+    }
+    if (kind === 2 && x > 46 && x < 82 && y > 24 && y < 62) {                      // 小さな額（風景画）
+      if (x < 50 || x > 78 || y < 28 || y > 58) c = [170, 128, 56];
+      else c = y < 44 ? [120 + v, 150 + v, 170 + v] : [80 + v, 110 + v, 60 + v];
+    }
+    return c;
+  });
+}
+const l5WallTex = [l5Wall(0), l5Wall(1), l5Wall(2)].map(withMip);
+// 肖像画（目がこちらを追う：look -1=左 0=正面 1=右）
+function l5Portrait(look) {
+  return withMip(paintOver(l5Wall(0), (x, y) => {
+    if (x < 34 || x > 93 || y < 10 || y > 76) return null;
+    if (x < 40 || x > 87 || y < 16 || y > 70) return ((x + y) % 5 < 2) ? [210, 170, 80] : [160, 118, 46];   // 金の額縁
+    const cx = 64, v = (rnd() - .5) * 6;
+    const face = ((x - cx) / 12) ** 2 + ((y - 36) / 15) ** 2 < 1;
+    const body = y > 50 && Math.abs(x - cx) < (y - 44) * 1.1;
+    const hair = ((x - cx) / 14) ** 2 + ((y - 30) / 14) ** 2 < 1 && y < 32;
+    for (const ex of [cx - 5, cx + 5]) {
+      if (Math.abs(x - ex) < 3 && Math.abs(y - 35) < 1.6) return Math.abs(x - ex - look * 1.5) < 1 ? [10, 8, 6] : [226, 220, 204];
+    }
+    if (hair) return [40 + v, 28 + v, 20 + v];
+    if (face) return [196 + v, 156 + v, 126 + v];
+    if (body) return [50 + v, 30 + v, 40 + v];
+    return [52 + v, 46 + v, 34 + v];                                               // 暗い背景
+  }));
+}
+const l5PortraitTex = [l5Portrait(-1), l5Portrait(0), l5Portrait(1)];
+// 壁紙に浮き出た人の顔
+const l5FaceTex = withMip(paintOver(l5Wall(0), (x, y, c) => {
+  const dx = x - 64, dy = y - 40;
+  const r = (dx / 18) ** 2 + (dy / 24) ** 2;
+  if (r > 1) return null;
+  let k = 1.12 - r * .45;                                                          // 壁紙が盛り上がった、青白い顔
+  if ((Math.abs(dx + 7) < 4 || Math.abs(dx - 7) < 4) && Math.abs(dy + 4) < 2.5) k = .12;   // 目のくぼみ
+  if (Math.abs(dx) < 6 && Math.abs(dy - 11) < 1.5) k = .25;                                // 口
+  if (Math.abs(dx) < 1.5 && dy > -2 && dy < 6) k = .7;
+  return c.map(q => q * k);
+}));
+// 客室の扉（真鍮の部屋番号）
+const l5RoomDoorBase = paintOver(l5Wall(0), (x, y) => {
+  if (x < 30 || x > 97 || y < 8) return null;
+  if (x < 34 || x > 93 || y < 12) return [230, 214, 176];
+  const pan = ((x > 40 && x < 87) && ((y > 20 && y < 60) || (y > 68 && y < 116)));
+  if (x >= 82 && x <= 88 && y >= 64 && y <= 70) return [210, 170, 70];              // 取っ手
+  const g = Math.sin(y * .8 + x * .1) * 5, v = (rnd() - .5) * 6;
+  return pan ? [96 + g + v, 54 + g + v, 32 + v] : [78 + g + v, 42 + g + v, 24 + v];
+});
+const l5RoomDoorCache = new Map();
+// 扉は数が多いので、実際に画面に映ったときに初めて描く
+function l5RoomDoorTex(no) {
+  if (!l5RoomDoorCache.has(no)) {
+    let real = null;
+    const get = () => real || (real = withMip(canvasTex(l5RoomDoorBase, c => {
+      c.fillStyle = '#c9a24a'; c.fillRect(52, 26, 24, 11);
+      c.fillStyle = '#2a1a08'; c.font = 'bold 9px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(no), 64, 32);
+    })));
+    l5RoomDoorCache.set(no, { get near() { return get().near; }, get far() { return get().far; } });
+  }
+  return l5RoomDoorCache.get(no);
+}
+// エレベーター（真鍮の扉と階数表示）
+const l5ElevTex = withMip(paintOver(l5Wall(0), (x, y) => {
+  if (x < 18 || x > 109 || y < 4) return null;
+  if (y < 16) return (x > 50 && x < 78 && y > 6 && y < 14) ? ((x - 52) % 6 < 3 && y > 8 && y < 12 ? [255, 150, 60] : [30, 20, 10]) : [150, 110, 50];   // 階数表示
+  if (x < 24 || x > 103) return [170, 130, 60];
+  if (Math.abs(x - 64) < 1) return [60, 40, 20];
+  const v = Math.sin(x * .3) * 8 + (rnd() - .5) * 6;
+  return [196 + v, 160 + v, 92 + v];
+}));
+// 壁掛けの電話
+const l5PhoneTex = withMip(paintOver(l5Wall(0), (x, y) => {
+  if (x > 52 && x < 76 && y > 34 && y < 70) {
+    if (y < 42 && (x < 56 || x > 72)) return [20, 16, 14];                          // 受話器の両端
+    if (y < 40) return [28, 22, 18];
+    if (Math.hypot(x - 64, y - 54) < 7) return Math.hypot(x - 64, y - 54) < 3 ? [200, 190, 170] : [60, 50, 40];   // ダイヤル
+    return [36, 28, 22];
+  }
+  if (x > 70 && x < 74 && y >= 70 && y < 90) return [20, 16, 14];                   // コード
+  return null;
+}));
+// 「LOBBY」の扉と案内板
+const l5LobbyTex = withMip(canvasTex(paintOver(l5Wall(0), (x, y) => {
+  if (x < 14 || x > 113 || y < 22) return null;
+  if (x < 18 || x > 109 || y < 26) return [214, 176, 80];
+  if (Math.abs(x - 64) < 2) return [120, 90, 30];
+  if (y > 36 && y < 76 && (x - 26) % 44 < 30 && (x - 26) % 44 > 4 && (x - 26) % 44 > 0) return [255, 236, 190];   // すりガラスの向こうが明るい
+  return [150, 30, 30];
+}), c => {
+  c.fillStyle = '#d6b050'; c.fillRect(36, 4, 56, 14);
+  c.fillStyle = '#3a0c0c'; c.font = 'bold 11px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('LOBBY', 64, 11);
+}));
+const l5LobbySignCache = new Map();
+function l5LobbySign(arrow) {
+  if (!l5LobbySignCache.has(arrow)) l5LobbySignCache.set(arrow, withMip(canvasTex(l5Wall(0), c => {
+    c.fillStyle = '#c9a24a'; c.fillRect(30, 30, 68, 24);
+    c.fillStyle = '#2a1a08'; c.font = 'bold 12px serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(arrow < 0 ? '← LOBBY' : 'LOBBY →', 64, 43);
+  })));
+  return l5LobbySignCache.get(arrow);
+}
+// 階段（下り）
+const l5StairsTex = withMip(canvasTex(paintOver(l5Wall(0), (x, y) => {
+  if (x < 24 || x > 103 || y < 20) return null;
+  if (x < 28 || x > 99 || y < 24) return [150, 110, 50];
+  const step = ((y - 24) / 10) | 0;
+  return (y - 24) % 10 < 2 ? [30, 20, 14] : [110 - step * 9, 30 - step * 2, 30 - step * 2];   // 赤い絨毯の階段が闇へ下りていく
+}), c => {
+  c.fillStyle = '#c9a24a'; c.fillRect(40, 4, 48, 13);
+  c.fillStyle = '#2a1a08'; c.font = 'bold 9px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('STAIRS ↓', 64, 10.5);
+}));
+// 壁の隙間（奥で何かが羽ばたいている）
+const l5GapTex = withMip(paintOver(l5Wall(0), (x, y) => {
+  const dx = x - 60 - Math.sin(y * .25) * 4, w = 6 - Math.abs(y - 58) * .09;
+  if (y > 22 && y < 96 && Math.abs(dx) < w) return Math.abs(dx) < w - 2 ? [6, 5, 4] : [60, 40, 24];
+  if (y > 22 && y < 96 && Math.abs(dx) < w + 3 && rnd() < .4) return [150, 128, 90];   // ひび
+  return null;
+}));
+// 赤い大理石の柱（エントランス）
+const l5PillarTex = withMip(makeTex((x, y) => {
+  if (y < 10 || (y > 112 && y < 118)) return [200, 160, 70];                       // 金の柱頭・柱礎
+  if (y >= 118) return [60, 40, 26];
+  const vein = Math.abs(Math.sin(x * .09 + y * .05 + Math.sin(y * .13) * 2)) < .06;
+  const v = (rnd() - .5) * 10;
+  return vein ? [220 + v, 190 + v, 170 + v] : [150 + v, 34 + v, 34 + v];
+}));
+// ビバリールームの扉（緑の壁に並ぶ、黒い両開きの扉）
+const l5BevDoorTex = withMip(makeTex((x, y) => {
+  const v = (rnd() - .5) * 6;
+  if (y > 121) return [30, 24, 18];
+  if (x < 22 || x > 105 || y < 14) {
+    const d = Math.abs(((x + 8) % 16) - 8) + Math.abs(((y + 8) % 16) - 8) < 3;
+    return d ? [180, 150, 70] : [40 + v, 70 + v, 50 + v];                           // 緑の壁紙
+  }
+  if (x < 26 || x > 101 || y < 18 || Math.abs(x - 64) < 1) return [180, 140, 60];
+  if (Math.abs(x - 58) < 2 && Math.abs(y - 70) < 6 || Math.abs(x - 70) < 2 && Math.abs(y - 70) < 6) return [220, 180, 80];
+  return [30 + v, 22 + v, 18 + v];
+}));
+// ボイラールームの壁（断熱材を巻いた白いパイプと、圧力計・バルブ）
+const l5PipeWallTex = withMip(makeTex((x, y) => {
+  const v = (rnd() - .5) * 10;
+  const pipes = [[20, 9], [44, 6], [86, 11], [108, 5]];
+  for (const [py, r] of pipes) if (Math.abs(y - py) < r) {
+    const sh = 1 - Math.abs(y - py) / r * .5;
+    if (x % 40 < 2) return [150 * sh, 140 * sh, 120 * sh];                          // 継ぎ目
+    return [222 * sh + v, 218 * sh + v, 206 * sh + v];
+  }
+  if (Math.abs(x - 30) < 3 && y > 50 && y < 128) return [130 + v, 132 + v, 136 + v];   // 縦のパイプ
+  if (Math.hypot(x - 90, y - 62) < 9) return Math.hypot(x - 90, y - 62) < 7 ? [230, 226, 210] : [40, 40, 40];   // 圧力計
+  if (Math.abs(Math.hypot(x - 60, y - 66) - 10) < 1.5 || (Math.hypot(x - 60, y - 66) < 10 && (Math.abs(x - 60) < 1 || Math.abs(y - 66) < 1))) return [30, 30, 32];   // バルブの輪
+  return [92 + v, 84 + v, 70 + v];
+}));
+// 天井：金の縁取りの格天井。灯りは小さなシャンデリア / ボイラールームはパイプだらけ
+function l5CeilBase() {
+  return makeTex((x, y) => {
+    const v = (rnd() - .5) * 6, px = x % 128, py = y % 128;
+    if (px < 2 || py < 2) return [150, 116, 66];
+    if (px < 9 || py < 9) return [206 + v, 188 + v, 150 + v];                  // 一段低い縁
+    if (px < 11 || py < 11) return [190, 156, 86];
+    return [222 + v, 208 + v, 174 + v];
+  });
+}
+const l5PipeCeil = makeTex((x, y) => {
+  const v = (rnd() - .5) * 10;
+  if (Math.abs((x % 42) - 21) < 9) { const sh = 1 - Math.abs((x % 42) - 21) / 9 * .5; return [210 * sh + v, 206 * sh + v, 194 * sh + v]; }
+  if (Math.abs(y - 64) < 4) return [170, 120, 40];
+  return [50 + v, 46 + v, 40 + v];
+});
+const l5CeilTex = [withMip(l5CeilBase()), withMip(l5PipeCeil)];
+const l5LightTex = withMip(paintOver(l5CeilBase(), (x, y, c) => {
+  const d = Math.hypot(x - 64, y - 64);
+  if (d < 22 && ((x + y) % 7 < 2 || d < 10)) return d < 14 ? [255, 250, 230] : [255, 230, 170];   // 小さなシャンデリア
+  if (d < 40) return c.map((q, k) => q + (40 - d) * [1.2, 1, .5][k]);
+  return null;
+}));
+const l5DeadLightTex = l5CeilTex[0];
+// 床：異国情緒の赤い絨毯 / 白と黒の大理石 / ボイラーの金網 / 緑の通路 / ビバリールームの絨毯 / 客室の絨毯
+function l5Carpet(base, acc, gold) {
+  return withMip(blurTex(makeTex((x, y) => {
+    const v = (rnd() - .5) * 14;
+    const dx = Math.abs(((x + 32) % 64) - 32), dy = Math.abs(((y + 32) % 64) - 32);
+    if (Math.abs(dx + dy - 22) < 2.5 || (dx < 5 && dy < 5)) return gold.map(q => q + v);
+    if (Math.abs(dx - dy) < 1.5 && dx + dy < 18) return acc.map(q => q + v);
+    if (x % 64 < 3 || y % 64 < 3) return gold.map(q => q * .8 + v);
+    return base.map(q => q + v);
+  }), 1));
+}
+const l5FloorTex = [
+  l5Carpet([140, 28, 30], [40, 60, 90], [200, 160, 70]),
+  l5Carpet([196, 170, 120], [150, 40, 36], [120, 30, 30]),                     // エントランス：ベージュに赤の模様
+  withMip(makeTex((x, y) => { const v = (rnd() - .5) * 10; return (x % 8 < 2 || y % 8 < 2) ? [40 + v, 40 + v, 42 + v] : [96 + v, 96 + v, 100 + v]; })),
+  withMip(makeTex((x, y) => { const v = (rnd() - .5) * 12; return (y % 32 < 1) ? [20, 40, 30] : [34 + v, 96 + v, 60 + v]; })),
+  l5Carpet([30, 70, 50], [120, 30, 30], [190, 150, 70]),
+  l5Carpet([170, 140, 100], [120, 60, 40], [200, 170, 110]),
+];
+
+// ---- 置物 ----
+const l5PlantSprite = makeSprite((x, y) => {
+  const dx = x - 32;
+  if (y > 50 && Math.abs(dx) < 9 - (y - 50) * .2) return [70, 40, 26];             // 鉢
+  if (y > 22 && y <= 50 && Math.abs(dx) < 1.5) return [80, 60, 30];
+  for (let k = 0; k < 9; k++) {                                                    // 細長い葉（シュロ）
+    const a = -Math.PI / 2 + (k - 4) * .38, L = 22 - Math.abs(k - 4) * 1.5;
+    const t = ((x - 32) * Math.cos(a) + (y - 22) * Math.sin(a)) / L;
+    const off = Math.abs(-(x - 32) * Math.sin(a) + (y - 22) * Math.cos(a) - t * t * 8);
+    if (t > 0 && t < 1 && off < 1.6 * (1 - t) + .4) return [40 + k * 4, 100 + k * 5, 40];
+  }
+  return null;
+});
+const l5ChairSprite = makeSprite((x, y) => {
+  const dx = x - 32;
+  if (y > 58 && (Math.abs(dx + 16) < 2 || Math.abs(dx - 16) < 2)) return [60, 36, 20];
+  if (y > 24 && y < 42 && Math.abs(dx) < 16) return [200, 150, 60];                // 背もたれ（金色の布）
+  if (y >= 42 && y <= 58 && Math.abs(dx) < 20) return Math.abs(dx) > 15 ? [170, 120, 50] : [160, 40, 40];
+  return null;
+});
+const l5BedSprite = makeSprite((x, y) => {
+  const dx = x - 32;
+  if (y > 30 && y < 40 && Math.abs(dx) < 30) return [80, 46, 26];                  // ヘッドボード
+  if (y >= 40 && y < 54 && Math.abs(dx) < 30) return y < 44 ? [236, 232, 222] : [150, 30, 36];   // 枕と赤い掛け布団
+  if (y >= 54 && y < 60 && (Math.abs(dx + 28) < 2 || Math.abs(dx - 28) < 2)) return [60, 36, 20];
+  return null;
+});
+const l5DeskSprite = makeSprite((x, y) => {
+  const dx = x - 32;
+  if (y > 36 && y < 62 && Math.abs(dx) < 30) return y < 40 ? [170, 130, 60] : (Math.abs(dx) % 12 < 1 ? [60, 36, 20] : [92, 54, 30]);   // 受付のカウンター
+  if (y > 31 && y <= 36 && Math.abs(dx - 12) < 4) return y < 33 ? [230, 200, 110] : [200, 160, 70];   // 呼び鈴
+  return null;
+});
+const l5TableSprite = makeSprite((x, y) => {
+  const dx = x - 32;
+  if (y > 40 && y < 44 && Math.abs(dx) < 20) return [236, 232, 222];               // 白いクロス
+  if (y >= 44 && y < 52 && Math.abs(dx) < 20 - (y - 44) * .5) return [226, 222, 212];
+  if (y >= 52 && y < 64 && Math.abs(dx) < 2) return [60, 40, 24];
+  if (y > 34 && y <= 40 && (Math.abs(dx + 8) < 1 || Math.abs(dx - 8) < 1)) return [200, 200, 210];   // グラス
+  return null;
+});
+const l5ShelfSprite = makeSprite((x, y) => {
+  const dx = x - 32;
+  if (y < 6 || Math.abs(dx) > 22) return null;
+  if (Math.abs(dx) > 19 || (y - 6) % 14 < 2) return [70, 40, 22];
+  const b = ((dx + 30) / 3) | 0, h = (b * 37) % 5;
+  return [[120, 30, 30], [40, 60, 90], [140, 110, 50], [40, 80, 50], [90, 60, 40]][h];
+});
+// 吊り下げた布の袋（中に銅貨の入った白い箱）
+const l5BagSprite = makeSprite((x, y) => {
+  const dx = x - 32;
+  if (y < 6 && Math.abs(dx) < 1) return [60, 50, 40];
+  if (y >= 6 && y < 26) { const w = 4 + (y - 6) * .5; if (Math.abs(dx) < w) return [176 - Math.abs(dx) * 2, 150 - Math.abs(dx) * 2, 110]; }
+  return null;
+});
+// 巨大で幻想的なシャンデリアと、その下の麻雀卓
+const l5ChandelierSprite = makeSprite((x, y) => {
+  const dx = x - 32;
+  if (y < 3 && Math.abs(dx) < 1) return [200, 160, 70];
+  if (y >= 3 && y < 19) {                                                          // 段になったクリスタル
+    const w = 5 + (y - 3) * 1.6;
+    if (Math.abs(dx) < w && ((x * 3 + y * 5) % 7 < 3)) return (y + x) % 4 ? [255, 244, 210] : [255, 200, 120];
+    if (Math.abs(dx) < w && y % 5 === 0) return [220, 180, 90];
+  }
+  if (y >= 19 && y < 24 && Math.abs(dx) < 28 && x % 3 === 0) return [255, 236, 190];   // 垂れ下がる飾り
+  return null;
+});
+const l5MahjongSprite = makeSprite((x, y) => {
+  const dx = x - 32;
+  if (y > 44 && y < 48 && Math.abs(dx) < 22) return [20, 110, 60];                 // 緑の卓
+  if (y > 41 && y <= 44 && Math.abs(dx) < 20 && (x % 3 < 2)) return (x % 9 < 1) ? [40, 120, 60] : [236, 232, 214];   // 並んだ牌
+  if (y >= 48 && y < 52 && Math.abs(dx) < 22) return [70, 40, 20];
+  if (y >= 52 && y < 64 && (Math.abs(dx + 18) < 2 || Math.abs(dx - 18) < 2)) return [60, 36, 20];
+  return null;
+});
+// ボイラールームの機械（青い箱 / 白い断熱タンク / 大きなバルブの輪）
+const l5MachineSprites = [
+  makeSprite((x, y) => {
+    const dx = x - 32;
+    if (y > 18 && y < 62 && Math.abs(dx) < 18) {
+      if (y > 30 && y < 38 && Math.abs(dx) < 8) return (y % 2) ? [120, 130, 140] : [60, 66, 72];   // 通気口
+      return [40 + (dx < 0 ? 0 : 10), 70, 100];
+    }
+    if (y >= 62 && Math.abs(dx) < 3) return [120, 120, 124];
+    return null;
+  }),
+  makeSprite((x, y) => {
+    const dx = x - 32;
+    if (y > 6 && y < 60 && Math.abs(dx) < 16) { const sh = 1 - Math.abs(dx) / 16 * .4; return y % 14 < 1 ? [150, 146, 136] : [226 * sh, 222 * sh, 210 * sh]; }
+    if (y >= 60 && Math.abs(dx) < 12) return [80, 80, 84];
+    return null;
+  }),
+  makeSprite((x, y) => {
+    const dx = x - 32, d = Math.hypot(dx, y - 30);
+    if (Math.abs(d - 16) < 1.8 || (d < 16 && (Math.abs(dx) < 1 || Math.abs(y - 30) < 1))) return [30, 30, 32];
+    if (y > 30 && Math.abs(dx) < 3) return [150, 150, 154];
+    if (y > 48 && Math.abs(dx) < 14) return [200, 196, 186];
+    return null;
+  }),
+];
+// 約 1 m の蛾のようなもの
+const l5MothSprite = makeSprite((x, y) => {
+  const dx = Math.abs(x - 32), dy = y - 30;
+  if (dx < 3 && Math.abs(dy) < 12) return [50, 40, 30];
+  const wing = (dx / 28) ** 2 + ((dy + dx * .25) / 16) ** 2 < 1;
+  if (wing && dx > 2) return Math.hypot(dx - 14, dy + 2) < 4 ? [20, 16, 12] : [130 - dx, 112 - dx, 84 - dx];   // 目玉模様
+  return null;
+});

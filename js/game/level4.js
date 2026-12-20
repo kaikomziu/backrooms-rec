@@ -5,6 +5,7 @@
 // ・壁の上の Wi-Fi ルーターは電源なしで動き、The Frontrooms のインターネットにつながる（パスワードはたいてい password）
 // ・壁際の机のそばのコンセントで、カメラのライトの電池を充電できる
 // ・窓の外を、人魚のような黒い影が泳いでいくことがある
+// ・どこかの部屋のエレベーターに乗ると Level 5 へ
 let level4 = null;
 let l4 = null;
 
@@ -128,6 +129,17 @@ CELL_USE[T_L4OUTLET] = {
     addBattery(1);
     blip(880, .08, 'sine', .05);
     toast(vlight.battery >= 1 ? 'カメラをつないだ。電源につながっていないはずなのに、充電の印が点いた。ライトの電池は満タンだ。' : '充電した。', 4.5);
+  },
+};
+CELL_USE[T_L4ELEV] = {
+  label: () => '[E] エレベーターに乗る',
+  use: () => {
+    state = 'transition'; setPrompt('');
+    blip(1320, .3, 'sine', .06);
+    setTimeout(() => noiseHit(.9, 'bandpass', 300, 2, .3, .1), 300);
+    fadeTo(1, .8);
+    setTimeout(() => { noiseHit(2.5, 'lowpass', 90, 1, .3, .5); toast('エレベーターは、ゆっくりと動き出した。……上か下かも分からない。', 3); }, 900);
+    setTimeout(() => enterLevel5('elevator'), 3600);
   },
 };
 SPRITE_LABEL.cooler = '[E] 水を飲む';

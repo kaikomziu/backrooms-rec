@@ -3,7 +3,8 @@
 // ・部屋どうしは壁でへだてられていて、ドアを開けると「別の場所にある部屋」のドアから出てくる（非ユークリッド的なつながり）
 // ・構造は安定していて組み変わらない。天井の蛍光灯は管が抜かれて空っぽ（明かりは窓から）
 // ・ウォータークーラー・自動販売機・トイレ・更衣室・Wi-Fi ルーター・壁際の机とコンセントがある
-const T_L4DOOR = 31, T_L4WIN = 32, T_L4VEND = 33, T_L4LOCKER = 34, T_L4WC = 35, T_L4WIFI = 36, T_L4OUTLET = 37, T_L4BACK = 38;
+// ・どこかの部屋にエレベーターがあり、乗ると Level 5 へ行く
+const T_L4DOOR = 31, T_L4WIN = 32, T_L4VEND = 33, T_L4LOCKER = 34, T_L4WC = 35, T_L4WIFI = 36, T_L4OUTLET = 37, T_L4BACK = 38, T_L4ELEV = 39;
 
 function buildLevel4(seed) {
   const R = mulberry32(seed);
@@ -65,6 +66,9 @@ function buildLevel4(seed) {
   // 着いた場所：最初の部屋。背中は今くぐってきた非常口の扉（こちらからは開かない）
   const back = pickWall(rooms[0]);
   map[back.i] = T_L4BACK;
+  // 奥の部屋のどこかに、エレベーター（先は Level 5）
+  const elev = pickWall(rooms[rooms.length - 1]);
+  if (elev) map[elev.i] = T_L4ELEV;
 
   // ---- 設備 ----
   const sprites = [], extra = new Map();
@@ -114,7 +118,7 @@ function buildLevel4(seed) {
     lightRadius: 8, lightPower: 2.6, wallVarRate: [.8, .9], ceilStainRate: 0,
     tex: { walls: l4WallTex, floor: l4FloorTex[0], floors: l4FloorTex, ceil: l4CeilTex, light: [l4LightTex][0], deadLight: l4EmptyFixtureTex,
       doors: { [T_L4DOOR]: l4DoorTex, [T_L4WIN]: l4WinTex, [T_L4VEND]: l4VendTex, [T_L4LOCKER]: l4LockerTex, [T_L4WC]: l4WcTex,
-        [T_L4WIFI]: l4WifiTex, [T_L4OUTLET]: l4OutletTex, [T_L4BACK]: l3ExitOpenTex } },
+        [T_L4WIFI]: l4WifiTex, [T_L4OUTLET]: l4OutletTex, [T_L4BACK]: l3ExitOpenTex, [T_L4ELEV]: l5ElevTex } },
     floorVarFn: (x, y) => Math.sin(x * 1.7 + y * 2.3 + seed % 7) > .985 ? 1 : 0,
     panelFn: (cx, cy) => grid[cy * MW + cx],
   });

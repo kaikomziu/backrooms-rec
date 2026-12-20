@@ -1,7 +1,7 @@
 // ---------- The Hub ----------
 // ・終わりの見えない道路トンネル。オレンジ色の照明が壁に並び、天井にはジェットファンが吊られている
 //   ここには何も入ってこられない（停電も怪物も起きない）
-// ・茶色い扉には番号があり、開けるとその番号の階層へ行ける（0〜4 以外はまだ作られていない）
+// ・茶色い扉には番号があり、開けるとその番号の階層へ行ける（0〜5 以外はまだ作られていない）
 // ・黒い扉はこちらからは開かない。Level 1 で手順を踏んだ人は、黒い扉のどれかから出てくる
 // ・40 マスごとの避難所には、いくら取っても減らない食料とアーモンドウォーターがある
 // トップレベルの名前は hub / HUB で始める（enterHub・updateHub は呼び出し側との約束の名前）
@@ -115,9 +115,9 @@ function hubOpenDoor(n) {
     } else if (n === 1) {
       hubLeave();
       arriveLevel1('hub');
-    } else if (n >= 2 && n <= 4) {
+    } else if (n >= 2 && n <= 5) {
       hubLeave();
-      if (n === 2) enterLevel2('door'); else if (n === 3) enterLevel3('door'); else enterLevel4('door');
+      if (n === 2) enterLevel2('door'); else if (n === 3) enterLevel3('door'); else if (n === 4) enterLevel4('door'); else enterLevel5('door');
     } else {
       unlockMouse();
       showMsg(`<div>LEVEL ${n}</div><div class="jp">扉の向こうへは進めなかった。<br>この先（Level ${n}）は……まだ作られていません。</div><div class="k">PRESS ENTER</div>`, () => {

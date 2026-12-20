@@ -108,7 +108,7 @@ function levelSeed() {
 // ---------- 記録（REWIND で続きから） ----------
 // 新しい階層に着くたびに、その階層を localStorage に残す
 const SAVE_KEY = 'brrec-save';
-const LEVEL_LABEL = { level1: 'LEVEL 1', hub: 'THE HUB', level2: 'LEVEL 2', level3: 'LEVEL 3', level4: 'LEVEL 4' };
+const LEVEL_LABEL = { level1: 'LEVEL 1', hub: 'THE HUB', level2: 'LEVEL 2', level3: 'LEVEL 3', level4: 'LEVEL 4', level5: 'LEVEL 5' };
 function loadSave() {
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -139,6 +139,7 @@ function rewindTape() {
     else if (s.level === 'level2') { animFn = null; setPrompt(''); enterLevel2('rewind'); }
     else if (s.level === 'level3') { animFn = null; setPrompt(''); enterLevel3('rewind'); }
     else if (s.level === 'level4') { animFn = null; setPrompt(''); enterLevel4('rewind'); }
+    else if (s.level === 'level5') { animFn = null; setPrompt(''); enterLevel5('rewind'); }
     else if (s.level === 'hub') { animFn = null; setPrompt(''); enterHub('rewind'); }
   }, 1400);
 }
