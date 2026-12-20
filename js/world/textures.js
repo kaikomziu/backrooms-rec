@@ -896,3 +896,156 @@ const l3Machine = {
   ha: l3MachineSprite('a', [255, 60, 40]), hb: l3MachineSprite('a', [70, 20, 16]),
   hot: l3MachineSprite('hot', [255, 40, 30]), wreck: l3MachineSprite('wreck'),
 };
+
+// ============ Level 4（The Abandoned Office：白い光が差し込む、がらんとしたオフィス） ============
+// 白い塗り壁（下に幅木）
+function l4Wall(kind) {
+  const fb = makeFbm(5);
+  return makeTex((x, y) => {
+    const v = fb(x, y) * 4 + (rnd() - .5) * 5;
+    let c = [200 + v, 201 + v, 198 + v];
+    if (y > 118) c = [58 + v, 58 + v, 60 + v];                                    // 幅木
+    if (kind === 1 && Math.abs(x - 64) < 3 && y > 6) c = [176 + v, 178 + v, 176 + v];   // 柱の継ぎ目
+    if (kind === 2 && y > 100 && y < 112 && x > 20 && x < 108) {                  // パネルヒーター
+      c = (x % 6 < 2) ? [160 + v, 160 + v, 156 + v] : [214 + v, 214 + v, 210 + v];
+    }
+    return c;
+  });
+}
+const l4WallTex = [l4Wall(0), l4Wall(1), l4Wall(2)].map(withMip);
+// 窓：外は異様に強い白い光で、何も見えない（shadow：人魚のような黒い影が横切る）
+function l4Window(shadow) {
+  return withMip(makeTex((x, y) => {
+    if (y < 14 || y > 104 || x < 6 || x > 121) {
+      const v = (rnd() - .5) * 4;
+      if (y > 104 && y < 112) return [150 + v, 112 + v, 70 + v];                  // 木の窓台
+      if (y > 118) return [58, 58, 60];
+      return [196 + v, 198 + v, 196 + v];
+    }
+    if (x < 10 || x > 117 || y < 18 || y > 100 || Math.abs(x - 64) < 3) return [120, 122, 124];   // 窓枠
+    if (shadow) {
+      // 尾びれのある、人の上半身のような影
+      const dx = x - 70, dy = y - 56;
+      const body = (dx / 26) ** 2 + (dy / 9) ** 2 < 1, head = Math.hypot(x - 98, y - 52) < 7;
+      const tail = x < 46 && x > 22 && Math.abs(dy + (x - 46) * .35) < (46 - x) * .45;
+      if (body || head || tail) return [44, 48, 56];
+    }
+    return [252, 254, 255];
+  }));
+}
+const l4WinTex = l4Window(false), l4WinShadowTex = l4Window(true);
+// 天井：吸音板（格子）。灯具は管が抜かれて空っぽ
+function l4CeilBase() {
+  return makeTex((x, y) => {
+    const v = (rnd() - .5) * 7;
+    if (x % 64 < 2 || y % 64 < 2) return [150, 150, 148];
+    return (x * 7 + y * 13) % 23 < 2 ? [176 + v, 176 + v, 172 + v] : [208 + v, 208 + v, 204 + v];   // 小さな穴
+  });
+}
+const l4CeilTex = [withMip(l4CeilBase())];
+const l4LightTex = l4CeilTex[0];               // 窓の光が当たるマスも、天井は同じ吸音板
+const l4EmptyFixtureTex = withMip(paintOver(l4CeilBase(), (x, y) => {
+  if (x < 18 || x > 109 || y < 30 || y > 97) return null;
+  if (x < 21 || x > 106 || y < 33 || y > 94) return [170, 170, 168];
+  if ((x - 21) % 14 < 2 || (y - 33) % 12 < 2) return [196, 198, 200];            // ルーバーの格子
+  return [92, 92, 94];                                                            // 管が抜かれた空洞
+}));
+// 床：灰色がかった青のタイルカーペット（ところどころ剥がれと配線の跡）
+const l4FloorTex = [
+  withMip(blurTex(makeTex((x, y) => {
+    const v = (rnd() - .5) * 22, tile = ((x >> 5) + (y >> 5)) % 2 ? 4 : -3;
+    if (x % 32 === 0 || y % 32 === 0) return [70, 74, 82];
+    return [92 + v + tile, 98 + v + tile, 108 + v + tile];
+  }), 1)),
+  withMip(blurTex(makeTex((x, y) => {
+    const v = (rnd() - .5) * 22;
+    if (Math.hypot(x - 70, y - 60) < 22 + Math.sin(x * .4) * 3) return [120 + v * .5, 116 + v * .5, 108 + v * .5];   // 剥がれた所（下地）
+    return [92 + v, 98 + v, 108 + v];
+  }), 1)),
+];
+// 木の扉（細長い縦のガラス窓つき）
+function l4DoorDraw(label) {
+  const base = paintOver(l4Wall(0), (x, y) => {
+    if (x < 30 || x > 97 || y < 10) return null;
+    if (x < 33 || x > 94 || y < 13) return [210, 210, 206];
+    if (x > 44 && x < 52 && y > 24 && y < 70) return [40, 46, 52];                  // 縦長のガラス
+    if (x >= 82 && x <= 89 && y >= 64 && y <= 68) return [190, 190, 186];           // 取っ手
+    const v = (rnd() - .5) * 8 + Math.sin(y * .7 + x * .05) * 6;                    // 木目
+    return [178 + v, 136 + v, 84 + v];
+  });
+  return withMip(label ? canvasTex(base, c => {
+    c.fillStyle = '#e8e8e2'; c.fillRect(58, 26, 28, 14);
+    c.fillStyle = '#333'; c.font = 'bold 10px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(label, 72, 33);
+  }) : base);
+}
+const l4DoorTex = l4DoorDraw(''), l4DoorWcTex = l4DoorDraw('WC'), l4DoorLockerTex = l4DoorDraw('更衣室');
+// 自動販売機
+const l4VendTex = withMip(paintOver(l4Wall(0), (x, y) => {
+  if (x < 20 || x > 107 || y < 6) return null;
+  if (x < 23 || x > 104 || y < 9) return [60, 64, 70];
+  if (y > 14 && y < 70 && x > 28 && x < 82) {                                     // 商品の窓
+    const row = ((y - 14) / 14) | 0, slot = ((x - 28) / 9) | 0;
+    if ((y - 14) % 14 < 2) return [180, 184, 190];
+    const h = Math.abs(Math.sin(row * 17 + slot * 5)) * 3 | 0;
+    return (x - 28) % 9 < 6 ? [[90, 180, 220], [230, 220, 200], [200, 80, 60]][h] : [30, 34, 40];
+  }
+  if (x > 86 && x < 100 && y > 20 && y < 60) return (y % 6 < 3) ? [40, 40, 44] : [200, 60, 50];   // ボタン
+  if (y > 84 && y < 100 && x > 32 && x < 96) return [24, 24, 26];                // 取り出し口
+  const v = (rnd() - .5) * 6; return [200 + v, 46 + v, 40 + v];
+}));
+// ロッカー
+const l4LockerTex = withMip(paintOver(l4Wall(0), (x, y) => {
+  if (x < 4 || x > 123 || y < 8) return null;
+  const lx = (x - 4) % 40;
+  if (lx < 2) return [70, 78, 84];
+  if (lx > 14 && lx < 26 && ((y > 20 && y < 24) || (y > 28 && y < 32) || (y > 36 && y < 40))) return [50, 56, 60];   // 通気の切れ目
+  if (lx > 30 && lx < 34 && y > 60 && y < 72) return [170, 172, 170];            // 取っ手
+  const v = (rnd() - .5) * 6; return [112 + v, 132 + v, 140 + v];
+}));
+// トイレの個室の扉
+const l4WcTex = withMip(paintOver(l4Wall(0), (x, y) => {
+  if (x < 16 || x > 111 || y < 12) return null;
+  if (x < 19 || x > 108) return [160, 162, 166];
+  if (x > 92 && x < 100 && y > 60 && y < 66) return [60, 200, 90];                // 空き（緑）
+  const v = (rnd() - .5) * 5; return [214 + v, 218 + v, 222 + v];
+}));
+// 壁の上の Wi-Fi ルーター（ランプが光っている）と、下のコンセント
+const l4WifiTex = withMip(paintOver(l4Wall(0), (x, y) => {
+  if (y > 12 && y < 26 && x > 40 && x < 88) {
+    if (y < 15) return [236, 236, 236];
+    if (y > 20 && y < 23 && x > 48 && x < 80 && x % 6 < 2) return [60, 220, 120];
+    return [232, 232, 230];
+  }
+  if (y >= 2 && y <= 12 && (Math.abs(x - 46) < 2 || Math.abs(x - 82) < 2)) return [40, 40, 40];   // アンテナ
+  return null;
+}));
+const l4OutletTex = withMip(paintOver(l4Wall(0), (x, y) => {
+  if (x > 54 && x < 74 && y > 96 && y < 114) {
+    if (((Math.abs(x - 60) < 1 || Math.abs(x - 68) < 1) && (Math.abs(y - 101) < 3 || Math.abs(y - 109) < 3))) return [40, 40, 40];
+    return [236, 234, 228];
+  }
+  return null;
+}));
+// 置物：ウォータークーラー
+const l4CoolerSprite = makeSprite((x, y) => {
+  const dx = x - 32;
+  if (y >= 6 && y < 24 && Math.abs(dx) < 9 - (y < 9 ? 3 : 0)) return [120, 180, 230];   // 水のボトル
+  if (y >= 24 && y < 62 && Math.abs(dx) < 11) {
+    if (y > 30 && y < 34 && Math.abs(dx) < 6) return dx < 0 ? [40, 90, 220] : [220, 50, 40];   // 冷水・温水の栓
+    if (y > 38 && y < 42 && Math.abs(dx) < 8) return [70, 70, 72];
+    return [228, 228, 224];
+  }
+  return null;
+});
+// 置物：壁際の机（手回し計算機・トランシーバー・電圧計・充電コード）
+const l4DeskSprite = makeSprite((x, y) => {
+  const dx = x - 32;
+  if (y >= 38 && y < 42 && Math.abs(dx) < 30) return [150, 120, 84];             // 天板
+  if (y >= 42 && y < 64 && (Math.abs(dx + 27) < 2 || Math.abs(dx - 27) < 2)) return [80, 80, 82];   // 脚
+  if (y >= 28 && y < 38 && dx > -24 && dx < -10) return y < 31 ? [60, 60, 60] : [96, 90, 80];        // 手回し計算機
+  if (y >= 20 && y < 38 && Math.abs(dx + 2) < 3) return y < 24 ? [30, 30, 30] : [50, 54, 50];         // トランシーバー
+  if (y >= 30 && y < 38 && dx > 8 && dx < 20) return (y > 31 && y < 35 && dx > 10 && dx < 18) ? [220, 214, 190] : [40, 40, 40];   // 電圧計
+  if (y >= 37 && y < 38 && dx > 20 && dx < 28) return [20, 20, 20];              // 充電コード
+  if (y > 41 && y < 52 && dx > 22 && Math.abs(dx - 24 - (y - 42) * .3) < 1) return [20, 20, 20];
+  return null;
+});

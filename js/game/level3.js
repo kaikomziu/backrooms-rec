@@ -2,7 +2,7 @@
 // ・艶のあるレンガの壁にパイプと機械。通路は見ていない間にときどき組み変わる。気温は 30〜40℃
 // ・機械は電源につながっていないのに動き続けている。中には、近くを通ると破裂するものがある（赤いランプが目印）
 // ・電気室は真っ暗。発電機だけが回っている。古いコンピューターの印字のとおりにブレーカーを入れると明かりが点く
-// ・電気室を 3 つ（L3_NEED）点けると、反対側の端の「非常口」の錠が外れる
+// ・電気室を 3 つ（L3_NEED）点けると、反対側の端の「非常口」の錠が外れる（先は Level 4）
 // ・ここの物を壊そうとすると、パイプが破裂する（バルブを回すと蒸気が噴き出す）
 let level3 = null;
 let l3 = null;
@@ -265,15 +265,8 @@ CELL_USE[T_L3EXIT1] = {
     noiseHit(.12, 'bandpass', 1800, 4, .15, .005);
     setTimeout(() => noiseHit(1.1, 'bandpass', 240, 2.5, .3, .1), 220);
     fadeTo(1, 1.3);
-    const back = { x: cam.x, y: cam.y, a: cam.a };
     animFn = dt => { cam.x += Math.cos(cam.a) * dt * .15; cam.y += Math.sin(cam.a) * dt * .15; walkAmt = .7; };
-    setTimeout(() => {
-      animFn = null;
-      unlockMouse();
-      showMsg('<div>LEVEL 4</div><div class="jp">非常口の先へは進めなかった。<br>この先（Level 4）は……まだ作られていません。</div><div class="k">PRESS ENTER</div>', () => {
-        placePlayer(back); state = 'game'; fadeTo(0, .9); lockMouse();
-      });
-    }, 1600);
+    setTimeout(() => { animFn = null; fxFilter = ''; enterLevel4('exit'); }, 1600);
   },
 };
 SPRITE_LABEL.gen = '[E] 発電機を調べる';

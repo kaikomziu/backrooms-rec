@@ -58,6 +58,7 @@
         'dev.level1()': 'Level 1 に直接行く（"pit" を渡すと落下で到着）',
         'dev.level2()': 'Level 2 に直接行く',
         'dev.level3()': 'Level 3 に直接行く',
+        'dev.level4()': 'Level 4 に直接行く',
         'dev.power()': 'Level 3 の電気室を全部点ける（非常口が開く）',
         'dev.heat(m)': 'Level 2 で歩いた距離を m にする（暑さ・パイプの密度）',
         'dev.restructure()': 'Level 2 の通路の組み変わりをすぐ起こす',
@@ -125,6 +126,7 @@
     level1(how = 'stairs') { quickStart(); arriveLevel1(how); log(`Level 1 へ（${how}）`); },
     level2() { quickStart(); animFn = null; setPrompt(''); enterLevel2('elevator'); log('Level 2 へ'); },
     level3() { quickStart(); animFn = null; setPrompt(''); enterLevel3('stairs'); log('Level 3 へ'); },
+    level4() { quickStart(); animFn = null; setPrompt(''); enterLevel4('exit'); log('Level 4 へ'); },
     power() {
       if (!needWorld('level3')) return;
       for (const r of level3.rooms) r.brk.forEach((i, k) => { level3.map[i] = (r.pattern >> k) & 1 ? T_L3BRK1 : T_L3BRK0; });
@@ -196,7 +198,8 @@
     map() {
       const w = world, ch = { 0: ' ', [T_WALL]: '#', [T_STAIRS]: 'S', [T_MANILA]: 'M', [T_EXIT]: 'E', [T_SHELF]: '=', [T_L2DOOR]: 'D',
         [T_STEELDOOR]: '|', [T_DOOR_A]: 'A', [T_DOOR_B]: 'B', [T_ELEVATOR]: 'L', [T_STAIRWELL]: '^', [T_HUBDOOR]: 'H', [T_BLACKDOOR]: 'K',
-        [T_L2STAIRS]: 'v', [T_L3UP]: '^', [T_L3BRK0]: 'b', [T_L3BRK1]: 'B', [T_L3PC]: 'C', [T_L3MON]: 'm', [T_L3BARS]: '%', [T_L3SIGN]: '!', [T_L3EXIT0]: 'X', [T_L3EXIT1]: 'O', [T_L3VALVE]: 'v' };
+        [T_L2STAIRS]: 'v', [T_L3UP]: '^', [T_L3BRK0]: 'b', [T_L3BRK1]: 'B', [T_L3PC]: 'C', [T_L3MON]: 'm', [T_L3BARS]: '%', [T_L3SIGN]: '!', [T_L3EXIT0]: 'X', [T_L3EXIT1]: 'O', [T_L3VALVE]: 'v',
+        [T_L4DOOR]: 'D', [T_L4WIN]: 'w', [T_L4VEND]: 'V', [T_L4LOCKER]: 'L', [T_L4WC]: 'T', [T_L4WIFI]: '~', [T_L4OUTLET]: 'o', [T_L4BACK]: 'X' };
       const px = Math.floor(cam.x), py = Math.floor(cam.y);
       const rows = [];
       for (let y = 0; y < w.MH; y++) {
