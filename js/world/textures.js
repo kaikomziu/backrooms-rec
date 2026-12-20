@@ -352,7 +352,10 @@ function canvasTex(base, draw) {
   const ctx = cv.getContext('2d'), im = ctx.createImageData(TS, TS);
   for (let i = 0; i < TS * TS; i++) { im.data[i * 4] = base.r[i]; im.data[i * 4 + 1] = base.g[i]; im.data[i * 4 + 2] = base.b[i]; im.data[i * 4 + 3] = 255; }
   ctx.putImageData(im, 0, 0);
+  // 壁の絵は左右反転して貼られるので、文字が正しく読めるように鏡写しで描く
+  ctx.save(); ctx.translate(TS, 0); ctx.scale(-1, 1);
   draw(ctx);
+  ctx.restore();
   const d = ctx.getImageData(0, 0, TS, TS).data;
   const t = { r: new Uint8Array(TS * TS), g: new Uint8Array(TS * TS), b: new Uint8Array(TS * TS) };
   for (let i = 0; i < TS * TS; i++) { t.r[i] = d[i * 4]; t.g[i] = d[i * 4 + 1]; t.b[i] = d[i * 4 + 2]; }
@@ -637,3 +640,259 @@ const l2ClockFrames = (() => {
   }
   return frames;
 })();
+
+// ============ Level 2 → Level 3：下りの階段 ============
+const l2DownStairsTex = withMip(paintOver(l2Concrete(), (x, y) => {
+  if (x < 20 || x > 107 || y < 12) return null;
+  if (x < 23 || x > 104 || y < 15) return [64, 58, 50];
+  if (y < 22 && ((x + y) >> 3) % 2) return [190, 160, 40];                       // 黄色と黒の縞（頭上注意）
+  if (y < 22) return [30, 28, 24];
+  // 段：上ほど奥（下へ降りていくので、奥は真っ暗）
+  const step = Math.floor((127 - y) / 11), k = (127 - y) % 11;
+  const dark = Math.max(.06, 1 - step * .17), nose = k < 2 ? 1.3 : 1, v = (rnd() - .5) * 8;
+  if (x > 92 && x < 96 && y > 26) return [58 * dark + 10, 52 * dark + 10, 44 * dark + 10];     // 手すり
+  return [(118 + v) * dark * nose, (110 + v) * dark * nose, (98 + v) * dark * nose];
+}));
+
+// ============ Level 3（Electrical Station：艶のあるレンガの壁、パイプと機械） ============
+// 艶のあるレンガ（濃い赤茶。上の縁に照りが入る）
+function l3Brick(tint = 0) {
+  const fb = makeFbm(5);
+  return makeTex((x, y) => {
+    const row = y >> 3, off = row % 2 ? 16 : 0, bx = (x + off) & 31, by = y & 7;
+    const id = ((x + off) >> 5) * 7 + row * 13 + tint;
+    const h = Math.abs(Math.sin(id * 12.9898) * 43758.5) % 1;
+    const v = fb(x, y) * 8 + (rnd() - .5) * 7;
+    if (by === 0 || bx === 0) return [30 + v * .4, 26 + v * .4, 24 + v * .4];          // 目地
+    let r = 104 + h * 38 + v, g = 38 + h * 14 + v * .6, b = 28 + h * 10 + v * .5;
+    const gloss = by < 3 ? (3 - by) * 18 : 0;                                          // 上の縁の照り
+    const spec = Math.max(0, Math.sin((bx + h * 20) * .2) - .9) * 300 * (by < 5 ? 1 : .3);  // 釉薬の小さな照り返し
+    if (by === 7 || bx === 31) { r *= .62; g *= .62; b *= .62; }                      // 下・右の縁の影
+    if (y > 116) { r *= .7; g *= .7; b *= .7; }                                        // 足元の汚れ
+    return [r + gloss + spec, g + gloss * .8 + spec * .85, b + gloss * .7 + spec * .8];
+  });
+}
+// レンガの上にパイプを描き足す。pipes: [中心 y, 半径, [r,g,b], 留め具あり]
+function l3Pipes(base, pipes, shift = 0) {
+  return makeTex((x, y) => {
+    const i = y * TS + x;
+    let c = [base.r[i], base.g[i], base.b[i]];
+    for (const [cy, rad, col, clamp] of pipes) {
+      const d = (y - cy) / rad;
+      if (Math.abs(d) < 1.7 && (x + shift) % 48 < 4 && y > cy) c = [c[0] * .5, c[1] * .5, c[2] * .5];
+      if (Math.abs(d) >= 1) continue;
+      const s = Math.sqrt(1 - d * d), lit = .3 + .7 * s + (d > -.6 && d < -.35 ? .4 : 0), v = (rnd() - .5) * 8;
+      c = clamp && (x + shift) % 48 < 4 ? [70 * lit, 70 * lit, 72 * lit] : [(col[0] + v) * lit, (col[1] + v) * lit, (col[2] + v) * lit];
+    }
+    return c;
+  });
+}
+const L3_COPPER = [178, 104, 58], L3_STEEL = [128, 130, 134], L3_BLACK = [46, 44, 42];
+const l3WallTex = [
+  l3Brick(0),
+  l3Pipes(l3Brick(3), [[26, 7, L3_COPPER, true], [44, 5, L3_STEEL, false], [98, 6, L3_BLACK, false]], 7),
+  paintOver(l3Pipes(l3Brick(5), [[14, 5, L3_STEEL, true], [28, 8, L3_COPPER, true]], 21), (x, y) => {
+    // 配電の箱（黄色い警告ラベル付き）と、そこから下りる電線管
+    if (x >= 40 && x <= 88 && y >= 48 && y <= 92) {
+      if (x < 43 || x > 85 || y < 51 || y > 89) return [60, 62, 60];
+      if (y >= 56 && y <= 66 && x >= 52 && x <= 76) return ((x + y) >> 2) % 2 ? [200, 170, 30] : [26, 24, 20];
+      const v = (rnd() - .5) * 8; return [104 + v, 108 + v, 102 + v];
+    }
+    if (y > 92 && (Math.abs(x - 54) < 2 || Math.abs(x - 74) < 2)) return [70, 72, 70];
+    return null;
+  }),
+].map(withMip);
+
+// 天井：鉄骨の梁と、通路に沿って走るケーブルラック（0: x 方向 / 1: y 方向）
+function l3Ceil(alongX) {
+  const fb = makeFbm(5);
+  return makeTex((x, y) => {
+    const along = alongX ? y : x, across = alongX ? x : y, v = fb(x, y) * 8 + (rnd() - .5) * 8;
+    if (across % 64 < 8) return [52 + v, 34 + v, 28 + v];                     // 横切る梁（錆止めの赤）
+    for (const [c, r] of [[30, 8], [52, 5], [98, 9]]) {
+      const d = (along - c) / r;
+      if (Math.abs(d) < 1) { const s = .35 + .65 * Math.sqrt(1 - d * d); return [(118 + v) * s, (96 + v) * s, (70 + v) * s]; }
+    }
+    if (along > 66 && along < 86) return (across % 10 < 2) ? [70 + v, 70 + v, 72 + v] : [22 + v * .5, 21 + v * .5, 20 + v * .5];   // ケーブルラック
+    return [28 + v, 24 + v, 22 + v];
+  });
+}
+const l3CeilTex = [withMip(l3Ceil(true)), withMip(l3Ceil(false))];
+// 天井の照明：金網に入った四角い作業灯
+function l3Lamp(on) {
+  const base = l3Ceil(true);
+  return withMip(makeTex((x, y) => {
+    const ax = Math.abs(x - 64), ay = Math.abs(y - 64);
+    if (ax < 18 && ay < 9) {
+      if ((x % 6 < 1 || y % 6 < 1) && ax < 17) return [44, 42, 40];           // 金網
+      return on ? [255, 222, 168] : [64, 58, 50];
+    }
+    if (ax < 21 && ay < 12) return [36, 34, 32];
+    const i = y * TS + x; return [base.r[i], base.g[i], base.b[i]];
+  }));
+}
+const l3LampTex = l3Lamp(true), l3DeadLampTex = l3Lamp(false);
+
+// 床：縞鋼板 / 排水溝の格子があるコンクリート
+const l3FloorTex = [
+  withMip(makeTex((x, y) => {
+    const v = (rnd() - .5) * 10, u = (x + y * (((x >> 4) + (y >> 4)) % 2 ? 1 : -1)) & 15;
+    const bump = ((x & 15) > 3 && (x & 15) < 12 && (y & 15) > 6 && (y & 15) < 9 && (((x >> 4) + (y >> 4)) % 2)) ||
+      ((y & 15) > 3 && (y & 15) < 12 && (x & 15) > 6 && (x & 15) < 9 && !(((x >> 4) + (y >> 4)) % 2));
+    const grime = Math.sin(x * .07) * Math.sin(y * .05) > .5 ? -16 : 0;
+    return bump ? [98 + v + grime, 96 + v + grime, 92 + v + grime] : [70 + v + grime + (u < 1 ? 4 : 0), 68 + v + grime, 66 + v + grime];
+  })),
+  withMip(blurTex(makeTex((x, y) => {
+    const v = (rnd() - .5) * 14;
+    if (Math.abs(x - 64) < 10 && y % 6 < 3) return [20, 19, 18];               // 排水溝の格子
+    if (Math.abs(x - 64) < 12) return [60, 60, 58];
+    return [84 + v, 78 + v, 72 + v];
+  }), 1)),
+];
+
+// ブレーカー（down=切 / up=入）
+function l3Breaker(up) {
+  return withMip(paintOver(l3Brick(9), (x, y) => {
+    if (x < 26 || x > 101 || y < 16 || y > 112) return null;
+    if (x < 29 || x > 98 || y < 19 || y > 109) return [54, 56, 54];
+    if (y < 28) return ((x + y) >> 2) % 2 ? [196, 166, 30] : [24, 22, 18];      // 警告の縞
+    if (Math.hypot(x - 64, y - 100) < 4) return up ? [80, 255, 120] : [150, 30, 24];   // 表示灯
+    if (x >= 58 && x <= 69 && y >= 38 && y <= 90) {
+      const hy = up ? 40 : 74;
+      if (y >= hy && y <= hy + 14) return y < hy + 5 ? [190, 40, 30] : [30, 30, 32];  // 取っ手（赤い握り）
+      return [16, 16, 16];                                                        // 取っ手が動く溝
+    }
+    if (y >= 32 && y <= 35 && x > 38 && x < 90) return [140, 140, 130];          // 銘板
+    const v = (rnd() - .5) * 8; return [100 + v, 104 + v, 98 + v];
+  }));
+}
+const l3BrkOffTex = l3Breaker(false), l3BrkOnTex = l3Breaker(true);
+// 1960 年代のコンピューター（テープのリール・ランプの列・垂れた印字の紙）
+const l3PcTex = withMip(paintOver(l3Brick(11), (x, y) => {
+  if (x < 8 || x > 119 || y < 6) return null;
+  if (x < 11 || x > 116 || y < 9) return [96, 92, 82];
+  for (const cx of [40, 88]) {
+    const d = Math.hypot(x - cx, y - 38);
+    if (d < 18) {
+      if (d < 4) return [40, 38, 36];
+      if (d > 16) return [70, 66, 60];
+      const a = Math.atan2(y - 38, x - cx);
+      return Math.cos(a * 3) > .8 ? [150, 146, 136] : [36, 32, 28];            // リールとテープ
+    }
+  }
+  if (y >= 16 && y <= 60 && x >= 18 && x <= 110) return [54, 56, 58];         // リールの窓
+  if (y >= 68 && y <= 84 && x >= 18 && x <= 110 && (x - 18) % 8 < 5 && (y - 68) % 8 < 5) {
+    const h = Math.sin(x * 3.1 + y * 7.7) * 999 % 1;
+    return h > .4 ? [230, 190, 80] : h > 0 ? [200, 60, 40] : [60, 50, 40];     // ランプの列
+  }
+  if (y >= 92 && x >= 40 && x <= 88) return (y % 5 === 0 && x > 44 && x < 84) ? [120, 120, 116] : [214, 210, 196];   // 印字された紙
+  const v = (rnd() - .5) * 8; return [158 + v, 152 + v, 136 + v];
+}));
+// 監視カメラのモニター（2×2 のブラウン管）
+const l3MonTex = withMip(paintOver(l3Brick(13), (x, y) => {
+  if (x < 12 || x > 115 || y < 18 || y > 112) return null;
+  const sx = x < 64 ? 14 : 66, sy = y < 66 ? 20 : 68;
+  const lx = x - sx, ly = y - sy;
+  if (lx >= 4 && lx <= 42 && ly >= 4 && ly <= 38) {
+    // 映っているのは、どこかの通路（奥に向かってすぼまる）
+    const cx = lx - 23, d = Math.abs(cx) / (6 + ly * .4), v = (rnd() - .5) * 40;
+    const g = d < 1 ? 70 + ly * 1.4 : 30 + ly * .5;
+    return [g * .7 + v, g + v, g * .8 + v];
+  }
+  const v = (rnd() - .5) * 6; return [36 + v, 36 + v, 38 + v];
+}));
+// 牢屋の鉄格子（奥は暗い独房）
+const l3BarsTex = withMip(paintOver(l3Brick(17), (x, y) => {
+  if (x < 14 || x > 113 || y < 12) return null;
+  if (x < 17 || x > 110 || y < 15) return [62, 60, 58];
+  const bx = (x - 17) % 12;
+  if (bx < 4 || (Math.abs(y - 44) < 2) || (Math.abs(y - 104) < 2)) {
+    const s = bx < 4 ? .45 + .55 * Math.sin((bx + .5) / 4 * Math.PI) : .8;
+    return [96 * s, 94 * s, 92 * s];
+  }
+  if (y > 96 && x > 24 && x < 80) return [26, 22, 20];                            // 簡易ベッドの影
+  const v = (rnd() - .5) * 5; return [10 + v, 9 + v, 9 + v];
+}));
+// 赤いハンドルのバルブ（縦に下りるパイプの途中）
+const l3ValveTex = withMip(paintOver(l3Brick(19), (x, y) => {
+  const d = Math.hypot(x - 64, y - 60);
+  if (d < 20 && (d > 16 || Math.abs(x - 64) < 2 || Math.abs(y - 60) < 2 || d < 4)) return [180, 30, 26];
+  if (Math.abs(x - 64) < 7) { const s = .35 + .65 * Math.cos((x - 64) / 7 * 1.5); return [178 * s, 104 * s, 58 * s]; }
+  return null;
+}));
+// 標示板（canvas で文字を描く）
+const l3SignCache = new Map();     // 同じ札は一度だけ作る（階層を作り直すたびに描かない）
+function l3Sign(kind, text, sub = '') {
+  const key = kind + text + sub;
+  if (!l3SignCache.has(key)) l3SignCache.set(key, l3SignDraw(kind, text, sub));
+  return l3SignCache.get(key);
+}
+function l3SignDraw(kind, text, sub) {
+  const base = l3Brick(23);
+  return withMip(canvasTex(base, c => {
+    const col = { room: ['#e8e4d6', '#1d3e8a', '#1d3e8a'], danger: ['#d8b320', '#111', '#111'], exit: ['#1c8a3e', '#f2f2ea', '#f2f2ea'], stop: ['#e8e4d6', '#b0201a', '#b0201a'] }[kind];
+    c.fillStyle = '#2a2826'; c.fillRect(14, 30, 100, 52);
+    c.fillStyle = col[0]; c.fillRect(16, 32, 96, 48);
+    c.strokeStyle = col[1]; c.lineWidth = 3; c.strokeRect(20, 36, 88, 40);
+    c.fillStyle = col[2]; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.font = 'bold 22px sans-serif'; c.fillText(text, 64, sub ? 52 : 57);
+    if (sub) { c.font = 'bold 11px sans-serif'; c.fillText(sub, 64, 70); }
+    c.fillStyle = 'rgba(0,0,0,.25)'; c.fillRect(16, 76, 96, 4);
+  }));
+}
+// 非常口の扉（locked：表示灯が赤・上の非常口灯は消えている / open：緑に点く）
+function l3ExitDoor(open) {
+  const base = paintOver(l3Brick(29), (x, y) => {
+    if (x < 22 || x > 105 || y < 30) return null;
+    if (x < 25 || x > 102 || y < 33) return [46, 50, 48];
+    if (Math.abs(x - 64) < 1) return [30, 32, 30];
+    if (y >= 74 && y <= 78 && x > 30 && x < 98) return [150, 150, 146];          // 押し棒
+    const v = (rnd() - .5) * 8; return [70 + v, 88 + v, 78 + v];
+  });
+  return withMip(canvasTex(base, c => {
+    c.fillStyle = open ? '#29d65a' : '#1a2a1e'; c.fillRect(34, 6, 60, 20);
+    c.fillStyle = open ? '#f4fff4' : '#3a4a3e'; c.font = 'bold 14px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText('非常口', 64, 17);
+    c.fillStyle = open ? '#4dff7a' : '#c0261c'; c.beginPath(); c.arc(112, 60, 4, 0, 7); c.fill();
+  }));
+}
+const l3ExitLockedTex = l3ExitDoor(false), l3ExitOpenTex = l3ExitDoor(true);
+
+// 置物：永久に動き続ける発電機（はずみ車が回る 4 コマ）
+const l3GenFrames = [0, 1, 2, 3].map(k => makeSprite((x, y) => {
+  const dx = x - 32;
+  if (y < 18 || Math.abs(dx) > 28) return (y >= 4 && y < 18 && Math.abs(dx - 18) < 3) ? [60, 58, 54] : null;   // 排気管
+  const fx = x - 14, fy = y - 40, d = Math.hypot(fx, fy);
+  if (d < 11) {
+    const a = Math.atan2(fy, fx) + k * Math.PI / 8;
+    if (d < 3) return [40, 40, 40];
+    return Math.cos(a * 3) > .7 ? [150, 150, 140] : [70, 70, 66];               // はずみ車
+  }
+  if (y > 58) return [34, 34, 32];                                                // 台座
+  if (x > 34 && x < 54 && y > 26 && y < 40) {
+    const g = Math.hypot(x - 44, y - 33);
+    if (g < 5) return g < 4 ? [150, 146, 130] : [40, 40, 40];                      // 圧力計
+  }
+  const v = ((x * 7 + y * 3) % 5) * 2; return [74 + v, 88 + v, 70 + v];          // 緑灰色の胴
+}));
+// 置物：電源につながっていないのに動く機械（a/b：ランプが点滅 / hot：熱を持って赤い / wreck：破裂した跡）
+function l3MachineSprite(mode, lamp) {
+  return makeSprite((x, y) => {
+    const dx = x - 32;
+    if (Math.abs(dx) > 20 || y < 10) return null;
+    if (mode === 'wreck') {
+      if (y < 30 + Math.abs(Math.sin(x * .9)) * 14) return null;                  // 上半分が吹き飛んでいる
+      return ((x + y) % 3) ? [26, 22, 20] : [70, 40, 24];
+    }
+    if (Math.abs(dx) > 18 || y < 12) return [40, 40, 40];
+    if (y > 14 && y < 20 && Math.abs(dx - 10) < 3) return lamp;                    // 表示灯
+    for (const gx of [-8, 6]) { const g = Math.hypot(dx - gx, y - 30); if (g < 6) return g < 5 ? [200, 196, 180] : [30, 30, 30]; }   // 計器
+    if (y > 42 && y < 56 && (y % 4) < 2) return mode === 'hot' ? [255, 90 + (x % 3) * 20, 30] : [30, 30, 30];   // 排熱の格子
+    const v = (x * 5 + y) % 4; return mode === 'hot' ? [140 + v * 4, 70, 52] : [96 + v * 3, 98 + v * 3, 92 + v * 3];
+  });
+}
+const l3Machine = {
+  a: l3MachineSprite('a', [60, 220, 90]), b: l3MachineSprite('a', [20, 60, 30]),
+  ha: l3MachineSprite('a', [255, 60, 40]), hb: l3MachineSprite('a', [70, 20, 16]),
+  hot: l3MachineSprite('hot', [255, 40, 30]), wreck: l3MachineSprite('wreck'),
+};

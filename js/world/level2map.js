@@ -87,6 +87,21 @@ function buildLevel2(seed) {
   const spX = nx(si), spY = nx(sj);
   map[spY * MW + spX - 1] = T_ELEVATOR;
 
+  // ---- Level 3 への下りの階段：着いた場所から一番遠い円形の部屋の壁 ----
+  const farRoom = rooms.slice().sort((a, b) => Math.hypot(b.i - si, b.j - sj) - Math.hypot(a.i - si, a.j - sj))[0];
+  let stairs = -1;
+  if (farRoom) for (let k = 0; k < 64 && stairs < 0; k++) {
+    const a = k / 64 * Math.PI * 2 + Math.PI / 4;
+    for (let rr = roomR - .5; rr < roomR + 1.5; rr += .25) {
+      const x = Math.floor(farRoom.x + Math.cos(a) * rr), y = Math.floor(farRoom.y + Math.sin(a) * rr), i = y * MW + x;
+      if (map[i] !== T_WALL) continue;
+      if (edgeCell[i]) break;
+      const open = DIRS.filter(([dx, dy]) => map[(y + dy) * MW + x + dx] === 0).length;
+      if (open === 1) { stairs = i; map[i] = T_L2STAIRS; }
+      break;
+    }
+  }
+
   // ---- 壁の飾り：鍵のかかった扉・換気ダクト・金属の棚 ----
   for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) {
     const i = y * MW + x;
@@ -116,7 +131,7 @@ function buildLevel2(seed) {
     name: 'level2', MW, MH, map, rand: R, LR: 3, fogK: .12, eye: .5, fog: [30, 23, 15], ambient: .36, damp: 0,
     wallVarRate: [.7, 1], ceilStainRate: 0,
     tex: { walls: l2WallTex, floor: l2FloorTex[0], floors: l2FloorTex, ceil: l2CeilTex, light: l2LightTex, deadLight: l2DeadLightTex,
-      doors: { [T_L2LOCK]: l2DoorTex, [T_VENT]: l2VentTex, [T_L2SHELF]: l2ShelfTex, [T_ELEVATOR]: elevatorTex } },
+      doors: { [T_L2LOCK]: l2DoorTex, [T_VENT]: l2VentTex, [T_L2SHELF]: l2ShelfTex, [T_ELEVATOR]: elevatorTex, [T_L2STAIRS]: l2DownStairsTex } },
     floorVarFn: (x, y) => (Math.sin(x * .11 + seed % 13) + Math.sin(y * .09)) > .4 ? 1 : 0,
     panelFn: (cx, cy) => panel[cy * MW + cx],
   });
@@ -125,6 +140,7 @@ function buildLevel2(seed) {
   w.seenAt = new Float32Array(n);
   w.edges = edges; w.edgeCell = edgeCell; w.rooms = rooms; w.roomR = roomR;
   w.spawn = { x: spX + .5, y: spY + .5, a: 0 };                 // エレベーターを背に、東を向く
+  w.stairs = stairs;
   w.sprites = rooms.map(r => ({ x: r.x, y: r.y, w: 1.1, h: .92, tex: l2ClockFrames[0], r: .7, use: 'clock', clock: true }));
   return w;
 }

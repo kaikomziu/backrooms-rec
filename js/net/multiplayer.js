@@ -44,10 +44,10 @@ function mpCells(list) {
   (MP.cellLog[k] = MP.cellLog[k] || []).push(...list);
   mpSend({ t: 'cells', k, c: list });
 }
-// Level 2 の通路の開け閉め（部屋の主だけが送る）
-function mpL2Edges() {
-  if (!MP.active || !level2) return;
-  MP.l2 = { k: mpKey(), e: level2.edges.map(e => e.open ? 1 : 0).join('') };
+// Level 2・Level 3 の通路の開け閉め（部屋の主だけが送る）
+function mpL2Edges(w = level2) {
+  if (!MP.active || !w) return;
+  MP.l2 = { k: mpKey(), w: w.name, e: w.edges.map(e => e.open ? 1 : 0).join('') };
   mpSend({ t: 'l2', ...MP.l2 });
 }
 
@@ -62,27 +62,28 @@ function mpApplyCells(list) {
     if (r.seals.every(([x, y]) => !level1.map[y * MW + x])) route.revealed = true;
   }
 }
-function mpApplyL2(e) {
-  if (world !== level2) return;
-  level2.edges.forEach((ed, i) => {
+function mpApplyL2(e, wn) {
+  const W = wn === 'level3' ? level3 : level2;
+  if (!W || world !== W) return;
+  W.edges.forEach((ed, i) => {
     const open = e[i] === '1';
     if (ed.open === open || ed.fixed) return;
-    if (ed.cells.some(c => level2.map[c] !== 0 && level2.map[c] !== T_WALL)) return;
-    for (const c of ed.cells) level2.map[c] = open ? 0 : T_WALL;
+    if (ed.cells.some(c => W.map[c] !== 0 && W.map[c] !== T_WALL)) return;
+    for (const c of ed.cells) W.map[c] = open ? 0 : T_WALL;
     ed.open = open;
   });
-  level2.nmask = null; bakeLight(level2);
+  W.nmask = null; bakeLight(W);
 }
 // 階層に入ったとき、その階層でもう起きていた変化を当てはめる
 function mpCatchUp() {
   const k = mpKey();
   if (MP.cellLog[k]) mpApplyCells(MP.cellLog[k]);
-  if (MP.l2 && MP.l2.k === k) mpApplyL2(MP.l2.e);
+  if (MP.l2 && MP.l2.k === k) mpApplyL2(MP.l2.e, MP.l2.w);
 }
 
 // ---------- 階層の出入りを見張る ----------
 // 自分が別の階層に入ったら、全員に知らせる（受け取って移ったときは MP.cur が先に合っているので送らない）
-const MP_WORLDS = { level0: () => level0, level1: () => level1, hub: () => hub, level2: () => level2, manila: () => null };
+const MP_WORLDS = { level0: () => level0, level1: () => level1, hub: () => hub, level2: () => level2, level3: () => level3, manila: () => null };
 function mpWrap(name, key) {
   const orig = window[name];
   window[name] = function (...args) {
@@ -102,7 +103,7 @@ function mpEntered(key, how) {
   mpSend({ t: 'go', key, seed, how, l0: level0 ? level0.seed : 0 });
   if (MP.isHost) mpBackend.updateRoom(MP.roomId, { level: key });
 }
-['enterLevel0', 'enterLevel1', 'enterHub', 'enterLevel2', 'enterManila'].forEach((n, i) => mpWrap(n, ['level0', 'level1', 'hub', 'level2', 'manila'][i]));
+['enterLevel0', 'enterLevel1', 'enterHub', 'enterLevel2', 'enterLevel3', 'enterManila'].forEach((n, i) => mpWrap(n, ['level0', 'level1', 'hub', 'level2', 'level3', 'manila'][i]));
 
 // 誰かが別の階層へ移った → 一緒に移る
 function mpGo(m, fromName) {
@@ -130,12 +131,14 @@ function mpGo(m, fromName) {
     forcedSeed = m.seed; enterHub('a-door');
   } else if (m.key === 'level2') {
     forcedSeed = m.seed; enterLevel2(m.how === 'door' ? 'door' : 'elevator');
+  } else if (m.key === 'level3') {
+    forcedSeed = m.seed; enterLevel3(m.how === 'door' ? 'door' : 'stairs');
   }
   forcedSeed = null;
   mpCatchUp();
   if (fromName) setTimeout(() => toast(`${fromName} が ${MP_LABEL[m.key]} へ進んだ。……全員、一緒に移っていた。`, 4.5), 2600);
 }
-const MP_LABEL = { level0: 'LEVEL 0', manila: 'THE MANILA ROOM', level1: 'LEVEL 1', hub: 'THE HUB', level2: 'LEVEL 2' };
+const MP_LABEL = { level0: 'LEVEL 0', manila: 'THE MANILA ROOM', level1: 'LEVEL 1', hub: 'THE HUB', level2: 'LEVEL 2', level3: 'LEVEL 3' };
 
 // ---------- 部屋に入る / 作る / 抜ける ----------
 function mpNewId() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
@@ -292,8 +295,10 @@ function mpMessage(id, m) {
     (MP.cellLog[m.k] = MP.cellLog[m.k] || []).push(...m.c);
     if (m.k === mpKey()) mpApplyCells(m.c);
   } else if (m.t === 'l2') {
-    MP.l2 = { k: m.k, e: m.e };
-    if (m.k === mpKey()) mpApplyL2(m.e);
+    MP.l2 = { k: m.k, e: m.e, w: m.w };
+    if (m.k === mpKey()) mpApplyL2(m.e, m.w);
+  } else if (m.t === 'ev') {
+    if (m.k === mpKey() && typeof mpOnEvent === 'function') mpOnEvent(m);
   } else if (m.t === 'bo') {
     if (scene === 'level1' && blackout.phase === 'none') { blackout.phase = 'warn'; blackout.t = 2.4; }
   } else if (m.t === 'chat') {
