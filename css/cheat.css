@@ -1,0 +1,24 @@
+/* ---------- CheatMenu（管理者専用） ---------- */
+#cheat { position:fixed; inset:0; z-index:9000; display:none; align-items:center; justify-content:center; background:rgba(0,0,0,.55);
+  font-family:'BIZ UDGothic','MS Gothic',monospace; color:#e8e8e8; letter-spacing:.04em; }
+#cheat.show { display:flex; }
+#cheat .box { width:min(360px, 92vw); max-height:92vh; overflow:auto; background:rgba(8,8,8,.94); border:1px solid #555; padding:14px 16px; }
+#cheat .box.wide { width:min(560px, 94vw); }
+#cheat .hd { font-family:'VT323',monospace; font-size:24px; color:#ff4040; display:flex; align-items:baseline; gap:10px; margin-bottom:8px; }
+#cheat .hd .sub { font-family:'BIZ UDGothic',monospace; font-size:11px; color:#999; }
+#cheat .hd .x { margin-left:auto; cursor:pointer; color:#bbb; font-size:22px; padding:0 4px; }
+#cheat .note, #cheat .foot { font-size:12px; color:#aaa; }
+#cheat .foot { margin-top:12px; text-align:right; }
+#cheat .warn { font-size:12px; color:#ffcc55; margin-bottom:6px; }
+#cheat .err { min-height:1.4em; font-size:12px; color:#ff6060; margin-top:6px; }
+#cheat form { display:flex; gap:6px; margin-top:10px; }
+#cheat input { flex:1; min-width:0; background:#111; color:#eee; border:1px solid #666; padding:8px; font:inherit; font-size:16px; }
+#cheat .sec { font-size:11px; color:#888; margin:12px 0 5px; border-bottom:1px solid #333; padding-bottom:2px; }
+#cheat .grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(120px, 1fr)); gap:6px; }
+#cheat button { background:#1a1a1a; color:#ddd; border:1px solid #555; padding:8px 6px; font:inherit; font-size:13px; cursor:pointer; text-align:center; }
+#cheat button:hover:not(:disabled) { border-color:#ff4040; color:#fff; }
+#cheat button:disabled { opacity:.35; cursor:default; }
+#cheat button b { font-weight:normal; color:#777; margin-left:4px; }
+#cheat button b.on { color:#5f5; }
+#cheatFab { position:fixed; top:8px; left:50%; transform:translateX(-50%); z-index:8999; font:12px 'VT323',monospace; letter-spacing:.1em;
+  color:#ff4040; border:1px solid rgba(255,64,64,.6); background:rgba(0,0,0,.5); padding:3px 10px; opacity:.7; }

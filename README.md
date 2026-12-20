@@ -41,6 +41,8 @@
 python -m http.server 8803
 ```
 
-手元（localhost）で開いたときだけ、開発用コマンド（コンソールで `dev.help()`）が使えます。URL に `?mpmock` を付けると、マルチプレイの受け渡しを同じブラウザのタブ同士で行います（Appwrite なしで試せます）。
+手元（localhost）で開いたときだけ、開発用コマンド（コンソールで `dev.help()`）が使えます。
+
+管理者専用の CheatMenu は公開版でも F9（スマホはタイトルのバージョン表記を 5 回タップ）で開けます。合言葉がないと使えません。合言葉は `node tools/admin-hash.js 新しい合言葉` で変えられます（`js/dev/cheat.js` にはハッシュだけを書き、合言葉は git に上げない `ADMIN_PASS.txt` に残ります）。URL に `?mpmock` を付けると、マルチプレイの受け渡しを同じブラウザのタブ同士で行います（Appwrite なしで試せます）。
 
 更新履歴は [CHANGELOG.md](CHANGELOG.md)。

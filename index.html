@@ -17,6 +17,7 @@
 <link rel="stylesheet" href="css/game.css">
 <link rel="stylesheet" href="css/touch.css">
 <link rel="stylesheet" href="css/mp.css">
+<link rel="stylesheet" href="css/cheat.css">
 </head>
 <body class="vhs-high">
 <div id="screen">
@@ -106,5 +107,7 @@
   if (['localhost', '127.0.0.1', ''].includes(location.hostname)) document.write('<script src="js/dev/console.js"><\/script>');
   if (['localhost', '127.0.0.1'].includes(location.hostname) && location.search.includes('mpmock')) document.write('<script src="js/dev/mpmock.js"><\/script>');
 </script>
+<!-- 管理者専用の CheatMenu（F9）。合言葉がないと開けない -->
+<script src="js/dev/cheat.js"></script>
 </body>
 </html>
