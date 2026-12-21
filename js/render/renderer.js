@@ -66,7 +66,7 @@ function cornerAO(m, u, v) {
 function render(hh) {
   const w = world, MW = w.MW, MH = w.MH, map = w.map, tex = w.tex, fogK = w.fogK;
   // 霧の色は照明が落ちると一緒に暗くなる（停電中に霧だけ光って見えないように）
-  const VL = videoLight, fl = Math.min(1, lightLevel * 1.05 + VL * .25);
+  const VL = videoLight * (w.lightBoost || 1), fl = Math.min(1, lightLevel * 1.05 + VL * .25);
   FOG[0] = w.fog[0] * fl; FOG[1] = w.fog[1] * fl; FOG[2] = w.fog[2] * fl;
   const gfog = w.groundFog || 0, tNow = performance.now() / 1000;
   const graf = w.graffiti, seenAt = w.seenAt;

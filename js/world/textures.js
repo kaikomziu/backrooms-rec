@@ -1631,68 +1631,29 @@ const l02RadioSprite = makeSprite((x, y) => {
   return [130, 100, 70];
 });
 
-// ============ Level 6（Lights Out：消灯。光を吸う空気、天井のない継ぎはぎの壁） ============
-// 材質：0 コンクリート / 1 鋲打ちの鉄板 / 2 レンガ / 3 汚れたタイル / 4 錆びた波板
-const L6_MATS = (() => {
-  const conc = l2Concrete(), brick = l3Brick(0), fb = makeFbm(6), fb2 = makeFbm(5);
-  const steel = makeTex((x, y) => {
-    const v = fb(x, y) * 10 + (rnd() - .5) * 10, sc = Math.abs(Math.sin(x * .7 + y * .05)) > .995 ? 30 : 0;
-    let c = [112 + v + sc, 118 + v + sc, 124 + v + sc];
-    const rx = x % 32, ry = y % 64;
-    if ((rx === 4 || rx === 28) && (ry === 4 || ry === 60)) c = [70, 72, 76];           // 鋲
-    if (rx === 0 || ry === 0) c = [56, 58, 60];                                         // 板の継ぎ目
-    if (fb2(x, y) > .45) { const k = (fb2(x, y) - .45) * 2; c = [c[0] + 40 * k, c[1] - 10 * k, c[2] - 40 * k]; }   // 錆
-    return c;
-  });
-  const tile = makeTex((x, y) => {
-    const v = (rnd() - .5) * 8, dirt = Math.max(0, fb(x + 40, y) * 40 + y * .25);
-    if (x % 16 === 0 || y % 16 === 0) return [90 - dirt * .5, 92 - dirt * .5, 86 - dirt * .5];   // 目地
-    return [196 + v - dirt, 200 + v - dirt, 190 + v - dirt * 1.1];
-  });
-  const corr = makeTex((x, y) => {
-    const rib = Math.sin(x / TS * Math.PI * 2 * 12), v = (rnd() - .5) * 10 + fb2(x, y) * 30;
-    return [120 + rib * 26 + v + 30, 92 + rib * 22 + v, 70 + rib * 18 + v - 10];
-  });
-  return [conc, steel, brick, tile, corr];
-})();
-// 継ぎはぎ：いくつかの材質を長方形に貼り合わせ、境目は黒い溶接の線
-function l6Patch(seed) {
-  const R = mulberry32(seed), cuts = [];
-  const nx = 1 + ((R() * 3) | 0), ny = 1 + ((R() * 3) | 0);
-  const xs = [0], ys = [0];
-  for (let k = 1; k < nx; k++) xs.push(16 + ((R() * 96) | 0));
-  for (let k = 1; k < ny; k++) ys.push(16 + ((R() * 96) | 0));
-  xs.sort((a, b) => a - b); ys.sort((a, b) => a - b);
-  for (let j = 0; j < ys.length; j++) for (let i = 0; i < xs.length; i++) cuts.push((R() * L6_MATS.length) | 0);
-  return makeTex((x, y) => {
-    let i = 0, j = 0;
-    while (i + 1 < xs.length && x >= xs[i + 1]) i++;
-    while (j + 1 < ys.length && y >= ys[j + 1]) j++;
-    const m = L6_MATS[cuts[j * xs.length + i]], k = y * TS + x;
-    if ((i && x - xs[i] < 2) || (j && y - ys[j] < 2)) return [30, 28, 26];
-    return [m.r[k] * .8, m.g[k] * .8, m.b[k] * .8];
-  });
-}
-const l6WallTex = [11, 23, 37, 41, 59, 67, 71, 83].map(s => withMip(l6Patch(s)));
-const l6FloorTex = [
-  withMip(blurTex(paintOver(L6_MATS[0], (x, y, c) => [c[0] * .7, c[1] * .7, c[2] * .7]), 1)),
-  withMip(paintOver(L6_MATS[1], (x, y, c) => (x % 8 < 2 || y % 8 < 2) ? [20, 20, 22] : [c[0] * .7, c[1] * .7, c[2] * .7])),   // 鉄の格子
-  withMip(paintOver(L6_MATS[3], (x, y, c) => [c[0] * .6, c[1] * .6, c[2] * .6])),
-];
-// 天井は無い（描画は真っ黒）。照明の絵も使わないが、形だけ用意する
-const l6NoneTex = withMip(makeTex(() => [0, 0, 0]));
-// 上り階段：壁の切れ目の奥に、上へ続く段が見える
-const l6StairsTex = withMip(paintOver(l6Patch(11), (x, y, c) => {
+// ============ Level 6（Lights Out：消灯。Level 0 のような部屋が、何もかも真っ黒） ============
+// 黒く煤けたような壁紙。柄は Level 0 と同じで、ライトを近づけると、かすかに模様が浮かぶ
+const l6Dark = (t, k = .2) => paintOver(t, (x, y, c) => {
+  const v = (rnd() - .5) * 6;
+  return [c[0] * k * .8 + 6 + v, c[1] * k * .8 + 6 + v, c[2] * k + 7 + v];
+});
+const l6Walls = yellowWalls.map(t => l6Dark(t, .55));
+const l6WallTex = l6Walls.map(withMip);
+const l6FloorTex = [withMip(l6Dark(floorTex.near, .5)), withMip(l6Dark(floorTex.near, .36))];
+const l6CeilTex = [withMip(l6Dark(ceilTex[0].near, .5)), withMip(l6Dark(ceilTex[1].near, .5))];
+const l6DeadLightTex = withMip(l6Dark(deadLightTex.near, .28));    // 照明は全部消えている
+// 上り階段：黒い壁の切れ目の奥に、上へ続く段が見える
+const l6StairsTex = withMip(paintOver(l6Walls[0], (x, y) => {
   if (x < 20 || x > 107) return null;
-  if (x < 24 || x > 103) return [40, 40, 42];
+  if (x < 24 || x > 103) return [26, 25, 24];
   const step = (y >> 4), lit = 1 - step / 10;
   if (y % 16 < 3) return [70 * lit + 10, 68 * lit + 10, 64 * lit + 10];
   return [36 * lit, 35 * lit, 33 * lit];
 }));
 // 潮の匂いのする扉：塗装の剥げた鉄の扉、下の方に白い塩の結晶
-const l6SeaDoorTex = withMip(paintOver(l6Patch(23), (x, y, c) => {
+const l6SeaDoorTex = withMip(paintOver(l6Walls[1], (x, y) => {
   if (x < 28 || x > 99 || y < 14) return null;
-  if (x < 32 || x > 95 || y < 18) return [46, 50, 48];
+  if (x < 32 || x > 95 || y < 18) return [40, 44, 42];
   const v = (rnd() - .5) * 10;
   let col = [58 + v, 84 + v, 82 + v];
   if (x >= 84 && x <= 88 && y >= 66 && y <= 72) col = [150, 140, 110];                 // 取っ手
