@@ -19,6 +19,15 @@ function solidIn(w, x, y) {
 const solid = (x, y) => solidIn(world, x, y);
 const cellAt = (w, x, y) => (x < 0 || y < 0 || x >= w.MW || y >= w.MH) ? T_WALL : w.map[(y | 0) * w.MW + (x | 0)];
 
+// 壁の境界線（横 MH+1 本・縦 MW+1 本）ごとに壁の種類を決める。pick() → 種類番号
+function makeLineVar(w, pick) {
+  const lv = { h: new Uint8Array(w.MH + 1), v: new Uint8Array(w.MW + 1), seenH: new Float32Array(w.MH + 1), seenV: new Float32Array(w.MW + 1) };
+  for (let i = 0; i <= w.MH; i++) lv.h[i] = pick();
+  for (let i = 0; i <= w.MW; i++) lv.v[i] = pick();
+  w.lineVar = lv;
+  return lv;
+}
+
 // panelFn(cx, cy) → 0:照明なし 1:消えた照明 2:点灯中
 function createWorld(o) {
   const R = o.rand || rnd;

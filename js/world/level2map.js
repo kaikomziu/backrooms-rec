@@ -138,6 +138,7 @@ function buildLevel2(seed) {
   // 天井のパイプは通路の向きに沿わせる
   for (const e of edges) for (const c of e.cells) w.ceilVar[c] = e.horiz ? 0 : 1;
   w.seenAt = new Float32Array(n);
+  makeLineVar(w, () => R() < .7 ? 0 : 1);   // パイプは通路に沿って途切れずに走る
   w.edges = edges; w.edgeCell = edgeCell; w.rooms = rooms; w.roomR = roomR;
   w.spawn = { x: spX + .5, y: spY + .5, a: 0 };                 // エレベーターを背に、東を向く
   w.stairs = stairs;

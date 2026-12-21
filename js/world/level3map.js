@@ -158,6 +158,7 @@ function buildLevel3(seed) {
   for (const e of edges) for (const c of e.cells) w.ceilVar[c] = e.horiz ? 0 : 1;
   w.cellTex = cellTex; w.signText = signText;
   w.seenAt = new Float32Array(n);
+  makeLineVar(w, () => { const r = R(); return r < .5 ? 0 : r < .82 ? 1 : 2; });
   w.edges = edges; w.edgeCell = edgeCell; w.rooms = rooms; w.N = N; w.S = S; w.O = O;
   // 開いている通路の方を向いて立つ（背中は階段）
   const face = DIRS.find(([dx, dy]) => map[(spY + dy) * MW + spX + dx] === 0) || [1, 0];

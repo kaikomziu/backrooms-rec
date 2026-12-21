@@ -202,7 +202,16 @@ function render(hh) {
     const f = Math.exp(-perp * fogK);
     const lvl = perp > 3 ? 'far' : 'near';
     let t;
-    if (type === T_WALL) t = tex.walls[(mx >= 0 && my >= 0 && mx < MW && my < MH) ? w.wallVar[my * MW + mx] : 0][lvl];
+    if (type === T_WALL) {
+      let v = (mx >= 0 && my >= 0 && mx < MW && my < MH) ? w.wallVar[my * MW + mx] : 0;
+      // lineVar：壁の面を「同じ線上なら同じ絵」にする（パイプが隣のマスでずれないように）
+      const lv = w.lineVar;
+      if (lv) {
+        const b = side === 0 ? (stepX > 0 ? mx : mx + 1) : (stepY > 0 ? my : my + 1);
+        if (side === 0) { v = lv.v[b]; lv.seenV[b] = tNow; } else { v = lv.h[b]; lv.seenH[b] = tNow; }
+      }
+      t = tex.walls[v][lvl];
+    }
     else { t = (tex.doors[type] || tex.walls[0])[lvl]; if (type === T_MANILA && perp < 9) seen.manila = true; }
     // マスごとに決まった絵（番号の扉など）があればそれを使う
     if (w.cellTex) { const ct = w.cellTex.get(my * MW + mx); if (ct) t = ct[lvl]; }

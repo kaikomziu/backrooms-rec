@@ -55,10 +55,13 @@ function updateLevel2(dt) {
   if (l2.densT < 0) {
     l2.densT = 1.5;
     const now = performance.now() / 1000, base = k * 3.4;
-    for (let t = 0; t < 400; t++) {
-      const i = (Math.random() * w.MW * w.MH) | 0;
-      if (w.map[i] !== T_WALL || now - w.seenAt[i] < 2) continue;
-      w.wallVar[i] = Math.max(0, Math.min(3, Math.floor(base + Math.random() * 1.2 - .3)));
+    // 壁は線ごとにまとめて変える（同じ通路の壁でパイプがずれないように）
+    const lv = w.lineVar;
+    for (let t = 0; t < 24; t++) {
+      const horiz = Math.random() < .5, arr = horiz ? lv.h : lv.v, seen = horiz ? lv.seenH : lv.seenV;
+      const b = (Math.random() * arr.length) | 0;
+      if (now - seen[b] < 2) continue;
+      arr[b] = Math.max(0, Math.min(3, Math.floor(base + Math.random() * 1.2 - .3)));
     }
   }
 
