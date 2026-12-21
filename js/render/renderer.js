@@ -6,7 +6,9 @@ const img = lctx.createImageData(W, H);
 const buf = new Uint32Array(img.data.buffer);
 const tmp = new Uint32Array(W * H);
 const zbuf = new Float32Array(W);
-const dbuf = new Float32Array(W * H);   // 画素ごとの奥行き（立体の箱を描く階層だけで使う）
+const dbuf = new Float32Array(W * H);
+const wmask = new Uint8Array(W * H);    // 水面の画素（映り込みを重ねる。Level 7）
+const ybot = new Float32Array(W);       // 列ごとの壁の下端（水面に映すときの折り返し線）   // 画素ごとの奥行き（立体の箱を描く階層だけで使う）
 const view = document.getElementById('view'), vctx = view.getContext('2d');
 let lightLevel = 1;
 let videoLight = 0;   // カメラのビデオライトの強さ（0:消灯 〜 1）。game/videolight.js が決める
@@ -84,6 +86,9 @@ function render(hh) {
   // absorb：光を吸う空気（Level 6）。ビデオライトが近くしか照らさない
   const absorb = w.lightAbsorb || 0, noCeil = !!w.noCeil;
   const useD = !!(w.boxes && w.boxes.length), cmask = w.ceilMask;
+  // water：床はすべて水面。sky：天井の無い所は空の色（[r,g,b] 0〜1023 の明るさ）。floorDark：水の下を通る大きな影
+  const water = !!w.water, sky = w.sky, fdk = w.floorDark;
+  if (water) wmask.fill(0);
   const nm = neighborMask(w);
   seen.manila = false;
 
@@ -98,6 +103,9 @@ function render(hh) {
     let fx = cam.x + dist * rd0x, fy = cam.y + dist * rd0y;
     const f = Math.exp(-dist * fogK);
     const lvl = dist > 3 ? 'far' : 'near';
+    // 空の色：地平線に近いほど霧の色、上ほど空の色
+    let skyC = 0xff000000;
+    if (sky && !floor) { const q = Math.min(1, p / (H * .55)), lo = w.skyLow || FOG; skyC = shade(lo[0] + (sky[0] - lo[0]) * q, lo[1] + (sky[1] - lo[1]) * q, lo[2] + (sky[2] - lo[2]) * q, 1, 1); }
     const lampK = VL ? VL * 1.35 / (1 + dist * dist * .16) * (absorb ? Math.exp(-dist * absorb) : 1) : 0;   // ビデオライトの届き方
     const gk = floor && gfog ? gfog * (1 - Math.exp(-dist * .22)) : 0; // 床を這う霧（遠いほど厚く見える）
     let fogA = 0, fogB = null;
@@ -126,7 +134,10 @@ function render(hh) {
             }
             ff = f * (1 - gk * (fogA + (fogB - fogA) * (x & 7) / 8));
           }
-          let c = shade(t.r[ti], t.g[ti], t.b[ti], sampleL(w, w.fmap, fx, fy) * LL * .95 * (.42 + .58 * ao) + lamp, ff);
+          let dk = 1;
+          if (fdk) { const ddx = fx - fdk.x, ddy = fy - fdk.y, q = (ddx * ddx * fdk.sx + ddy * ddy * fdk.sy) / (fdk.r * fdk.r); if (q < 1) dk = 1 - fdk.k * Math.min(1, (1 - q) * 1.6); }
+          if (water) wmask[row + x] = 1 + ((1 - dk) * 254 | 0);   // 1 以上：水面（大きいほど、水の下の影で暗い）
+          let c = shade(t.r[ti], t.g[ti], t.b[ti], (sampleL(w, w.fmap, fx, fy) * LL * .95 * (.42 + .58 * ao) + lamp) * dk, ff);
           // 水たまり：床で跳ね返った視線の先（天井）に点いた灯りがあれば、映り込ませる
           if (fv === w.wetVar && puddleMask[ti]) {
             const k = 1 + (1 - eye) / eye;
@@ -152,7 +163,7 @@ function render(hh) {
           buf[row + x] = c;
         }
       } else if (noCeil || (cmask && !(inside && cmask[ci]))) {
-        buf[row + x] = 0xff000000;              // 天井が無い：上は闇が続くだけ（ceilMask：天井のあるマスだけ天井を描く）
+        buf[row + x] = skyC;                    // 天井が無い：上は闇（sky があれば空）が続くだけ（ceilMask：天井のあるマスだけ天井を描く）
         if (useD) dbuf[row + x] = 1e9;
       } else {
         const lg = inside ? w.lightGrid[ci] : 0;
@@ -184,10 +195,11 @@ function render(hh) {
       if (sdx < sdy) { sdx += ddx; mx += stepX; side = 0; } else { sdy += ddy; my += stepY; side = 1; }
       type = (mx < 0 || my < 0 || mx >= MW || my >= MH) ? T_WALL : map[my * MW + mx];
     }
-    if (!type) { zbuf[x] = 1e9; continue; }
+    if (!type) { zbuf[x] = 1e9; ybot[x] = horizon; continue; }
     const perp = Math.max(.05, side === 0 ? sdx - ddx : sdy - ddy);
     zbuf[x] = perp;
     const start = horizon - F * (1 - eye) / perp, lh = F / perp;
+    ybot[x] = start + lh;
     const hx = cam.x + perp * rdx, hy = cam.y + perp * rdy;
     let wx = side === 0 ? hy : hx;
     wx -= Math.floor(wx);
@@ -256,6 +268,8 @@ function render(hh) {
 
   // 立体の箱（机・カウンター・椅子・人の体など）
   if (useD) drawBoxes(w, dirX, dirY, F, horizon, eye, LL, VL, fogK, absorb);
+  // 水面に、壁・窓・空を映す（列ごとに壁の下端で折り返す）
+  if (water) waterReflect(w, horizon, tNow);
 
   // 置物（遠い順に描き、壁より奥の部分は隠す）
   if (w.sprites.length) {
@@ -403,7 +417,27 @@ function bxFace(b, q, faceK, dirX, dirY, F, horizon, eye, LL, VL, fogK, absorb) 
       if (VL) l += VL * 1.35 / (1 + d * d * .16) * (absorb ? Math.exp(-d * absorb) : 1) * SPOT[i] * faceK;
       if (em) l = Math.max(l, em);
       buf[i] = shade(r, g, bb, l, Math.exp(-d * fogK));
-      dbuf[i] = d;
+      dbuf[i] = d; wmask[i] = 0;
+    }
+  }
+}
+
+// ---------- 水面の映り込み ----------
+function waterReflect(w, horizon, t) {
+  const k = w.reflect || .5, k1 = 1 - k;
+  for (let x = 0; x < W; x++) {
+    const yb = ybot[x], ys = Math.max(Math.ceil(yb), Math.floor(horizon) + 1, 0);
+    for (let y = ys; y < H; y++) {
+      const i = y * W + x;
+      if (!wmask[i]) continue;
+      // さざ波で、映った像が横に揺れる
+      let sx = x + ((Math.sin(y * .9 + t * 2.3) * 1.6 * Math.min(1, (y - yb) / 30)) | 0);
+      if (sx < 0) sx = 0; else if (sx >= W) sx = W - 1;
+      let sy = (2 * yb - y) | 0;
+      if (sy < 0) sy = 0;
+      const a = buf[i], b = buf[sy * W + sx], m = 1 - (wmask[i] - 1) / 254;
+      const R = ((a & 255) * k1 + (b & 255) * k) * m, G = ((a >> 8 & 255) * k1 + (b >> 8 & 255) * k) * m, B = ((a >> 16 & 255) * k1 + (b >> 16 & 255) * k) * m;
+      buf[i] = 0xff000000 | (B << 16) | (G << 8) | R;
     }
   }
 }

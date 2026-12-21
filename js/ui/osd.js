@@ -68,6 +68,7 @@ function showLevelCard(name) {
 
 // 右下の階層名（＋左上のカード）
 function setLevelName(name) {
+  if (typeof moveMul !== 'undefined') moveMul = 1;   // 階層を移ったら、前の階層の足の重さ（泳ぎなど）を残さない
   document.getElementById('levelName').textContent = name;
   if (typeof scene !== 'undefined' && scene === 'title') hideLevelCard();
   else showLevelCard(name);

@@ -36,6 +36,7 @@ function loop(t) {
   else if (scene === 'level03') updateLevel03(dt);
   else if (scene === 'level6') updateLevel6(dt);
   else if (scene === 'level61') updateLevel61(dt);
+  else if (scene === 'level7') updateLevel7(dt);
   else updateFlicker(dt);
   if (scene === 'level0' && state === 'game') updateLevel0(dt);
 

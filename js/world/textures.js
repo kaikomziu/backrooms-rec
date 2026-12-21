@@ -1838,3 +1838,83 @@ const l61BlackFlame = [0, 1].map(f => makeSprite((x, y) => {
   const v = 6 + (h < 4 ? 18 : 0);
   return [v + 10, v, v + 14];
 }));
+
+// ============ Level 7（Thalassophobia：どこまでも続く海と、浸水した家） ============
+const l7Fb = makeFbm(7);
+// 水面（さざ波。4 枚を順に入れ替えて揺らす）。つなぎ目が合うように、波は 1 枚に整数回だけ繰り返す
+const l7WaterTex = [0, 1, 2, 3].map(f => withMip(makeTex((x, y) => {
+  const ph = f * Math.PI / 2, P = 2 * Math.PI / TS;
+  const w = Math.sin(x * P * 3 + y * P * 2 + ph) * .5 + Math.sin(x * P * -2 + y * P * 5 + ph * 2) * .35 + Math.sin(x * P * 7 - y * P * 3 - ph) * .2;
+  const v = w * 14 + (l7Fb(x, y) - .5) * 10;
+  const hl = w > .78 ? 26 : 0;                                       // 波頭の白い光
+  return [52 + v + hl, 92 + v + hl, 104 + v * 1.1 + hl];
+})));
+// 霧の向こうの、海の果て（見えない壁）
+const l7HazeTex = withMip(makeTex(() => [150, 163, 168]));
+// 家の外壁：白いペンキのはげた下見板。下の方は水の跡と藻
+const l7Clapboard = makeTex((x, y) => {
+  const v = (rnd() - .5) * 10 + (l7Fb(x, y) - .5) * 16, b = y % 14;
+  let c = b === 0 ? [96, 98, 96] : b < 3 ? [150, 152, 148] : [196, 196, 188];
+  if (l7Fb(x * 2, y * 2) > .68) c = [120, 106, 88];                     // ペンキがはげた所（下地の板）
+  if (y > 108) { const k = (y - 108) / 20; c = [c[0] * (1 - k) + 60 * k, c[1] * (1 - k) + 86 * k, c[2] * (1 - k) + 66 * k]; }   // 水際の藻
+  return [c[0] + v, c[1] + v, c[2] + v];
+});
+const l7ClapTex = withMip(l7Clapboard);
+// 部屋の中の壁：灰色の古い漆喰に、金色の回り縁。水の染み
+function l7Plaster(seed) {
+  const R = mulberry32(seed);
+  const stains = [0, 1, 2].map(() => [R() * TS, 40 + R() * 60, 10 + R() * 18]);
+  return makeTex((x, y) => {
+    const v = (rnd() - .5) * 8 + (l7Fb(x + seed, y) - .5) * 18;
+    if (y < 6) return [150 + v, 120 + v, 64 + v];                    // 回り縁
+    if (y < 8) return [80 + v, 64 + v, 40 + v];
+    let c = [126, 128, 124];
+    for (const [sx, sy, r] of stains) { const d = Math.hypot(x - sx, (y - sy) * .6); if (d < r) c = [c[0] - 22, c[1] - 18, c[2] - 26]; }
+    if (y > 100) c = [c[0] - 30, c[1] - 26, c[2] - 30];                // 水の跡
+    return [c[0] + v, c[1] + v, c[2] + v];
+  });
+}
+const l7InWall = [l7Plaster(1), l7Plaster(2)];
+const l7InWallTex = l7InWall.map(withMip);
+// 額縁の掛かった壁
+const l7FrameTex = withMip(paintOver(l7InWall[0], (x, y) => {
+  if (x < 38 || x > 90 || y < 30 || y > 74) return null;
+  if (x < 42 || x > 86 || y < 34 || y > 70) return [120, 92, 40];
+  const v = (rnd() - .5) * 10; return [70 + v + (y - 34) * .6, 80 + v, 84 + v - (y - 34) * .3];   // 色あせた海の絵
+}));
+// 窓（内側）：外の白い光がまぶしい
+const l7WinInTex = withEmit(paintOver(l7InWall[1], (x, y) => {
+  if (x < 26 || x > 101 || y < 18 || y > 104) return null;
+  if (x < 31 || x > 96 || y < 23 || y > 99 || x === 63 || x === 64 || y === 60 || y === 61) return [168, 150, 110];
+  return [250, 248, 236];
+}), (x, y) => (x >= 31 && x <= 96 && y >= 23 && y <= 99 && x !== 63 && x !== 64 && y !== 60 && y !== 61) ? 255 : 0);
+// 窓（外側）：暗いガラス
+const l7WinOutTex = withMip(paintOver(l7Clapboard, (x, y) => {
+  if (x < 26 || x > 101 || y < 18 || y > 104) return null;
+  if (x < 31 || x > 96 || y < 23 || y > 99 || x === 63 || x === 64 || y === 60 || y === 61) return [220, 220, 212];
+  const v = (rnd() - .5) * 8; return [40 + v + (101 - y) * .2, 52 + v, 58 + v];
+}));
+// 部屋の中の「EXIT」の扉
+const l7ExitTex = withEmit(canvasTex(l7InWall[0], ctx => {
+  ctx.fillStyle = '#4a3420'; ctx.fillRect(32, 22, 64, 106);
+  ctx.strokeStyle = '#2a1c10'; ctx.lineWidth = 3; ctx.strokeRect(38, 30, 52, 38); ctx.strokeRect(38, 76, 52, 44);
+  ctx.fillStyle = '#c8a050'; ctx.fillRect(84, 74, 5, 7);
+  ctx.fillStyle = '#0a2a10'; ctx.fillRect(40, 4, 48, 15);
+  ctx.fillStyle = '#5cff7a'; ctx.font = 'bold 13px monospace'; ctx.textAlign = 'center'; ctx.fillText('EXIT', 64, 16);
+}), (x, y, r, g, b) => (g > 200 && r < 160 ? 255 : 0));
+// 部屋の天井：灰色の漆喰、染みだらけ
+const l7CeilTex = withMip(makeTex((x, y) => { const v = (rnd() - .5) * 8 + (l7Fb(x, y) - .5) * 30; return [104 + v, 104 + v, 98 + v]; }));
+// 洞窟：青緑の鍾乳石の岩
+const l7Rock = makeTex((x, y) => {
+  const n = l7Fb(x * 1.5, y * .6), drip = Math.abs(Math.sin(x * .35 + n * 6)) > .86 ? 22 : 0;
+  const v = (n - .5) * 60 + drip + (rnd() - .5) * 10;
+  return [40 + v * .6, 150 + v, 128 + v * .9];
+});
+const l7RockTex = withMip(l7Rock);
+const l7CaveCeilTex = withMip(makeTex((x, y) => { const n = l7Fb(x * 2, y * 2), v = (n - .5) * 70 + (rnd() - .5) * 10; return [34 + v * .5, 124 + v, 106 + v * .9]; }));
+// 洞窟の奥の入口
+const l7HoleTex = withMip(paintOver(l7Rock, (x, y) => {
+  const d = Math.hypot((x - 64) / 34, (y - 80) / 48);
+  if (d < 1) { const k = Math.max(0, d - .7) / .3; return [6 + k * 20, 10 + k * 70, 10 + k * 60]; }
+  return null;
+}));

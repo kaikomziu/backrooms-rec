@@ -273,17 +273,10 @@ CELL_USE[T_L6SEA] = {
   label: () => '[E] 扉を開ける',
   use: () => {
     state = 'transition'; setPrompt('');
-    const back = { x: cam.x, y: cam.y, a: cam.a };
     noiseHit(.12, 'bandpass', 1800, 4, .15, .005);
     setTimeout(() => noiseHit(1.1, 'bandpass', 240, 2.5, .3, .1), 220);
     fadeTo(1, 1.3);
-    setTimeout(() => {
-      unlockMouse();
-      showMsg('<div>LEVEL 7</div><div class="jp">扉の向こうから、波の音と潮の匂い。<br>この先（Level 7）は……まだ作られていません。</div><div class="k">PRESS ENTER</div>', () => {
-        placePlayer(back); state = 'game'; fadeTo(0, .9);
-        noiseHit(.7, 'lowpass', 95, 1, .5, .005);
-        lockMouse();
-      });
-    }, 1500);
+    // 扉の先は Level 7（浸水した家の部屋の中）
+    setTimeout(() => { lightLevel = 1; enterLevel7('door'); }, 1500);
   },
 };

@@ -64,6 +64,8 @@ function footstep() {
     noiseHit(.09, 'bandpass', 1100 + rnd() * 400, 1.2, .22);
     noiseHit(.12, 'lowpass', 180, 1, .25);
     setTimeout(() => noiseHit(.25, 'bandpass', 900, 1, .06), 180);
+  } else if (scene === 'level7') {
+    l7Stroke();                                                      // 泳ぐ音
   } else if (scene === 'manila') {
     noiseHit(.12, 'bandpass', 700 + rnd() * 200, 1.5, .2);       // フローリング
     noiseHit(.14, 'lowpass', 220, 1, .25);
