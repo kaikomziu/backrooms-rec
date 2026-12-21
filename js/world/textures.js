@@ -1496,3 +1496,137 @@ const l02WorkLightSprite = makeSprite((x, y) => {
   if (y >= 12 && y <= 26 && Math.abs(x - 32) < 10) return (y > 14 && Math.abs(x - 32) < 8) ? [255, 246, 200] : [230, 180, 30];
   return null;
 });
+
+// ============ Level 0.3（The Icy Rooms：凍りついた部屋） ============
+// Level 0 と同じ造りだが、何もかもが青白く凍っている。壁紙は水玉と山形の二種類
+// kind 0:水玉 1:山形の縞 2:下から霜 3:氷に覆われた
+function l03Wall(kind) {
+  const fb = makeFbm(5), fb2 = makeFbm(4);
+  return makeTex((x, y) => {
+    const v = fb(x, y) * 4 + (rnd() - .5) * 6;
+    let c = [128 + v, 196 + v, 192 + v];
+    if (kind === 0 || kind === 2) {
+      const dx = (x % 16) - 8, dy = ((y + ((x >> 4) & 1) * 8) % 16) - 8;
+      if (dx * dx + dy * dy < 3) c = [70 + v, 120 + v, 122 + v];                     // 水玉
+    } else if (kind === 1 || kind === 3) {
+      const xm = x % 32;
+      if (xm < 2 || xm > 29) c = [100 + v, 160 + v, 158 + v];                        // 縦の縞
+      const cy = (y % 32) - Math.abs(xm - 16) * .6;
+      if (xm > 6 && xm < 26 && cy > 8 && cy < 13) c = [96 + v, 154 + v, 154 + v];    // 山形
+      if (Math.abs(xm - 16) < 2 && (y % 32) > 22 && (y % 32) < 28) c = [80 + v, 130 + v, 132 + v];   // 小さな飾り
+    }
+    if (y >= 118) c = [90 + v, 140 + v, 140 + v];                                     // 巾木
+    // 霜：下から白くなる
+    const frost = kind === 2 ? Math.max(0, (y - 60) / 68 + fb2(x, y) * .35) : kind === 3 ? 1 : (y > 112 ? .25 + fb2(x, y) * .2 : 0);
+    if (frost > 0) {
+      const f = Math.min(1, frost);
+      c = [c[0] + (226 - c[0]) * f, c[1] + (244 - c[1]) * f, c[2] + (248 - c[2]) * f];
+    }
+    if (kind === 3) {                                                                  // 厚い氷：割れ目と気泡
+      const s = fb2(x * 2, y);
+      c = [150 + s * 40 + v, 210 + s * 25 + v, 232 + s * 15 + v];
+      if (Math.abs(s - .2) < .03 || Math.abs(fb(x, y * 2) - .4) < .02) c = [236, 250, 255];
+    }
+    return c;
+  });
+}
+const l03Walls = [l03Wall(0), l03Wall(1), l03Wall(2), l03Wall(3)];
+const l03WallTex = l03Walls.map(withMip);
+// 暗い青緑のカーペット（1:雪が積もっている）
+const fb03 = makeFbm(6);
+const l03FloorTex = [
+  withMip(blurTex(makeTex((x, y) => { const v = (rnd() - .5) * 26 + fb03(x, y) * 4; return [40 + v * .5, 82 + v, 86 + v]; }), 1)),
+  withMip(blurTex(makeTex((x, y) => {
+    const v = (rnd() - .5) * 20, s = fb03(x, y) + .35;
+    if (s > .2) return [214 + v * .5, 236 + v * .5, 242 + v * .4];
+    return [40 + v * .5, 82 + v, 86 + v];
+  }), 1)),
+];
+// 天井：青みがかった吸音板。蛍光灯は白く冷たい
+function l03CeilBase(ice) {
+  return makeTex((x, y) => {
+    const v = (rnd() - .5) * 6;
+    if (x % 64 < 2 || y % 64 < 2) return [110, 160, 162];
+    if (ice && (x * 5 + y * 3) % 29 < 3) return [220, 240, 246];                       // 霜の筋
+    return [150 + v, 206 + v, 206 + v];
+  });
+}
+const l03CeilTex = [withMip(l03CeilBase(false)), withMip(l03CeilBase(true))];
+const l03LightTex = withMip(paintOver(l03CeilBase(false), (x, y) => {
+  if (x < 20 || x > 107 || y < 44 || y > 83) return null;
+  if (x < 22 || x > 105 || y < 46 || y > 81) return [190, 220, 222];
+  return [255, 255, 255];
+}));
+const l03DeadLightTex = withMip(paintOver(l03CeilBase(true), (x, y) => {
+  if (x < 20 || x > 107 || y < 44 || y > 83) return null;
+  return x < 22 || x > 105 || y < 46 || y > 81 ? [150, 186, 190] : [170, 200, 206];
+}));
+// 通気口：霜の霧を吐き続けている
+const l03VentTex = withMip(paintOver(l03Walls[2], (x, y) => {
+  if (x < 34 || x > 93 || y < 24 || y > 66) return null;
+  if (x < 37 || x > 90 || y < 27 || y > 63) return [200, 226, 232];
+  if ((y - 27) % 6 < 3) return [20, 34, 40];
+  const v = (rnd() - .5) * 10; return [214 + v, 238 + v, 246 + v];                    // 羽根に霜
+}));
+// 出口：オフィスのような木の扉（ガラスの細窓）。先は Level 4
+const l03ExitTex = withMip(paintOver(l03Walls[1], (x, y) => {
+  if (x < 30 || x > 97 || y < 10) return null;
+  if (x < 33 || x > 94 || y < 13) return [210, 226, 228];
+  if (x > 44 && x < 52 && y > 24 && y < 70) return [236, 248, 252];                   // 向こうから白い光
+  if (x >= 82 && x <= 89 && y >= 64 && y <= 68) return [196, 206, 210];
+  const v = (rnd() - .5) * 8 + Math.sin(y * .7 + x * .05) * 6;
+  const frost = y > 100 ? (y - 100) / 28 : 0;
+  return [178 + v + (230 - 178) * frost, 136 + v + (244 - 136) * frost, 84 + v + (248 - 84) * frost];
+}));
+// 置物：氷の塊・つらら（天井から下がる）・作業員のヒーター・ノートパソコン・工具箱
+const l03IceSprite = makeSprite((x, y) => {
+  const h = 38 + Math.sin(x * .45) * 7 + Math.sin(x * 1.3) * 4;
+  if (y < h || x < 4 || x > 60) return null;
+  const k = (x * 3 + y * 5) % 11 < 2 ? 30 : 0;
+  return [150 + k + (y - h), 212 + k, 236];
+});
+const l03IcicleSprite = makeSprite((x, y) => {
+  const tip = [14, 22, 9, 18, 26, 12, 16][(x / 9) | 0] || 0, xm = x % 9;
+  if (y > tip * (1 - Math.abs(xm - 4) / 5)) return null;
+  return [200 + (xm === 4 ? 40 : 0), 236, 250];
+});
+const l03HeaterSprite = makeSprite((x, y) => {
+  if (x < 18 || x > 46 || y < 30) return null;
+  if (y > 60) return (x < 22 || x > 42) ? [40, 40, 40] : null;
+  if (x < 20 || x > 44 || y < 32) return [70, 70, 74];
+  if (y > 36 && y < 54 && x > 23 && x < 41) return (y % 4 < 2) ? [255, 150, 40] : [180, 60, 20];   // 赤く光る電熱線
+  return [90, 92, 96];
+});
+const l03LaptopSprite = makeSprite((x, y) => {
+  if (y >= 40 && y <= 44 && x >= 14 && x <= 50) return [50, 52, 56];                 // キーボード
+  if (y >= 22 && y < 40 && x >= 18 && x <= 46) return (y < 24 || x < 20 || x > 44) ? [40, 42, 46] : [120, 180, 230];   // 画面
+  if (y > 44 && y <= 63 && (x === 16 || x === 48)) return [80, 70, 60];               // 箱の上に置いてある
+  if (y > 44 && y <= 63 && x > 12 && x < 52) return [150, 120, 80];
+  return null;
+});
+const l03ToolboxSprite = makeSprite((x, y) => {
+  if (y < 46 || x < 10 || x > 54) return null;
+  if (y < 49 && (x < 24 || x > 40)) return null;
+  if (y < 49) return [60, 60, 60];
+  if (y > 60) return [150, 30, 26];
+  return y === 49 ? [230, 236, 240] : [200, 42, 36];
+});
+// Level 0.2 の、ひと部屋だけ凍りついている所（ラジオの先が Level 0.3）
+const l02IceWallTex = (() => { const fb = makeFbm(4); return withMip(paintOver(l02Walls[0], (x, y, c) => {
+  const f = Math.min(1, Math.max(0, (y - 50) / 70 + fb(x, y) * .4) + (y < 10 ? .6 : 0));
+  return [c[0] + (224 - c[0]) * f, c[1] + (242 - c[1]) * f, c[2] + (250 - c[2]) * f];
+})); })();
+l02FloorTex.push(withMip(blurTex(paintOver(l02FloorTex[0].near, (x, y) => {   // 赤茶のカーペットに雪
+  const s = fb03(x, y) + .35, v = (rnd() - .5) * 16;
+  return s > .2 ? [220 + v * .5, 238 + v * .5, 244 + v * .4] : null;
+}), 1)));
+const l02RadioSprite = makeSprite((x, y) => {
+  if (y < 34 || x < 10 || x > 54) return null;
+  if (y < 40) return (x > 40 && x < 43) ? [60, 60, 60] : null;                       // アンテナ
+  if (y > 58) return x > 12 && x < 52 ? [230, 244, 250] : null;                       // 霜の台
+  if (x < 12 || x > 52 || y < 41) return [50, 46, 40];
+  if (x > 15 && x < 32 && y > 44 && y < 55) return ((x + y) % 3 === 0) ? [30, 28, 26] : [90, 84, 74];   // スピーカー
+  if (x > 36 && x < 49 && y > 44 && y < 49) return [210, 170, 80];                    // 目盛り
+  if (Math.hypot(x - 42, y - 53) < 3) return [160, 150, 130];                         // つまみ
+  return [130, 100, 70];
+});

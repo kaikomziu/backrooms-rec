@@ -23,6 +23,7 @@
     $('recInd').innerHTML = '<span class="dot blink">&#9679;</span> REC';
     recording = true;
     animFn = null;
+    moveMul = 1; fxFilter = '';   // 暑さ・寒さの影響を残さない
     fadeTo(0, .01);
   }
   function ensureLevel0() {
@@ -57,6 +58,9 @@
         'dev.leaveManila("W"|"E")': 'Manila Room から出る（W:元の場所 / E:知らない場所）',
         'dev.level02()': 'Level 0.2 に直接行く',
         'dev.remodel()': 'Level 0 の改装区画の白い扉の前へ / Level 0.2 では改装をすぐ起こす',
+        'dev.level03()': 'Level 0.3 に直接行く',
+        'dev.radio()': 'Level 0.2 の凍った部屋のラジオの前へ',
+        'dev.cold(k)': 'Level 0.3 の寒さを 0〜1 にする',
         'dev.level1()': 'Level 1 に直接行く（"pit" を渡すと落下で到着）',
         'dev.level2()': 'Level 2 に直接行く',
         'dev.level3()': 'Level 3 に直接行く',
@@ -132,6 +136,15 @@
     level3() { quickStart(); animFn = null; setPrompt(''); enterLevel3('stairs'); log('Level 3 へ'); },
     level4() { quickStart(); animFn = null; setPrompt(''); enterLevel4('exit'); log('Level 4 へ'); },
     level02() { quickStart(); animFn = null; setPrompt(''); enterLevel02('door'); log('Level 0.2 へ'); },
+    level03() { quickStart(); animFn = null; setPrompt(''); enterLevel03('radio'); log('Level 0.3 へ'); },
+    radio() {
+      if (scene !== 'level02') dev.level02();
+      const ic = level02.ice;
+      if (!ic) return log('この Level 0.2 には凍った部屋がありません');
+      placePlayer({ x: (ic.ax + ic.bx) / 2 + .5, y: (ic.ay + ic.by) / 2 + 1.6, a: -Math.PI / 2 });
+      log('ラジオの前');
+    },
+    cold(k = .8) { if (scene !== 'level03') return log('Level 0.3 にいるときだけ使えます'); l03.cold = k; log(`寒さ ${k}`); },
     remodel() {
       if (scene === 'level02') { l02Remodel(); log('改装を進めた'); return; }
       ensureLevel0();
@@ -214,7 +227,7 @@
         [T_STEELDOOR]: '|', [T_DOOR_A]: 'A', [T_DOOR_B]: 'B', [T_ELEVATOR]: 'L', [T_STAIRWELL]: '^', [T_HUBDOOR]: 'H', [T_BLACKDOOR]: 'K',
         [T_L2STAIRS]: 'v', [T_L3UP]: '^', [T_L3BRK0]: 'b', [T_L3BRK1]: 'B', [T_L3PC]: 'C', [T_L3MON]: 'm', [T_L3BARS]: '%', [T_L3SIGN]: '!', [T_L3EXIT0]: 'X', [T_L3EXIT1]: 'O', [T_L3VALVE]: 'v',
         [T_L4DOOR]: 'D', [T_L4WIN]: 'w', [T_L4VEND]: 'V', [T_L4LOCKER]: 'L', [T_L4WC]: 'T', [T_L4WIFI]: '~', [T_L4OUTLET]: 'o', [T_L4BACK]: 'X', [T_L4ELEV]: 'E',
-        [T_L5RDOOR]: 'D', [T_L5PAINT]: 'P', [T_L5ELEV]: 'E', [T_L5PHONE]: 'T', [T_L5LOBBY]: 'L', [T_L5SIGN]: 's', [T_L5STAIRS]: 'S', [T_L5GAP]: 'g', [T_L5PILLAR]: 'I', [T_L5BDOOR]: 'b', [T_L5PIPE]: '=', [T_L02DOOR]: 'W', [T_L02BACK]: 'W', [T_L02FAKE]: 'f' };
+        [T_L5RDOOR]: 'D', [T_L5PAINT]: 'P', [T_L5ELEV]: 'E', [T_L5PHONE]: 'T', [T_L5LOBBY]: 'L', [T_L5SIGN]: 's', [T_L5STAIRS]: 'S', [T_L5GAP]: 'g', [T_L5PILLAR]: 'I', [T_L5BDOOR]: 'b', [T_L5PIPE]: '=', [T_L02DOOR]: 'W', [T_L02BACK]: 'W', [T_L02FAKE]: 'f', [T_L03VENT]: 'v', [T_L03EXIT]: 'X' };
       const px = Math.floor(cam.x), py = Math.floor(cam.y);
       const rows = [];
       for (let y = 0; y < w.MH; y++) {

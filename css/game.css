@@ -11,6 +11,7 @@
   font-family:'BIZ UDMincho','Yu Mincho','MS Mincho',serif; text-align:left; line-height:1.9; }
 #reader h2 { font-size:1.2em; letter-spacing:.08em; margin-bottom:.8em; border-bottom:1px solid #8a7b5c; padding-bottom:.3em; }
 #reader p { margin:.6em 0; font-size:.98em; }
+#reader .mail { font-family:'BIZ UDGothic','MS Gothic',monospace; font-size:.78em; line-height:1.6; border-bottom:1px dashed #8a7b5c; padding-bottom:.6em; margin-bottom:.8em; }
 #reader .nav { margin-top:1.4em; font-family:'BIZ UDGothic','MS Gothic',monospace; font-size:.75em; opacity:.6; text-align:center; }
 
 #pause { background:rgba(0,0,0,.55); z-index:2; cursor:pointer; }

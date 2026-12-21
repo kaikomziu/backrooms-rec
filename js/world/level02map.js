@@ -9,14 +9,14 @@ function buildLevel02(seed) {
   const R = mulberry32(seed);
   const MW = 64, MH = 64, B = 8, n = MW * MH;
   const ri = (a, b) => a + ((R() * (b - a + 1)) | 0);
-  let map, dist;
+  let map, dist, rooms;
   const set = (x, y) => { if (x > 0 && y > 0 && x < MW - 1 && y < MH - 1) map[y * MW + x] = T_WALL; };
   const seg = (x, y, len, horiz) => { for (let k = 0; k < len; k++) horiz ? set(x + k, y) : set(x, y + k); };
   // 帰りの扉：西の外周の真ん中あたり
   const by = 28 + ri(0, 8), sx = 1, sy = by;
 
   for (let tries = 0; ; tries++) {
-    map = new Uint8Array(n);
+    map = new Uint8Array(n); rooms = [];
     for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++)
       if (x === 0 || y === 0 || x === MW - 1 || y === MH - 1) map[y * MW + x] = T_WALL;
     for (let bj = 0; bj < MH / B; bj++) for (let bi = 0; bi < MW / B; bi++) {
@@ -30,6 +30,7 @@ function buildLevel02(seed) {
       } else if (t < .7) {                   // 部屋（入口は 1〜2 か所。壁の一部が取り払われていることも）
         const ax = x0 + 1, ay = y0 + 1, bx = x0 + B - 2, byy = y0 + B - 2;
         seg(ax, ay, bx - ax + 1, true); seg(ax, byy, bx - ax + 1, true); seg(ax, ay, byy - ay + 1, false); seg(bx, ay, byy - ay + 1, false);
+        rooms.push({ ax, ay, bx, by: byy });
         const gaps = ri(1, 2) + (R() < .3 ? 1 : 0);
         for (let k = 0; k < gaps; k++) {
           const side = ri(0, 3), p = ri(1, B - 4), wide = R() < .35 ? 2 : 1;
@@ -55,20 +56,32 @@ function buildLevel02(seed) {
   for (let i = 0; i < n; i++) if (!map[i] && dist[i] < 0) map[i] = T_WALL;
   map[sy * MW] = T_L02BACK;
 
+  // ---- ひと部屋だけ、凍りついている（壁に霜、床に雪、真ん中にラジオ。ラジオの先が Level 0.3）----
+  let ice = null, best = -1;
+  for (const r of rooms) {
+    const c = (r.ay + 3) * MW + r.ax + 3;
+    if (r.bx - r.ax < 5 || map[c] || dist[c] < 0 || r.ax <= 1) continue;
+    if (dist[c] > best) { best = dist[c]; ice = r; }
+  }
+  const inIce = (x, y) => ice && x >= ice.ax && x <= ice.bx && y >= ice.ay && y <= ice.by;
+  if (ice) for (let y = ice.ay + 1; y < ice.by; y++) for (let x = ice.ax + 1; x < ice.bx; x++) if (map[y * MW + x] === T_WALL) map[y * MW + x] = 0;
+
   // ---- 壁の見た目：剥がしかけ・骨組み（cellTex で上書き）。開けても壁しかない扉 ----
   const cellTex = new Map();
   const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
   const facesOpen = i => { const x = i % MW, y = (i / MW) | 0; return N4.find(([dx, dy]) => !map[(y + dy) * MW + x + dx] && dist[(y + dy) * MW + x + dx] >= 0); };
   const wallCells = [];
   for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (map[y * MW + x] === T_WALL && facesOpen(y * MW + x)) wallCells.push(y * MW + x);
+  const iceWalls = new Set();
   for (const i of wallCells) {
+    if (inIce(i % MW, (i / MW) | 0)) { cellTex.set(i, l02IceWallTex); iceWalls.add(i); continue; }
     const r = R();
     if (r < .1) cellTex.set(i, l02WallTex[3]); else if (r < .15) cellTex.set(i, l02WallTex[4]);
   }
   const fakes = new Set();
   for (let k = 0; k < 10; k++) {
     const i = wallCells[(R() * wallCells.length) | 0];
-    if (cellTex.has(i) || fakes.has(i)) continue;
+    if (cellTex.has(i) || fakes.has(i) || iceWalls.has(i)) continue;
     map[i] = T_L02FAKE; fakes.add(i);
   }
 
@@ -78,7 +91,7 @@ function buildLevel02(seed) {
   const freeCell = () => {
     for (let t = 0; t < 60; t++) {
       const x = ri(2, MW - 3), y = ri(2, MH - 3), i = y * MW + x;
-      if (map[i] || dist[i] < 0 || Math.abs(x - sx) + Math.abs(y - sy) < 6) continue;
+      if (map[i] || dist[i] < 0 || Math.abs(x - sx) + Math.abs(y - sy) < 6 || inIce(x, y)) continue;
       if (sprites.some(s => Math.hypot(s.x - x - .5, s.y - y - .5) < 2)) continue;
       return [x, y];
     }
@@ -89,6 +102,13 @@ function buildLevel02(seed) {
     if (!c) continue;
     const [tex, w, h, r] = PROPS[k % PROPS.length];
     sprites.push({ x: c[0] + .3 + R() * .4, y: c[1] + .3 + R() * .4, w, h, tex, r });
+  }
+
+  if (ice) {
+    const cx = (ice.ax + ice.bx) / 2 + .5, cy = (ice.ay + ice.by) / 2 + .5;
+    sprites.push({ x: cx, y: cy, w: .5, h: .42, tex: l02RadioSprite, r: .2, use: 'l02radio' });
+    for (const [ox, oy] of [[-1.6, -1.4], [1.5, 1.2], [-1.3, 1.5], [1.6, -1.1]]) sprites.push({ x: cx + ox, y: cy + oy, w: .7 + R() * .4, h: .35, tex: l03IceSprite, r: .25 });
+    sprites.push({ x: cx + .4, y: cy - .9, w: 1, h: 1, tex: l03IcicleSprite, r: 0, noShadow: true });
   }
 
   // ---- 照明：細長い蛍光灯が整然と並ぶ（ところどころ切れている）----
@@ -102,11 +122,12 @@ function buildLevel02(seed) {
     tex: { walls: [l02WallTex[0], l02WallTex[1], l02WallTex[2]], floor: l02FloorTex[0], floors: l02FloorTex, ceil: [l02CeilTex, l02CeilOpenTex],
       light: l02LightTex, deadLight: l02DeadLightTex,
       doors: { [T_L02BACK]: l02DoorTex, [T_L02FAKE]: l02FakeDoorTex } },
-    floorVarFn: (x, y) => { const v = Math.sin(x * .37 + seed % 11) * Math.sin(y * .41 + seed % 7); return v > .9 ? 1 : v < -.96 ? 2 : 0; },
+    floorVarFn: (x, y) => { if (inIce(x, y)) return 3; const v = Math.sin(x * .37 + seed % 11) * Math.sin(y * .41 + seed % 7); return v > .9 ? 1 : v < -.96 ? 2 : 0; },
     panelFn: (cx, cy) => grid[cy * MW + cx],
   });
   w.cellTex = cellTex;
   w.fakes = fakes;
+  w.ice = ice; w.iceWalls = iceWalls;
   w.sprites = sprites;
   w.back = { x: 0, y: sy };
   w.spawn = { x: 1.6, y: sy + .5, a: 0 };

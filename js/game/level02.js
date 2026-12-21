@@ -90,6 +90,15 @@ function updateLevel02(dt) {
     l02.found = true;
     toast('音がしたのは、このあたりのはずだ。……誰もいない。道具だけが、置きっぱなしになっている。', 5.5);
   }
+  // 凍りついた部屋：息が白い。ラジオから雑音
+  const ic = w.ice;
+  if (ic) {
+    const inside = cam.x > ic.ax && cam.x < ic.bx + 1 && cam.y > ic.ay && cam.y < ic.by + 1;
+    if (inside && !l02.iceSeen) { l02.iceSeen = true; toast('……この部屋だけ、凍りついている。息が白い。真ん中に、古いラジオが置いてある。', 5.5); }
+    l02.radioT = (l02.radioT || 0) - dt;
+    const rd = Math.hypot((ic.ax + ic.bx) / 2 + .5 - cam.x, (ic.ay + ic.by) / 2 + .5 - cam.y);
+    if (rd < 9 && l02.radioT < 0) { noiseHit(.5 + Math.random(), 'bandpass', 1400 + Math.random() * 1200, 1.5, .06 * (1 - rd / 9), .05); l02.radioT = .8 + Math.random() * 1.2; }
+  }
   // 見ていない間に、改装が進む（マルチプレイでは地形がずれるので、塗り替えだけ）
   l02.remodelT -= dt;
   if (l02.remodelT < 0 && state === 'game') { l02Remodel(); l02.remodelT = 18 + Math.random() * 22; }
@@ -104,7 +113,7 @@ function l02Remodel() {
   // 壁を塗り替える（剥がす・骨組みにする・白く塗る）
   for (let k = 0; k < 6; k++) {
     const x = 1 + (Math.random() * (MW - 2) | 0), y = 1 + (Math.random() * (w.MH - 2) | 0), i = y * MW + x;
-    if (map[i] !== T_WALL || !hidden(x, y)) continue;
+    if (map[i] !== T_WALL || !hidden(x, y) || w.iceWalls.has(i)) continue;
     const r = Math.random();
     if (r < .4) w.cellTex.delete(i); else w.cellTex.set(i, l02WallTex[r < .7 ? 3 : r < .85 ? 4 : 2]);
   }
@@ -120,7 +129,7 @@ function l02Remodel() {
       const [dx, dy] = N4[(Math.random() * 4) | 0], x = sp.x + dx * (1 + (Math.random() * 3 | 0)), y = sp.y + dy * (1 + (Math.random() * 3 | 0));
       if (x <= 0 || y <= 0 || x >= MW - 1 || y >= w.MH - 1) continue;
       const j = y * MW + x;
-      if (map[j] !== T_WALL || !hidden(x, y)) continue;
+      if (map[j] !== T_WALL || !hidden(x, y) || w.iceWalls.has(j)) continue;
       map[j] = 0; w.cellTex.delete(j); w.nmask = null;
       return;
     }
@@ -129,7 +138,7 @@ function l02Remodel() {
     const h = Math.random() < .5, len = 2 + (Math.random() * 2 | 0), put = [];
     for (let q = 0; q < len; q++) {
       const x = sp.x + (h ? q : 0), y = sp.y + (h ? 0 : q), j = y * MW + x;
-      if (x <= 0 || y <= 0 || x >= MW - 1 || y >= w.MH - 1 || map[j] || !hidden(x, y)) break;
+      if (x <= 0 || y <= 0 || x >= MW - 1 || y >= w.MH - 1 || map[j] || !hidden(x, y) || (w.ice && x >= w.ice.ax && x <= w.ice.bx && y >= w.ice.ay && y <= w.ice.by)) break;
       if (w.sprites.some(s => Math.floor(s.x) === x && Math.floor(s.y) === y)) break;
       map[j] = T_WALL; put.push(j);
     }
@@ -192,6 +201,16 @@ CELL_USE[T_L02FAKE] = {
       toast(l02.fakeSeen === 1 ? '扉の向こうは、石膏ボードでふさがれていた。……扉だけを残して、壁を作ったらしい。' : '……この扉も、ふさがれている。', 4.5);
     }, 350);
   },
+};
+// 凍りついた部屋のラジオ → Level 0.3
+SPRITE_LABEL.l02radio = '[E] ラジオに触れる';
+SPRITE_USE.l02radio = () => {
+  state = 'transition'; setPrompt('');
+  staticBurst(1.8, .3);
+  doGlitch(1.2);
+  toast('雑音が大きくなる。……体が、ラジオの中に吸い込まれていく。', 3);
+  fadeTo(1, 1.4);
+  setTimeout(() => { animFn = null; enterLevel03('radio'); }, 1900);
 };
 // 工事の音のあとに現れた道具だけ調べられる（一度調べたら、ただの置物）
 SPRITE_LABEL.l02prop = '[E] 道具を調べる';

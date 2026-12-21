@@ -144,21 +144,23 @@ const PAMPHLET = [
    <p style="text-align:right">── あなたが無事に出られますように</p>`,
 ];
 let page = 0;
-function openReader() {
-  state = 'reading'; page = 0;
+let readerPages = PAMPHLET;   // 今読んでいる文書（パンフレット・Level 0.3 のメールログなど）
+function openReader(pages = PAMPHLET, start = 0) {
+  readerPages = pages;
+  state = 'reading'; page = start;
   rustle();
   setPrompt('');
   showPage();
   $('reader').classList.add('show');
 }
 function showPage() {
-  $('reader').querySelector('.page').innerHTML = PAMPHLET[page];
+  $('reader').querySelector('.page').innerHTML = readerPages[page];
   $('reader').querySelector('.nav').textContent = IS_TOUCH
-    ? `← ${page + 1} / ${PAMPHLET.length} →　　左右をタップでめくる／真ん中で閉じる`
-    : `← ${page + 1} / ${PAMPHLET.length} →　　E / ESC：閉じる`;
+    ? `← ${page + 1} / ${readerPages.length} →　　左右をタップでめくる／真ん中で閉じる`
+    : `← ${page + 1} / ${readerPages.length} →　　E / ESC：閉じる`;
 }
 function flipPage(d) {
-  const n = Math.max(0, Math.min(PAMPHLET.length - 1, page + d));
+  const n = Math.max(0, Math.min(readerPages.length - 1, page + d));
   if (n !== page) { page = n; rustle(); showPage(); }
 }
 function closeReader() {
