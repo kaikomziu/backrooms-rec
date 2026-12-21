@@ -74,9 +74,10 @@ function bfs(w, sx, sy) {
 
 const lightPattern = (cx, cy) => ((cx % 3) + 3) % 3 === 1 && ((cy % 2) + 2) % 2 === 1;
 // floors / ceil / lights の 1・2 番は、端の改装された区画（Level 0.2 のような見た目）用
-const level0Tex = { walls: wallTex, floor: floorTex, floors: [floorTex, l02FloorTex[0], l02FloorTex[1]],
-  ceil: [...ceilTex, l02CeilTex], light: lightTex, deadLight: deadLightTex,
-  lights: [lightTex, lightTex, l02LightTex], deadLights: [deadLightTex, deadLightTex, l02DeadLightTex],
+// floors / ceil / lights の 3 番は、青い光に包まれた部屋（Level 1005η への入口）用
+const level0Tex = { walls: wallTex, floor: floorTex, floors: [floorTex, l02FloorTex[0], l02FloorTex[1], l0BlueFloorTex],
+  ceil: [...ceilTex, l02CeilTex, l0BlueCeilTex], light: lightTex, deadLight: deadLightTex,
+  lights: [lightTex, lightTex, l02LightTex, l0BlueLightTex], deadLights: [deadLightTex, deadLightTex, l02DeadLightTex, deadLightTex],
   doors: { [T_STAIRS]: stairDoorTex, [T_MANILA]: manilaDoorTex, [T_L02DOOR]: l02DoorTex } };
 
 // ---------- タイトル背景用の小さな Level 0 ----------
@@ -234,6 +235,35 @@ function buildLevel0(seed) {
   for (let cy = zone.y0; cy <= zone.y1; cy++) for (let cx = zone.x0; cx <= zone.x1; cx++)   // 改装区画は明るい
     panel[cy * MW + cx] = (cx - zone.x0) % 3 === 1 && (cy - zone.y0) % 2 === 1 ? 2 : 0;
 
+  // ---- 青い光に包まれた部屋（区画ひとつ）。ここで目を閉じると Level 1005η へ ----
+  let blue = null;
+  {
+    const NB2 = MW / B, bc = [];
+    for (let by = 1; by < NB2 - 1; by++) for (let bx = 1; bx < NB2 - 1; bx++) {
+      if (bx === zc.bx && by === zc.by) continue;
+      const x0 = bx * B, y0 = by * B;
+      if (exits.some(e => e.x >= x0 - 1 && e.x <= x0 + B && e.y >= y0 - 1 && e.y <= y0 + B)) continue;
+      let reach = 0, dsum = 0;
+      for (let y = y0; y < y0 + B; y++) for (let x = x0; x < x0 + B; x++) { const d = dist[y * MW + x]; if (d >= 0) { reach++; dsum += d; } }
+      if (reach < 18 || Math.abs(bx * B + 4 - sx) + Math.abs(by * B + 4 - sy) < 18) continue;
+      bc.push({ bx, by, score: R() });
+    }
+    bc.sort((a, b) => b.score - a.score);
+    if (bc.length) {
+      const b = bc[0];
+      blue = { x0: b.bx * B, y0: b.by * B, x1: b.bx * B + B - 1, y1: b.by * B + B - 1 };
+      for (let cy = blue.y0; cy <= blue.y1; cy++) for (let cx = blue.x0; cx <= blue.x1; cx++) {
+        if (lightPattern(cx, cy)) panel[cy * MW + cx] = 2;
+      }
+      for (let y = blue.y0 - 1; y <= blue.y1 + 1; y++) for (let x = blue.x0 - 1; x <= blue.x1 + 1; x++) {
+        const i = y * MW + x;
+        if (x < 0 || y < 0 || x >= MW || y >= MH || map[i] !== T_WALL || cellTex.has(i)) continue;
+        cellTex.set(i, l0BlueWallTex[(x + y) % 3]);
+      }
+    }
+  }
+  const inBlue = (x, y) => blue && x >= blue.x0 && x <= blue.x1 && y >= blue.y0 && y <= blue.y1;
+
   // 最初に向く方向：いちばん開けている方
   let bestA = 0, bestD = 0;
   for (let k = 0; k < 8; k++) {
@@ -243,11 +273,13 @@ function buildLevel0(seed) {
   }
 
   const w = createWorld({ name: 'level0', MW, MH, map, floor, rand: R, tex: level0Tex, LR: 4,
-    floorVarFn: (x, y) => inZone(x, y) ? (Math.sin(x * 2.1 + y * 1.3 + seed % 5) > .93 ? 2 : 1) : 0,
+    floorVarFn: (x, y) => inZone(x, y) ? (Math.sin(x * 2.1 + y * 1.3 + seed % 5) > .93 ? 2 : 1) : inBlue(x, y) ? 3 : 0,
     panelFn: (cx, cy) => panel[cy * MW + cx] });
   for (let y = zone.y0; y <= zone.y1; y++) for (let x = zone.x0; x <= zone.x1; x++) w.ceilVar[y * MW + x] = 2;
+  if (blue) for (let y = blue.y0; y <= blue.y1; y++) for (let x = blue.x0; x <= blue.x1; x++) w.ceilVar[y * MW + x] = 3;
   w.cellTex = cellTex;
   w.remodel = zone;
+  w.blueRoom = blue;
   w.exits = exits;
   w.spawn = { x: sx + .5, y: sy + .5, a: bestA };
   w.reach = bfs(w, sx, sy);

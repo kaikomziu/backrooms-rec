@@ -108,7 +108,7 @@ function levelSeed() {
 // ---------- 記録（REWIND で続きから） ----------
 // 新しい階層に着くたびに、その階層を localStorage に残す
 const SAVE_KEY = 'brrec-save';
-const LEVEL_LABEL = { level02: 'LEVEL 0.2', level03: 'LEVEL 0.3', level1: 'LEVEL 1', hub: 'THE HUB', level2: 'LEVEL 2', level3: 'LEVEL 3', level4: 'LEVEL 4', level5: 'LEVEL 5', level6: 'LEVEL 6', level61: 'LEVEL 6.1', level7: 'LEVEL 7' };
+const LEVEL_LABEL = { level02: 'LEVEL 0.2', level03: 'LEVEL 0.3', level1: 'LEVEL 1', hub: 'THE HUB', level2: 'LEVEL 2', level3: 'LEVEL 3', level4: 'LEVEL 4', level5: 'LEVEL 5', level6: 'LEVEL 6', level61: 'LEVEL 6.1', level7: 'LEVEL 7', level1005: 'LEVEL 1005η' };
 function loadSave() {
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -143,6 +143,7 @@ function rewindTape() {
     else if (s.level === 'level6') { animFn = null; setPrompt(''); enterLevel6('rewind'); }
     else if (s.level === 'level61') { animFn = null; setPrompt(''); enterLevel61('rewind'); }
     else if (s.level === 'level7') { animFn = null; setPrompt(''); enterLevel7('rewind'); }
+    else if (s.level === 'level1005') { animFn = null; setPrompt(''); enterLevel1005('rewind'); }
     else if (s.level === 'level02') { animFn = null; setPrompt(''); enterLevel02('rewind'); }
     else if (s.level === 'level5') { animFn = null; setPrompt(''); enterLevel5('rewind'); }
     else if (s.level === 'hub') { animFn = null; setPrompt(''); enterHub('rewind'); }

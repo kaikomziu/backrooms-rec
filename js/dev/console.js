@@ -70,6 +70,9 @@
         'dev.level61()': 'Level 6.1（The Snackrooms）に直接行く',
         'dev.level7()': 'Level 7（Thalassophobia）に直接行く',
         'dev.shadow()': 'Level 7 で、水の下の影をすぐ呼ぶ',
+        'dev.level1005()': 'Level 1005η（Foxrooms）に直接行く',
+        'dev.foxOn()': 'Level 1005η を活性化させる',
+        'dev.blueRoom()': 'Level 0 の青い光の部屋へ移動する',
         'dev.trip()': 'Level 6 で、コードに引っかかって Level 6.1 へ落ちる',
         'dev.fear(k)': 'Level 6 の不安を 0〜1 にする',
         'dev.lightsOn()': 'Level 6 で一瞬明かりを点ける',
@@ -164,6 +167,9 @@
     level61() { quickStart(); animFn = null; setPrompt(''); enterLevel61('fall'); log('Level 6.1 へ'); },
     level7() { quickStart(); animFn = null; setPrompt(''); enterLevel7('door'); log('Level 7 へ'); },
     shadow() { if (scene !== 'level7') return log('Level 7 にいるときだけ使えます'); l7.openT = 999; log('影を呼んだ（海の上にいるときだけ現れる）'); },
+    level1005() { quickStart(); animFn = null; setPrompt(''); enterLevel1005('eyes'); log('Level 1005η へ'); },
+    foxOn() { if (scene !== 'level1005') return log('Level 1005η にいるときだけ使えます'); fxActivate(); log('活性化した'); },
+    blueRoom() { if (scene !== 'level0' || !level0.blueRoom) return log('Level 0 にいるときだけ使えます'); const b = level0.blueRoom; for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) if (!level0.map[y * level0.MW + x] && level0.reach[y * level0.MW + x] >= 0) { placePlayer({ x: x + .5, y: y + .5, a: 0 }); return log('青い部屋へ'); } },
     trip() { if (scene !== 'level6') return log('Level 6 にいるときだけ使えます'); l6ForceFall = true; l6Trip(); l6ForceFall = false; log('転んだ'); },
     fear(k = .8) { if (scene !== 'level6') return log('Level 6 にいるときだけ使えます'); l6.fear = k; log(`不安 ${k}`); },
     lightsOn() { if (scene !== 'level6') return log('Level 6 にいるときだけ使えます'); l6Flash(); log('明かりを点けた'); },
@@ -241,7 +247,7 @@
         [T_STEELDOOR]: '|', [T_DOOR_A]: 'A', [T_DOOR_B]: 'B', [T_ELEVATOR]: 'L', [T_STAIRWELL]: '^', [T_HUBDOOR]: 'H', [T_BLACKDOOR]: 'K',
         [T_L2STAIRS]: 'v', [T_L3UP]: '^', [T_L3BRK0]: 'b', [T_L3BRK1]: 'B', [T_L3PC]: 'C', [T_L3MON]: 'm', [T_L3BARS]: '%', [T_L3SIGN]: '!', [T_L3EXIT0]: 'X', [T_L3EXIT1]: 'O', [T_L3VALVE]: 'v',
         [T_L4DOOR]: 'D', [T_L4WIN]: 'w', [T_L4VEND]: 'V', [T_L4LOCKER]: 'L', [T_L4WC]: 'T', [T_L4WIFI]: '~', [T_L4OUTLET]: 'o', [T_L4BACK]: 'X', [T_L4ELEV]: 'E',
-        [T_L5RDOOR]: 'D', [T_L5PAINT]: 'P', [T_L5ELEV]: 'E', [T_L5PHONE]: 'T', [T_L5LOBBY]: 'L', [T_L5SIGN]: 's', [T_L5STAIRS]: 'S', [T_L5GAP]: 'g', [T_L5PILLAR]: 'I', [T_L5BDOOR]: 'b', [T_L5PIPE]: '=', [T_L02DOOR]: 'W', [T_L02BACK]: 'W', [T_L02FAKE]: 'f', [T_L03VENT]: 'v', [T_L03EXIT]: 'X', [T_L6STAIRS]: 'S', [T_L6SEA]: 'D', [T_L61SHELF]: '=', [T_L61BACK]: 'X', [T_L61SEWER]: 'v', [T_L7EXIT]: 'X', [T_L7HOLE]: 'O' };
+        [T_L5RDOOR]: 'D', [T_L5PAINT]: 'P', [T_L5ELEV]: 'E', [T_L5PHONE]: 'T', [T_L5LOBBY]: 'L', [T_L5SIGN]: 's', [T_L5STAIRS]: 'S', [T_L5GAP]: 'g', [T_L5PILLAR]: 'I', [T_L5BDOOR]: 'b', [T_L5PIPE]: '=', [T_L02DOOR]: 'W', [T_L02BACK]: 'W', [T_L02FAKE]: 'f', [T_L03VENT]: 'v', [T_L03EXIT]: 'X', [T_L6STAIRS]: 'S', [T_L6SEA]: 'D', [T_L61SHELF]: '=', [T_L61BACK]: 'X', [T_L61SEWER]: 'v', [T_L7EXIT]: 'X', [T_L7HOLE]: 'O', [T_FXBLACK]: '@' };
       const px = Math.floor(cam.x), py = Math.floor(cam.y);
       const rows = [];
       for (let y = 0; y < w.MH; y++) {

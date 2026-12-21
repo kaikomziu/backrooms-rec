@@ -11,6 +11,7 @@ function enterLevel0(fresh) {
   }
   world = level0; scene = 'level0';
   fxFilter = '';
+  if (humGain && actx) humGain.gain.setTargetAtTime(.07, actx.currentTime, .3);   // Level 1005η の静けさを残さない
   setLevelName('LEVEL 0');
 }
 
@@ -31,6 +32,12 @@ function updateLevel0(dt) {
   if (z && !level0.remodelSeen && cx >= z.x0 && cx <= z.x1 && cy >= z.y0 && cy <= z.y1) {
     level0.remodelSeen = true;
     toast('……ここだけ、壁が白く塗り直されている。カーペットも赤茶色だ。誰かが改装したのか？', 5.5);
+  }
+  // 青い光に包まれた部屋（ここで目を閉じると Level 1005η へ）
+  const bz = level0.blueRoom;
+  if (bz && !level0.blueSeen && cx >= bz.x0 && cx <= bz.x1 && cy >= bz.y0 && cy <= bz.y1) {
+    level0.blueSeen = true;
+    toast('……この部屋だけ、照明の光が青い。壁も床も、青い光に包まれている。なぜか、目を閉じたくなる。', 6);
   }
   setPrompt(useLabel());
 }

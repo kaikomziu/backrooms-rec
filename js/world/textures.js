@@ -1918,3 +1918,35 @@ const l7HoleTex = withMip(paintOver(l7Rock, (x, y) => {
   if (d < 1) { const k = Math.max(0, d - .7) / .3; return [6 + k * 20, 10 + k * 70, 10 + k * 60]; }
   return null;
 }));
+
+// ============ Level 1005η（Foxrooms：青い光に満ちた Level 0） ============
+// Level 0 の絵を、明るさだけ残して青く染める
+const lv5Blue = (t, k = 1) => paintOver(t, (x, y, c) => { const L = (c[0] * .3 + c[1] * .55 + c[2] * .15) * k; return [L * .2 + 10, L * .26 + 16, Math.min(255, L * 1.05 + 50)]; });
+const fxWallTex = yellowWalls.map(t => withMip(lv5Blue(blurTex(t, 1), 1.1)));
+const fxFloorTex = [withMip(lv5Blue(floorTex.near, .7))];
+const fxCeilTex = [withMip(lv5Blue(ceilTex[0].near, 1)), withMip(lv5Blue(ceilTex[1].near, 1))];
+// 照明：光る面は青みがかった白、枠は天井と同じ青
+const fxLightTex = withMip(paintOver(lightTex.near, (x, y, c) => { const L = (c[0] + c[1] + c[2]) / 3; return L > 200 ? [150 + (L - 200) * 1.2, 170 + (L - 200) * 1.1, 255] : [L * .2 + 10, L * .26 + 16, Math.min(255, L + 50)]; }));
+const fxDeadLightTex = withMip(lv5Blue(deadLightTex.near, .9));
+// 黒くなっている壁（触れると The Void へ）
+const fxBlackTex = withMip(makeTex((x, y) => { const v = (rnd() - .5) * 4; return [3 + v, 3 + v, 6 + v]; }));
+// Level 0 の青い光の部屋（壁・床が青い光に染まっている）
+const l0BlueWallTex = yellowWalls.map(t => withMip(paintOver(t, (x, y, c) => [c[0] * .35, c[1] * .5, Math.min(255, c[2] * .9 + 120)])));
+const l0BlueFloorTex = withMip(paintOver(floorTex.near, (x, y, c) => [c[0] * .3, c[1] * .45, Math.min(255, c[2] * .9 + 110)]));
+const l0BlueLightTex = fxLightTex;
+const l0BlueCeilTex = withMip(paintOver(ceilTex[0].near, (x, y, c) => [c[0] * .45, c[1] * .55, Math.min(255, c[2] * .85 + 70)]));
+// 狐（活性化したときに現れる、子どもくらいの背丈の影。耳がとがっていて、目だけが白い）
+const fxFoxSprite = (() => {
+  const t = { r: new Uint8Array(SS * SS), g: new Uint8Array(SS * SS), b: new Uint8Array(SS * SS), a: new Uint8Array(SS * SS) };
+  for (let y = 0; y < SS; y++) for (let x = 0; x < SS; x++) {
+    const dx = x - 32, i = y * SS + x;
+    const head = Math.hypot(dx * 1.1, y - 22) / 7;
+    const ear = (y >= 8 && y < 18) && (Math.abs(dx - 5) < (y - 8) * .35 + .5 || Math.abs(dx + 5) < (y - 8) * .35 + .5);
+    const body = y > 26 ? Math.abs(dx) / (8 - Math.max(0, y - 46) * .2 + Math.sin(y * .5) * .8) : 9;
+    const d = ear ? 0 : Math.min(head, body);
+    const a = Math.max(0, Math.min(1, (1.2 - d) * 1.8)) * (y > 60 ? (64 - y) / 4 : 1);
+    const eye = y >= 20 && y <= 22 && (Math.abs(dx - 3) <= 1 || Math.abs(dx + 3) <= 1);
+    t.r[i] = eye ? 240 : 4; t.g[i] = eye ? 244 : 6; t.b[i] = eye ? 255 : 14; t.a[i] = eye ? 255 : a * 255;
+  }
+  return t;
+})();
