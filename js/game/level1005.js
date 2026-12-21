@@ -3,7 +3,7 @@
 // ・Level 0 によく似ているが、何もかもが青い。ほとんど無音で、どこからか子どもの小さな笑い声が聞こえる
 // ・微弱な電波が通っていて、カメラがときどき何かの放送を拾う
 // ・ふだんは安全（危険度 1/5）。ときどき階層が「活性化」し、照明が深い青に沈み、狐のような影が追ってくる（危険度 5/5）
-// ・出口：黒くなっている壁に当たる → The Void（未作成） / 転ぶ（積み木につまずく） → 来る前の階層へ戻る / 一部の絵本 → Level 11.111η（未作成）
+// ・出口：黒くなっている壁に当たる → The Void（未作成） / 転ぶ（積み木につまずく） → 来る前の階層へ戻る / 一部の絵本 → Level 11.111η
 let level1005 = null, fx = null;
 
 const FX_BOOKS = [
@@ -203,17 +203,12 @@ function fxTrip() {
 SPRITE_LABEL.fxbook = '[E] 絵本を読む';
 SPRITE_USE.fxbook = s => {
   if (s.portal) {
+    // 触れると、いつの間にか Level 11.111η に立っている
     state = 'transition'; setPrompt('');
-    const back = { x: cam.x, y: cam.y, a: cam.a };
-    toast('絵本を開いた。……ページの中の絵が、動いた。', 3);
+    toast('絵本に触れた。……ページの中の絵が、動いた。', 3);
     staticBurst(.6, .2); doGlitch(.6);
     fadeTo(1, 1.2);
-    setTimeout(() => {
-      unlockMouse();
-      showMsg('<div>LEVEL 11.111η</div><div class="jp">ページの中へ、吸い込まれていく。<br>この先（Level 11.111η）は……まだ作られていません。</div><div class="k">PRESS ENTER</div>', () => {
-        placePlayer(back); state = 'game'; fadeTo(0, .9);
-      });
-    }, 1500);
+    setTimeout(() => enterLevel111('book'), 1500);
     return;
   }
   openReader([FX_BOOKS[s.book % FX_BOOKS.length]], 0);

@@ -1,6 +1,7 @@
 // ---------- サウンド（WebAudio で合成。カメラ内蔵マイクで拾った音のつもり） ----------
 // bus：環境音をまとめる経路（内蔵マイク風の帯域制限つき）
 let actx = null, master = null, bus = null, humGain = null, noiseBuf = null;
+let micLPNode = null;   // 内蔵マイクの高音カット（Level 11.111η では音質がひどく落ちる）
 function initAudio() {
   if (actx) return;
   actx = new (window.AudioContext || window.webkitAudioContext)();
@@ -8,6 +9,7 @@ function initAudio() {
   // 内蔵マイクっぽく帯域を狭める
   const micHP = actx.createBiquadFilter(); micHP.type = 'highpass'; micHP.frequency.value = 90;
   const micLP = actx.createBiquadFilter(); micLP.type = 'lowpass'; micLP.frequency.value = 6500;
+  micLPNode = micLP;
   bus = actx.createGain(); bus.connect(micHP); micHP.connect(micLP); micLP.connect(master);
   saveSettings();
 

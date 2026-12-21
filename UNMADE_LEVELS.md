@@ -3,14 +3,14 @@
 ゲームの中や、作るときにもらった設定で「入口」「出口」として名前が出ているのに、まだ作っていない階層です。
 階層を追加・変更するたびに、この一覧も直します（作ったものは一覧から消して、下の「作った」に移します）。
 
-最終更新：v0.13.0（2026-12-21）
+最終更新：v0.14.0（2026-12-21）
 
 ## ゲームの中で行き先として出てくる（行こうとすると「まだ作られていません」と出る）
 
 | 階層 | どこから行こうとするか | ゲームの中での見え方 |
 |---|---|---|
 | Level 11 | Level 6.1：店の裏口（STAFF ONLY）の扉 | 昼の光と車の音。大きな街のようだ |
-| Level 11.111η | Level 1005η：落ちている絵本の一部を開く | ページの中へ吸い込まれていく |
+| Level 901η | Level 11.111η：扉の横の壁を叩いて壊す | 壁が崩れ、その向こうへ放り出される |
 | Level 37 | Level 7：鍾乳洞の奥の入口 | 温かい湯気と塩素の匂い。タイル張りのプールのよう |
 | Level 178 | Level 7：家の部屋のベッドで眠る | 眠りの底で、どこか別の場所へ流されていく |
 | Level -206 | Level 6.1：暗闇のどこかにある「-206」の下り道 | 水の流れる音と、下水の匂い |
@@ -23,11 +23,12 @@
 |---|---|
 | Level 8 | Level 6 の穴に落ちると Level 8 へ ／ Level 8 の冠水した所に潜って進むと Level 7 へ |
 | Level 9 | Level 6 で、端から落ちると Level 9 へ ／ Level 94 の家の扉から Level 9 の部屋へ |
-| Level 11 | Level 11 のスナックバーの裏口から Level 6.1 へ ／ Level 11 の「FOX」と書かれたビルの青い部屋で寝転んで眠ると Level 1005η へ |
+| Level 11 | Level 11 のスナックバーの裏口から Level 6.1 へ ／ Level 11 の「FOX」と書かれたビルの青い部屋で寝転んで眠ると Level 1005η へ ／ Level 11 の図書館の個室ブースに入ると Level 11.111η へ |
+| Level 11η | Level 11η で外れ落ちると、稀に Level 11.111η へ |
 | Level 37 | Level 37 で noclip すると Level 7 の上空へ |
 | Level 69η | Level 69η から Level 6 へ |
 | Level 94 | Level 94 の特定の家の扉から、Level 7 の部屋か Level 9 の部屋へ |
 
 ## 作った階層（参考）
 
-Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 1005η
+Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 1005η ・ Level 11.111η

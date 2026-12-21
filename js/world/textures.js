@@ -1950,3 +1950,66 @@ const fxFoxSprite = (() => {
   }
   return t;
 })();
+
+// ============ Level 11.111η（活字欠乏恐怖症：三方を本棚に囲まれた、四畳ほどの書斎） ============
+// 本棚：木の枠に、4 段の棚。kind 0＝A 面（小説・要旨集）、1＝B 面（絵本・説話）、2＝C 面（羊皮紙のカバーの本。題名が無い）
+function l111Shelf(kind) {
+  const R = mulberry32(1111 + kind * 7), spans = [];
+  const PAL = [
+    [[150, 40, 36], [40, 60, 110], [30, 30, 34], [200, 190, 170], [70, 100, 70], [160, 120, 60], [110, 40, 70], [230, 225, 215]],
+    [[230, 90, 70], [250, 200, 60], [90, 170, 220], [120, 200, 120], [240, 150, 180], [250, 250, 240], [180, 120, 220]],
+    [[196, 178, 140], [186, 166, 126], [204, 188, 152], [176, 158, 120]],
+  ][kind];
+  for (let s = 0; s < 4; s++) for (let x = 6; x < TS - 6;) {
+    const w = kind === 1 ? 4 + ((R() * 10) | 0) : kind === 2 ? 6 + ((R() * 6) | 0) : 3 + ((R() * 6) | 0);
+    const h = kind === 1 ? 14 + ((R() * 13) | 0) : 18 + ((R() * 9) | 0);
+    if (x + w > TS - 6) break;
+    const lean = kind !== 2 && R() < .05;
+    spans.push({ s, x0: x, x1: x + w - 1, h, c: PAL[(R() * PAL.length) | 0], band: R() < .6, lean });
+    x += w + (R() < .12 ? 2 : 0);
+  }
+  return makeTex((x, y) => {
+    const n = (rnd() - .5) * 8;
+    if (x < 6 || x >= TS - 6 || y < 4) return [92 + n, 60 + n, 36 + n];               // 枠
+    const s = ((y - 4) / 31) | 0, yy = (y - 4) % 31;
+    if (yy >= 28) return [104 + n, 70 + n, 42 + n];                                      // 棚板
+    const b = spans.find(p => p.s === s && x >= p.x0 && x <= p.x1);
+    if (!b || yy < 28 - b.h) return [34 + n * .5, 24 + n * .5, 16 + n * .5];            // 奥の暗がり
+    const edge = x === b.x0 || x === b.x1, top = yy === 28 - b.h;
+    let [r, g, bb] = b.c;
+    if (edge || top) { r *= .6; g *= .6; bb *= .6; }
+    if (kind === 2) {                                                                     // 羊皮紙：しみとむら。題名は無い
+      const m = fbC(x * 2, y * 2) * 22 + (rnd() - .5) * 14;
+      return [r + m, g + m, bb + m * .8];
+    }
+    if (b.band && (yy === 28 - b.h + 4 || yy === 25)) { r = r * .5 + 110; g = g * .5 + 95; bb = bb * .5 + 40; }   // 背の金の帯
+    if (kind === 0 && !edge && yy > 28 - b.h + 7 && yy < 22 && (x - b.x0) % 2 === 1 && rnd() < .5) { r = 225; g = 215; bb = 190; }   // 背の題名
+    return [r + n, g + n, bb + n];
+  });
+}
+const l111ShelfTex = [0, 1, 2].map(k => withMip(l111Shelf(k)));
+// 壁：くすんだ生成りの漆喰
+const l111Plaster = makeTex((x, y) => { const v = fbC(x, y) * 10 + (rnd() - .5) * 8; return [196 + v, 184 + v, 160 + v]; });
+const l111WallTex = withMip(l111Plaster);
+// 壁と壁の隙間から、ごく稀に光が漏れている（端に細い光の筋）
+const l111LeakTex = withEmit(paintOver(l111Plaster, (x, y) => x >= 124 ? [255, 246, 220] : x >= 121 ? [230, 214, 180] : null), (x) => x >= 124 ? 255 : x >= 121 ? 120 : 0);
+// 片開きの木の扉（真鍮の取っ手）
+const l111DoorTex = withMip(makeTex((x, y) => {
+  const n = (rnd() - .5) * 8, g = Math.sin(x * .3 + fbW(x, y) * 3) * 6;
+  if (x < 14 || x > 113) return [196 + n, 184 + n, 160 + n];                           // 両脇は壁
+  if (x < 20 || x > 107 || y < 6) return [80 + n, 52 + n, 30 + n];                     // 枠
+  if ((x > 30 && x < 97 && (y === 20 || y === 56 || y === 66 || y === 118)) || ((x === 31 || x === 96) && ((y > 20 && y < 56) || (y > 66 && y < 118)))) return [96 + g, 64 + g, 38 + g];
+  if (Math.hypot(x - 96, y - 70) < 3.5) return [210, 170, 80];                         // 取っ手
+  return [126 + g + n, 86 + g + n, 52 + g * .6 + n];
+}));
+// 窓：厚いカーテンが閉じていて、外は見えない（ふちだけ、ほんのり明るい）
+const l111CurtainTex = withEmit(makeTex((x, y) => {
+  const n = (rnd() - .5) * 6;
+  if (x < 16 || x > 111 || y < 10 || y > 104) return [196 + n, 184 + n, 160 + n];
+  if (y < 16) return [120 + n, 90 + n, 50 + n];                                          // カーテンレール
+  const fold = Math.sin(x * .32) * 22 + Math.sin(x * .11) * 8;
+  return [118 + fold + n, 40 + fold * .4 + n, 40 + fold * .4 + n];
+}), (x, y) => (y > 16 && y < 104 && (x === 16 || x === 17 || x === 110 || x === 111)) ? 140 : 0);
+// 天井：板張り。真ん中に豆電球
+const l111CeilTex = withMip(makeTex((x, y) => { const g = Math.sin(y * .25 + fbW(x, y) * 2) * 5, n = (rnd() - .5) * 6; return x % 32 === 0 ? [90, 66, 44] : [150 + g + n, 120 + g + n, 86 + g + n]; }));
+const l111BulbTex = withMip(paintOver(l111CeilTex.near, (x, y) => { const d = Math.hypot(x - 64, y - 64); return d < 6 ? [255, 236, 190] : d < 9 ? [220, 190, 140] : d < 12 ? [90, 80, 70] : null; }));
