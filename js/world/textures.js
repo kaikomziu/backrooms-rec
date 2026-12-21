@@ -1377,3 +1377,122 @@ const l5MothSprite = makeSprite((x, y) => {
   if (wing && dx > 2) return Math.hypot(dx - 14, dy + 2) < 4 ? [20, 16, 12] : [130 - dx, 112 - dx, 84 - dx];   // 目玉模様
   return null;
 });
+
+// ============ Level 0.2（Remodeled Mess：改装された惨状） ============
+// 白っぽい塗り壁に、えんじ色の細い帯。床は赤茶のカーペット、天井は白い吸音板と細長い蛍光灯
+// kind 0:きれい 1:コンセント 2:石膏ボードのまま（塗りかけ） 3:剥がした跡から昔の黄色い壁紙 4:骨組みがむき出し
+function l02Wall(kind) {
+  const fb = makeFbm(5), fb2 = makeFbm(4);
+  return makeTex((x, y) => {
+    const v = fb(x, y) * 3 + (rnd() - .5) * 4;
+    let c = [220 + v, 218 + v, 204 + v];
+    if (y >= 104 && y <= 108) c = [112 + v * .5, 44 + v * .3, 40 + v * .3];        // えんじ色の帯
+    if (y >= 122) c = [196 + v, 194 + v, 182 + v];                                  // 幅木
+    if (kind === 1 && x >= 58 && x <= 69 && y >= 84 && y <= 100) {                  // コンセント
+      c = (x === 58 || x === 69 || y === 84 || y === 100) ? [150, 150, 144] : [196, 196, 190];
+      if (x >= 61 && x <= 66 && ((y >= 87 && y <= 90) || (y >= 94 && y <= 97))) c = (x === 62 || x === 65) ? [40, 40, 40] : [176, 176, 170];
+    }
+    if (kind === 2) {                                                               // 石膏ボード（継ぎ目のテープとネジ）
+      c = [198 + v, 196 + v, 188 + v];
+      if (Math.abs(x - 64) < 5) c = [214 + v, 212 + v, 204 + v];
+      if ((x % 32 === 8 || x % 32 === 24) && y % 24 === 12) c = [150, 148, 140];
+      if (y >= 122) c = [140 + v, 136 + v, 126 + v];
+    }
+    if (kind === 3) {                                                               // 剥がしかけ（下から Level 0 の壁紙）
+      const s = fb2(x, y) + (y - 64) / 120;
+      if (s > .15) { const i = y * TS + x; c = [yellowWalls[1].r[i], yellowWalls[1].g[i], yellowWalls[1].b[i]]; }
+      else if (s > .1) c = [236, 234, 222];                                         // めくれた縁
+    }
+    if (kind === 4) {                                                               // 骨組み（間柱と断熱材）
+      const sx = x % 42;
+      if (sx < 7) c = [176 + v, 140 + v, 92 + v];
+      else if (sx < 8) c = [110, 86, 56];
+      else c = [214 + v * 2 + Math.sin(y * .5 + x * .3) * 10, 168 + v * 2, 120 + v];
+      if (y > 120 || y < 4) c = [160 + v, 128 + v, 84 + v];                         // 床と天井の受け材
+    }
+    return c;
+  });
+}
+const l02Walls = [l02Wall(0), l02Wall(1), l02Wall(2), l02Wall(3), l02Wall(4)];
+const l02WallTex = l02Walls.map(withMip);
+// 赤茶のカーペット（1:剥がされてコンクリート 2:養生シートとペンキの跡）
+const fb02 = makeFbm(6);
+const l02FloorTex = [
+  withMip(blurTex(makeTex((x, y) => { const v = (rnd() - .5) * 30 + fb02(x, y) * 5; return [118 + v, 48 + v * .5, 42 + v * .45]; }), 1)),
+  withMip(blurTex(makeTex((x, y) => {
+    const v = (rnd() - .5) * 30, e = fb02(x, y) + Math.hypot(x - 64, y - 64) / 70;
+    if (e < .9) { const g = (rnd() - .5) * 14; return [128 + g, 126 + g, 120 + g]; }   // 下地のコンクリート
+    if (e < .95) return [70, 40, 30];
+    return [118 + v, 48 + v * .5, 42 + v * .45];
+  }), 1)),
+  withMip(makeTex((x, y) => {
+    const v = (rnd() - .5) * 6;
+    if (Math.hypot(x - 40, y - 76) < 9 + fb02(x, y) * 4 || Math.hypot(x - 90, y - 30) < 4) return [232, 230, 220];   // こぼれたペンキ
+    return (x + y * 2) % 37 < 2 ? [170 + v, 176 + v, 180 + v] : [196 + v, 202 + v, 206 + v];                  // 養生シートのしわ
+  })),
+];
+// 天井：白い吸音板。照明は細長い蛍光灯
+function l02CeilBase() {
+  return makeTex((x, y) => {
+    const v = (rnd() - .5) * 6;
+    if (x % 64 < 2 || y % 64 < 2) return [186, 186, 180];
+    return [226 + v, 226 + v, 220 + v];
+  });
+}
+const l02CeilTex = withMip(l02CeilBase());
+const l02CeilOpenTex = withMip(paintOver(l02CeilBase(), (x, y) => (x > 64 && y < 64) ? [40 + (rnd() * 10 | 0), 38, 34] : null));   // 板が 1 枚外れている
+const l02LightTex = withMip(paintOver(l02CeilBase(), (x, y) => {
+  if (x < 6 || x > 121 || y < 50 || y > 77) return null;
+  if (x < 8 || x > 119 || y < 52 || y > 75) return [200, 200, 196];
+  return [255, 255, 252];
+}));
+const l02DeadLightTex = withMip(paintOver(l02CeilBase(), (x, y) => {
+  if (x < 6 || x > 121 || y < 50 || y > 77) return null;
+  if (x < 8 || x > 119 || y < 52 || y > 75) return [180, 180, 176];
+  return [196, 198, 196];
+}));
+// 白い扉（Level 0 の改装区画と、Level 0.2 の帰り道）
+function l02DoorDraw(open) {
+  return withMip(paintOver(l02Walls[0], (x, y) => {
+    if (x < 28 || x > 99 || y < 10) return null;
+    if (x < 30 || x > 97 || y < 12) return [120, 114, 100];                          // 枠の影
+    if (x < 35 || x > 92 || y < 17) return [238, 236, 228];                          // 枠
+    if (open) return [24 + (rnd() * 6 | 0), 20, 18];                                  // 開いた先は暗い
+    if (x >= 80 && x <= 89 && y >= 64 && y <= 70) return y === 64 ? [230, 200, 120] : [176, 140, 60];   // 真鍮の取っ手
+    const v = (rnd() - .5) * 5;
+    if (x === 35 || x === 92) return [150, 146, 134];                                 // 扉と枠のすき間
+    if (((x === 44 || x === 83) && y > 24 && y < 116) || ((y === 24 || y === 116 || y === 60 || y === 66) && x > 44 && x < 83)) return [178 + v, 174 + v, 162 + v];   // 鏡板の溝
+    return [208 + v, 204 + v, 190 + v];
+  }));
+}
+const l02DoorTex = l02DoorDraw(false), l02DoorOpenTex = l02DoorDraw(true);
+// 開けても壁しかない扉（改装でふさがれた）
+const l02FakeDoorTex = l02DoorTex;
+// 改装の道具（脚立・ペンキ缶・石膏ボードの束・作業灯）
+const l02LadderSprite = makeSprite((x, y) => {
+  const l = Math.abs(x - (20 + y * .18)) < 2, r = Math.abs(x - (44 - y * .18)) < 2;
+  if (y >= 4 && (l || r)) return [170, 172, 176];
+  if (y >= 8 && y % 12 === 8 && x > 20 + y * .18 && x < 44 - y * .18) return [150, 152, 156];
+  if (y < 5 && x >= 26 && x <= 38) return [200, 70, 40];
+  return null;
+});
+const l02CansSprite = makeSprite((x, y) => {
+  const can = (cx, top, col) => {
+    if (y < top || Math.abs(x - cx) > 7) return null;
+    if (y === top || y === top + 1) return [180, 180, 176];
+    if (y > top + 6 && y < top + 13) return col;
+    return [200 + (x - cx) * 3, 200 + (x - cx) * 3, 196 + (x - cx) * 3];
+  };
+  return can(20, 46, [230, 230, 224]) || can(38, 48, [120, 44, 40]) || (y > 60 && x > 6 && x < 58 ? [236, 234, 226] : null);
+});
+const l02BoardsSprite = makeSprite((x, y) => {
+  if (y < 34 || x < 4 || x > 60) return null;
+  if ((y - 34) % 5 === 0) return [168, 164, 154];
+  return [212 - (x % 9 === 0 ? 10 : 0), 208, 198];
+});
+const l02WorkLightSprite = makeSprite((x, y) => {
+  if (Math.abs(x - 32) < 2 && y > 26) return [60, 60, 62];
+  if (y > 60 && Math.abs(x - 32) < 12) return [60, 60, 62];
+  if (y >= 12 && y <= 26 && Math.abs(x - 32) < 10) return (y > 14 && Math.abs(x - 32) < 8) ? [255, 246, 200] : [230, 180, 30];
+  return null;
+});

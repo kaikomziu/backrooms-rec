@@ -149,10 +149,10 @@ function render(hh) {
       } else {
         const lg = inside ? w.lightGrid[ci] : 0;
         if (lg === 2) {
-          const t = tex.light[lvl], lit = t.r[ti] > 250;
+          const t = ((tex.lights && inside && tex.lights[w.ceilVar[ci]]) || tex.light)[lvl], lit = t.r[ti] > 250;   // lights：天井の種類ごとの照明（Level 0 の改装区画など）
           buf[row + x] = shade(t.r[ti], t.g[ti], t.b[ti], lit ? 1.25 * lightLevel + lamp * .5 : sampleL(w, w.lmap, fx, fy) * LL * .85 + lamp * .8, lit ? Math.max(f, .7) : f);
         } else if (lg === 1) {
-          const t = tex.deadLight[lvl];
+          const t = ((tex.deadLights && inside && tex.deadLights[w.ceilVar[ci]]) || tex.deadLight)[lvl];
           buf[row + x] = shade(t.r[ti], t.g[ti], t.b[ti], sampleL(w, w.lmap, fx, fy) * LL * .78 * (.6 + .4 * ao) + lamp * .8, f);
         } else {
           const t = tex.ceil[inside ? w.ceilVar[ci] : 0][lvl];

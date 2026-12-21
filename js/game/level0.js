@@ -26,6 +26,13 @@ function updateLevel0(dt) {
     if (Math.min(u, v, 1 - u, 1 - v) > .12) return fallIntoPit(cx, cy);
   }
   updateManilaDoor(dt);
+  // 端の改装された区画（白い壁・赤茶のカーペット）
+  const z = level0.remodel;
+  if (z && !level0.remodelSeen && cx >= z.x0 && cx <= z.x1 && cy >= z.y0 && cy <= z.y1) {
+    level0.remodelSeen = true;
+    toast('……ここだけ、壁が白く塗り直されている。カーペットも赤茶色だ。誰かが改装したのか？', 5.5);
+  }
+  setPrompt(useLabel());
 }
 
 // ---------- Manila Room の入口（不定期に、気づくとそこにある） ----------
@@ -48,7 +55,7 @@ function spawnManilaDoor() {
   const fx = Math.cos(cam.a), fy = Math.sin(cam.a);
   const cands = [];
   for (let cy = 1; cy < w.MH - 1; cy++) for (let cx = 1; cx < MW - 1; cx++) {
-    if (w.map[cy * MW + cx] !== T_WALL) continue;
+    if (w.map[cy * MW + cx] !== T_WALL || (w.cellTex && w.cellTex.has(cy * MW + cx))) continue;   // 改装区画の白い壁には出さない
     const dx = cx + .5 - cam.x, dy = cy + .5 - cam.y, d = Math.hypot(dx, dy);
     if (d < 3 || d > 9) continue;
     if ((dx * fx + dy * fy) / d > .5) continue;          // 今見ている方向には出さない

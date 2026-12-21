@@ -31,7 +31,7 @@
 
 - 制作：かるわか
 - AI（Claude Code）で作成
-- 非公式のファンゲームです。The Backrooms と各階層（Level 0・The Manila Room・Level 1・The Hub・Level 2・Level 3・Level 4・Level 5）の設定は、Backrooms Wiki（fandom、CC BY-SA）の記事を元にしています。文章・画像・音はすべてこのゲームのために作ったものです。
+- 非公式のファンゲームです。The Backrooms と各階層（Level 0・The Manila Room・Level 0.2・Level 1・The Hub・Level 2・Level 3・Level 4・Level 5）の設定は、Backrooms Wiki（fandom、CC BY-SA）の記事を元にしています。文章・画像・音はすべてこのゲームのために作ったものです。
 
 ## 手元で動かす
 

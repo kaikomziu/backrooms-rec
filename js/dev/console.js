@@ -55,6 +55,8 @@
         'dev.manila()': '目の前の壁に Manila Room の入口を出す（Level 0）',
         'dev.enterManila()': 'Manila Room に直接入る',
         'dev.leaveManila("W"|"E")': 'Manila Room から出る（W:元の場所 / E:知らない場所）',
+        'dev.level02()': 'Level 0.2 に直接行く',
+        'dev.remodel()': 'Level 0 の改装区画の白い扉の前へ / Level 0.2 では改装をすぐ起こす',
         'dev.level1()': 'Level 1 に直接行く（"pit" を渡すと落下で到着）',
         'dev.level2()': 'Level 2 に直接行く',
         'dev.level3()': 'Level 3 に直接行く',
@@ -129,6 +131,14 @@
     level2() { quickStart(); animFn = null; setPrompt(''); enterLevel2('elevator'); log('Level 2 へ'); },
     level3() { quickStart(); animFn = null; setPrompt(''); enterLevel3('stairs'); log('Level 3 へ'); },
     level4() { quickStart(); animFn = null; setPrompt(''); enterLevel4('exit'); log('Level 4 へ'); },
+    level02() { quickStart(); animFn = null; setPrompt(''); enterLevel02('door'); log('Level 0.2 へ'); },
+    remodel() {
+      if (scene === 'level02') { l02Remodel(); log('改装を進めた'); return; }
+      ensureLevel0();
+      const d = level0.remodel.door;
+      placePlayer({ x: d.x + .5 + d.nx * 1.6, y: d.y + .5 + d.ny * 1.6, a: Math.atan2(-d.ny, -d.nx) });
+      log(`改装区画の白い扉の前 (${d.x}, ${d.y})`);
+    },
     level5() { quickStart(); animFn = null; setPrompt(''); enterLevel5('elevator'); log('Level 5 へ'); },
     l5ev(ev) { if (scene !== 'level5') return log('Level 5 にいるときだけ使えます'); l5Event(0, ev); log('現象：' + (ev || 'ランダム')); },
     power() {
@@ -204,7 +214,7 @@
         [T_STEELDOOR]: '|', [T_DOOR_A]: 'A', [T_DOOR_B]: 'B', [T_ELEVATOR]: 'L', [T_STAIRWELL]: '^', [T_HUBDOOR]: 'H', [T_BLACKDOOR]: 'K',
         [T_L2STAIRS]: 'v', [T_L3UP]: '^', [T_L3BRK0]: 'b', [T_L3BRK1]: 'B', [T_L3PC]: 'C', [T_L3MON]: 'm', [T_L3BARS]: '%', [T_L3SIGN]: '!', [T_L3EXIT0]: 'X', [T_L3EXIT1]: 'O', [T_L3VALVE]: 'v',
         [T_L4DOOR]: 'D', [T_L4WIN]: 'w', [T_L4VEND]: 'V', [T_L4LOCKER]: 'L', [T_L4WC]: 'T', [T_L4WIFI]: '~', [T_L4OUTLET]: 'o', [T_L4BACK]: 'X', [T_L4ELEV]: 'E',
-        [T_L5RDOOR]: 'D', [T_L5PAINT]: 'P', [T_L5ELEV]: 'E', [T_L5PHONE]: 'T', [T_L5LOBBY]: 'L', [T_L5SIGN]: 's', [T_L5STAIRS]: 'S', [T_L5GAP]: 'g', [T_L5PILLAR]: 'I', [T_L5BDOOR]: 'b', [T_L5PIPE]: '=' };
+        [T_L5RDOOR]: 'D', [T_L5PAINT]: 'P', [T_L5ELEV]: 'E', [T_L5PHONE]: 'T', [T_L5LOBBY]: 'L', [T_L5SIGN]: 's', [T_L5STAIRS]: 'S', [T_L5GAP]: 'g', [T_L5PILLAR]: 'I', [T_L5BDOOR]: 'b', [T_L5PIPE]: '=', [T_L02DOOR]: 'W', [T_L02BACK]: 'W', [T_L02FAKE]: 'f' };
       const px = Math.floor(cam.x), py = Math.floor(cam.y);
       const rows = [];
       for (let y = 0; y < w.MH; y++) {
