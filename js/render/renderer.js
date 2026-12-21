@@ -80,6 +80,8 @@ function render(hh) {
   const eye = cam.h;                         // 目の高さ（床 0 / 天井 1）
   const rd0x = dirX - plX, rd0y = dirY - plY, rd1x = dirX + plX, rd1y = dirY + plY;
   const LL = lightLevel * 1.25;
+  // absorb：光を吸う空気（Level 6）。ビデオライトが近くしか照らさない
+  const absorb = w.lightAbsorb || 0, noCeil = !!w.noCeil;
   const nm = neighborMask(w);
   seen.manila = false;
 
@@ -94,7 +96,7 @@ function render(hh) {
     let fx = cam.x + dist * rd0x, fy = cam.y + dist * rd0y;
     const f = Math.exp(-dist * fogK);
     const lvl = dist > 3 ? 'far' : 'near';
-    const lampK = VL ? VL * 1.35 / (1 + dist * dist * .16) : 0;   // ビデオライトの届き方
+    const lampK = VL ? VL * 1.35 / (1 + dist * dist * .16) * (absorb ? Math.exp(-dist * absorb) : 1) : 0;   // ビデオライトの届き方
     const gk = floor && gfog ? gfog * (1 - Math.exp(-dist * .22)) : 0; // 床を這う霧（遠いほど厚く見える）
     let fogA = 0, fogB = null;
     for (let x = 0; x < W; x++) {
@@ -146,6 +148,8 @@ function render(hh) {
           }
           buf[row + x] = c;
         }
+      } else if (noCeil) {
+        buf[row + x] = 0xff000000;              // 天井が無い：上は闇が続くだけ
       } else {
         const lg = inside ? w.lightGrid[ci] : 0;
         if (lg === 2) {
@@ -219,15 +223,16 @@ function render(hh) {
     const inMap = mx >= 0 && my >= 0 && mx < MW && my < MH, wi = my * MW + mx;
     if (seenAt && inMap) seenAt[wi] = tNow;                      // この壁は今見えている（落書きの変化に使う）
     const gr = graf && inMap && type === T_WALL && graf[wi] ? GRAFFITI[graf[wi] - 1] : null;
-    const lampK = VL ? VL * 1.35 / (1 + perp * perp * .16) : 0;
+    const lampK = VL ? VL * 1.35 / (1 + perp * perp * .16) * (absorb ? Math.exp(-perp * absorb) : 1) : 0;
     const gwk = gfog ? gfog * (1 - Math.exp(-perp * .3)) : 0;
-    const y0 = Math.max(0, Math.ceil(start)), y1 = Math.min(H - 1, Math.floor(start + lh));
+    // 天井が無い階層では、壁は画面の上端まで（上へどこまでも）続く
+    const y0 = noCeil ? 0 : Math.max(0, Math.ceil(start)), y1 = Math.min(H - 1, Math.floor(start + lh));
     for (let y = y0; y <= y1; y++) {
-      const v = (y - start) / lh;          // 0:上端 1:下端
+      const v = (y - start) / lh;          // 0:上端 1:下端（天井の無い階層では上端より上はマイナス）
       const z = 1 - v;
-      let l = Lw * (.7 + .42 * z) * glow;  // 天井の照明に近い上ほど明るい
+      let l = noCeil ? Lw * (.7 + .42 * Math.min(1, z)) * glow * (z > 1 ? Math.exp(-(z - 1) * .45) : 1) : Lw * (.7 + .42 * z) * glow;  // 天井の照明に近い上ほど明るい（天井が無ければ、上ほど闇に沈む）
       if (z < .12) { const q = z / .12; l *= .42 + .58 * q * (2 - q); }   // 床との境目の陰
-      else if (z > .955) l *= .78 + (1 - z) / .045 * .22; // 天井との境目の陰
+      else if (z > .955 && !noCeil) l *= .78 + (1 - z) / .045 * .22; // 天井との境目の陰
       const ty = ((v * TS) | 0) & TM, ti = ty * TS + tx;
       // 入口の奥（向こう側の部屋）は、こちらの照明に関係なく明るい
       if (glow > 1 && tx >= 32 && tx <= 95 && ty >= 20) l = Math.max(l, .9);
@@ -255,7 +260,7 @@ function render(hh) {
       const left = scrX - wp / 2;
       const x0 = Math.max(0, Math.ceil(left)), x1 = Math.min(W - 1, Math.floor(left + wp));
       const y0 = Math.max(0, Math.ceil(top)), y1 = Math.min(H - 1, Math.floor(bottom));
-      const L = sampleL(w, w.lmap, s.x, s.y) * LL + (s.lit || 0) + (VL ? VL * 1.35 / (1 + depth * depth * .16) * SPOT[(H >> 1) * W + Math.max(0, Math.min(W - 1, scrX | 0))] : 0);
+      const L = sampleL(w, w.lmap, s.x, s.y) * LL + (s.lit || 0) + (VL ? VL * 1.35 / (1 + depth * depth * .16) * (absorb ? Math.exp(-depth * absorb) : 1) * SPOT[(H >> 1) * W + Math.max(0, Math.min(W - 1, scrX | 0))] : 0);
       const f = Math.exp(-depth * fogK);
       if (s.shadow) {
         // 影のようなもの：光を返さない暗がり。輪郭はちらつきながら揺らぐ

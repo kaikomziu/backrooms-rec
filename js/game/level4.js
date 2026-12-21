@@ -139,7 +139,7 @@ CELL_USE[T_L4ELEV] = {
     setTimeout(() => noiseHit(.9, 'bandpass', 300, 2, .3, .1), 300);
     fadeTo(1, .8);
     setTimeout(() => { noiseHit(2.5, 'lowpass', 90, 1, .3, .5); toast('エレベーターは、ゆっくりと動き出した。……上か下かも分からない。', 3); }, 900);
-    setTimeout(() => enterLevel5('elevator'), 3600);
+    setTimeout(() => Math.random() < .3 ? enterLevel6('elevator') : enterLevel5('elevator'), 3600);
   },
 };
 SPRITE_LABEL.cooler = '[E] 水を飲む';

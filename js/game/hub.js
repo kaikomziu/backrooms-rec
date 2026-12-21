@@ -118,6 +118,9 @@ function hubOpenDoor(n) {
     } else if (n >= 2 && n <= 5) {
       hubLeave();
       if (n === 2) enterLevel2('door'); else if (n === 3) enterLevel3('door'); else if (n === 4) enterLevel4('door'); else enterLevel5('door');
+    } else if (n === 6) {
+      hubLeave();
+      enterLevel6('door');
     } else {
       unlockMouse();
       showMsg(`<div>LEVEL ${n}</div><div class="jp">扉の向こうへは進めなかった。<br>この先（Level ${n}）は……まだ作られていません。</div><div class="k">PRESS ENTER</div>`, () => {

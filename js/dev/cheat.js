@@ -39,6 +39,7 @@
       }
       if (cheat.god && typeof scene !== 'undefined' && scene === 'level2' && typeof l2 !== 'undefined') l2.walked = 0;
       if (cheat.god && typeof scene !== 'undefined' && scene === 'level03' && typeof l03 !== 'undefined' && l03) l03.cold = 0;
+      if (cheat.god && typeof scene !== 'undefined' && scene === 'level6' && typeof l6 !== 'undefined' && l6) l6.fear = 0;
     }
     requestAnimationFrame(tick);
   })();
@@ -61,6 +62,7 @@
   }
   guard('boiled', () => { l2.walked = 0; godMsg('[無敵] 暑さを消しました'); });
   guard('frozen', () => { l03.cold = 0; godMsg('[無敵] 寒さを消しました'); });
+  guard('l6Dead', () => { l6.fear = 0; godMsg('[無敵] 不安を消しました'); });
   guard('blasted', () => godMsg('[無敵] 破裂を防ぎました'));
   guard('l5Dead', kind => {
     if (kind === 'moth') { level5.sprites = level5.sprites.filter(s => !l5.moths.includes(s)); l5.moths = []; godMsg('[無敵] 蛾を消しました'); }
@@ -150,7 +152,7 @@
   const WARPS = [
     ['Level 0', () => dev.start()], ['Manila Room', () => dev.enterManila()], ['Level 0.2', () => dev.level02()], ['L0 の白い扉', () => { if (scene !== 'level0') dev.start(); dev.remodel(); }], ['Level 0.3', () => dev.level03()], ['L0.2 のラジオ', () => dev.radio()], ['Level 1', () => dev.level1()],
     ['Level 2', () => dev.level2()], ['Level 3', () => dev.level3()], ['Level 4', () => dev.level4()],
-    ['Level 5', () => dev.level5()], ['The Hub', () => dev.hub()],
+    ['Level 5', () => dev.level5()], ['Level 6', () => dev.level6()], ['The Hub', () => dev.hub()],
   ];
   const L5EV = ['whisper', 'tap', 'face', 'voices', 'item', 'corner', 'phone', 'pa', 'machine'];
   let exitN = 0;

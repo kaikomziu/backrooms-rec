@@ -7,7 +7,7 @@
 // ・壁の隙間には巨大な蛾が巣を作っていることがある。隙間を広げてはいけない
 // ・ビバリールームの中央（シャンデリアと麻雀卓）へは、なぜか近づけない。吊られた袋に銅貨が入っている
 // ・ボイラールームは暑く乾いていて、ところどころ蒸気で前が見えない
-// ・エレベーターで別の階へ。階段を下りると Level 6（まだ作られていない）
+// ・エレベーターで別の階へ。階段を下りると Level 6
 let level5 = null;
 let l5 = null;
 let l5Floor = 0;
@@ -32,6 +32,7 @@ function enterLevel5(how) {
   setTimeout(l5JazzStart, 600);
   const msg = how === 'rewind' ? '……テープはここから続いている。どこかでジャズが鳴っている。'
     : how === 'door' ? '扉の先は、豪華なホテルのエントランスだった。どこからともなく、ジャズが聞こえる。'
+    : how === 'up' ? '階段を昇りきると、明るい廊下に出た。……ジャズが聞こえる。ホテルだ。'
     : how === 'floor' ? `エレベーターの扉が開いた。${l5Floor} 階。……さっきと同じような、ホテルのエントランスだ。`
     : 'エレベーターの扉が開くと、そこは豪華なホテルのエントランスだった。どこからともなく、ジャズが聞こえる。';
   setTimeout(() => toast(msg, 5.5), 2200);
@@ -385,15 +386,9 @@ CELL_USE[T_L5STAIRS] = {
   label: () => '[E] 階段を下りる',
   use: () => {
     state = 'transition'; setPrompt('');
-    const back = { x: cam.x, y: cam.y, a: cam.a };
     fadeTo(1, 1.4);
     for (let k = 0; k < 6; k++) setTimeout(() => stairStep(k), k * 260);
-    setTimeout(() => {
-      unlockMouse();
-      showMsg('<div>LEVEL 6</div><div class="jp">階段は、闇の中へ続いていた。<br>この先（Level 6）は……まだ作られていません。</div><div class="k">PRESS ENTER</div>', () => {
-        placePlayer(back); state = 'game'; fadeTo(0, .9); lockMouse();
-      });
-    }, 1700);
+    setTimeout(() => { l5JazzStop(); enterLevel6('stairs'); }, 1900);
   },
 };
 SPRITE_LABEL.bag = s => s.empty > l5Now() ? '' : '[E] 吊られた袋を調べる';
