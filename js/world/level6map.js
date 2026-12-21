@@ -76,7 +76,8 @@ function buildLevel6(seed) {
     lightRadius: 1, lightPower: 0, wallVarRate: [.6, .85], ceilStainRate: .15,
     tex: { walls: l6WallTex, floor: l6FloorTex[0], floors: l6FloorTex, ceil: l6CeilTex, light: l6DeadLightTex, deadLight: l6DeadLightTex,
       doors: { [T_L6STAIRS]: l6StairsTex, [T_L6SEA]: l6SeaDoorTex } },
-    floorVarFn: (x, y) => Math.sin(x * .9 + 3) * Math.sin(y * .8) > .7 ? 1 : 0,
+    // 床のところどころに、コードや配線が転がっている（列か行ごと、間隔をあけて）
+    floorVarFn: (x, y) => ((y % 7 === 3 && (x * 5 + y) % 11 < 6) || (x % 9 === 4 && (y * 3 + x) % 13 < 5)) ? 2 : Math.sin(x * .9 + 3) * Math.sin(y * .8) > .7 ? 1 : 0,
     panelFn: (cx, cy) => cx % 3 === 1 && cy % 2 === 1 ? 1 : 0,
   });
   w.lightAbsorb = .12;    // 光は空気に吸われて遠くへ届かない

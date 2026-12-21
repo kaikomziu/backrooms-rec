@@ -163,8 +163,12 @@ function flipPage(d) {
   const n = Math.max(0, Math.min(readerPages.length - 1, page + d));
   if (n !== page) { page = n; rustle(); showPage(); }
 }
+// 閉じたときに呼ぶ関数（そのとき開いていたページ番号を渡す。Level 6.1 の注文で使う）
+let readerOnClose = null;
 function closeReader() {
   if (!$('reader').classList.contains('show')) return;
   $('reader').classList.remove('show');
   if (state === 'reading') state = 'game';
+  const cb = readerOnClose; readerOnClose = null;
+  if (cb) cb(page);
 }

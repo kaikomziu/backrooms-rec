@@ -6,6 +6,7 @@ const img = lctx.createImageData(W, H);
 const buf = new Uint32Array(img.data.buffer);
 const tmp = new Uint32Array(W * H);
 const zbuf = new Float32Array(W);
+const dbuf = new Float32Array(W * H);   // 画素ごとの奥行き（立体の箱を描く階層だけで使う）
 const view = document.getElementById('view'), vctx = view.getContext('2d');
 let lightLevel = 1;
 let videoLight = 0;   // カメラのビデオライトの強さ（0:消灯 〜 1）。game/videolight.js が決める
@@ -82,6 +83,7 @@ function render(hh) {
   const LL = lightLevel * 1.25;
   // absorb：光を吸う空気（Level 6）。ビデオライトが近くしか照らさない
   const absorb = w.lightAbsorb || 0, noCeil = !!w.noCeil;
+  const useD = !!(w.boxes && w.boxes.length), cmask = w.ceilMask;
   const nm = neighborMask(w);
   seen.manila = false;
 
@@ -90,7 +92,7 @@ function render(hh) {
     const floor = y > horizon;
     const p = floor ? y - horizon : horizon - y;
     const row = y * W;
-    if (p < .5) { const c = shade(0, 0, 0, 0, 0); for (let x = 0; x < W; x++) buf[row + x] = c; continue; }
+    if (p < .5) { const c = shade(0, 0, 0, 0, 0); for (let x = 0; x < W; x++) { buf[row + x] = c; if (useD) dbuf[row + x] = 1e9; } continue; }
     const dist = F * (floor ? eye : 1 - eye) / p;
     const sx = dist * (rd1x - rd0x) / W, sy = dist * (rd1y - rd0y) / W;
     let fx = cam.x + dist * rd0x, fy = cam.y + dist * rd0y;
@@ -99,6 +101,7 @@ function render(hh) {
     const lampK = VL ? VL * 1.35 / (1 + dist * dist * .16) * (absorb ? Math.exp(-dist * absorb) : 1) : 0;   // ビデオライトの届き方
     const gk = floor && gfog ? gfog * (1 - Math.exp(-dist * .22)) : 0; // 床を這う霧（遠いほど厚く見える）
     let fogA = 0, fogB = null;
+    if (useD) dbuf.fill(dist, row, row + W);
     for (let x = 0; x < W; x++) {
       const lamp = lampK ? lampK * SPOT[row + x] : 0;
       const cx = Math.floor(fx), cy = Math.floor(fy);
@@ -148,8 +151,9 @@ function render(hh) {
           }
           buf[row + x] = c;
         }
-      } else if (noCeil) {
-        buf[row + x] = 0xff000000;              // 天井が無い：上は闇が続くだけ
+      } else if (noCeil || (cmask && !(inside && cmask[ci]))) {
+        buf[row + x] = 0xff000000;              // 天井が無い：上は闇が続くだけ（ceilMask：天井のあるマスだけ天井を描く）
+        if (useD) dbuf[row + x] = 1e9;
       } else {
         const lg = inside ? w.lightGrid[ci] : 0;
         if (lg === 2) {
@@ -219,6 +223,9 @@ function render(hh) {
     else { t = (tex.doors[type] || tex.walls[0])[lvl]; if (type === T_MANILA && perp < 9) seen.manila = true; }
     // マスごとに決まった絵（番号の扉など）があればそれを使う
     if (w.cellTex) { const ct = w.cellTex.get(my * MW + mx); if (ct) t = ct[lvl]; }
+    // faceTex：同じ壁でも面ごとに違う絵（建物の外側と内側など）。キーは マス番号*4+面（0:西 1:東 2:北 3:南）
+    if (w.faceTex) { const ft = w.faceTex.get((my * MW + mx) * 4 + (side === 0 ? (stepX > 0 ? 0 : 1) : (stepY > 0 ? 2 : 3))); if (ft) t = ft[lvl]; }
+    const emit = t.emit;    // 自分で光る画素（窓の明かり・ネオン）
     const glow = type === T_MANILA || type === T_EXIT ? 1.12 : 1;  // 入口の奥は自前の明かり
     const inMap = mx >= 0 && my >= 0 && mx < MW && my < MH, wi = my * MW + mx;
     if (seenAt && inMap) seenAt[wi] = tNow;                      // この壁は今見えている（落書きの変化に使う）
@@ -237,13 +244,18 @@ function render(hh) {
       // 入口の奥（向こう側の部屋）は、こちらの照明に関係なく明るい
       if (glow > 1 && tx >= 32 && tx <= 95 && ty >= 20) l = Math.max(l, .9);
       if (lampK) l += lampK * SPOT[y * W + x];
+      if (emit && emit[ti]) l = Math.max(l, emit[ti] / 200);
       let r = t.r[ti], g = t.g[ti], b = t.b[ti];
       if (gr) { const m = gr.m[ti]; if (m) { const k = m / 255 * .82; r += (gr.col[0] - r) * k; g += (gr.col[1] - g) * k; b += (gr.col[2] - b) * k; } }
       // 床を這う霧が壁の下のほうを覆う
       const ff = gwk && z < .32 ? f * (1 - gwk * (1 - z / .32) * (1 - z / .32)) : f;
       buf[y * W + x] = shade(r, g, b, l, ff);
+      if (useD) dbuf[y * W + x] = perp;
     }
   }
+
+  // 立体の箱（机・カウンター・椅子・人の体など）
+  if (useD) drawBoxes(w, dirX, dirY, F, horizon, eye, LL, VL, fogK, absorb);
 
   // 置物（遠い順に描き、壁より奥の部分は隠す）
   if (w.sprites.length) {
@@ -252,7 +264,7 @@ function render(hh) {
       const sx = s.x - cam.x, sy = s.y - cam.y;
       const depth = (sx * plY - plX * sy) / det;
       return { s, depth, camX: (dirX * sy - sx * dirY) / det / depth };
-    }).filter(o => o.depth > .08).sort((p, q) => q.depth - p.depth);
+    }).filter(o => o.depth > .08 && !o.s.hidden).sort((p, q) => q.depth - p.depth);
     for (const { s, depth, camX } of list) {
       const t = s.tex, scrX = (camX + 1) * W / 2;
       const hp = F * s.h / depth, wp = F * s.w / depth;
@@ -270,7 +282,7 @@ function render(hh) {
           const u = Math.min(SS - 1, ((x - left) / wp * SS) | 0);
           for (let y = y0; y <= y1; y++) {
             const vv = Math.min(SS - 1, ((y - top) / hp * SS) | 0), a = t.a[vv * SS + u] / 255 * al;
-            if (!a) continue;
+            if (!a || (useD && depth >= dbuf[y * W + x])) continue;
             const hsh = ((x * 73856093) ^ (y * 19349663) ^ (seed * 83492791)) >>> 0;
             if ((hsh % 1000) / 1000 > a) continue;
             const i = y * W + x, c = buf[i], k = .12;
@@ -299,7 +311,7 @@ function render(hh) {
         const u = Math.min(SS - 1, ((x - left) / wp * SS) | 0);
         for (let y = y0; y <= y1; y++) {
           const vv = Math.min(SS - 1, ((y - top) / hp * SS) | 0), i = vv * SS + u;
-          if (!t.a[i]) continue;
+          if (!t.a[i] || (useD && depth >= dbuf[y * W + x])) continue;
           buf[y * W + x] = shade(t.r[i], t.g[i], t.b[i], L * (.75 + .3 * (1 - vv / SS)), f);
         }
       }
@@ -308,6 +320,92 @@ function render(hh) {
 
   if (settings.vhs !== 'OFF') tapeDamage();
   lctx.putImageData(img, 0, 0);
+}
+
+// ---------- 立体の箱 ----------
+// w.boxes：{ x0, y0, x1, y1（床の上の範囲）, z0, z1（高さ。床 0・天井 1）, tex（128 の絵）または col（[r,g,b]）,
+//            ts（1 マスあたりの絵の画素数）, emit（光る強さ）, solid（ぶつかる） }
+// 面を画面に投影して塗りつぶし、画素ごとの奥行き（dbuf）で前後を決める
+const BX_NEAR = .06;
+const bxV = [], bxC = [];
+function drawBoxes(w, dirX, dirY, F, horizon, eye, LL, VL, fogK, absorb) {
+  const cx = cam.x, cy = cam.y, ez = eye;
+  for (const b of w.boxes) {
+    if (b.hidden) continue;
+    const mx = (b.x0 + b.x1) / 2, my = (b.y0 + b.y1) / 2, rx = mx - cx, ry = my - cy;
+    if (rx * rx + ry * ry > 26 * 26) continue;
+    const rad = Math.hypot(b.x1 - b.x0, b.y1 - b.y0) / 2 + .1;
+    if (rx * dirX + ry * dirY < -rad) continue;
+    if (b.L === undefined) b.L = b.emit ? 0 : sampleL(w, w.lmap, Math.max(.01, Math.min(w.MW - .01, mx)), Math.max(.01, Math.min(w.MH - .01, my)));
+    const { x0, y0, x1, y1, z0, z1 } = b;
+    if (ez > z1) bxFace(b, [[x0, y0, z1, x0, y0], [x1, y0, z1, x1, y0], [x1, y1, z1, x1, y1], [x0, y1, z1, x0, y1]], 1, dirX, dirY, F, horizon, ez, LL, VL, fogK, absorb);
+    if (ez < z0) bxFace(b, [[x0, y0, z0, x0, y0], [x1, y0, z0, x1, y0], [x1, y1, z0, x1, y1], [x0, y1, z0, x0, y1]], .45, dirX, dirY, F, horizon, ez, LL, VL, fogK, absorb);
+    if (cy < y0) bxFace(b, [[x0, y0, z1, x0, z1], [x1, y0, z1, x1, z1], [x1, y0, z0, x1, z0], [x0, y0, z0, x0, z0]], .82, dirX, dirY, F, horizon, ez, LL, VL, fogK, absorb);
+    if (cy > y1) bxFace(b, [[x0, y1, z1, x0, z1], [x1, y1, z1, x1, z1], [x1, y1, z0, x1, z0], [x0, y1, z0, x0, z0]], .82, dirX, dirY, F, horizon, ez, LL, VL, fogK, absorb);
+    if (cx < x0) bxFace(b, [[x0, y0, z1, y0, z1], [x0, y1, z1, y1, z1], [x0, y1, z0, y1, z0], [x0, y0, z0, y0, z0]], .66, dirX, dirY, F, horizon, ez, LL, VL, fogK, absorb);
+    if (cx > x1) bxFace(b, [[x1, y0, z1, y0, z1], [x1, y1, z1, y1, z1], [x1, y1, z0, y1, z0], [x1, y0, z0, y0, z0]], .66, dirX, dirY, F, horizon, ez, LL, VL, fogK, absorb);
+  }
+}
+// 1 枚の面（四角形）を描く。q：[x, y, z, u, v]
+function bxFace(b, q, faceK, dirX, dirY, F, horizon, eye, LL, VL, fogK, absorb) {
+  const cx = cam.x, cy = cam.y;
+  // カメラから見た座標（横・奥行き・高さ）
+  bxV.length = 0;
+  for (const [x, y, z, u, v] of q) {
+    const rx = x - cx, ry = y - cy;
+    bxV.push([ry * dirX - rx * dirY, rx * dirX + ry * dirY, z, u, v]);
+  }
+  // 手前の面で切る
+  bxC.length = 0;
+  for (let i = 0; i < bxV.length; i++) {
+    const a = bxV[i], c = bxV[(i + 1) % bxV.length];
+    const ain = a[1] >= BX_NEAR, cin = c[1] >= BX_NEAR;
+    if (ain) bxC.push(a);
+    if (ain !== cin) {
+      const t = (BX_NEAR - a[1]) / (c[1] - a[1]);
+      bxC.push([a[0] + (c[0] - a[0]) * t, BX_NEAR, a[2] + (c[2] - a[2]) * t, a[3] + (c[3] - a[3]) * t, a[4] + (c[4] - a[4]) * t]);
+    }
+  }
+  const n = bxC.length;
+  if (n < 3) return;
+  // 画面へ投影（奥行きの逆数で補間すると、遠近が正しく付く）
+  const P = bxC.map(([lat, d, z, u, v]) => { const iz = 1 / d; return [W / 2 + F * lat * iz, horizon + F * (eye - z) * iz, iz, u * iz, v * iz]; });
+  let ya = 1e9, yb = -1e9;
+  for (const p of P) { if (p[1] < ya) ya = p[1]; if (p[1] > yb) yb = p[1]; }
+  const yS = Math.max(0, Math.ceil(ya)), yE = Math.min(H - 1, Math.floor(yb));
+  if (yS > yE) return;
+  const tex = b.tex, col = b.col, ts = b.ts || TS, L0 = b.L * LL * faceK, em = b.emit || 0;
+  for (let y = yS; y <= yE; y++) {
+    let xl = 1e9, xr = -1e9, al = null, ar = null;
+    for (let i = 0; i < n; i++) {
+      const a = P[i], c = P[(i + 1) % n];
+      if ((a[1] <= y && c[1] > y) || (c[1] <= y && a[1] > y)) {
+        const t = (y - a[1]) / (c[1] - a[1]), x = a[0] + (c[0] - a[0]) * t;
+        const at = [a[2] + (c[2] - a[2]) * t, a[3] + (c[3] - a[3]) * t, a[4] + (c[4] - a[4]) * t];
+        if (x < xl) { xl = x; al = at; }
+        if (x > xr) { xr = x; ar = at; }
+      }
+    }
+    if (!al || xr <= xl) continue;
+    const xS = Math.max(0, Math.ceil(xl)), xE = Math.min(W - 1, Math.floor(xr));
+    const span = xr - xl, row = y * W;
+    for (let x = xS; x <= xE; x++) {
+      const t = (x - xl) / span, iz = al[0] + (ar[0] - al[0]) * t, d = 1 / iz, i = row + x;
+      if (d >= dbuf[i]) continue;
+      let r, g, bb;
+      if (tex) {
+        const u = (al[1] + (ar[1] - al[1]) * t) * d, v = (al[2] + (ar[2] - al[2]) * t) * d;
+        const ti = ((((v * ts) | 0) & TM) * TS) + (((u * ts) | 0) & TM);
+        r = tex.r[ti]; g = tex.g[ti]; bb = tex.b[ti];
+        if (col) { r = r * col[0] / 200; g = g * col[1] / 200; bb = bb * col[2] / 200; }
+      } else { r = col[0]; g = col[1]; bb = col[2]; }
+      let l = L0;
+      if (VL) l += VL * 1.35 / (1 + d * d * .16) * (absorb ? Math.exp(-d * absorb) : 1) * SPOT[i] * faceK;
+      if (em) l = Math.max(l, em);
+      buf[i] = shade(r, g, bb, l, Math.exp(-d * fogK));
+      dbuf[i] = d;
+    }
+  }
 }
 
 // テープの劣化：色ずれ・ヘッド切替ノイズ・ドロップアウト

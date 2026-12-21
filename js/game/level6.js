@@ -4,9 +4,11 @@
 // ・知り合いの呼び声・何かが這う音・囁き・息づかいが、いつも聞こえる（幻聴）
 // ・自分の体が本当にあるのか、不安が募っていく。不安が限界を超えると、テープはそこで途切れる。壁に触れると少し落ち着く
 // ・ごくまれに、明かりが点いたように見えることがある（幻覚かもしれない）
+// ・床のところどころにコードや配線が転がっている。引っかかって転ぶと、まれに Level 6.1 へ
 // ・上り階段で Level 5 へ戻れる（上からかすかにジャズが聞こえる）。潮の匂いがする扉の先は Level 7
 let level6 = null;
 let l6 = null;
+let l6ForceFall = false;   // 開発用：転んだら必ず Level 6.1 へ
 
 const L6_NOTES = [
   '「右手を壁につけたまま歩け。手を離すな。離したら、自分がどこにいるのか分からなくなる」',
@@ -142,6 +144,16 @@ function updateLevel6(dt) {
   const w = level6, MW = w.MW;
   const ci = Math.floor(cam.y) * MW + Math.floor(cam.x);
 
+  // 床のコード：踏み越えるとき、たまに足を引っかけて転ぶ
+  if (ci !== l6.cell) {
+    const prev = l6.cell; l6.cell = ci;
+    if (prev !== undefined && state === 'game' && w.floorVar[ci] === 2 && walkAmt > .3) {
+      if (!l6.cableMsg && vlight.on) { l6.cableMsg = true; toast('足元に、コードや配線が何本も転がっている。', 3.5); }
+      const run = walkAmt > 1.2;
+      if (Math.random() < (run ? .22 : .08)) return l6Trip();
+    }
+  }
+
   // 明るさ：ふだんは真っ暗。一瞬の明かりのときだけ見える
   if (l6.flash > 0) { l6.flash -= dt; lightLevel = 16; w.fogK = .05; }
   else { lightLevel = typeof cheat !== 'undefined' && cheat.bright ? 30 : 1; w.fogK = lightLevel > 1 ? .05 : w.baseFogK; }
@@ -190,6 +202,28 @@ function updateLevel6(dt) {
 
   if (state !== 'game') return;
   setPrompt(useLabel());
+}
+
+// ---------- コードに引っかかって転ぶ ----------
+function l6Trip() {
+  state = 'transition'; setPrompt('');
+  const away = Math.random() < (typeof l6ForceFall !== 'undefined' && l6ForceFall ? 1 : .35);
+  noiseHit(.15, 'bandpass', 1400, 3, .15);                          // コードが引っ張られる音
+  const h0 = cam.h;
+  let t = 0;
+  animFn = dt => { t += dt; cam.h = Math.max(.12, h0 - t * 1.8); cam.pitch = Math.min(60, t * 160); };
+  setTimeout(() => { thump(0); noiseHit(.4, 'lowpass', 140, 1, .9, .005); staticBurst(.25, .2); doGlitch(.5); }, 230);
+  if (away) {
+    fadeTo(1, .6);
+    setTimeout(() => { animFn = null; cam.h = h0; cam.pitch = 0; enterLevel61('fall'); }, 1700);
+    return;
+  }
+  setTimeout(() => {
+    let k = 0;
+    animFn = dt => { k += dt; cam.h = Math.min(h0, .12 + k * .5); cam.pitch = Math.max(0, 60 - k * 80); if (k > .8) { animFn = null; cam.h = h0; cam.pitch = 0; state = 'game'; } };
+    l6.fear = Math.min(1, l6.fear + .06);
+    toast(pick(['足元のコードに引っかかって、転んだ。……膝が痛い。', '転んだ。床に這いつくばって、手探りで起き上がる。']), 4);
+  }, 900);
 }
 
 // ---------- 不安に呑まれる ----------

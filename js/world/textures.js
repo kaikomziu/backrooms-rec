@@ -1640,6 +1640,18 @@ const l6Dark = (t, k = .2) => paintOver(t, (x, y, c) => {
 const l6Walls = yellowWalls.map(t => l6Dark(t, .55));
 const l6WallTex = l6Walls.map(withMip);
 const l6FloorTex = [withMip(l6Dark(floorTex.near, .5)), withMip(l6Dark(floorTex.near, .36))];
+// 床を横切るコードや配線（つまずくと転ぶ）
+l6FloorTex.push(withMip(paintOver(l6Dark(floorTex.near, .5), (x, y, c) => {
+  // [中心 y, うねりの大きさ, 1 枚あたりのうねりの数（つなぎ目が合うように整数）, ずれ, 色, 太さ]
+  const cables = [[34, 9, 1, 0, [30, 30, 32], 5], [62, 7, 2, 2, [150, 70, 20], 4], [90, 12, 1, 4, [70, 72, 78], 5], [106, 5, 3, 1, [26, 24, 22], 3]];
+  for (const [cy, amp, k, ph, col, th] of cables) {
+    const yy = cy + Math.sin(x * k * 2 * Math.PI / TS + ph) * amp;
+    const d = Math.abs(y - yy);
+    if (d < th) { const k = 1 - d / th * .6, v = (rnd() - .5) * 10; return [col[0] * k + v + 6, col[1] * k + v + 6, col[2] * k + v + 6]; }
+    if (d < th + 1.5) return [c[0] * .5, c[1] * .5, c[2] * .5];           // 影
+  }
+  return null;
+})));
 const l6CeilTex = [withMip(l6Dark(ceilTex[0].near, .5)), withMip(l6Dark(ceilTex[1].near, .5))];
 const l6DeadLightTex = withMip(l6Dark(deadLightTex.near, .28));    // 照明は全部消えている
 // 上り階段：黒い壁の切れ目の奥に、上へ続く段が見える
@@ -1666,3 +1678,163 @@ const l6NoteSprite = makeSprite((x, y) => {
   if (y < 56 || y > 60 || x < 26 || x > 40) return null;
   return (x + y) % 5 === 0 ? [60, 60, 70] : [214, 208, 190];
 });
+
+// ============ Level 6.1（The Snackrooms：暗闇に点在する、古めかしい小さなバー） ============
+// 自分で光る画素の印（窓の明かり・ネオン・酒瓶の照り返し）を付ける。fn(x, y, r, g, b) → 0〜255
+function withEmit(t, fn) {
+  const m = withMip(t), e = new Uint8Array(TS * TS);
+  for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) { const i = y * TS + x; e[i] = fn(x, y, t.r[i], t.g[i], t.b[i]) || 0; }
+  m.near.emit = e; m.far.emit = e;
+  return m;
+}
+const l61Fb = makeFbm(6);
+// 外の地面：平らなコンクリートのような何か
+const l61GroundTex = withMip(blurTex(makeTex((x, y) => { const v = l61Fb(x, y) * 8 + (rnd() - .5) * 10; return [96 + v, 94 + v, 90 + v]; }), 1));
+// 店の床：白黒の市松模様 / 板張り
+const l61CheckerTex = withMip(makeTex((x, y) => {
+  const v = (rnd() - .5) * 8 + l61Fb(x, y) * 6, w = ((x >> 5) + (y >> 5)) % 2;
+  if (x % 32 === 0 || y % 32 === 0) return [70 + v, 68 + v, 62 + v];
+  return w ? [222 + v, 216 + v, 198 + v] : [30 + v, 28 + v, 28 + v];
+}));
+// 天井：型押しのブリキ板（こげ茶）
+const l61CeilTex = withMip(makeTex((x, y) => {
+  const u = x % 32, v = y % 32, e = Math.min(u, v, 31 - u, 31 - v);
+  const k = e < 2 ? -14 : e < 4 ? 10 : (Math.abs(u - 16) + Math.abs(v - 16) < 8 ? 8 : 0);
+  const n = (rnd() - .5) * 6;
+  return [92 + k + n, 70 + k + n, 46 + k * .7 + n];
+}));
+// 天井の、ペンダントライトの付け根（真鍮の円）
+const l61LightTex = withMip(paintOver(l61CeilTex.near, (x, y) => {
+  const d = Math.hypot(x - 64, y - 64);
+  if (d < 10) return [210, 170, 90];
+  if (d < 13) return [120, 90, 40];
+  return null;
+}));
+// 店の中の壁：0 腰板と緑の壁紙 / 1 ダイナーのタイル / 2 赤い壁紙と腰板
+function l61Interior(kind) {
+  return makeTex((x, y) => {
+    const v = (rnd() - .5) * 8;
+    if (y >= 120) return [40 + v, 28 + v, 18 + v];                                      // 巾木
+    if (kind === 1) {
+      if (y >= 70) { if (x % 16 === 0 || y % 16 === 6) return [190, 196, 186]; return [60 + v, 140 + v, 132 + v]; }   // 青緑のタイル
+      if (y >= 62 && y < 68) return [180 + v, 40 + v, 38 + v];                           // 赤い帯
+      return [226 + v, 214 + v, 182 + v];                                                // クリーム色の壁
+    }
+    if (y >= 72) {                                                                       // 腰板（縦の板と、ふちの見切り）
+      if (y < 76) return [130 + v, 88 + v, 50 + v];
+      const b = x % 32; if (b === 0) return [40, 26, 14];
+      const k = b < 3 ? 14 : 0; return [92 + k + v, 58 + k + v, 32 + v];
+    }
+    const u = x % 32, w2 = y % 32, dam = Math.abs(Math.sin(u * .2) * Math.cos(w2 * .2)) > .55;   // 壁紙の小さな地模様
+    if (kind === 0) return dam ? [60 + v, 96 + v, 66 + v] : [38 + v, 70 + v, 46 + v];
+    return dam ? [150 + v, 40 + v, 40 + v] : [118 + v, 26 + v, 30 + v];
+  });
+}
+const l61InWallTex = [0, 1, 2].map(k => withMip(l61Interior(k)));
+// カウンターの奥：鏡張りの棚に、酒瓶がぎっしり（瓶は後ろから照らされて光る）
+const l61ShelfTex = (() => {
+  const R = mulberry32(611), bottles = [];
+  for (let s = 0; s < 3; s++) for (let x = 2; x < TS - 6;) {
+    const w = 5 + ((R() * 5) | 0), h = 16 + ((R() * 10) | 0);
+    const col = [[40, 110, 50], [150, 90, 30], [200, 190, 160], [110, 30, 30], [30, 60, 120], [180, 140, 40]][(R() * 6) | 0];
+    bottles.push({ x, w, h, s, col }); x += w + 1 + ((R() * 3) | 0);
+  }
+  const t = makeTex((x, y) => {
+    const v = (rnd() - .5) * 8;
+    const shelfY = [36, 72, 108], s = shelfY.findIndex(sy => y < sy);
+    if (s < 0 || y % 36 >= 33) return [74 + v, 48 + v, 26 + v];                         // 棚板
+    for (const b of bottles) {
+      if (b.s !== s || x < b.x || x >= b.x + b.w) continue;
+      const top = shelfY[s] - b.h, neck = top + 6, cx = b.x + b.w / 2;
+      if (y < top) continue;
+      if (y < neck && Math.abs(x + .5 - cx) > 1.2) continue;
+      const lab = y > neck + 4 && y < neck + 10;
+      const hl = x === b.x + 1 ? 50 : 0;
+      return lab ? [220, 210, 180] : [b.col[0] + hl, b.col[1] + hl, b.col[2] + hl];
+    }
+    return [60 + v * .5, 52 + v * .5, 40 + v * .5];                                    // 鏡に映った店内（暗い金色）
+  });
+  return withEmit(t, (x, y, r, g, b) => (r + g + b > 330 ? 140 : r + g + b > 140 && y % 36 < 33 ? 110 : 60));
+})();
+// 外壁：暗い赤レンガ
+const l61Brick = makeTex((x, y) => {
+  const row = y >> 3, off = row % 2 ? 8 : 0, v = (rnd() - .5) * 10 + l61Fb(x, y) * 8;
+  if (y % 8 === 0 || (x + off) % 16 === 0) return [52 + v, 46 + v, 40 + v];
+  const h = Math.abs(Math.sin(((x + off) >> 4) * 7.1 + row * 3.3)) * 24;
+  return [108 + h + v, 50 + h * .4 + v, 38 + v];
+});
+const l61BrickTex = withMip(l61Brick);
+// 明かりの点いた窓（ブラインド越しの暖かい光）
+const l61WindowTex = withEmit(paintOver(l61Brick, (x, y) => {
+  if (x < 18 || x > 109 || y < 22 || y > 92) return null;
+  if (x < 22 || x > 105 || y < 26 || y > 88) return [210, 200, 180];                    // 白い窓枠
+  if (x === 63 || x === 64) return [200, 190, 170];
+  return y % 6 < 2 ? [210, 150, 70] : [250, 200, 120];                                  // ブラインド
+}), (x, y) => (x >= 22 && x <= 105 && y >= 26 && y <= 88 && x !== 63 && x !== 64) ? 230 : 0);
+// ネオンの看板（店の名前）
+function l61SignTex(name) {
+  const words = name.split(' '), lines = [];
+  let cur = '';
+  for (const wd of words) { if ((cur + ' ' + wd).trim().length > 8 && cur) { lines.push(cur); cur = wd; } else cur = (cur + ' ' + wd).trim(); }
+  lines.push(cur);
+  const t = canvasTex(l61Brick, ctx => {
+    ctx.fillStyle = '#1a1410'; ctx.fillRect(4, 24, 120, 20 + lines.length * 24);
+    ctx.strokeStyle = '#ff6a8a'; ctx.lineWidth = 2; ctx.strokeRect(7, 27, 114, 14 + lines.length * 24);
+    ctx.font = 'bold 22px monospace'; ctx.textAlign = 'center'; ctx.fillStyle = '#ff7a96';
+    ctx.shadowColor = '#ff3060'; ctx.shadowBlur = 6;
+    lines.forEach((l, i) => ctx.fillText(l, 64, 50 + i * 24, 112));
+  });
+  return withEmit(t, (x, y, r, g, b) => (r > 150 && r > g + 50 && b > 50 ? 255 : 0));
+}
+// 裏口（STAFF ONLY の扉）
+const l61StaffDoorTex = withMip(canvasTex(l61Interior(0), ctx => {
+  ctx.fillStyle = '#3a2412'; ctx.fillRect(28, 12, 72, 108);
+  ctx.strokeStyle = '#1c1008'; ctx.lineWidth = 3; ctx.strokeRect(34, 20, 60, 40); ctx.strokeRect(34, 68, 60, 44);
+  ctx.fillStyle = '#c8a050'; ctx.fillRect(86, 66, 6, 8);
+  ctx.fillStyle = '#e8e0c8'; ctx.fillRect(40, 30, 48, 14);
+  ctx.fillStyle = '#202020'; ctx.font = 'bold 10px monospace'; ctx.textAlign = 'center'; ctx.fillText('STAFF ONLY', 64, 41);
+}));
+// 下水へ下りる道の入口（「-206」の表示）
+const l61SewerTex = withEmit(canvasTex(makeTex((x, y) => { const v = (rnd() - .5) * 12 + l61Fb(x, y) * 10; return [110 + v, 112 + v, 106 + v]; }), ctx => {
+  ctx.fillStyle = '#050505'; ctx.beginPath(); ctx.moveTo(24, 128); ctx.lineTo(24, 50); ctx.arc(64, 50, 40, Math.PI, 0); ctx.lineTo(104, 128); ctx.fill();
+  for (let k = 0; k < 6; k++) { ctx.fillStyle = `rgb(${70 - k * 11},${70 - k * 11},${66 - k * 11})`; ctx.fillRect(30 + k * 3, 112 - k * 10, 68 - k * 6, 4); }
+  ctx.fillStyle = '#e8d84a'; ctx.font = 'bold 18px monospace'; ctx.textAlign = 'center'; ctx.fillText('-206', 64, 24);
+}), (x, y, r, g, b) => (r > 200 && g > 190 && b < 120 ? 200 : 0));
+// 箱に貼る絵
+const l61PanelTex = makeTex((x, y) => {                     // カウンターの前板（縦の板、上に真鍮の手すり）
+  const v = (rnd() - .5) * 8;
+  if (y < 6) return [190 + v, 150 + v, 70 + v];
+  const b = x % 21; if (b === 0) return [30, 18, 10];
+  return [84 + (b < 3 ? 14 : 0) + v, 50 + v, 28 + v];
+});
+const l61ChromeTex = makeTex((x, y) => { const s = 150 + Math.sin(x * .4) * 60 + (rnd() - .5) * 10; return [s, s, s + 8]; });
+const l61VinylTex = makeTex((x, y) => { const q = (x % 16 < 1 || y % 16 < 1) ? -40 : 0, v = (rnd() - .5) * 10; return [170 + q + v, 30 + q * .3 + v, 36 + q * .3 + v]; });
+const l61ClothTex = makeTex((x, y) => { const v = 196 + (rnd() - .5) * 18 + l61Fb(x * 3, y * 3) * 6; return [v, v, v]; });
+const l61SteelTex = makeTex((x, y) => { const v = (rnd() - .5) * 8; return y % 64 < 2 ? [70, 72, 74] : [176 + v, 178 + v, 182 + v]; });
+const l61PlateTex = makeTex((x, y) => { const d = Math.hypot((x % 64) - 32, (y % 64) - 32); return d > 26 ? [200, 200, 196] : [236, 234, 228]; });
+// 黒い煙の頭（3 枚でゆらめく）。絵の上の方だけに頭があり、上へ細い煙が立ちのぼる
+const l61Smoke = [0, 1, 2].map(f => makeSprite((x, y) => {
+  if (y > 21) return null;
+  const cx = 32 + Math.sin(y * .45 + f * 2.1) * 1.5;
+  if (y < 7) {                                                           // 立ちのぼる煙
+    const wx = cx + Math.sin(y * .9 + f * 2.4) * 3 + (f - 1) * 2;
+    if (Math.abs(x - wx) > 1.6 + y * .25) return null;
+    if ((x * 5 + y * 3 + f * 7) % 4 === 0) return null;
+    const v = 34 + ((x + y + f) % 3) * 8; return [v, v, v + 3];
+  }
+  const r = 9.5 - Math.abs(y - 14) * .35 + Math.sin(y * .9 + f * 1.7 + x * .35) * 1.4;
+  const d = Math.abs(x - cx);
+  if (d > r) return null;
+  const edge = d > r - 2.2;                                              // ふちは少し明るく、けば立つ
+  if (edge && (x * 3 + y * 7 + f * 5) % 5 === 0) return null;
+  const v = edge ? 40 + ((x * 7 + y * 13 + f * 5) % 12) : 8 + ((x * 7 + y * 13 + f * 5) % 7);
+  return [v, v, v + 3];
+}));
+// 黒い炎（ゴミ箱の中で燃えている）
+const l61BlackFlame = [0, 1].map(f => makeSprite((x, y) => {
+  if (y < 34 || y > 50) return null;
+  const h = 50 - y, w = Math.max(0, 9 - h * .5 + Math.sin(y * .8 + f * 2) * 2.5);
+  if (Math.abs(x - 32 - Math.sin(y * .4 + f) * 2) > w) return null;
+  const v = 6 + (h < 4 ? 18 : 0);
+  return [v + 10, v, v + 14];
+}));

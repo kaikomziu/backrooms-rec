@@ -12,6 +12,8 @@ function blockedAt(x, y) {
   const r = PLAYER_R;
   if (solid(x - r, y - r) || solid(x + r, y - r) || solid(x - r, y + r) || solid(x + r, y + r)) return true;
   for (const s of world.sprites) if (s.r && Math.hypot(s.x - x, s.y - y) < s.r + r * .8) return true;
+  // 立体の箱（机・カウンターなど）
+  if (world.boxes) { const q = r * .8; for (const b of world.boxes) if (b.solid && x > b.x0 - q && x < b.x1 + q && y > b.y0 - q && y < b.y1 + q) return true; }
   return false;
 }
 
@@ -101,10 +103,12 @@ const SPRITE_USE = {};
 // 目の前にある、調べられる置物
 function usableNear() {
   const fx = Math.cos(cam.a), fy = Math.sin(cam.a);
+  // いちばん近いものを選ぶ（店のカウンターのように、置物が重なって並ぶ所があるので）
+  let best = null, bd = 1.55;
   for (const s of world.sprites) {
     if (!s.use) continue;
     const dx = s.x - cam.x, dy = s.y - cam.y, d = Math.hypot(dx, dy);
-    if (d < 1.55 && (dx * fx + dy * fy) / d > .3) return s;
+    if (d < bd && (dx * fx + dy * fy) / d > .3) { best = s; bd = d; }
   }
-  return null;
+  return best;
 }
