@@ -166,7 +166,7 @@ function l10Stream(w) {
   for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) { const k = (cx + i) + ',' + (cy + j); if (!w.chunks.has(k)) w.chunks.set(k, l10Chunk(w, cx + i, cy + j)); }
   l10Gather(w);
 }
-function l10Gather(w) { const cs = [...w.chunks.values()]; w.clears = cs.flatMap(c => c.clears); if (w.hole) w.clears.push(w.hole); w.sprites.length = 0; w.sprites.push(...cs.flatMap(c => c.uses)); }
+function l10Gather(w) { const cs = [...w.chunks.values()]; w.clears = cs.flatMap(c => c.clears); if (w.hole) w.clears.push(w.hole); const keep = w.sprites.filter(s => !s.use); w.sprites.length = 0; w.sprites.push(...keep, ...cs.flatMap(c => c.uses)); }
 function l10HutAt(w, x, y) { for (const c of w.chunks.values()) for (const h of c.huts) { const q = l9Loc(h, x, y); if (Math.abs(q[0]) < h.hw && Math.abs(q[1]) < h.hd) return h; } return null; }
 function l10Blocked(w, x, y) {
   const r = .17;

@@ -4,7 +4,7 @@
 // ・天気が急に変わる。横殴りの冷たい雨に打たれると体が冷え、冷えきると気を失う（知らない家の寝台で目を覚ます）。家の中・寝台で温まる
 // ・※原作の道路には危険な生き物がいるが、作者の希望で、このゲームには敵を一切出さない（姿も声も）
 // ・入口：Level 6 で壁の中へ外れ落ちる / Level 8 のコンクリートの通路
-// ・出口：野原 → Level 10 / ここから先は未作成： 矢印に従い続ける → Level 11 / 矢印に逆らい続ける → Level 69η / 細い道 → Level 364η
+// ・出口：野原 → Level 10 / 矢印に従い続ける → Level 11 / ここから先は未作成： 矢印に逆らい続ける → Level 69η / 細い道 → Level 364η
 let level9 = null, l9 = null;
 const L9_SIGN_N = 4;         // 矢印に続けて従う（逆らう）回数
 
@@ -168,7 +168,7 @@ function l9Ways(dt, rd, moved) {
       const ok = d === old.sign.d;
       l9.follow = ok ? Math.max(0, l9.follow) + 1 : Math.min(0, l9.follow) - 1;
       const n = Math.abs(l9.follow);
-      if (n >= L9_SIGN_N) { l9.follow = 0; ok ? l9NotYet('LEVEL 11', '矢印のとおりに歩き続けた。角を曲がると、急に明るくなった。車の音と、人のいない大きな街。<br>この先（Level 11）は……まだ作られていません。', '……瞬きをすると、また夜の道に立っていた。', null, '#fff') : l9NotYet('LEVEL 69η', '矢印に逆らって歩き続けた。いつのまにか道が消え、足もとは柔らかい土になっている。小さなテントがひとつ、ぼんやり灯っている。<br>この先（Level 69η）は……まだ作られていません。', '……気がつくと、もとの夜道だった。'); return true; }
+      if (n >= L9_SIGN_N) { l9.follow = 0; ok ? l9ToCity() : l9NotYet('LEVEL 69η', '矢印に逆らって歩き続けた。いつのまにか道が消え、足もとは柔らかい土になっている。小さなテントがひとつ、ぼんやり灯っている。<br>この先（Level 69η）は……まだ作られていません。', '……気がつくと、もとの夜道だった。'); return true; }
       if (n === 1) toast(ok ? '矢印の指すほうへ進んだ。' : '矢印の指すのとは、ちがうほうへ進んだ。', 3.5);
       else if (n === 3) toast(ok ? '矢印に従って、ずいぶん歩いた。……道の先が、わずかに明るい気がする。' : '矢印に逆らって、ずいぶん歩いた。……家の並びが、まばらになってきた気がする。', 5);
     }
@@ -196,6 +196,11 @@ function l9ToWheat() {
   toast('草をかき分けるうちに、霧が白んできた。……夜が、明けていく。', 3.5);
   fadeTo(1, 2.4, '#dfe4e6');
   setTimeout(() => { if (scene === 'level9') { animFn = null; moveMul = 1; fxFilter = ''; enterLevel10('field'); } }, 2900);
+}
+// 矢印の先：Level 11 へ
+function l9ToCity() {
+  state = 'transition'; setPrompt(''); toast('矢印のとおりに歩き続けた。……角の向こうが、昼のように明るい。', 3.5); fadeTo(1, 2, '#fff');
+  setTimeout(() => { if (scene === 'level9') { animFn = null; moveMul = 1; fxFilter = ''; enterLevel11('arrow'); } }, 2500);
 }
 // いちばん近い道の上
 function l9RoadNear() {

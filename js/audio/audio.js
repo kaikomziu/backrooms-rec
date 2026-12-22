@@ -74,6 +74,8 @@ function footstep() {
     l9Step();                                                        // 濡れた路面・草・板の床
   } else if (scene === 'level10') {
     l10Step();                                                       // 麦・土の道・小屋の床
+  } else if (scene === 'level11') {
+    l11Step();                                                       // 舗装・芝・地下街の床
   } else if (scene === 'level110') {
     noiseHit(.1, 'lowpass', 320, 1, .2);                         // 薄い絨毯の下の、鉄の床
   } else if (scene === 'manila') {

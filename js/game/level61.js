@@ -4,7 +4,7 @@
 // ・店の中には、頭が黒い煙の人たちがいる。客・バーテンダー・料理人。英語（フロントルームズの言葉）しか話さない
 // ・注文は無料。料理人は黒い煙の中から材料を取り出し、残りは黒い炎のゴミ箱へ捨てる。料理はとてもおいしい
 // ・店の物を持ち出そうとしたり、壊そうとしたりすると、店じゅうから襲われる
-// ・裏口（STAFF ONLY）の先は Level 11、「-206」の下り道の先は Level -206（どちらも未作成）
+// ・裏口（STAFF ONLY）の先は Level 11、「-206」の下り道の先は Level -206（未作成）
 let level61 = null, l61 = null;
 
 // 客のひとこと（英語と、その意味）
@@ -50,6 +50,7 @@ function enterLevel61(how) {
   fadeTo(0, 2.6);
   setTimeout(() => { if (state === 'transition') state = 'game'; }, 1000);
   const msg = how === 'rewind' ? '……テープはここから続いている。暗闇の向こうに、小さな明かりが見える。'
+    : how === 'back' ? '裏口を抜けると、真っ暗だった。湿った、暖かい空気。……暗闇の向こうに、店の明かりが見える。'
     : '……床が無かった。落ちて、平らで硬い地面に叩きつけられた。周りは真っ暗だ。どこか遠くで、音楽が鳴っている。';
   setTimeout(() => toast(msg, 7), 2200);
   setTimeout(() => { if (scene === 'level61') toast('暖かい。湿った空気。かすかに、揚げ物とコーヒーの匂いがする。', 5); }, 10000);
@@ -274,7 +275,11 @@ function l61Dead() {
 // 裏口（STAFF ONLY）：Level 11
 CELL_USE[T_L61BACK] = {
   label: () => '[E] 裏口（STAFF ONLY）を開ける',
-  use: () => l61NotYet('LEVEL 11', '裏口を開けると、まぶしい昼の光と、遠くの車の音。大きな街のようだ。<br>この先（Level 11）は……まだ作られていません。'),
+  use: () => {
+    state = 'transition'; setPrompt(''); noiseHit(.12, 'bandpass', 1800, 4, .15, .005);
+    toast('裏口を開けると、まぶしい昼の光が差し込んできた。', 3); fadeTo(1, 1.3, '#fff');
+    setTimeout(() => { if (scene === 'level61') { moveMul = 1; enterLevel11('back'); } }, 1900);
+  },
 };
 // 下水へ下りる道：Level -206
 CELL_USE[T_L61SEWER] = {

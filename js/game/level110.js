@@ -2,7 +2,7 @@
 // ・11 人乗りのエレベーターによく似た空間。空調が効いていて 20〜22℃。危険は無い（危険度 0/5）
 // ・Level 4 の、扉の開いたエレベーターに歩いて乗ると入れる。扉は自動では開閉しない（開閉ボタンで動かす）
 // ・ボタンは止まっているときだけ使える。着くまでの時間：1 階＝1 秒 / 2 階＝2 分 / 3 階＝3 時間 / 4 階＝4 日 / 5 階＝5 か月
-//   行き先：1 階 Level 0 / 2 階 Level 4 / 3 階 Level 11 / 4 階 The End / 5 階 Level 525η（3〜5 階は未作成）。6・7 階は誰も確かめていない
+//   行き先：1 階 Level 0 / 2 階 Level 4 / 3 階 Level 11 / 4 階 The End / 5 階 Level 525η（4・5 階は未作成）。6・7 階は誰も確かめていない
 //   一度押した階と、それより下の階のボタンは、もう効かない
 // ・非常用ボタンを 3 秒押すと Level 8η（The Hub η、未作成）。1〜7 階のどれかを押す前だけ使える
 // ・入った人ごとに別々の空間で、前に入ったときのまま保存される（置いた荷物・空き瓶・押した階。新しいテープで元に戻る）
@@ -18,7 +18,7 @@ function l110Reset() { l110s = L110_FRESH(); l110Save(); }
 const L110_FLOOR = {
   1: { sec: 1, at: 'level0' },
   2: { sec: 120, at: 'level4' },
-  3: { sec: 3 * 3600, at: 'level11', name: 'LEVEL 11', text: '扉の隙間から、昼の光と車の音が入ってくる。大きな街のようだ。<br>この先（Level 11）は……まだ作られていません。',
+  3: { sec: 3 * 3600, at: 'level11',
     log: ['1 時間。空調の音だけが、ずっと続いている。', '2 時間。鏡の中の自分も、同じように座り込んでいる。', '3 時間。……速度が、落ちていく。'] },
   4: { sec: 4 * 86400, at: 'theend', need: 2, name: 'THE END', text: '扉の隙間から、古い紙と埃の匂いがする。<br>この先（The End）は……まだ作られていません。',
     log: ['1 日目。階数の表示は「▲4」のまま、変わらない。', '2 日目。眠って、起きて、少しだけ食べた。', '3 日目。止まっているのか動いているのか、もう分からない。', '4 日目。……速度が、落ちていく。'] },
@@ -35,7 +35,7 @@ function enterLevel110(how, local) {
   setLevelName('LEVEL 110η');
   saveProgress('level110');
   if (how === 'walk') l110s.at = 'level4';
-  if (!['level0', 'level4'].includes(l110s.at)) { l110s.at = 'level4'; l110s.max = Math.min(l110s.max, 2); }   // 未作成の階に着いたまま終えていた
+  if (!['level0', 'level4', 'level11'].includes(l110s.at)) { l110s.at = 'level4'; l110s.max = Math.min(l110s.max, 2); }   // 未作成の階に着いたまま終えていた
   l110 = { open: how === 'walk' ? 1 : 0, want: how === 'walk' ? 1 : 0, ride: null, hold: 0, aim: null, keys: {}, hits: 0, humT: 0, airT: 0, t: 0, stuff: [], armed: false, lines: 0, lineT: 20 };
   level110.blockFn = (x, y) => l110Blocked(x - 4, y - 3, l110.open > .9);
   level110.cabin.setDoor(l110.open);
@@ -138,6 +138,7 @@ function l110Press(k) {
   if (k === 'open' || k === 'close') {
     const to = k === 'open' ? 1 : 0;
     if (l110.want === to) return;
+    if (to && l110s.at === 'level11') return l110ToCity();
     if (to && L110_FLOOR_BY[l110s.at]) return l110Arrived(L110_FLOOR_BY[l110s.at]);
     l110.want = to;
     noiseHit(1, 'bandpass', 420, 2, .22, .12); setTimeout(() => noiseHit(.12, 'lowpass', 180, 1, .4), 950);
@@ -165,7 +166,7 @@ function l110Press(k) {
   if (n > 2) setTimeout(() => { if (l110.ride) toast('動き出した。……ずいぶん、長くかかりそうだ。', 4.5); }, 1500);
 }
 // 着いた先が、まだ作っていない階層のもの
-const L110_FLOOR_BY = { level11: L110_FLOOR[3], theend: L110_FLOOR[4], level525: L110_FLOOR[5] };
+const L110_FLOOR_BY = { theend: L110_FLOOR[4], level525: L110_FLOOR[5] };
 
 function l110Stop() {
   const r = l110.ride;
@@ -191,6 +192,12 @@ function l110Wait() {
     if (scene !== 'level110' || l110.ride !== r) return;
     fadeTo(0, 1.5); state = 'game'; l110Stop();
   }, 1800 + r.f.log.length * 3000);
+}
+// 3 階：扉を開けると Level 11
+function l110ToCity() {
+  state = 'transition'; setPrompt(''); l110Save();
+  noiseHit(1, 'bandpass', 420, 2, .22, .12); toast('扉の隙間から、昼の光が入ってくる。', 3); fadeTo(1, 1.4, '#fff');
+  setTimeout(() => { if (scene === 'level110') enterLevel11('elev'); }, 1900);
 }
 // 未作成の階層に着いて、扉を開けた
 function l110Arrived(f) {

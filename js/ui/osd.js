@@ -72,6 +72,7 @@ function setLevelName(name) {
   if (typeof micLPNode !== 'undefined' && micLPNode) micLPNode.frequency.setTargetAtTime(6500, actx.currentTime, .1);   // 音質の劣化も残さない
   if (typeof l9Quiet === 'function' && name !== 'LEVEL 9') l9Quiet();   // Level 9 の雨と風の音も止める
   if (typeof l10Quiet === 'function' && name !== 'LEVEL 10') l10Quiet();
+  if (typeof l11Quiet === 'function' && name !== 'LEVEL 11') l11Quiet();
   document.getElementById('levelName').textContent = name;
   if (typeof scene !== 'undefined' && scene === 'title') hideLevelCard();
   else showLevelCard(name);

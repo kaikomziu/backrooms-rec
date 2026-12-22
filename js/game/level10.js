@@ -3,7 +3,7 @@
 // ・ときどき強い風が吹き、まれに竜巻が来る。地面に穴を掘って伏せればやり過ごせる。巻き込まれると、遠くへ飛ばされる（死なない）
 // ・霧の奥に、天使のような影が見えることがある（見えるだけで、何もしてこない）。生き物は出ない
 // ・入口：Level 8 の明るい「出口」 / Level 9 の野原
-// ・出口（どちらも未作成）：延べ 100 km 歩く → 街並みが突然現れて Level 11 / 彷徨っていると、まれに Level 958
+// ・出口：延べ 100 km 歩く → 街並みが突然現れて Level 11 / 彷徨っていると、まれに Level 958（未作成）
 let level10 = null, l10 = null, l10Km = 0;
 const L10_KM = .26;           // 1 マス歩くと進む距離（km）。ここでは距離の感じ方がおかしい（約 5 分で 100 km）
 
@@ -98,11 +98,16 @@ function l10Ways(moved) {
   if (l10Km >= 100) {
     if (!w.city || Math.hypot(w.city.x - cam.x, w.city.y - cam.y) > 46) { const D = 25; w.city = l10City(cam.x + Math.cos(cam.a) * D, cam.y + Math.sin(cam.a) * D, cam.a); l10Say('city', '霧の中に、突然、ビルの影が立ち上がった。……さっきまで、何も無かったのに。', 6); }
     const q = l9Loc({ x: w.city.x, y: w.city.y, c: Math.cos(w.city.a), s: Math.sin(w.city.a) }, cam.x, cam.y);
-    if (q[0] > -1.2 && Math.abs(q[1]) < 12) { w.city = null; l10Km = 0; l10.msg = { ...l10.msg, city: false, km25: false, km50: false, km75: false, km92: false }; l10NotYet('LEVEL 11', '麦が途切れ、足の裏が舗装を踏んだ。人のいない、大きな街の通りが、まっすぐ続いている。<br>この先（Level 11）は……まだ作られていません。', '……振り返ると、街は消えていた。また、麦の中に立っている。'); return true; }
+    if (q[0] > -1.2 && Math.abs(q[1]) < 12) { w.city = null; l10Km = 0; l10.msg = { ...l10.msg, city: false, km25: false, km50: false, km75: false, km92: false }; l10ToCity(); return true; }
   } else if (l10.walk > 90 && !w.tor && !w.inHut && Math.random() < moved / 800) {                     // 彷徨っているうちに
     l10.walk = 0; l10NotYet('LEVEL 958', '霧が、急に濃くなった。伸ばした自分の手も見えない。麦の音が消え、足もとの感触も変わった。<br>この先（Level 958）は……まだ作られていません。', '……霧が薄れると、麦の音が戻ってきた。', true); return true;
   }
   return false;
+}
+// 街並みの中へ：Level 11
+function l10ToCity() {
+  state = 'transition'; setPrompt(''); toast('麦の間に、舗装された道が見えた。', 3); fadeTo(1, 1.8, '#fff');
+  setTimeout(() => { if (scene === 'level10') { animFn = null; moveMul = 1; fxFilter = ''; enterLevel11('wheat'); } }, 2300);
 }
 function l10NotYet(name, text, back, fog) {
   state = 'transition'; setPrompt('');
