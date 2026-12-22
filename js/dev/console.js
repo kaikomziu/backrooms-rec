@@ -72,6 +72,10 @@
         'dev.level8()': 'Level 8（洞窟網）に直接行く',
         'dev.l8to(名前)': 'Level 8 の名所へ（exitEnd / conEnd / oxy / acid / tar / almond / water）',
         'dev.rock()': 'Level 8 で落石を起こす',
+        'dev.level9()': 'Level 9（暗闇の郊外）に直接行く',
+        'dev.l9to(名前)': 'Level 9 の名所へ（house / room / field / alley / sign）',
+        'dev.sky(名前)': 'Level 9 の天気を変える（calm / drizzle / storm / mist）',
+        'dev.softWall()': 'Level 6 で、次に触れた壁に手が沈むようにする（Level 9 への入口）',
         'dev.shadow()': 'Level 7 で、水の下の影をすぐ呼ぶ',
         'dev.level1005()': 'Level 1005η（Foxrooms）に直接行く',
         'dev.foxOn()': 'Level 1005η を活性化させる',
@@ -189,6 +193,22 @@
       }
     },
     rock() { if (scene === 'level8') { l8DropRock(); log('岩が軋んだ'); } },
+    level9() { quickStart(); animFn = null; setPrompt(''); enterLevel9('dev'); log('Level 9 へ'); },
+    l9to(k = 'house') {
+      if (scene !== 'level9') return log('Level 9 にいるときだけ使えます');
+      const near = l9Near(level9, cam.x, cam.y), go = (x, y, a) => { placePlayer({ x, y, a }); l9.px = x; l9.py = y; l9.cx = Math.floor(x / L9.S); l9.cy = Math.floor(y / L9.S); return log('移動した'); };
+      const hs = near.flatMap(c => c.houses || []).sort((a, b) => Math.hypot(a.x - cam.x, a.y - cam.y) - Math.hypot(b.x - cam.x, b.y - cam.y)), h = hs[0];
+      const at = (lx, ly) => [h.x + lx * h.c - ly * h.s, h.y + lx * h.s + ly * h.c], fa = Math.atan2(h.c, -h.s);
+      if (k === 'house') return go(...at(h.doorX, -h.hd - .75), fa);
+      if (k === 'room') return go(...at(h.doorX, -h.hd + .5), fa);
+      const c = near.find(q => q[k]);
+      if (k === 'alley' && c) return go(c.alley.x - c.alley.nx * .6, c.alley.y - c.alley.ny * .6, Math.atan2(c.alley.ny, c.alley.nx));
+      if (k === 'sign' && c) return go(c.sign.x - c.sign.tx * 3 + c.sign.ty * .9, c.sign.y - c.sign.ty * 3 - c.sign.tx * .9, Math.atan2(c.sign.ty, c.sign.tx));
+      if (k === 'field') for (let r = 1; r < 26; r += .5) for (let a = 0; a < 6.3; a += .2) { const x = cam.x + Math.cos(a) * r, y = cam.y + Math.sin(a) * r; if (l9Field(level9, 'rd', x, y) > 9.2 && !blockedAt(x, y)) return go(x, y, a); }
+      log('近くに見つかりません');
+    },
+    sky(s = 'storm') { if (scene === 'level9' && L9_SKY[s]) { l9Weather(s); log('天気：' + s); } },
+    softWall() { if (scene === 'level6') { l6.forceSoft = true; log('次に触れた壁に、手が沈む'); } },
     shadow() { if (scene !== 'level7') return log('Level 7 にいるときだけ使えます'); l7.openT = 999; log('影を呼んだ（海の上にいるときだけ現れる）'); },
     level1005() { quickStart(); animFn = null; setPrompt(''); enterLevel1005('eyes'); log('Level 1005η へ'); },
     foxOn() { if (scene !== 'level1005') return log('Level 1005η にいるときだけ使えます'); fxActivate(); log('活性化した'); },

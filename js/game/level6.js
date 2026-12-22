@@ -6,6 +6,7 @@
 // ・ごくまれに、明かりが点いたように見えることがある（幻覚かもしれない）
 // ・床のところどころにコードや配線が転がっている。引っかかって転ぶと、まれに Level 6.1 へ
 // ・上り階段で Level 5 へ戻れる（上からかすかにジャズが聞こえる）。潮の匂いがする扉の先は Level 7。床の穴に落ちると Level 8
+// ・壁に触れていると、まれに手が壁の中へ沈む。そこへ体を預けると外れ落ちて Level 9
 let level6 = null;
 let l6 = null;
 let l6ForceFall = false;   // 開発用：転んだら必ず Level 6.1 へ
@@ -225,6 +226,16 @@ function l6Fall() {
   setTimeout(() => { animFn = null; cam.pitch = 0; lightLevel = 1; moveMul = 1; fxFilter = ''; enterLevel8('fall'); }, 2200);
 }
 
+// ---------- 壁の中へ外れ落ちる：Level 9 へ ----------
+function l6Through() {
+  state = 'transition'; setPrompt('');
+  rustle(); noiseHit(1.4, 'lowpass', 300, 1, .5, .3); doGlitch(.9); staticBurst(.5, .15);
+  const dx = Math.cos(cam.a), dy = Math.sin(cam.a); let t = 0;
+  animFn = dt => { t += dt; cam.x += dx * dt * .35; cam.y += dy * dt * .35; if (t > .5) cam.h -= dt * .5; };
+  fadeTo(1, 1.1);
+  setTimeout(() => { animFn = null; lightLevel = 1; moveMul = 1; fxFilter = ''; enterLevel9('noclip'); }, 2000);
+}
+
 // ---------- コードに引っかかって転ぶ ----------
 function l6Trip() {
   state = 'transition'; setPrompt('');
@@ -265,11 +276,13 @@ function l6Dead() {
 // ---------- 調べられる物 ----------
 // 壁に触れる（Level 6 のときだけ）：少し落ち着く
 CELL_USE[T_WALL] = {
-  label: () => scene === 'level6' ? '[E] 壁に触れる' : '',
+  label: c => scene !== 'level6' ? '' : c.i === l6.soft ? '[E] 沈む壁に、体を預ける' : '[E] 壁に触れる',
   use: c => {
+    if (c.i === l6.soft) return l6Through();
     noiseHit(.15, 'lowpass', 400, 1, .12);
     if (l6.touchT > 0) { toast('壁に手をついている。……まだ、ここにいる。', 2.5); return; }
     l6.touchT = 12;
+    if (l6.forceSoft || Math.random() < .16) { l6.forceSoft = false; l6.soft = c.i; noiseHit(.5, 'lowpass', 240, 1, .25, .1); toast('触れたはずの手が、壁の中へ沈んだ。……向こう側は、濡れた夜の匂いがする。', 5.5); return; }
     l6.fear = Math.max(0, l6.fear - .18);
     const v = level6.wallVar[c.i] % L6_TOUCH.length;
     toast(`壁に触れた。${L6_TOUCH[v]}……少し、落ち着いた。`, 4);

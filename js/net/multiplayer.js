@@ -83,7 +83,7 @@ function mpCatchUp() {
 
 // ---------- 階層の出入りを見張る ----------
 // 自分が別の階層に入ったら、全員に知らせる（受け取って移ったときは MP.cur が先に合っているので送らない）
-const MP_WORLDS = { level0: () => level0, level1: () => level1, hub: () => hub, level2: () => level2, level3: () => level3, level4: () => level4, level5: () => level5, level02: () => level02, level03: () => level03, level6: () => level6, level61: () => level61, level7: () => level7, level8: () => level8, level1005: () => level1005, level111: () => level111, level53: () => level53, level110: () => level110, manila: () => null };
+const MP_WORLDS = { level0: () => level0, level1: () => level1, hub: () => hub, level2: () => level2, level3: () => level3, level4: () => level4, level5: () => level5, level02: () => level02, level03: () => level03, level6: () => level6, level61: () => level61, level7: () => level7, level8: () => level8, level9: () => level9, level1005: () => level1005, level111: () => level111, level53: () => level53, level110: () => level110, manila: () => null };
 function mpWrap(name, key) {
   const orig = window[name];
   window[name] = function (...args) {
@@ -103,7 +103,7 @@ function mpEntered(key, how) {
   mpSend({ t: 'go', key, seed, how, l0: level0 ? level0.seed : 0 });
   if (MP.isHost) mpBackend.updateRoom(MP.roomId, { level: key });
 }
-['enterLevel0', 'enterLevel1', 'enterHub', 'enterLevel2', 'enterLevel3', 'enterLevel4', 'enterLevel5', 'enterLevel02', 'enterLevel03', 'enterLevel6', 'enterLevel61', 'enterLevel7', 'enterLevel8', 'enterLevel1005', 'enterLevel111', 'enterLevel53', 'enterLevel110', 'enterManila'].forEach((n, i) => mpWrap(n, ['level0', 'level1', 'hub', 'level2', 'level3', 'level4', 'level5', 'level02', 'level03', 'level6', 'level61', 'level7', 'level8', 'level1005', 'level111', 'level53', 'level110', 'manila'][i]));
+['enterLevel0', 'enterLevel1', 'enterHub', 'enterLevel2', 'enterLevel3', 'enterLevel4', 'enterLevel5', 'enterLevel02', 'enterLevel03', 'enterLevel6', 'enterLevel61', 'enterLevel7', 'enterLevel8', 'enterLevel9', 'enterLevel1005', 'enterLevel111', 'enterLevel53', 'enterLevel110', 'enterManila'].forEach((n, i) => mpWrap(n, ['level0', 'level1', 'hub', 'level2', 'level3', 'level4', 'level5', 'level02', 'level03', 'level6', 'level61', 'level7', 'level8', 'level9', 'level1005', 'level111', 'level53', 'level110', 'manila'][i]));
 
 // 誰かが別の階層へ移った → 一緒に移る
 function mpGo(m, fromName) {
@@ -145,6 +145,8 @@ function mpGo(m, fromName) {
     forcedSeed = m.seed; enterLevel7(m.how === 'dive' ? 'dive' : 'door');
   } else if (m.key === 'level8') {
     forcedSeed = m.seed; enterLevel8(m.how === 'cave' ? 'cave' : 'fall');
+  } else if (m.key === 'level9') {
+    forcedSeed = m.seed; enterLevel9(m.how === 'con' ? 'con' : 'noclip');
   } else if (m.key === 'level1005') {
     forcedSeed = m.seed; enterLevel1005('eyes');
   } else if (m.key === 'level111') {
@@ -162,7 +164,7 @@ function mpGo(m, fromName) {
   mpCatchUp();
   if (fromName) setTimeout(() => toast(`${fromName} が ${MP_LABEL[m.key]} へ進んだ。……全員、一緒に移っていた。`, 4.5), 2600);
 }
-const MP_LABEL = { level0: 'LEVEL 0', manila: 'THE MANILA ROOM', level1: 'LEVEL 1', hub: 'THE HUB', level2: 'LEVEL 2', level3: 'LEVEL 3', level4: 'LEVEL 4', level5: 'LEVEL 5', level02: 'LEVEL 0.2', level03: 'LEVEL 0.3', level6: 'LEVEL 6', level61: 'LEVEL 6.1', level7: 'LEVEL 7', level8: 'LEVEL 8', level1005: 'LEVEL 1005η', level111: 'LEVEL 11.111η', level53: 'LEVEL 53η', level110: 'LEVEL 110η' };
+const MP_LABEL = { level0: 'LEVEL 0', manila: 'THE MANILA ROOM', level1: 'LEVEL 1', hub: 'THE HUB', level2: 'LEVEL 2', level3: 'LEVEL 3', level4: 'LEVEL 4', level5: 'LEVEL 5', level02: 'LEVEL 0.2', level03: 'LEVEL 0.3', level6: 'LEVEL 6', level61: 'LEVEL 6.1', level7: 'LEVEL 7', level8: 'LEVEL 8', level9: 'LEVEL 9', level1005: 'LEVEL 1005η', level111: 'LEVEL 11.111η', level53: 'LEVEL 53η', level110: 'LEVEL 110η' };
 
 // ---------- 部屋に入る / 作る / 抜ける ----------
 function mpNewId() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }

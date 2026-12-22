@@ -3,7 +3,7 @@
 // ・危険度 5/5（※原作にいる蜘蛛は、作者の希望でこのゲームには一切出さない）
 // ・液体酸素の泉（近づくと凍える）/ 酸の川（飛び石で渡る）/ タールの地底湖（沈む）/ アーモンドウォーターの滴る鍾乳石群（飲むと回復）/ 落石
 // ・入口：Level 6 の床の穴 / Level 7 の洞窟にある水の無い横穴
-// ・出口：明るい「出口」→ Level 10（未作成）/ コンクリートの通路 → Level 9（未作成）/ 冠水した所に潜る → Level 7
+// ・出口：明るい「出口」→ Level 10（未作成）/ コンクリートの通路 → Level 9/ 冠水した所に潜る → Level 7
 let level8 = null, l8 = null;
 
 const L8_NOTES = [
@@ -132,7 +132,7 @@ function updateLevel8(dt) {
 
   // ---- 出口 ----
   if (dE < .9) return l8NotYet('LEVEL 10', '眩しさに目を細めながら、洞窟の外へ出た。乾いた風と、どこまでも続く草の匂い。<br>この先（Level 10）は……まだ作られていません。', '……瞬きをすると、また洞窟の暗がりに立っていた。', w.exitEnd, '#fff');
-  if (dC < .9) return l8NotYet('LEVEL 9', 'コンクリートの通路を進むと、足音の響きが変わった。夜の空気と、遠くの街灯。<br>この先（Level 9）は……まだ作られていません。', '……気がつくと、通路の入口まで戻されていた。', w.conEnd);
+  if (dC < .9) return l8ToSuburb();
   setPrompt(useLabel());
 }
 
@@ -182,6 +182,15 @@ function l8DropRock() {
   l8.rocks++;
   l8Creak(.35);
   toast(l8.rocks === 1 ? '頭の上で、岩が軋んだ。……ここから離れろ！' : '……また、岩が軋んでいる。', 2.2);
+}
+
+// ---------- コンクリートの通路の先：Level 9 へ ----------
+function l8ToSuburb() {
+  state = 'transition'; setPrompt('');
+  toast('足音の響きが変わった。夜の空気と、遠くの街灯。', 3);
+  fadeTo(1, 1.8);
+  for (let k = 0; k < 4; k++) setTimeout(() => stairStep(k), k * 420);
+  setTimeout(() => { if (scene === 'level8') { moveMul = 1; fxFilter = ''; enterLevel9('con'); } }, 2400);
 }
 
 // ---------- 未作成の階層へ ----------

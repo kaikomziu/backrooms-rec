@@ -13,6 +13,7 @@ const F_HOLE = 1;
 let world = null; // 今いるワールド
 
 function solidIn(w, x, y) {
+  if (w.open) return x < 0 || y < 0 || x >= w.MW || y >= w.MH;   // マス目の壁が無い階層（Level 9）。当たり判定は blockFn だけ
   if (x < 0 || y < 0 || x >= w.MW || y >= w.MH) return true;
   return w.map[(y | 0) * w.MW + (x | 0)] !== 0;
 }

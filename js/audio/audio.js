@@ -70,6 +70,8 @@ function footstep() {
     l7Stroke();                                                      // 泳ぐ音
   } else if (scene === 'level8') {
     l8Step();                                                        // 岩の上・水の中
+  } else if (scene === 'level9') {
+    l9Step();                                                        // 濡れた路面・草・板の床
   } else if (scene === 'level110') {
     noiseHit(.1, 'lowpass', 320, 1, .2);                         // 薄い絨毯の下の、鉄の床
   } else if (scene === 'manila') {

@@ -70,6 +70,7 @@ function showLevelCard(name) {
 function setLevelName(name) {
   if (typeof moveMul !== 'undefined') moveMul = 1;   // 階層を移ったら、前の階層の足の重さ（泳ぎなど）を残さない
   if (typeof micLPNode !== 'undefined' && micLPNode) micLPNode.frequency.setTargetAtTime(6500, actx.currentTime, .1);   // 音質の劣化も残さない
+  if (typeof l9Quiet === 'function' && name !== 'LEVEL 9') l9Quiet();   // Level 9 の雨と風の音も止める
   document.getElementById('levelName').textContent = name;
   if (typeof scene !== 'undefined' && scene === 'title') hideLevelCard();
   else showLevelCard(name);

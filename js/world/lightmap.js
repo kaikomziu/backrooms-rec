@@ -60,6 +60,7 @@ function bakeLight(w) {
 
 // ライトマップを双線形補間で読む
 function sampleL(w, m, x, y) {
+  if (w.sampleFn) return w.sampleFn(x, y);   // ライトマップを持たない階層（Level 9）
   const LR = w.LR, LW = w.LW, LH = w.LH;
   let fx = x * LR - .5, fy = y * LR - .5;
   if (fx < 0) fx = 0; else if (fx > LW - 1.001) fx = LW - 1.001;
