@@ -4,7 +4,8 @@
 // ・入口：Level 6.1 の裏口 / Level 9 の矢印に従う / Level 10 を 100 km 歩く / Level 110η の 3 階
 // ・出口：Level 0〜5 に似たビルの奥 → その階層 / スナックの裏口 → Level 6.1 / FOX ビルの青い部屋で眠る → Level 1005η / 図書館の個室ブース → Level 11.111η
 //   外側の街で壁の中へ外れ落ちる・外側の街にある白い扉の部屋 → The Void
-//   未作成：壁の中へ外れ落ちる → 内側の街は Level 12 / マンション → 13 / 砂の部屋で眠る → 48 / 低木 → 63 / 京風の屋敷 → 178 / 民家の敷地 → 478η / お囃子 → 1660
+//   内側の街で壁の中へ外れ落ちる → Level 12（約 1 時間後、記憶をなくして戻ってくる。how は 'lost'）
+//   未作成：マンション → 13 / 砂の部屋で眠る → 48 / 低木 → 63 / 京風の屋敷 → 178 / 民家の敷地 → 478η / お囃子 → 1660
 // ・外側の街へは、地下鉄で行ける
 let level11 = null, l11 = null;
 
@@ -27,6 +28,7 @@ function enterLevel11(how) {
   setTimeout(() => { if (state === 'transition' && scene === 'level11') state = 'game'; }, 1000);
   const msg = how === 'rewind' ? '……テープはここから続いている。人のいない、明るい街。'
     : how === 'back' ? '裏口を出ると、昼の街だった。……スナックの看板。店の中は、さっきとは別の、小さな店に見える。'
+    : how === 'lost' ? '……明るい街の、壁の前に立っていた。時計は、1 時間ほど進んでいる。そのあいだのことを、何も思い出せない。'
     : how === 'arrow' ? '角を曲がると、急に昼になった。……人のいない、大きな街だ。'
     : how === 'wheat' ? '麦が途切れ、足の裏が舗装を踏んだ。……振り返っても、麦畑は無い。ビルが並んでいるだけだ。'
     : how === 'elev' ? '3 時間ぶりに、外の光を浴びた。……人のいない、大きな街だ。振り返ると、エレベーターはもう無い。'
@@ -126,7 +128,7 @@ function l11Ways(dt, moved) {
     if (c && c.boxes.some(b => x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1)) {
       l11.push += dt;
       if (l11.push > 1.6) l11Say('push', '壁が、わずかに沈んだ気がする。……このまま押し続けたら、通り抜けてしまいそうだ。', 4.5);
-      if (l11.push > 4.6) { l11.push = 0; l11.msg.push = false; const back = { x: cam.x, y: cam.y, a: cam.a + Math.PI }; if (l11Outer(w) || voidSlip()) l11Go('壁を抜けた先に、街は無かった。', () => enterVoid('city'), '#000', .9); else l11NotYet('LEVEL 12', '体が、壁の中へ沈んだ。色が抜け落ち、街の音が消えていく。<br>この先（Level 12）は……まだ作られていません。', '……気がつくと、壁の前に立っていた。', back); return true; }
+      if (l11.push > 4.6) { l11.push = 0; l11.msg.push = false; if (l11Outer(w) || voidSlip()) l11Go('壁を抜けた先に、街は無かった。', () => enterVoid('city'), '#000', .9); else l11Go('体が、壁の中へ沈んだ。色が抜け落ち、街の音が消えていく。', () => enterLevel12('city'), '#fff', 1.6); return true; }
     } else l11.push = 0;
   } else if (moved > .002) l11.push = 0;
   return l11Song(dt);

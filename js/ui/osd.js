@@ -73,6 +73,7 @@ function setLevelName(name) {
   if (typeof l9Quiet === 'function' && name !== 'LEVEL 9') l9Quiet();   // Level 9 の雨と風の音も止める
   if (typeof l10Quiet === 'function' && name !== 'LEVEL 10') l10Quiet();
   if (typeof l11Quiet === 'function' && name !== 'LEVEL 11') l11Quiet();
+  if (typeof l12Leave === 'function') l12Leave();
   if (typeof vdLeave === 'function' && name !== 'THE VOID') vdLeave();
   document.getElementById('levelName').textContent = name;
   if (typeof scene !== 'undefined' && scene === 'title') hideLevelCard();

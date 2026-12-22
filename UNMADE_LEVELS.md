@@ -3,14 +3,13 @@
 ゲームの中や、作るときにもらった設定で「入口」「出口」として名前が出ているのに、まだ作っていない階層です。
 階層を追加・変更するたびに、この一覧も直します（作ったものは一覧から消して、下の「作った」に移します）。
 
-最終更新：v0.21.0（2026-12-22）
+最終更新：v0.22.0（2026-12-22）
 
 ## ゲームの中で行き先として出てくる（行こうとすると「まだ作られていません」と出る）
 
 | 階層 | どこから行こうとするか | ゲームの中での見え方 |
 |---|---|---|
-| Level 12 | Level 11（内側の街）：ビルの壁に体を押し付け続けて、外れ落ちる | 色が抜け落ち、街の音が消えていく |
-| Level 13 | Level 11：マンション「コーポ十三」の奥へ進む | 同じ扉の並ぶ廊下が、果てしなく続く |
+| Level 13 | Level 11：マンション「コーポ十三」の奥へ進む ／ Level 12：約 1 時間たつと移動する | 同じ扉の並ぶ廊下が、果てしなく続く |
 | Level 48 | Level 11：砂に埋もれた部屋で眠る | 乾いた風の音。まぶたの裏がひどく明るい |
 | Level 63 | Level 11：公園の低木の間を潜り抜けると、ときどき | 低木がいつまでも途切れない |
 | Level 478η | Level 11：日本風の民家の敷地に入る | 蝉の声。塀の外に、もう街は無い |
@@ -52,4 +51,4 @@
 
 ## 作った階層（参考）
 
-Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ The Void ・ Level 1005η ・ Level 11.111η ・ Level 53η（入口の Level 20η・26η がまだ無いので、今は CheatMenu か開発用コマンドでだけ行ける） ・ Level 110η
+Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ The Void ・ Level 1005η ・ Level 11.111η ・ Level 53η（入口の Level 20η・26η がまだ無いので、今は CheatMenu か開発用コマンドでだけ行ける） ・ Level 110η

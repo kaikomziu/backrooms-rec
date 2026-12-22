@@ -76,6 +76,8 @@ function footstep() {
     l10Step();                                                       // 麦・土の道・小屋の床
   } else if (scene === 'void') {
     return;                                                          // 足もとに、何も無い
+  } else if (scene === 'level12') {
+    l12Step();                                                       // 硬い、白い床
   } else if (scene === 'level11') {
     l11Step();                                                       // 舗装・芝・地下街の床
   } else if (scene === 'level110') {
