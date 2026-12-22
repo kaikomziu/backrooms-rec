@@ -68,6 +68,8 @@ function footstep() {
     setTimeout(() => noiseHit(.25, 'bandpass', 900, 1, .06), 180);
   } else if (scene === 'level7') {
     l7Stroke();                                                      // 泳ぐ音
+  } else if (scene === 'level8') {
+    l8Step();                                                        // 岩の上・水の中
   } else if (scene === 'level110') {
     noiseHit(.1, 'lowpass', 320, 1, .2);                         // 薄い絨毯の下の、鉄の床
   } else if (scene === 'manila') {

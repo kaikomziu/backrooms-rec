@@ -5,7 +5,7 @@
 // ・自分の体が本当にあるのか、不安が募っていく。不安が限界を超えると、テープはそこで途切れる。壁に触れると少し落ち着く
 // ・ごくまれに、明かりが点いたように見えることがある（幻覚かもしれない）
 // ・床のところどころにコードや配線が転がっている。引っかかって転ぶと、まれに Level 6.1 へ
-// ・上り階段で Level 5 へ戻れる（上からかすかにジャズが聞こえる）。潮の匂いがする扉の先は Level 7
+// ・上り階段で Level 5 へ戻れる（上からかすかにジャズが聞こえる）。潮の匂いがする扉の先は Level 7。床の穴に落ちると Level 8
 let level6 = null;
 let l6 = null;
 let l6ForceFall = false;   // 開発用：転んだら必ず Level 6.1 へ
@@ -19,6 +19,7 @@ const L6_NOTES = [
   '「自分の手が見えないのが、こんなに怖いとは思わなかった。指を数えろ。10 本ある。たぶん」',
   '「一度だけ、明かりが点いた。黄色い部屋だと思っていたのに、壁は真っ黒だった。見なければよかった」',
   '「ここで転ぶな。転んだやつは、起き上がったら別の場所にいたらしい」',
+  '「冷たい風が足もとから来たら止まれ。床に穴がある。落ちた音は、最後まで聞こえなかった」',
   '（文字がかすれて読めない。紙の裏に、手の形の汚れが付いている）',
 ];
 const L6_FEAR_MSG = [[.22, '自分の手が見えない。……本当に、そこにあるのか？'], [.45, '息が浅い。自分の体が、自分のものじゃない気がする。'],
@@ -144,6 +145,15 @@ function updateLevel6(dt) {
   const w = level6, MW = w.MW;
   const ci = Math.floor(cam.y) * MW + Math.floor(cam.x);
 
+  // 床の穴：近づくと、下から冷たい風。踏み外すと Level 8 へ落ちる
+  if (state === 'game') {
+    const u = cam.x % 1, v = cam.y % 1;
+    if (w.floor[ci] === F_HOLE && Math.min(u, v, 1 - u, 1 - v) > .14 && !noclip) return l6Fall();
+    if (w.holes.some(h => Math.hypot(h.x + .5 - cam.x, h.y + .5 - cam.y) < 2.4)) {
+      if (!l6.holeNear) { l6.holeNear = true; noiseHit(2.4, 'bandpass', 300, .8, .16, .8); toast('足もとから、冷たい風が吹き上げてくる。……床が、どこかで途切れている。', 4.5); }
+    } else l6.holeNear = false;
+  }
+
   // 床のコード：踏み越えるとき、たまに足を引っかけて転ぶ
   if (ci !== l6.cell) {
     const prev = l6.cell; l6.cell = ci;
@@ -202,6 +212,17 @@ function updateLevel6(dt) {
 
   if (state !== 'game') return;
   setPrompt(useLabel());
+}
+
+// ---------- 床の穴に落ちる：Level 8 へ ----------
+function l6Fall() {
+  state = 'transition'; setPrompt('');
+  noiseHit(1.6, 'bandpass', 500, .7, .4, .5);
+  toast('足もとの床が、無かった。', 2);
+  let v = 0;
+  animFn = dt => { v += dt * 2.2; cam.h -= v * dt; cam.pitch = Math.min(90, cam.pitch + dt * 90); };
+  fadeTo(1, .8);
+  setTimeout(() => { animFn = null; cam.pitch = 0; lightLevel = 1; moveMul = 1; fxFilter = ''; enterLevel8('fall'); }, 2200);
 }
 
 // ---------- コードに引っかかって転ぶ ----------

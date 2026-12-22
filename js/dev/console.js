@@ -69,6 +69,9 @@
         'dev.level6()': 'Level 6 に直接行く',
         'dev.level61()': 'Level 6.1（The Snackrooms）に直接行く',
         'dev.level7()': 'Level 7（Thalassophobia）に直接行く',
+        'dev.level8()': 'Level 8（洞窟網）に直接行く',
+        'dev.l8to(名前)': 'Level 8 の名所へ（exitEnd / conEnd / oxy / acid / tar / almond / water）',
+        'dev.rock()': 'Level 8 で落石を起こす',
         'dev.shadow()': 'Level 7 で、水の下の影をすぐ呼ぶ',
         'dev.level1005()': 'Level 1005η（Foxrooms）に直接行く',
         'dev.foxOn()': 'Level 1005η を活性化させる',
@@ -175,6 +178,17 @@
     level6() { quickStart(); animFn = null; setPrompt(''); enterLevel6('door'); log('Level 6 へ'); },
     level61() { quickStart(); animFn = null; setPrompt(''); enterLevel61('fall'); log('Level 6.1 へ'); },
     level7() { quickStart(); animFn = null; setPrompt(''); enterLevel7('door'); log('Level 7 へ'); },
+    level8() { quickStart(); animFn = null; setPrompt(''); enterLevel8('dev'); log('Level 8 へ'); },
+    l8to(k = 'exitEnd') {
+      if (scene !== 'level8' || !level8[k]) return log('Level 8 にいるときだけ使えます');
+      const o = level8[k], d0 = o.dx !== undefined ? 4 : o.r * .8;
+      for (let n = 0; n < 80; n++) {
+        const a = o.dx !== undefined ? Math.atan2(-o.dy, -o.dx) : n * .4, x = o.x + Math.cos(a) * d0, y = o.y + Math.sin(a) * d0;
+        if (blockedAt(x, y) && n < 79) continue;
+        placePlayer({ x, y, a: Math.atan2(o.y - y, o.x - x) }); l8.px = x; l8.py = y; return log('移動した');
+      }
+    },
+    rock() { if (scene === 'level8') { l8DropRock(); log('岩が軋んだ'); } },
     shadow() { if (scene !== 'level7') return log('Level 7 にいるときだけ使えます'); l7.openT = 999; log('影を呼んだ（海の上にいるときだけ現れる）'); },
     level1005() { quickStart(); animFn = null; setPrompt(''); enterLevel1005('eyes'); log('Level 1005η へ'); },
     foxOn() { if (scene !== 'level1005') return log('Level 1005η にいるときだけ使えます'); fxActivate(); log('活性化した'); },

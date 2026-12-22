@@ -1,7 +1,7 @@
 // ---------- Level 7（Thalassophobia：海洋恐怖症）の地形 ----------
 // ・どこまでも続く、明るい海。空は白っぽく曇っていて、遠くは霧にかすむ
 // ・ときどき家が浮かんでいる。中はほとんど浸水していて、家具が半分沈んでいる
-// ・ときどき青緑の鍾乳洞がある。奥の入口の先は Level 37（未作成）
+// ・ときどき青緑の鍾乳洞がある。奥の入口の先は Level 37（未作成）、水の無い横穴の先は Level 8
 // ・ある家の部屋には「EXIT」と書かれた扉があり、先は Level 4。部屋のベッドで眠ると Level 178（未作成）
 const T_L7EXIT = 61, T_L7HOLE = 62;
 
@@ -173,6 +173,15 @@ function buildLevel7(seed) {
         const i0 = Math.floor(cy) * MW + x;
         if (map[i0] === T_WALL) { map[i0] = T_L7HOLE; cellTex.delete(i0); cave.hole = { x, y: Math.floor(cy) }; break; }
       }
+      // 水面より高い所に開いた、乾いた横穴（先は Level 8）：広間のまわりの岩のどこか
+      for (const [dx, dy] of [[0, -1], [0, 1], [-1, 0]]) {
+        let x = Math.floor(cx), y = Math.floor(cy), k = 0;
+        while (k < 8 && map[y * MW + x] === 0) { x += dx; y += dy; k++; }
+        const i0 = y * MW + x;
+        if (k > 6 || map[i0] !== T_WALL) continue;
+        map[i0] = T_L7DRY; cellTex.delete(i0); cave.dry = { x, y, nx: -dx, ny: -dy };
+        break;
+      }
       // 鍾乳石（天井から）と石筍（水から）
       for (const i0 of cave.cells) {
         if (R() > .35) continue;
@@ -190,7 +199,7 @@ function buildLevel7(seed) {
     name: 'level7', MW, MH, map, rand: R, LR: 2, fogK: .035, eye: .3, fog: [14, 15, 15], ambient: .9,
     lightRadius: 1, lightPower: 0, wallVarRate: [1, 1], ceilStainRate: 0,
     tex: { walls: [l7HazeTex, l7HazeTex, l7HazeTex], floor: l7WaterTex[0], floors: [l7WaterTex[0]], ceil: [l7CeilTex, l7CaveCeilTex],
-      light: l7CeilTex, deadLight: l7CeilTex, doors: { [T_L7EXIT]: l7ExitTex, [T_L7HOLE]: l7HoleTex } },
+      light: l7CeilTex, deadLight: l7CeilTex, doors: { [T_L7EXIT]: l7ExitTex, [T_L7HOLE]: l7HoleTex, [T_L7DRY]: l7DryTex } },
     floorVarFn: () => 0,
     panelFn: () => 0,
   });

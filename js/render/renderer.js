@@ -85,15 +85,17 @@ function render(hh) {
   const LL = lightLevel * 1.25;
   // absorb：光を吸う空気（Level 6）。ビデオライトが近くしか照らさない
   const absorb = w.lightAbsorb || 0, noCeil = !!w.noCeil;
-  const useD = !!(w.boxes && w.boxes.length), cmask = w.ceilMask;
+  const useD = !!(w.cave || (w.boxes && w.boxes.length)), cmask = w.ceilMask;
   // water：床はすべて水面。sky：天井の無い所は空の色（[r,g,b] 0〜1023 の明るさ）。floorDark：水の下を通る大きな影
   const water = !!w.water, sky = w.sky, fdk = w.floorDark;
   if (water) wmask.fill(0);
   const nm = neighborMask(w);
   seen.manila = false;
 
+  // 洞窟（Level 8）は、マス目ではなく起伏で描く
+  if (w.cave) renderCave(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   // 床と天井
-  for (let y = 0; y < H; y++) {
+  else for (let y = 0; y < H; y++) {
     const floor = y > horizon;
     const p = floor ? y - horizon : horizon - y;
     const row = y * W;
@@ -121,7 +123,7 @@ function render(hh) {
           // 床に開いた穴：縁はめくれたカーペット、中は底の見えない闇
           const u = fx - cx, v = fy - cy, e = Math.min(u, v, 1 - u, 1 - v);
           if (e > .1) { const d = Math.max(0, 14 - (e - .1) * 120); buf[row + x] = 0xff000000 | ((d * .6) << 16) | ((d * .8) << 8) | d; }
-          else { const t = floorTex[lvl]; buf[row + x] = shade(t.r[ti], t.g[ti], t.b[ti], sampleL(w, w.fmap, fx, fy) * LL * (.3 + e * 4), f); }
+          else { const t = (w.name === 'level6' ? tex.floor : floorTex)[lvl]; buf[row + x] = shade(t.r[ti], t.g[ti], t.b[ti], sampleL(w, w.fmap, fx, fy) * LL * (.3 + e * 4), f); }
         } else {
           const fv = inside ? w.floorVar[ci] : 0;
           const t = (tex.floors && inside ? tex.floors[fv] : tex.floor)[lvl];
@@ -183,7 +185,7 @@ function render(hh) {
   }
 
   // 壁
-  for (let x = 0; x < W; x++) {
+  if (!w.cave) for (let x = 0; x < W; x++) {
     const camX = 2 * x / W - 1;
     const rdx = dirX + plX * camX, rdy = dirY + plY * camX;
     let mx = Math.floor(cam.x), my = Math.floor(cam.y);
@@ -267,7 +269,7 @@ function render(hh) {
   }
 
   // 立体の箱（机・カウンター・椅子・人の体など）
-  if (useD) drawBoxes(w, dirX, dirY, F, horizon, eye, LL, VL, fogK, absorb);
+  if (useD && w.boxes) drawBoxes(w, dirX, dirY, F, horizon, eye, LL, VL, fogK, absorb);
   // 水面に、壁・窓・空を映す（列ごとに壁の下端で折り返す）
   if (water) waterReflect(w, horizon, tNow);
 

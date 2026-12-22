@@ -1,6 +1,7 @@
 // ---------- Level 6（Lights Out：消灯）の地形 ----------
 // ・造りは Level 0 によく似ている。ただし照明はすべて消え、壁紙も床も天井も真っ黒に煤けている
 // ・つながり方は変わらない（いつ来ても同じ地形。変わるのは、どこに着くかだけ）
+// ・床のところどころに穴が開いている（落ちると Level 8）
 // ・上り階段（先は Level 5）と、潮の匂いのする扉（先は Level 7）がどこかにある
 const T_L6STAIRS = 56, T_L6SEA = 57;
 const L6_SEED = 60606;          // 地形は固定
@@ -87,11 +88,20 @@ function buildLevel6(seed) {
   w.stairsDist = bfs(w, stairs.x + stairs.nx, stairs.y + stairs.ny);
   w.seaDist = bfs(w, sea.x + sea.nx, sea.y + sea.ny);
   w.baseFogK = w.fogK;
+  // 床に開いた穴（先は Level 8）：まわりが広く空いている所だけに、離して開ける。場所は固定
+  const RH = mulberry32(L6_SEED + 8);
+  w.holes = [];
+  for (let t = 0; t < 3000 && w.holes.length < 9; t++) {
+    const x = 2 + ((RH() * (MW - 4)) | 0), y = 2 + ((RH() * (MH - 4)) | 0), i = y * MW + x;
+    let ok = w.stairsDist[i] > 5 && w.seaDist[i] > 5 && !sprites.some(s => Math.hypot(s.x - x - .5, s.y - y - .5) < 2) && !w.holes.some(h => Math.hypot(h.x - x, h.y - y) < 10);
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) if (map[(y + dy) * MW + x + dx]) ok = false;
+    if (ok) { w.holes.push({ x, y }); w.floor[i] = F_HOLE; }
+  }
   // 着く場所：階段からも扉からも遠い所（今回の種で決まる）
   let maxD = 0, maxS = 0;
   for (let i = 0; i < n; i++) { maxD = Math.max(maxD, w.stairsDist[i]); maxS = Math.max(maxS, w.seaDist[i]); }
   const cands = [];
-  for (let i = 0; i < n; i++) if (!map[i] && w.stairsDist[i] > maxD * .5 && w.seaDist[i] > maxS * .4) cands.push(i);
+  for (let i = 0; i < n; i++) if (!map[i] && !w.holes.some(h => Math.hypot(h.x - i % MW, h.y - ((i / MW) | 0)) < 3) && w.stairsDist[i] > maxD * .5 && w.seaDist[i] > maxS * .4) cands.push(i);
   const sp = cands.length ? cands[(RS() * cands.length) | 0] : cy0 * MW + cx0;
   w.spawn = { x: sp % MW + .5, y: ((sp / MW) | 0) + .5, a: RS() * Math.PI * 2 };
   return w;

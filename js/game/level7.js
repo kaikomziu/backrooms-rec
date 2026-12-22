@@ -2,7 +2,7 @@
 // ・Level 6 の潮の匂いがする扉を開けると、浸水した家の部屋の中に出る
 // ・外は、どこまでも続く明るい海。泳いで進む。ときどき家が浮かび、ときどき鍾乳洞がある
 // ・海の上に長くいると、水の下を巨大な影が通る。近づいてきたら、家か洞窟の中へ逃げ込む（追いつかれると引きずり込まれる）
-// ・部屋の「EXIT」の扉 → Level 4 / 部屋のベッドで眠る → Level 178（未作成） / 洞窟の奥の入口 → Level 37（未作成）
+// ・部屋の「EXIT」の扉 → Level 4 / 部屋のベッドで眠る → Level 178（未作成） / 洞窟の奥の入口 → Level 37（未作成） / 洞窟の水の無い横穴 → Level 8
 let level7 = null, l7 = null;
 
 function enterLevel7(how) {
@@ -14,7 +14,10 @@ function enterLevel7(how) {
   saveProgress('level7');
   l7 = { waveT: 1, dripT: 2, groanT: 30 + Math.random() * 30, openT: 0, shadow: null, chase: false, warned: false, dead: false,
     frame: 0, frameT: 0, bobT: 0, zone: 1, seaMsg: false, caveMsg: false, houseMsg: false, slept: false };
-  placePlayer(level7.spawn);
+  // Level 8 の水の底から来たときは、洞窟の中に浮かび上がる
+  const cv = how === 'dive' && level7.caves[0];
+  if (cv) { l7.zone = 2; l7.caveMsg = true; }
+  placePlayer(cv ? { x: Math.floor(cv.cx) + .5, y: Math.floor(cv.cy) + .5, a: Math.random() * 6.28 } : level7.spawn);
   lightLevel = 1;
   if (humGain) humGain.gain.setTargetAtTime(0, actx.currentTime, .4);
   state = 'transition';
@@ -22,6 +25,7 @@ function enterLevel7(how) {
   fadeTo(0, 2.4);
   setTimeout(() => { if (state === 'transition') state = 'game'; }, 1000);
   const msg = how === 'rewind' ? '……テープはここから続いている。水の音がする。'
+    : how === 'dive' ? '息が切れる寸前で、水面に顔を出した。……青緑に光る鍾乳洞の中だ。潜ってきた穴は、もう見えない。'
     : '扉の向こうに、足場は無かった。冷たい水に落ちた。……浸水した部屋の中だ。振り返っても、扉はもう無い。';
   setTimeout(() => toast(msg, 6.5), 2200);
   setTimeout(() => { if (scene === 'level7') toast('胸まで水に浸かっている。底に足が届かない。泳ぐしかない。', 5); }, 9500);

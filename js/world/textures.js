@@ -2136,3 +2136,25 @@ const l110SelfSprite = makeSprite((x, y) => {
   if (y >= 61 && Math.abs(dx) < 12 && Math.abs(dx) > 1) return [24, 22, 22];
   return null;
 });
+
+// ============ Level 8（洞窟網） ============
+const fb8a = makeFbm(9), fb8b = makeFbm(12), fb8c = makeFbm(10);
+// 石灰岩：黄土色がかった灰緑。細かなひび・くぼみ・水の染み（起伏の陰は描画のほうで付く）
+const l8Rock = makeTex((x, y) => {
+  const n = fb8a(x, y), m = fb8b(x * 2, y * 2), crack = Math.abs(fb8c(x, y)) < .05 ? -26 : 0, pit = m < -1 ? (m + 1) * 34 : 0;
+  const v = n * 9 + m * 10 + crack + pit + (rnd() - .5) * 26, g = fb8c(x + 40, y + 9) * 5;
+  return [140 + v + g, 134 + v, 106 + v * .9 - g];
+});
+const l8RockTex = withMip(l8Rock);
+// 鍾乳石群：乳白色の、濡れた流れ石
+const l8FlowTex = withMip(makeTex((x, y) => { const v = fb8a(x, y) * 8 + fb8b(x, y) * 6 + (rnd() - .5) * 14; return [172 + v, 160 + v, 132 + v]; }));
+// コンクリートの通路：型枠の継ぎ目と、染み
+const l8ConcreteTex = withMip(makeTex((x, y) => { const v = fb8a(x, y) * 7 + (rnd() - .5) * 12 - (x < 2 || y < 2 ? 34 : 0) - Math.max(0, fb8c(x, y)) * 8; return [134 + v, 134 + v, 130 + v]; }));
+// Level 7 の洞窟の、水面より高い所に開いた乾いた横穴
+const l7DryTex = withMip(paintOver(l7Rock, (x, y, c) => {
+  const d = Math.hypot((x - 64) / 44, (y - 44) / 34);
+  const e = l7Fb(x * 2, 7) * 3;
+  if (y > 70 + e && y < 79 + e * 1.6 - Math.abs(x - 64) * .06 && Math.abs(x - 64) < 47 + e * 2) { const v = (rnd() - .5) * 26 + l7Fb(x * 3, y * 3) * 14 - (y - 70) * 3; return [96 + v, 104 + v, 84 + v]; }   // 乾いた岩棚
+  if (d < 1 && y <= 70) { const k = Math.max(0, d - .62) / .38; return [5 + k * 58, 5 + k * 74, 5 + k * 58]; }
+  return null;
+}));
