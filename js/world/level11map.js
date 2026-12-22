@@ -173,7 +173,8 @@ function l11Detail(w, c) {
   if (sideTrue(c)) for (let k = 0; k < 4; k++) {
     const [x, y, n] = sideWalk(); if (!clear(x, y, .6)) continue; c.used.push([x, y, .7]);
     const o = { x, y, c: -n[1], s: n[0] }, B = l10Kit(o, Lt), q = R();
-    if (q < .55) { B.box(-.2, -.14, .2, .16, 0, .74, T.metal, { col: [210, 214, 216] }); const nm = o; l11PicL(B, 0, -.142, .4, 0, .74, T.vend, { emit: [.95, .96, .98] }); c.solids.push({ x, y, r: .6, o, b: [-.2, -.14, .2, .16] }); l11Use(c, x + n[0] * .1, y + n[1] * .1, 'l11vend'); }
+    c.items.push({ x, y, r: .8, q: B.Q });                   // 描くための登録（面は、このあと B に足していく）
+    if (q < .55) { B.box(-.2, -.14, .2, .16, 0, .74, T.metal, { col: [210, 214, 216] }); l11PicL(B, 0, -.142, .4, 0, .74, T.vend, { emit: [.95, .96, .98] }); c.solids.push({ x, y, r: .6, o, b: [-.2, -.14, .2, .16] }); l11Use(c, x + n[0] * .1, y + n[1] * .1, 'l11vend'); }
     else { B.box(-.55, -.12, .55, .12, .17, .2, T.wood); B.box(-.55, .1, .55, .13, .2, .42, T.wood); for (const s of [-1, 1]) B.box(s * .42 - .03, -.1, s * .42 + .03, .1, 0, .17, T.dark); c.solids.push({ x, y, r: .8, o, b: [-.55, -.12, .55, .13] }); l11Use(c, x, y, 'l11bench'); }
   }
   // ---- 袖看板 ----

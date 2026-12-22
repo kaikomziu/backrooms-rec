@@ -77,8 +77,8 @@ function l11Sign(text, bg, fg, r = 5, vert = false) {
   // ---- 地面 ----
   const G = (id, fn) => { const d = new Uint8ClampedArray(TS * TS * 4); for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) { const c = fn(x, y), i = (y * TS + x) * 4; d[i] = c[0]; d[i + 1] = c[1]; d[i + 2] = c[2]; } L11G[id] = l11Mips(TS, TS, d); };
   G('road', (x, y) => { let v = fa(x, y) * 6 + nz(13) + (R() < .04 ? 12 : 0); if (Math.abs(fb(x, y) - .3) < .025) v -= 24; return [112 + v, 111 + v, 109 + v]; });
-  G('walk', (x, y) => { const v = fa(x, y) * 5 + nz(14) - (x < 2 || y < 2 ? 42 : 0) - (R() < .004 ? 40 : 0); return [166 + v, 162 + v, 152 + v]; });
-  G('tile', (x, y) => { const e = x % 32 < 1 || y % 32 < 1, k = ((x >> 5) + (y >> 5)) & 1, v = nz(12) + fa(x, y) * 4 - (e ? 36 : 0) + (k ? 10 : -6); return [172 + v, 158 + v, 140 + v]; });
+  G('walk', (x, y) => { const v = fa(x, y) * 5 + nz(14) - (x < 2 || y < 2 ? 42 : 0) - (R() < .004 ? 40 : 0); return [134 + v, 130 + v, 121 + v]; });
+  G('tile', (x, y) => { const e = x % 32 < 1 || y % 32 < 1, k = ((x >> 5) + (y >> 5)) & 1, v = nz(12) + fa(x, y) * 4 - (e ? 36 : 0) + (k ? 10 : -6); return [142 + v, 130 + v, 114 + v]; });
   G('grass', (x, y) => { const v = fb(x, y) * 10 + nz(46); return [86 + v * .8, 116 + v, 56 + v * .5]; });
   G('gravel', (x, y) => { const v = fb(x, y) * 5 + nz(50); return [134 + v, 128 + v, 114 + v]; });
 
