@@ -6,6 +6,7 @@
 // ・壁際の机のそばのコンセントで、カメラのライトの電池を充電できる
 // ・窓の外を、人魚のような黒い影が泳いでいくことがある
 // ・どこかの部屋のエレベーターに乗ると Level 5 へ
+// ・着いた部屋にある、扉の開いたエレベーターに歩いて乗ると Level 110η へ
 let level4 = null;
 let l4 = null;
 
@@ -16,7 +17,7 @@ function enterLevel4(how) {
   setLevelName('LEVEL 4');
   saveProgress('level4');
   l4 = { shadowT: 25 + Math.random() * 30, shadowOn: null, shadowSeen: false, buzzT: 4, wifi: false, drank: 0, bought: 0, charged: false };
-  placePlayer(level4.spawn);
+  placePlayer(how === 'elev110' && level4.elev110 ? l4Elev110Spot(level4) : level4.spawn);
   lightLevel = 1;
   if (humGain) humGain.gain.setTargetAtTime(.012, actx.currentTime, .5);     // ほとんど音がしない
   vlight.on = false;
@@ -25,6 +26,7 @@ function enterLevel4(how) {
   fadeTo(0, 2.4);
   setTimeout(() => { if (state === 'transition') state = 'game'; }, 1000);
   const msg = how === 'rewind' ? '……テープはここから続いている。'
+    : how === 'elev110' ? 'エレベーターを降りると、白い光が差し込むがらんとしたオフィスだった。'
     : how === 'door' ? '扉の先は、白い光が差し込むがらんとしたオフィスだった。'
     : '非常口の先は、白い光が差し込むがらんとしたオフィスだった。……静かだ。暑さもない。';
   setTimeout(() => toast(msg, 5.5), 2300);
@@ -55,6 +57,13 @@ function updateLevel4(dt) {
   if (l4.buzzT < 0) { blip(120, .5, 'sawtooth', .012); l4.buzzT = 8 + Math.random() * 12; }
 
   if (state !== 'game') return;
+  // 扉の開いたエレベーター（Level 110η）
+  if (w.elev110 && !l4.sawElev) {
+    const [ex, ey] = w.elev110.at(0, 0);
+    if (Math.hypot(ex - cam.x, ey - cam.y) < 4 && inView(ex, ey, 4, .7)) { l4.sawElev = true; toast('エレベーターの扉が、開いたままになっている。……中の明かりが点いている。', 5); }
+  }
+  l4Elev110Update(dt);
+  if (scene !== 'level4') return;
   setPrompt(useLabel());
 }
 
@@ -98,7 +107,10 @@ CELL_USE[T_L4VEND] = {
     const items = [['アーモンドウォーター', 'ほのかに甘い。体の芯が落ち着く。'], ['エネルギーバー', '味はしないが、腹は満たされる。'], ['単三電池', 'カメラのライトに入れた。']];
     const [name, note] = items[(l4.bought - 1) % items.length];
     if (name === '単三電池') addBattery(.5);
-    toast(`ボタンを押すと、${name}が落ちてきた。お金は要らなかった。${note}`, 5);
+    // 飲み物と食べ物は 1 つ多く落ちてくる：鞄に入れて、Level 110η（エレベーター）に置いておける
+    let bag = '';
+    if (name !== '単三電池') { if (l4.bought % 3 === 1) l110s.bagW++; else l110s.bagF++; l110Save(); bag = `\nもう 1 つは鞄に入れた。（水 ${l110s.bagW}・食べ物 ${l110s.bagF}）`; }
+    toast(`ボタンを押すと、${name}が落ちてきた。お金は要らなかった。${note}${bag}`, 5);
   },
 };
 CELL_USE[T_L4LOCKER] = {

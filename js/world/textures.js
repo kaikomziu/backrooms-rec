@@ -2090,3 +2090,49 @@ const l53CarDoorTex = withMip(paintOver(l53Flat(150, 146, 130, 10), (x, y) => (x
 const l53CarFloorTex = withMip(makeTex((x, y) => { const v = (rnd() - .5) * 18 + fb53(x, y) * 7; return [88 + v, 78 + v, 66 + v]; }));
 const l53CarCeilTex = withMip(l53Flat(164, 158, 138, 10));
 const l53CarLightTex = withMip(paintOver(l53CarCeilTex.near, (x, y) => (y > 54 && y < 74 && x > 8 && x < 120) ? [255, 250, 226] : null));
+
+// ============ Level 110η（エレベーターのかご） ============
+const fb110 = makeFbm(8);
+// 壁の張り地：毛羽立った濃い灰色 / 扉と枠：細かな織り目のある銀色 / 床：青い斑点の絨毯と、中央の敷物
+const l110Felt = makeTex((x, y) => { const v = fb110(x, y) * 7 + fb110(x * 3, y * 3) * 6 + (rnd() - .5) * 26; return [92 + v, 92 + v, 98 + v]; });
+const l110Steel = makeTex((x, y) => { const v = (rnd() - .5) * 12 + (fb110(x * 4, y) > .5 ? 7 : 0); return [204 + v, 203 + v, 191 + v]; });
+const l110Trim = l53Flat(132, 132, 126, 8);
+const l110Carpet = makeTex(() => { const v = (rnd() - .5) * 46, k = rnd(); return k < .3 ? [58 + v, 92 + v, 138 + v] : k < .5 ? [112 + v, 122 + v, 128 + v] : [44 + v, 62 + v, 92 + v]; });
+const l110Mat = makeTex(() => { const v = (rnd() - .5) * 34; return [92 + v, 95 + v, 82 + v]; });
+const l110Mirror = makeTex((x, y) => { const v = (rnd() - .5) * 5 + ((x + y) % 97 < 9 ? 14 : 0); return [120 + v, 128 + v, 130 + v]; });
+// 操作盤
+const l110PanelTex = l53Draw(l53Flat(96, 96, 92, 8), c => {
+  c.strokeStyle = '#55554f'; c.lineWidth = 3; c.strokeRect(6, 3, 116, 122);
+  c.fillStyle = '#d6d6cc'; c.textAlign = 'center'; c.font = 'bold 9px sans-serif'; c.fillText('定員 11 名', 64, 119, 90);
+});
+// 表示器：いる階（動いているときは矢印つき）
+const l110DispTex = {};
+for (const s of ['--', '1', '2', '3', '4', '5', '6', '7', '▲1', '▲2', '▲3', '▲4', '▲5'])
+  l110DispTex[s] = l53Draw(l53Flat(12, 12, 13, 3), c => { c.fillStyle = '#ff9a2e'; c.textAlign = 'center'; c.font = 'bold 84px monospace'; c.fillText(s, 64, 94, 112); }, (x, y, r) => r > 90 ? 240 : 0);
+// ボタン：0 消灯 / 1 狙っている / 2 点灯
+const l110BtnTex = {};
+for (const [k, s, col] of [['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5'], ['6', '6'], ['7', '7'], ['open', '◀▶', '#7fe08a'], ['close', '▶◀', '#d8d8d8'], ['emg', '非常', '#2a2a22']])
+  l110BtnTex[k] = [0, 1, 2].map(m => l53Draw(k === 'emg' ? l53Flat(212, 178, 40, 8) : m === 2 ? l53Flat(250, 176, 74, 6) : l53Flat(46, 46, 46, 6), c => {
+    c.strokeStyle = m === 1 ? '#fff' : '#8d8d86'; c.lineWidth = m === 1 ? 18 : 8; c.strokeRect(4, 4, 120, 120);
+    c.fillStyle = m === 2 ? '#3a1c00' : col || '#f0f0e8'; c.textAlign = 'center'; c.font = `bold ${s.length > 1 ? 50 : 92}px sans-serif`; c.fillText(s, 64, s.length > 1 ? 82 : 97, 104);
+  }, (x, y, r, g, b) => m === 2 ? 200 : m === 1 && r + g + b > 600 ? 200 : 0));
+// 扉の注意書き（オリジナルの図柄）
+const l110StickerTex = [0, 1].map(k => l53Draw(l53Flat(238, 238, 232, 6), c => {
+  c.fillStyle = '#e0a92a'; c.beginPath(); c.moveTo(24, 24); c.lineTo(36, 4); c.lineTo(48, 24); c.fill();
+  c.fillStyle = '#333'; c.font = 'bold 20px sans-serif'; c.fillText('注意', 58, 23);
+  c.fillStyle = '#444'; if (k) c.fillRect(56, 44, 16, 44); else { c.beginPath(); c.arc(64, 54, 9, 0, 7); c.fill(); c.fillRect(56, 62, 16, 28); }
+  c.strokeStyle = '#c8302c'; c.lineWidth = 9; c.beginPath(); c.arc(64, 68, 34, 0, 7); c.moveTo(40, 44); c.lineTo(88, 92); c.stroke();
+  c.fillStyle = '#888'; for (const y of [110, 118]) c.fillRect(18, y, 92, 3);
+}));
+// 鏡に映る撮影者：フードを被り、顔の前にカメラを構えている
+const l110SelfSprite = makeSprite((x, y) => {
+  const dx = x - 31.5, v = (rnd() - .5) * 8;
+  if (Math.hypot(dx - 9, y - 8) < 1.6) return [255, 40, 30];                               // 録画中の赤い灯り
+  if (y > 5 && y < 15 && Math.abs(dx) < 8) return Math.hypot(dx, y - 10) < 3.4 ? [70, 84, 104] : [26 + v, 26 + v, 28 + v];   // カメラとレンズ
+  if (y > 9 && y < 18 && Math.abs(dx) > 7 && Math.abs(dx) < 11.5) return [150 + v, 116 + v, 96 + v];   // 手
+  if (Math.hypot(dx * 1.05, (y - 9) * .95) < 9.5) return [52 + v, 54 + v, 60 + v];         // フード
+  if (y >= 16 && y < 42 && Math.abs(dx) < Math.min(17, 9 + (y - 15) * 2)) return Math.abs(dx) < 1 ? [30, 30, 34] : [58 + v, 60 + v, 66 + v];
+  if (y >= 42 && y < 61 && Math.abs(dx) < 11 && Math.abs(dx) > 1) return [38 + v, 42 + v, 54 + v];
+  if (y >= 61 && Math.abs(dx) < 12 && Math.abs(dx) > 1) return [24, 22, 22];
+  return null;
+});

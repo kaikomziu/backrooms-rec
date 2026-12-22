@@ -4,6 +4,7 @@
 // ・構造は安定していて組み変わらない。天井の蛍光灯は管が抜かれて空っぽ（明かりは窓から）
 // ・ウォータークーラー・自動販売機・トイレ・更衣室・Wi-Fi ルーター・壁際の机とコンセントがある
 // ・どこかの部屋にエレベーターがあり、乗ると Level 5 へ行く
+// ・着いた部屋の壁に、扉の開いたエレベーターがもうひとつある。歩いて乗ると Level 110η
 const T_L4DOOR = 31, T_L4WIN = 32, T_L4VEND = 33, T_L4LOCKER = 34, T_L4WC = 35, T_L4WIFI = 36, T_L4OUTLET = 37, T_L4BACK = 38, T_L4ELEV = 39;
 
 function buildLevel4(seed) {
@@ -101,6 +102,16 @@ function buildLevel4(seed) {
     // 広い部屋には柱
     for (let y = r.y0 + 4; y <= r.y1 - 4; y += 6) for (let x = r.x0 + 4; x <= r.x1 - 4; x += 6) map[y * MW + x] = T_WALL;
   });
+  // 扉の開いたエレベーター（Level 110η）：最初の部屋の壁を 1 マスくり抜いて、かごを置く。歩いて乗れる
+  const boxes = [];
+  let elev110 = null;
+  for (const r of rooms) {
+    const d = pickWall(r);
+    if (!d) continue;
+    map[d.i] = 0;
+    elev110 = l110Cabin(boxes, [d.x + .5 + d.nx * .5, d.y + .5 + d.ny * .5], [d.nx, d.ny], false);
+    break;
+  }
   // Wi-Fi の名前は毎回ばらばら
   const ssids = ['FRONTROOMS_GUEST', 'Office-5G', 'linksys', 'HOME-2E41', 'NETGEAR_old', 'みんなのWiFi', 'aterm-c03f', '0000docomo'];
 
@@ -128,5 +139,7 @@ function buildLevel4(seed) {
   w.windows = []; for (let i = 0; i < n; i++) if (map[i] === T_L4WIN) w.windows.push(i);
   w.spawn = { x: back.x + .5 + back.nx * 1.2, y: back.y + .5 + back.ny * 1.2, a: Math.atan2(back.ny, back.nx) };
   w.sprites = sprites;
+  w.boxes = boxes; w.elev110 = elev110;
+  if (elev110) w.blockFn = (x, y) => { const [lx, ly] = elev110.toLocal(x, y); return Math.abs(lx) < .5 && ly > -.16 && l110Blocked(lx, ly, true); };
   return w;
 }

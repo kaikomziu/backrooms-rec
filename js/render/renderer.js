@@ -339,7 +339,7 @@ function render(hh) {
 // ---------- 立体の箱 ----------
 // w.boxes：{ x0, y0, x1, y1（床の上の範囲）, z0, z1（高さ。床 0・天井 1）, tex（128 の絵）または col（[r,g,b]）,
 //            ts（1 マスあたりの絵の画素数）, emit（光る強さ）, solid（ぶつかる）,
-//            fit（側面に絵をぴったり 1 枚貼る。文字も正しい向き。rep で横の繰り返し）, map（上下の面を場所ごとの明るさで描く。広い床や屋根用） }
+//            fit（側面に絵をぴったり 1 枚貼る。文字も正しい向き。rep で横の繰り返し、flip で左右逆＝鏡の中）, map（上下の面を場所ごとの明るさで描く。広い床や屋根用） }
 // w.boxFar：箱を描く距離（既定 26）。絵に emit があれば、その画素は自分で光る
 // 面を画面に投影して塗りつぶし、画素ごとの奥行き（dbuf）で前後を決める
 const BX_NEAR = .06;
@@ -358,11 +358,11 @@ function drawBoxes(w, dirX, dirY, F, horizon, eye, LL, VL, fogK, absorb) {
     if (ez > z1) bxFace(b, [[x0, y0, z1, x0, y0], [x1, y0, z1, x1, y0], [x1, y1, z1, x1, y1], [x0, y1, z1, x0, y1]], 1, ...A, m);
     if (ez < z0) bxFace(b, [[x0, y0, z0, x0, y0], [x1, y0, z0, x1, y0], [x1, y1, z0, x1, y1], [x0, y1, z0, x0, y1]], .45, ...A, m);
     // 側面の絵の座標。fit：見る側から左→右・上→下に 1 枚（rep 枚）
-    const ft = b.fit, R = (b.rep || 1) - .001, vT = ft ? 0 : z1, vB = ft ? .999 : z0;
-    if (cy < y0) { const a = ft ? R : x0, c = ft ? 0 : x1; bxFace(b, [[x0, y0, z1, a, vT], [x1, y0, z1, c, vT], [x1, y0, z0, c, vB], [x0, y0, z0, a, vB]], .82, ...A); }
-    if (cy > y1) { const a = ft ? 0 : x0, c = ft ? R : x1; bxFace(b, [[x0, y1, z1, a, vT], [x1, y1, z1, c, vT], [x1, y1, z0, c, vB], [x0, y1, z0, a, vB]], .82, ...A); }
-    if (cx < x0) { const a = ft ? 0 : y0, c = ft ? R : y1; bxFace(b, [[x0, y0, z1, a, vT], [x0, y1, z1, c, vT], [x0, y1, z0, c, vB], [x0, y0, z0, a, vB]], .66, ...A); }
-    if (cx > x1) { const a = ft ? R : y0, c = ft ? 0 : y1; bxFace(b, [[x1, y0, z1, a, vT], [x1, y1, z1, c, vT], [x1, y1, z0, c, vB], [x1, y0, z0, a, vB]], .66, ...A); }
+    const ft = b.fit, R1 = (b.rep || 1) - .001, R = b.flip ? 0 : R1, Z = b.flip ? R1 : 0, vT = ft ? 0 : z1, vB = ft ? .999 : z0;
+    if (cy < y0) { const a = ft ? R : x0, c = ft ? Z : x1; bxFace(b, [[x0, y0, z1, a, vT], [x1, y0, z1, c, vT], [x1, y0, z0, c, vB], [x0, y0, z0, a, vB]], .82, ...A); }
+    if (cy > y1) { const a = ft ? Z : x0, c = ft ? R : x1; bxFace(b, [[x0, y1, z1, a, vT], [x1, y1, z1, c, vT], [x1, y1, z0, c, vB], [x0, y1, z0, a, vB]], .82, ...A); }
+    if (cx < x0) { const a = ft ? Z : y0, c = ft ? R : y1; bxFace(b, [[x0, y0, z1, a, vT], [x0, y1, z1, c, vT], [x0, y1, z0, c, vB], [x0, y0, z0, a, vB]], .66, ...A); }
+    if (cx > x1) { const a = ft ? R : y0, c = ft ? Z : y1; bxFace(b, [[x1, y0, z1, a, vT], [x1, y1, z1, c, vT], [x1, y1, z0, c, vB], [x1, y0, z0, a, vB]], .66, ...A); }
   }
 }
 // 1 枚の面（四角形）を描く。q：[x, y, z, u, v]
