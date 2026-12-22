@@ -83,7 +83,7 @@ function mpCatchUp() {
 
 // ---------- 階層の出入りを見張る ----------
 // 自分が別の階層に入ったら、全員に知らせる（受け取って移ったときは MP.cur が先に合っているので送らない）
-const MP_WORLDS = { level0: () => level0, level1: () => level1, hub: () => hub, level2: () => level2, level3: () => level3, level4: () => level4, level5: () => level5, level02: () => level02, level03: () => level03, level6: () => level6, level61: () => level61, level7: () => level7, level8: () => level8, level9: () => level9, level10: () => level10, level11: () => level11, level12: () => level12, void: () => theVoid, level1005: () => level1005, level111: () => level111, level53: () => level53, level110: () => level110, manila: () => null };
+const MP_WORLDS = { level0: () => level0, level1: () => level1, hub: () => hub, level2: () => level2, level3: () => level3, level4: () => level4, level5: () => level5, level02: () => level02, level03: () => level03, level6: () => level6, level61: () => level61, level7: () => level7, level8: () => level8, level9: () => level9, level10: () => level10, level11: () => level11, level12: () => level12, level13: () => level13, void: () => theVoid, level1005: () => level1005, level111: () => level111, level53: () => level53, level110: () => level110, manila: () => null };
 function mpWrap(name, key) {
   const orig = window[name];
   window[name] = function (...args) {
@@ -103,13 +103,13 @@ function mpEntered(key, how) {
   mpSend({ t: 'go', key, seed, how, l0: level0 ? level0.seed : 0 });
   if (MP.isHost) mpBackend.updateRoom(MP.roomId, { level: key });
 }
-['enterLevel0', 'enterLevel1', 'enterHub', 'enterLevel2', 'enterLevel3', 'enterLevel4', 'enterLevel5', 'enterLevel02', 'enterLevel03', 'enterLevel6', 'enterLevel61', 'enterLevel7', 'enterLevel8', 'enterLevel9', 'enterLevel10', 'enterLevel11', 'enterLevel12', 'enterVoid', 'enterLevel1005', 'enterLevel111', 'enterLevel53', 'enterLevel110', 'enterManila'].forEach((n, i) => mpWrap(n, ['level0', 'level1', 'hub', 'level2', 'level3', 'level4', 'level5', 'level02', 'level03', 'level6', 'level61', 'level7', 'level8', 'level9', 'level10', 'level11', 'level12', 'void', 'level1005', 'level111', 'level53', 'level110', 'manila'][i]));
+['enterLevel0', 'enterLevel1', 'enterHub', 'enterLevel2', 'enterLevel3', 'enterLevel4', 'enterLevel5', 'enterLevel02', 'enterLevel03', 'enterLevel6', 'enterLevel61', 'enterLevel7', 'enterLevel8', 'enterLevel9', 'enterLevel10', 'enterLevel11', 'enterLevel12', 'enterLevel13', 'enterVoid', 'enterLevel1005', 'enterLevel111', 'enterLevel53', 'enterLevel110', 'enterManila'].forEach((n, i) => mpWrap(n, ['level0', 'level1', 'hub', 'level2', 'level3', 'level4', 'level5', 'level02', 'level03', 'level6', 'level61', 'level7', 'level8', 'level9', 'level10', 'level11', 'level12', 'level13', 'void', 'level1005', 'level111', 'level53', 'level110', 'manila'][i]));
 
 // 誰かが別の階層へ移った → 一緒に移る
 function mpGo(m, fromName) {
   if (MP.cur.key === m.key && MP.cur.seed === m.seed) return;
-  // ほぼ同時に別々に移ったときは、種の小さい方にそろえる（全員が同じ結論になる）
-  if (MP.cur.key === m.key && performance.now() - MP.cur.at < 6000 && m.seed > MP.cur.seed) return;
+  // ほぼ同時に別々に移ったときは、種の小さい方にそろえる（全員が同じ結論になる）。Level 13 の階段は続けて上れるので、時間を短くする
+  if (MP.cur.key === m.key && performance.now() - MP.cur.at < (m.key === 'level13' && (m.how === 'up' || m.how === 'down') ? 700 : 6000) && m.seed > MP.cur.seed) return;
   MP.cur = { key: m.key, seed: m.seed, at: performance.now() };
   // 開いている画面を閉じて、移動の演出へ
   if (state === 'msg' && msgClose) { const c = msgClose; msgClose = null; $('msg').classList.remove('show'); }
@@ -150,9 +150,15 @@ function mpGo(m, fromName) {
   } else if (m.key === 'level10') {
     forcedSeed = m.seed; enterLevel10(m.how === 'field' ? 'field' : 'cave');
   } else if (m.key === 'level11') {
-    forcedSeed = m.seed; enterLevel11(['back', 'arrow', 'wheat', 'elev', 'lost'].includes(m.how) ? m.how : 'dev');
+    forcedSeed = m.seed; enterLevel11(['back', 'arrow', 'wheat', 'elev'].includes(m.how) ? m.how : 'dev');
   } else if (m.key === 'level12') {
     forcedSeed = m.seed; enterLevel12('city');
+  } else if (m.key === 'level13') {
+    const st = scene === 'level13' && level13 && (m.how === 'up' || m.how === 'down');
+    if (st) {                                                       // 誰かが階段を使った：自分もいちばん近い階段で移る
+      let bd = 1e9; for (const q of level13.serv) { const [u, v] = apLocal(q, cam.x, cam.y), d = Math.hypot(u, v); if (d < bd) { bd = d; l13Via = q.n; } }
+    }
+    forcedSeed = m.seed; enterLevel13(st || ['apart', 'lost', 'fell'].includes(m.how) ? m.how : 'dev');
   } else if (m.key === 'void') {
     forcedSeed = m.seed; enterVoid(m.how in VD_HOLE ? m.how : 'dev');
   } else if (m.key === 'level1005') {

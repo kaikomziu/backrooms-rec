@@ -4,7 +4,7 @@
 //   椅子が動く → 部屋が長くなる → 同じ机と椅子がもう一組 → どこまでも並ぶ（行列）→ 白く飛んで終わる
 // ・時計は狂う。画面の文字は、時間がたつほど欠けていく。机に付けた印も消える
 // ・中の情報は外へ持ち出せないので、記録（REWIND）に残さない。出るとテープの時間は入る前に戻り、時計だけが 1 時間進んでいる
-// ・入口：Level 11 の内側の街で、壁へ外れ落ちる ／ 出口：約 1 時間後に Level 13（未作成。今は Level 11 へ戻る）
+// ・入口：Level 11 の内側の街で、壁へ外れ落ちる ／ 出口：約 1 時間後に Level 13
 let level12 = null, l12 = null;
 const L12_LEN = 165;                                         // ここにいる長さ（秒。外では約 1 時間）
 const L12_CHAIR = { x: -.02, y: .46, a: -Math.PI / 2 };
@@ -34,12 +34,11 @@ function l12Uses(w) {
 }
 
 function enterLevel12(how) {
-  const a = cam.a, back = scene === 'level11' && level11 ? { seed: level11.seed, x: cam.x, y: cam.y, a: a + Math.PI } : null;
   level12 = buildLevel12(levelSeed()); level12.seed = lastSeed;
   world = level12; scene = 'level12';
   animFn = null; fxFilter = ''; lightLevel = 1;
   setLevelName('LEVEL 12'); moveMul = .62;
-  l12 = { t: 0, msg: {}, back, clock, tape: counter, rate: 1, rateT: 7, stage: 0, chairT: 16, sat: 0, name: 'LEVEL 12', nameT: 14, busy: false };
+  l12 = { t: 0, msg: {}, clock, tape: counter, rate: 1, rateT: 7, stage: 0, chairT: 16, sat: 0, name: 'LEVEL 12', nameT: 14, busy: false };
   placePlayer(level12.spawn); cam.pitch = -H * .1;           // 机と椅子が、ちょうど収まる向き
   l12Audio();
   if (humGain) humGain.gain.setTargetAtTime(0, actx.currentTime, .2);
@@ -149,12 +148,6 @@ function l12End() {
   } else fadeTo(1, sec, '#fff');
   setTimeout(() => {
     if (scene !== 'level12') return;
-    animFn = null; fxFilter = ''; l12Quiet(); unlockMouse(); $('toast').classList.remove('show');
-    showMsg(`<div>LEVEL 13</div><div class="jp">気がつくと、同じ扉の並ぶ廊下に立っていた。……ビルの壁に沈んでから、1 時間ほど過ぎている。<br>${pain ? 'そのあいだのことは、何も覚えていない。ただ、途方もなく痛かったことだけが、体に残っている。' : 'そのあいだのことは、何も覚えていない。テープのこの部分にも、何も映っていなかった。'}<br>この先（Level 13）は……まだ作られていません。</div><div class="k">PRESS ENTER</div>`, () => {
-      if (scene !== 'level12') return;
-      const b = l12.back; if (b) forcedSeed = b.seed;
-      enterLevel11('lost');
-      if (b) { placePlayer(b); level11.ccx = null; l11Stream(level11, 121, 6); l11Gather(level11); l11.px = cam.x; l11.py = cam.y; }
-    });
+    animFn = null; fxFilter = ''; $('toast').classList.remove('show'); enterLevel13(pain ? 'pain' : 'lost');
   }, sec * 1000 + 500);
 }

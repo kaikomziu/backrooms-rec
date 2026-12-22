@@ -78,6 +78,8 @@ function footstep() {
     return;                                                          // 足もとに、何も無い
   } else if (scene === 'level12') {
     l12Step();                                                       // 硬い、白い床
+  } else if (scene === 'level13') {
+    l13Step();                                                       // カーペット・台所の床・階段
   } else if (scene === 'level11') {
     l11Step();                                                       // 舗装・芝・地下街の床
   } else if (scene === 'level110') {

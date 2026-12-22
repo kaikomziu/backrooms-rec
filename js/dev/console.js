@@ -86,6 +86,9 @@
         'dev.l11ev(名前)': 'Level 11 の出来事を起こす（song / under / outer）',
         'dev.level12()': 'Level 12（Matrix）に直接行く',
         'dev.l12t(秒, 苦痛)': 'Level 12 の時間を進める（165 で終わり）',
+        'dev.level13(階)': 'Level 13（無限マンション）に直接行く',
+        'dev.l13to(名前)': 'Level 13 の場所へ（door / open / up / dn / elev / exit / red / pipe / sign / panel / home）',
+        'dev.l13t(秒)': 'Level 13 の灯りの周期を進める（180 で消灯、288 で点灯）',
         'dev.shadow()': 'Level 7 で、水の下の影をすぐ呼ぶ',
         'dev.level1005()': 'Level 1005η（Foxrooms）に直接行く',
         'dev.foxOn()': 'Level 1005η を活性化させる',
@@ -253,6 +256,13 @@
     blueRoom() { if (scene !== 'level0' || !level0.blueRoom) return log('Level 0 にいるときだけ使えます'); const b = level0.blueRoom; for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) if (!level0.map[y * level0.MW + x] && level0.reach[y * level0.MW + x] >= 0) { placePlayer({ x: x + .5, y: y + .5, a: 0 }); return log('青い部屋へ'); } },
     level12() { quickStart(); setPrompt(''); enterLevel12('dev'); log('Level 12 へ'); },
     l12t(t = 165, pain) { if (scene !== 'level12') return log('Level 12 にいるときだけ使えます'); l12.t = t; if (pain !== undefined) l12.pain = pain; log(t + ' 秒'); },
+    level13(f = 1) { quickStart(); animFn = null; setPrompt(''); forcedSeed = (1 + (Math.random() * 2e6 | 0)) * 1000 + f; enterLevel13('dev'); log('Level 13 へ（' + f + ' 階）'); },
+    l13to(k = 'door') {
+      if (scene !== 'level13') return log('Level 13 にいるときだけ使えます');
+      const w = level13, L = L13, near = f => Math.hypot(L.OX + f.x - cam.x, L.OY + f.y - cam.y), fs = w.feats.filter(f => f && f.q && f.k === (k === 'open' || k === 'home' ? 'door' : k) && !(f.k === 'door' && (f.q.locked || (k === 'home' && !f.q.on)))).sort((a, b) => near(a) - near(b)), f = fs[0]; if (!f) return log('見つかりません');
+      if (k === 'open' || k === 'home') w.map[f.i] = f.o = 1; const d = k === 'home' ? f.s * .5 : -f.s * .5; placePlayer({ x: L.OX + f.x + d, y: L.OY + f.y, a: f.s > 0 ? 0 : Math.PI }); l13.px = cam.x; l13.py = cam.y; log('移動した');
+    },
+    l13t(t = 170) { l13C.t = t; log(t + ' 秒'); },
     level111() { quickStart(); animFn = null; setPrompt(''); enterLevel111('dev'); log('Level 11.111η へ'); },
     level53() { quickStart(); animFn = null; setPrompt(''); enterLevel53('dev'); log('Level 53η へ'); },
     train(special = false) { if (scene !== 'level53') return log('Level 53η にいるときだけ使えます'); l53.train = null; l53CallTrain(!!special); log('電車を呼んだ'); },
