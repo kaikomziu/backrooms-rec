@@ -85,7 +85,7 @@ function render(hh) {
   const LL = lightLevel * 1.25;
   // absorb：光を吸う空気（Level 6）。ビデオライトが近くしか照らさない
   const absorb = w.lightAbsorb || 0, noCeil = !!w.noCeil;
-  const useD = !!(w.cave || w.suburb || (w.boxes && w.boxes.length)), cmask = w.ceilMask;
+  const useD = !!(w.cave || w.suburb || w.field || (w.boxes && w.boxes.length)), cmask = w.ceilMask;
   // water：床はすべて水面。sky：天井の無い所は空の色（[r,g,b] 0〜1023 の明るさ）。floorDark：水の下を通る大きな影
   const water = !!w.water, sky = w.sky, fdk = w.floorDark;
   if (water) wmask.fill(0);
@@ -96,6 +96,8 @@ function render(hh) {
   if (w.cave) renderCave(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   // 夜の郊外（Level 9）は、向きの自由な面で描く
   else if (w.suburb) renderSuburb(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
+  // 霧の麦畑（Level 10）
+  else if (w.field) renderField(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   // 床と天井
   else for (let y = 0; y < H; y++) {
     const floor = y > horizon;
@@ -187,7 +189,7 @@ function render(hh) {
   }
 
   // 壁
-  if (!w.cave && !w.suburb) for (let x = 0; x < W; x++) {
+  if (!w.cave && !w.suburb && !w.field) for (let x = 0; x < W; x++) {
     const camX = 2 * x / W - 1;
     const rdx = dirX + plX * camX, rdy = dirY + plY * camX;
     let mx = Math.floor(cam.x), my = Math.floor(cam.y);

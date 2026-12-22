@@ -3,7 +3,7 @@
 // ・危険度 5/5（※原作にいる蜘蛛は、作者の希望でこのゲームには一切出さない）
 // ・液体酸素の泉（近づくと凍える）/ 酸の川（飛び石で渡る）/ タールの地底湖（沈む）/ アーモンドウォーターの滴る鍾乳石群（飲むと回復）/ 落石
 // ・入口：Level 6 の床の穴 / Level 7 の洞窟にある水の無い横穴
-// ・出口：明るい「出口」→ Level 10（未作成）/ コンクリートの通路 → Level 9/ 冠水した所に潜る → Level 7
+// ・出口：明るい「出口」→ Level 10 / コンクリートの通路 → Level 9/ 冠水した所に潜る → Level 7
 let level8 = null, l8 = null;
 
 const L8_NOTES = [
@@ -131,7 +131,7 @@ function updateLevel8(dt) {
   if (l8.hp < .5) { l8.tick -= dt; if (l8.tick < 0) { l8.tick = .6 + l8.hp; heartbeat(.3); } }
 
   // ---- 出口 ----
-  if (dE < .9) return l8NotYet('LEVEL 10', '眩しさに目を細めながら、洞窟の外へ出た。乾いた風と、どこまでも続く草の匂い。<br>この先（Level 10）は……まだ作られていません。', '……瞬きをすると、また洞窟の暗がりに立っていた。', w.exitEnd, '#fff');
+  if (dE < .9) return l8ToWheat();
   if (dC < .9) return l8ToSuburb();
   setPrompt(useLabel());
 }
@@ -184,6 +184,14 @@ function l8DropRock() {
   toast(l8.rocks === 1 ? '頭の上で、岩が軋んだ。……ここから離れろ！' : '……また、岩が軋んでいる。', 2.2);
 }
 
+// ---------- 明るい「出口」の先：Level 10 へ ----------
+function l8ToWheat() {
+  state = 'transition'; setPrompt('');
+  toast('眩しさに目を細めながら、外へ出た。', 3);
+  fadeTo(1, 1.6, '#fff'); noiseHit(2.4, 'bandpass', 420, .8, .16, .9);
+  setTimeout(() => { if (scene === 'level8') { moveMul = 1; fxFilter = ''; enterLevel10('cave'); } }, 2200);
+}
+
 // ---------- コンクリートの通路の先：Level 9 へ ----------
 function l8ToSuburb() {
   state = 'transition'; setPrompt('');
@@ -193,21 +201,6 @@ function l8ToSuburb() {
   setTimeout(() => { if (scene === 'level8') { moveMul = 1; fxFilter = ''; enterLevel9('con'); } }, 2400);
 }
 
-// ---------- 未作成の階層へ ----------
-function l8NotYet(name, text, back, end, color = '#000') {
-  state = 'transition'; setPrompt('');
-  fadeTo(1, 1.2, color);
-  setTimeout(() => {
-    if (scene !== 'level8') return;
-    unlockMouse();
-    showMsg(`<div>${name}</div><div class="jp">${text}</div><div class="k">PRESS ENTER</div>`, () => {
-      // 通路の入口のほうへ少し戻す
-      placePlayer({ x: end.x - end.dx * 3.6, y: end.y - end.dy * 3.6, a: Math.atan2(-end.dy, -end.dx) });
-      l8.px = cam.x; l8.py = cam.y;
-      state = 'game'; fadeTo(0, 1.4); toast(back, 4.5);
-    });
-  }, 1300);
-}
 function l8Dead(text) {
   if (l8.dead) return;
   l8.dead = true;

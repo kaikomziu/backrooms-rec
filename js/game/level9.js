@@ -4,7 +4,7 @@
 // ・天気が急に変わる。横殴りの冷たい雨に打たれると体が冷え、冷えきると気を失う（知らない家の寝台で目を覚ます）。家の中・寝台で温まる
 // ・※原作の道路には危険な生き物がいるが、作者の希望で、このゲームには敵を一切出さない（姿も声も）
 // ・入口：Level 6 で壁の中へ外れ落ちる / Level 8 のコンクリートの通路
-// ・出口（すべて未作成）：野原 → Level 10 / 矢印に従い続ける → Level 11 / 矢印に逆らい続ける → Level 69η / 細い道 → Level 364η
+// ・出口：野原 → Level 10 / ここから先は未作成： 矢印に従い続ける → Level 11 / 矢印に逆らい続ける → Level 69η / 細い道 → Level 364η
 let level9 = null, l9 = null;
 const L9_SIGN_N = 4;         // 矢印に続けて従う（逆らう）回数
 
@@ -186,9 +186,16 @@ function l9Ways(dt, rd, moved) {
   if (rd > 8.8 && !w.inHouse) {
     l9.field = Math.min(1, l9.field + moved / 11);
     if (l9.field > .1) l9Say('field', '家の裏手は、背の高い草の野原だった。街灯の光が、背中で小さくなっていく。', 5);
-    if (l9.field >= 1) { const q = l9RoadNear(); l9NotYet('LEVEL 10', '草をかき分けて歩き続けると、空の色が変わった。乾いた風と、どこまでも続く麦の匂い。<br>この先（Level 10）は……まだ作られていません。', '……草むらを抜けると、またあの道に出た。', q); return true; }
+    if (l9.field >= 1) { l9ToWheat(); return true; }
   } else l9.field = Math.max(0, l9.field - dt * .5);
   return false;
+}
+// 野原の先：夜が白く明けて、Level 10 の麦畑へ
+function l9ToWheat() {
+  state = 'transition'; setPrompt('');
+  toast('草をかき分けるうちに、霧が白んできた。……夜が、明けていく。', 3.5);
+  fadeTo(1, 2.4, '#dfe4e6');
+  setTimeout(() => { if (scene === 'level9') { animFn = null; moveMul = 1; fxFilter = ''; enterLevel10('field'); } }, 2900);
 }
 // いちばん近い道の上
 function l9RoadNear() {

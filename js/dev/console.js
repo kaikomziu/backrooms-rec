@@ -76,6 +76,9 @@
         'dev.l9to(名前)': 'Level 9 の名所へ（house / room / field / alley / sign）',
         'dev.sky(名前)': 'Level 9 の天気を変える（calm / drizzle / storm / mist）',
         'dev.softWall()': 'Level 6 で、次に触れた壁に手が沈むようにする（Level 9 への入口）',
+        'dev.level10()': 'Level 10（小麦畑）に直接行く',
+        'dev.l10to(名前)': 'Level 10 の名所へ（hut / lump / car / road / fence）',
+        'dev.l10ev(名前)': 'Level 10 の出来事を起こす（tornado / angel / gust / city）',
         'dev.shadow()': 'Level 7 で、水の下の影をすぐ呼ぶ',
         'dev.level1005()': 'Level 1005η（Foxrooms）に直接行く',
         'dev.foxOn()': 'Level 1005η を活性化させる',
@@ -209,6 +212,18 @@
     },
     sky(s = 'storm') { if (scene === 'level9' && L9_SKY[s]) { l9Weather(s); log('天気：' + s); } },
     softWall() { if (scene === 'level6') { l6.forceSoft = true; log('次に触れた壁に、手が沈む'); } },
+    level10() { quickStart(); animFn = null; setPrompt(''); enterLevel10('dev'); log('Level 10 へ'); },
+    l10to(k = 'hut') {
+      if (scene !== 'level10') return log('Level 10 にいるときだけ使えます');
+      const cs = [...level10.chunks.values()], pick1 = a => a.sort((p, q) => Math.hypot(p.x - cam.x, p.y - cam.y) - Math.hypot(q.x - cam.x, q.y - cam.y))[0];
+      const face = (o, r) => { for (let a = 0; a < 6.3; a += .3) { const x = o.x + Math.cos(a) * r, y = o.y + Math.sin(a) * r; if (!blockedAt(x, y)) { placePlayer({ x, y, a: a + Math.PI }); l10.px = x; l10.py = y; return log('移動した'); } } };
+      if (k === 'hut') { const h = pick1(cs.flatMap(c => c.huts)); if (h) { const x = h.x + (h.hd + .7) * h.s, y = h.y - (h.hd + .7) * h.c; placePlayer({ x, y, a: Math.atan2(h.c, -h.s) }); l10.px = x; l10.py = y; return log('移動した'); } }
+      const o = k === 'lump' ? pick1(cs.flatMap(c => c.lumps)) : k === 'car' ? pick1(cs.flatMap(c => c.uses.filter(u => u.use === 'l10car' || u.use === 'l10tractor'))) : k === 'fence' ? pick1(cs.flatMap(c => c.items.filter(t => t.r === 2.1))) : null;
+      if (o) return face(o, 2);
+      if (k === 'road') for (let r = 0; r < 60; r += .5) for (let a = 0; a < 6.3; a += .3) { const x = cam.x + Math.cos(a) * r, y = cam.y + Math.sin(a) * r; if (l10RoadD(level10, x, y) < .2 && !blockedAt(x, y)) return face({ x, y }, .01); }
+      log('近くに見つかりません');
+    },
+    l10ev(k = 'tornado') { if (scene !== 'level10') return; if (k === 'tornado') l10TorStart(); if (k === 'angel') l10.angT = 0; if (k === 'gust') { l10.gust = 1; l10.gustT = 8; } if (k === 'city') l10Km = 100; log(k); },
     shadow() { if (scene !== 'level7') return log('Level 7 にいるときだけ使えます'); l7.openT = 999; log('影を呼んだ（海の上にいるときだけ現れる）'); },
     level1005() { quickStart(); animFn = null; setPrompt(''); enterLevel1005('eyes'); log('Level 1005η へ'); },
     foxOn() { if (scene !== 'level1005') return log('Level 1005η にいるときだけ使えます'); fxActivate(); log('活性化した'); },
