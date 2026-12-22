@@ -256,5 +256,4 @@ if (IS_TOUCH) (() => {
   setText('#title .hint', 'TAP TO SELECT', true);
   setText('#intro .skip', 'TAP TO SKIP');
   setText('#boot .small', 'TAP TO START');
-  setText('#pause .small', 'TAP TO RESUME');
 })();

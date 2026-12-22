@@ -21,22 +21,23 @@ addEventListener('keydown', e => {
     else if (e.code === 'ArrowLeft' || e.code === 'KeyA') flipPage(-1);
     return;
   }
-  if (state === 'pause') {
-    if (e.code === 'KeyQ') backToTitle();
-    else if (e.code === 'KeyL') pauseToggleLdm();
-    else if (e.code === 'Enter' || e.code === 'Space') resumeGame();
-    return;
-  }
 
-  // タイトルメニュー
-  if (state !== 'title') return;
-  const k = e.key;
-  if (k === 'ArrowUp' || k === 'w' || k === 'W') move(-1);
-  else if (k === 'ArrowDown' || k === 's' || k === 'S') move(1);
-  else if (k === 'ArrowLeft' || k === 'a' || k === 'A') side(-1);
-  else if (k === 'ArrowRight' || k === 'd' || k === 'D') side(1);
-  else if (k === 'Enter' || k === ' ' || k === 'z' || k === 'Z') { e.preventDefault(); activate(); }
-  else if (k === 'Escape' && menuMode === 'settings') { blip(600, .05); openMenu('main', 3); }
+  // メニュー（タイトル・一時停止）
+  if (!menuOpen()) return;
+  const k = e.key.toLowerCase(), p = state === 'pause';
+  if (k.startsWith('arrow') || k === ' ') e.preventDefault();
+  if (k === 'arrowup' || k === 'w') move(-1);
+  else if (k === 'arrowdown' || k === 's') move(1);
+  else if (k === 'arrowleft' || k === 'a') side(-1);
+  else if (k === 'arrowright' || k === 'd') side(1);
+  else if (k === 'enter' || k === ' ' || k === 'z') { e.preventDefault(); if (!e.repeat) activate(); }
+  else if (k === 'escape' && !e.repeat) {
+    if (menuMode === 'main' || (p && performance.now() - pausedAt < 300)) return;   // 止めたときの Esc が、続けて届くことがある
+    blip(600, .05);
+    if (menuMode === 'pause') resumeGame(); else menuBack();
+  }
+  else if (p && k === 'q') openMenu('quit');
+  else if (p && k === 'l') { toggleLdm(); saveSettings(); blip(900, .03); buildMenu(); toast(`低負荷モード（LDM）：${settings.ldm ? 'ON' : 'OFF'}`, 2); }
 });
 addEventListener('keyup', e => { keys[e.code] = false; });
 addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
@@ -53,7 +54,3 @@ document.addEventListener('pointerlockchange', () => {
 $('boot').addEventListener('click', startTape);
 $('intro').addEventListener('click', () => state === 'intro' && showTitle());
 $('msg').addEventListener('click', () => msgClose && msgClose());
-$('pause').addEventListener('click', resumeGame);
-$('pauseLdm').addEventListener('click', e => { e.stopPropagation(); if (state === 'pause') pauseToggleLdm(); });
-// 一時停止中の「タイトルへ戻る」はクリック・タップでも押せる
-$('pauseQuit').addEventListener('click', e => { e.stopPropagation(); if (state === 'pause') backToTitle(); });

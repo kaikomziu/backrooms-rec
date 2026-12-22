@@ -40,7 +40,7 @@
     <div class="evid">EVIDENCE NO.0412-B</div>
     <div class="logo"><span class="main" data-t="BACKROOMS">BACKROOMS</span><span class="rec">:REC</span></div>
     <div class="sub">RECOVERED FOOTAGE &mdash; DO NOT DUPLICATE</div>
-    <ul id="menu"></ul>
+    <div id="menu" class="menu"></div>
     <div class="hint">&#8593;&#8595; SELECT &nbsp; ENTER OK</div>
     <div class="credit">v<span id="ver"></span> &middot; 制作：かるわか &middot; AI（Claude Code）で作成 &middot; 非公式ファンゲーム</div>
   </div>
@@ -49,10 +49,11 @@
   <div id="toast" class="osd-text"></div>
   <div id="reader" class="layer"><div class="paper"><div class="page"></div><div class="nav"></div></div></div>
   <div id="pause" class="layer osd-text">
-    <div class="big">&#10074;&#10074; PAUSE</div>
-    <div class="small">CLICK TO RESUME</div>
-    <div class="small" id="pauseLdm"></div>
-    <div class="small quit" id="pauseQuit">[Q] タイトルへ戻る</div>
+    <div class="pBox">
+      <div class="pTop"><span class="big">&#10074;&#10074; PAUSE</span><span class="pInfo" id="pauseInfo"></span></div>
+      <div id="pauseMenu" class="menu"></div>
+      <div class="pKeys">↑↓ 選ぶ　←→ 変える　Enter 決定　Esc 戻る</div>
+    </div>
   </div>
 
   <div id="msg" class="layer osd-text"></div>

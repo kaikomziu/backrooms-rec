@@ -14,7 +14,13 @@
 #reader .mail { font-family:'BIZ UDGothic','MS Gothic',monospace; font-size:.78em; line-height:1.6; border-bottom:1px dashed #8a7b5c; padding-bottom:.6em; margin-bottom:.8em; }
 #reader .nav { margin-top:1.4em; font-family:'BIZ UDGothic','MS Gothic',monospace; font-size:.75em; opacity:.6; text-align:center; }
 
-#pause { background:rgba(0,0,0,.55); z-index:2; cursor:pointer; }
-#pause .big { font-size:clamp(28px,4vw,56px); letter-spacing:.3em; }
-#pause .small { margin-top:2.4vh; font-size:clamp(14px,1.6vw,22px); letter-spacing:.3em; opacity:.75;
-  font-family:'VT323','BIZ UDGothic','MS Gothic',monospace; }
+/* 一時停止：項目の一覧は title.css の .menu と共通 */
+#pause { background:rgba(0,0,0,.6); z-index:2; }
+#pause .pBox { width:min(620px,88vw); max-height:94vh; overflow:auto; padding:3vh 28px; text-align:left;
+  background:rgba(8,8,8,.88); border:2px solid rgba(242,240,226,.7); }
+#pause .pTop { display:flex; justify-content:space-between; align-items:baseline; gap:1em; margin-bottom:2.4vh; padding-bottom:1.4vh; border-bottom:1px solid rgba(242,240,226,.35); }
+#pause .big { font-size:clamp(28px,3.4vw,46px); letter-spacing:.2em; line-height:1; white-space:nowrap; }
+#pause .pInfo { font-size:clamp(15px,1.7vw,22px); letter-spacing:.1em; opacity:.8; text-align:right; }
+#pauseMenu { font-size:clamp(17px,1.8vw,24px); }
+#pause .pKeys { margin-top:2vh; font-family:'BIZ UDGothic','MS Gothic',monospace; font-size:clamp(12px,1.1vw,14px); letter-spacing:.06em; text-align:center; opacity:.65; text-shadow:none; }
+body.touch #pause .pKeys { display:none; }

@@ -43,6 +43,7 @@ function lockMouse() {
 function unlockMouse() { if (document.pointerLockElement) document.exitPointerLock(); }
 
 // ---------- 一時停止 ----------
+let pausedAt = 0;
 function pauseGame() {
   if (state !== 'game' && state !== 'reading') return;
   closeReader();
@@ -50,17 +51,22 @@ function pauseGame() {
   for (const k in keys) keys[k] = false;
   setPrompt('');
   unlockMouse();
-  showPauseLdm();
+  pausedAt = performance.now();
+  $('pauseInfo').textContent = `${$('levelName').textContent}　${$('counter').textContent}`;
+  openMenu('pause');
   $('pause').classList.add('show');
 }
-// 一時停止の画面から LDM（低負荷モード）を切り替える
-function showPauseLdm() { $('pauseLdm').textContent = `${IS_TOUCH ? '' : '[L] '}LDM（低負荷モード）：${settings.ldm ? 'ON' : 'OFF'}`; }
-function pauseToggleLdm() { toggleLdm(); saveSettings(); showPauseLdm(); blip(900, .03); }
 function resumeGame() {
   if (state !== 'pause') return;
   $('pause').classList.remove('show');
   state = 'game';
   lockMouse();
+  // Esc で止めた直後は、ブラウザがマウスのロックを少しのあいだ断る。待ってからもう一度頼み、だめなら案内を出す
+  if (!IS_TOUCH) setTimeout(() => {
+    if (state !== 'game' || document.pointerLockElement) return;
+    lockMouse();
+    setTimeout(() => { if (state === 'game' && !document.pointerLockElement) toast('画面をクリックすると、マウスで見回せます', 3); }, 300);
+  }, 1300);
 }
 
 // ---------- 本編の開始 / 終了 ----------

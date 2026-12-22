@@ -1,7 +1,12 @@
-// ---------- メニュー（テープデッキの操作） ----------
-const menuEl = document.getElementById('menu');
+// ---------- メニュー（タイトルと一時停止で共通） ----------
+// menus[モード]() が項目の一覧を返す。項目は次のものを持てる
+//   label / ic（絵） / note（右の小さい字） / act（決定） / disabled
+//   設定の項目：val()（右に出す値） / step(d)（◀ ▶ で変える） / meter: [最小, 最大], set(v)（つまみ） / desc（説明）
+// menuHead[モード]() は、項目の上に出す文（操作方法の表、確認の文など）
 document.getElementById('ver').textContent = VERSION;
-let state = 'boot', menuMode = 'main', sel = 0;
+let state = 'boot', menuMode = 'main', sel = 0, menuEl = document.getElementById('menu');
+const setMeter = (label, key, min, max, desc) => ({ label, desc, meter: [min, max], val: () => settings[key], set: v => settings[key] = Math.max(min, Math.min(max, v)), step(d) { this.set(settings[key] + d); } });
+const menuBack = () => state === 'pause' ? openMenu('pause', menuMode === 'controls' ? 2 : menuMode === 'quit' ? 3 : 1) : openMenu('main', 3);
 const menus = {
   main: () => [
     { ic: '&#9654;', label: 'PLAY', note: 'TAPE 01', act: newTape },
@@ -12,54 +17,104 @@ const menus = {
     { ic: '&#9881;', label: 'SETUP', act: () => openMenu('settings') },
     { ic: '&#9167;', label: 'EJECT', act: eject },
   ],
-  settings: () => [
-    { label: 'VOLUME', note: '<span class="meter">' + '&#9608;'.repeat(settings.volume) + '&#9617;'.repeat(10 - settings.volume) + '</span>',
-      left: () => settings.volume = Math.max(0, settings.volume - 1),
-      right: () => settings.volume = Math.min(10, settings.volume + 1),
-      act: () => settings.volume = (settings.volume + 1) % 11 },
-    { label: 'VHS FILTER', note: settings.vhs, act: () => cycleVhs(1), left: () => cycleVhs(-1), right: () => cycleVhs(1) },
-    { label: 'LDM', note: settings.ldm ? 'ON' : 'OFF', act: toggleLdm, left: toggleLdm, right: toggleLdm },   // Low Detail Mode（低負荷モード）
-    { label: 'HEAD BOB', note: settings.bob ? 'ON' : 'OFF', act: () => settings.bob = !settings.bob,
-      left: () => settings.bob = !settings.bob, right: () => settings.bob = !settings.bob },
-    { label: 'MOUSE SENS', note: '<span class="meter">' + '&#9608;'.repeat(settings.sens) + '&#9617;'.repeat(10 - settings.sens) + '</span>',
-      left: () => settings.sens = Math.max(1, settings.sens - 1),
-      right: () => settings.sens = Math.min(10, settings.sens + 1),
-      act: () => settings.sens = settings.sens % 10 + 1 },
-    { label: 'BACK', act: () => openMenu('main', 3) },
+  pause: () => [
+    { ic: '&#9654;', label: '再開する', act: resumeGame },
+    { ic: '&#9881;', label: '設定', act: () => openMenu('settings') },
+    { ic: '?', label: '操作方法', act: () => openMenu('controls') },
+    { ic: '&#9167;', label: 'タイトルへ戻る', act: () => openMenu('quit') },
   ],
+  settings: () => [
+    setMeter('音量', 'volume', 0, 10, 'ゲーム全体の音の大きさ'),
+    setMeter('視点の速さ', 'sens', 1, 10, IS_TOUCH ? '指でなぞったときに、向きが変わる速さ' : 'マウスを動かしたときに、向きが変わる速さ'),
+    { label: '画面の揺れ', desc: '歩くときに、画面を上下に揺らす。酔いやすい人は OFF', val: () => settings.bob ? 'ON' : 'OFF', step: () => settings.bob = !settings.bob },
+    { label: 'ビデオの効果', desc: '砂嵐・走査線・ぼけの強さ。OFF がいちばん見やすい', val: () => ({ OFF: 'OFF', LOW: '弱', HIGH: '強' })[settings.vhs], step: cycleVhs },
+    { label: '低負荷モード', desc: 'LDM：映像を粗くして軽くする。動きが重いときに ON', val: () => settings.ldm ? 'ON' : 'OFF', step: toggleLdm },
+    { ic: '&#8617;', label: '戻る', act: menuBack },
+  ],
+  controls: () => [{ ic: '&#8617;', label: '戻る', act: menuBack }],
+  quit: () => [
+    { label: 'やめておく', act: menuBack },
+    { label: 'タイトルへ戻る', act: backToTitle },
+  ],
+};
+const menuHead = {
+  controls: () => {
+    const rows = IS_TOUCH
+      ? [['移動', '画面の左側でスティック'], ['走る', 'スティックを端まで倒す'], ['見回す', '画面の右側をなぞる'], ['調べる・ライト', '右下のボタン']]
+      : [['移動', 'W A S D ／ ↑ ↓'], ['見回す', 'マウス ／ ← →'], ['走る', 'Shift'], ['調べる', 'E'], ['ライト', 'F'], ['一時停止', 'Esc']];
+    if (MP.active) rows.push(...(IS_TOUCH ? [['チャット・マイク', '画面のボタン']] : [['チャット', 'T'], ['マイク', 'V']]));
+    return '<table>' + rows.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('') + '</table>';
+  },
+  quit: () => {
+    const s = loadSave();
+    return '<p>タイトルへ戻りますか？</p><p class="s">' + (MP.active ? 'マルチプレイの部屋から抜けます。' : s ? `次は REWIND で、${LEVEL_LABEL[s.level]} の始めから続けられます。` : '') + '</p>';
+  },
 };
 function cycleVhs(d) { const o = ['OFF', 'LOW', 'HIGH']; settings.vhs = o[(o.indexOf(settings.vhs) + d + 3) % 3]; }
 function toggleLdm() { settings.ldm = !settings.ldm; }
+const menuOpen = () => state === 'title' || state === 'pause';
 let items = [];
 function buildMenu() {
+  menuEl = $(menuMode !== 'main' && state === 'pause' ? 'pauseMenu' : 'menu');
   items = menus[menuMode]();
-  menuEl.innerHTML = '';
+  menuEl.dataset.mode = menuMode;
+  $('title').classList.toggle('setup', menuMode !== 'main');
+  menuEl.innerHTML = (menuHead[menuMode] ? `<div class="mHead">${menuHead[menuMode]()}</div>` : '') + '<ul></ul>' + (items.some(i => i.desc) ? '<div class="mDesc"></div>' : '');
+  const ul = menuEl.querySelector('ul');
   items.forEach((it, i) => {
-    const li = document.createElement('li');
-    li.innerHTML = `<span>${it.ic !== undefined ? `<span class="ic">${it.ic}</span>` : ''}${it.label}</span>${it.note ? `<small>${it.note}</small>` : ''}`;
+    const li = it.el = document.createElement('li');
+    li.innerHTML = `<span>${it.ic !== undefined ? `<span class="ic">${it.ic}</span>` : ''}${it.label}</span>` + (it.note ? `<small>${it.note}</small>` : '') +
+      (it.val ? `<span class="mVal"><b data-d="-1">&#9664;</b>${it.meter ? '<span class="mBar"><i></i></span>' : ''}<em></em><b data-d="1">&#9654;</b></span>` : '');
     if (it.disabled) li.classList.add('disabled');
-    if (i === sel) li.classList.add('sel');
-    li.addEventListener('mouseenter', () => { if (!it.disabled && sel !== i && state === 'title') { sel = i; blip(700, .03); buildMenu(); } });
-    li.addEventListener('click', e => { e.stopPropagation(); if (state === 'title') { sel = i; activate(); } });
-    menuEl.appendChild(li);
+    li.addEventListener('mouseenter', () => { if (!it.disabled && sel !== i && menuOpen()) { sel = i; blip(700, .03); drawMenu(); } });
+    li.addEventListener('click', e => {
+      e.stopPropagation();
+      if (!menuOpen() || e.target.closest('.mBar')) return;
+      sel = i;
+      const b = e.target.closest('[data-d]');
+      if (b) side(+b.dataset.d); else if (it.meter) drawMenu(); else activate();
+    });
+    // 音量などのつまみ：押した所・なぞった所の値にする
+    const bar = li.querySelector('.mBar');
+    if (bar) {
+      const at = e => {
+        const r = bar.getBoundingClientRect(), [a, z] = it.meter, old = it.val();
+        it.set(Math.round(a + (z - a) * Math.max(0, Math.min(1, (e.clientX - r.left) / r.width))));
+        if (it.val() !== old) { saveSettings(); blip(900, .03); }
+        drawMenu();
+      };
+      bar.addEventListener('pointerdown', e => { if (!menuOpen()) return; sel = i; try { bar.setPointerCapture(e.pointerId); } catch (_) { /* 取れなくても、押した所にはなる */ } at(e); });
+      bar.addEventListener('pointermove', e => { if (e.buttons && bar.hasPointerCapture(e.pointerId)) at(e); });
+    }
+    ul.appendChild(li);
   });
+  drawMenu();
+}
+// 選んでいる所と値だけを書き直す（作り直すと、押している途中の指やマウスが外れるため）
+function drawMenu() {
+  items.forEach((it, i) => {
+    it.el.classList.toggle('sel', i === sel);
+    if (!it.val) return;
+    it.el.querySelector('em').textContent = it.val();
+    if (it.meter) it.el.querySelector('.mBar i').style.width = (it.val() - it.meter[0]) / (it.meter[1] - it.meter[0]) * 100 + '%';
+  });
+  const d = menuEl.querySelector('.mDesc');
+  if (d) d.textContent = items[sel].desc || '\u00a0';
 }
 function openMenu(mode, s = 0) { menuMode = mode; sel = s; buildMenu(); }
 function move(d) {
   let n = sel;
   do { n = (n + d + items.length) % items.length; } while (items[n].disabled && n !== sel);
-  sel = n; blip(700, .03); buildMenu();
+  sel = n; blip(700, .03); drawMenu();
 }
 function activate() {
   const it = items[sel];
   if (!it || it.disabled) { blip(160, .15, 'sawtooth'); return; }
+  if (it.step) { if (!it.meter) side(1); return; }
   blip(1200, .06);
-  it.act && it.act();
-  if (menuMode === 'settings') saveSettings();
-  if (state === 'title') buildMenu();
+  it.act();
 }
 function side(d) {
   const it = items[sel];
-  const f = d < 0 ? it.left : it.right;
-  if (f) { f(); blip(900, .03); saveSettings(); buildMenu(); }
+  if (it.step) { it.step(d); blip(900, .03); saveSettings(); drawMenu(); }
 }

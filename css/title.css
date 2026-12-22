@@ -28,12 +28,33 @@
   font-size:clamp(10px,1.1vw,13px); letter-spacing:.12em; opacity:.45; text-shadow:none; }
 
 /* テープデッキ風メニュー */
-#menu { list-style:none; margin-top:4vh; font-size:clamp(24px,3vw,40px); letter-spacing:.15em; min-width:12em;
+#menu { margin-top:4vh; font-size:clamp(24px,3vw,40px); letter-spacing:.15em; min-width:12em;
   border:2px solid rgba(242,240,226,.7); padding:.35em .3em; background:rgba(0,0,0,.25); }
-#menu li { padding:.02em .5em; cursor:pointer; display:flex; justify-content:space-between; gap:1em; }
-#menu li .ic { display:inline-block; width:1.7em; }
-#menu li.sel { background:var(--osd); color:#111; text-shadow:none; }
-#menu li.disabled { opacity:.35; cursor:default; }
-#menu li small { font-size:.6em; align-self:center; letter-spacing:.1em; }
-.meter { letter-spacing:0; }
+.menu ul { list-style:none; }
+.menu li { padding:.02em .5em; cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:1em; }
+.menu li .ic { display:inline-block; width:1.7em; }
+.menu li.sel { background:var(--osd); color:#111; text-shadow:none; }
+.menu li.disabled { opacity:.35; cursor:default; }
+.menu li small { font-size:.6em; align-self:center; letter-spacing:.1em; }
+/* 設定・一時停止：日本語の項目。にじみを消して、行を広くとる */
+#menu[data-mode=settings], #pauseMenu { font-family:'BIZ UDGothic','MS Gothic',monospace; letter-spacing:.04em; text-shadow:none; }
+#menu[data-mode=settings] { width:min(620px,88vw); font-size:clamp(17px,1.8vw,24px); background:rgba(8,8,8,.85); padding:.7em; }
+#menu[data-mode=settings] li, #pauseMenu li { padding:0 .7em; min-height:2.1em; }
+.mVal { display:flex; align-items:center; justify-content:flex-end; gap:.3em; }
+.mVal em { font-style:normal; min-width:2.6em; text-align:center; font-weight:bold; }
+.mVal b { padding:.1em .5em; font-size:.8em; opacity:.6; }
+.mVal b:hover { opacity:1; }
+.mBar { width:clamp(90px,11vw,150px); height:1.2em; padding:.35em 0; background:currentColor; background-clip:content-box; opacity:.95; touch-action:none; position:relative; }
+.mBar::before { content:''; position:absolute; inset:calc(.35em + 1px) 1px; background:#222; }
+.mBar i { position:absolute; left:0; top:.35em; bottom:.35em; background:currentColor; pointer-events:none; }
+.menu li.sel .mBar::before { background:#b9b6a8; }
+.mDesc { margin-top:.7em; padding:.7em .7em 0; border-top:1px solid rgba(242,240,226,.35); font-size:.72em; line-height:1.5; opacity:.9; }
+.mHead { padding:0 .7em .8em; line-height:1.6; }
+.mHead .s { font-size:.75em; opacity:.8; }
+.mHead table { width:100%; border-collapse:collapse; font-size:.85em; }
+.mHead th { text-align:left; font-weight:normal; opacity:.75; padding:.22em 1em .22em 0; white-space:nowrap; }
+.mHead td { text-align:right; padding:.22em 0; }
+/* 設定を開いているあいだは、題字を小さくして場所を空ける */
+#title.setup .logo { font-size:clamp(32px,7vw,96px); }
+#title.setup .evid, #title.setup .sub, #title.setup .hint { display:none; }
 .hint { position:absolute; bottom:10vh; font-size:clamp(14px,1.5vw,20px); letter-spacing:.3em; opacity:.5; }

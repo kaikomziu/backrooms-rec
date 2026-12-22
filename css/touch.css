@@ -29,14 +29,6 @@ body.touch { overscroll-behavior:none; }
 #tUse.ready { opacity:1; border-color:var(--osd); background:rgba(242,240,226,.15); }
 #tPause { left:50%; top:calc(4vh + env(safe-area-inset-top)); transform:translateX(-50%); padding:.1em .7em; font-size:clamp(16px,3.4vh,22px); opacity:.6; }
 
-/* 一時停止の「タイトルへ戻る」は押せる見た目に */
-#pauseLdm { cursor:pointer; text-decoration:underline; text-underline-offset:.3em; }
-body.touch #pauseLdm { margin-top:4vh; padding:.4em 1em; border:1px solid rgba(242,240,226,.5); text-decoration:none; font-size:clamp(14px,3vh,20px); }
-#pause .quit { cursor:pointer; text-decoration:underline; text-underline-offset:.3em; }
-body.touch #pause .quit { margin-top:6vh; padding:.4em 1em; border:1px solid rgba(242,240,226,.5); text-decoration:none; }
-body.touch #pause .quit { font-size:0; }
-body.touch #pause .quit::after { content:'タイトルへ戻る'; font-size:clamp(14px,3vh,20px); }
-
 /* 縦向きの案内 */
 #rotate { position:absolute; inset:0; z-index:20; display:none; flex-direction:column; align-items:center; justify-content:center;
   gap:2vh; background:rgba(0,0,0,.92); font-family:'BIZ UDGothic','MS Gothic',monospace; font-size:18px; letter-spacing:.1em; text-align:center; }
@@ -48,6 +40,12 @@ body.touch #pause .quit::after { content:'タイトルへ戻る'; font-size:clam
 @media (max-height: 500px) {
   :root { --size:clamp(14px,3.6vh,22px); }
   #menu { margin-top:1.5vh; font-size:clamp(18px,6vh,30px); }
+  #title.setup .logo { font-size:clamp(24px,11vh,48px); }
+  #menu[data-mode=settings], #pauseMenu { font-size:clamp(14px,4.7vh,20px); }
+  .menu .mDesc { margin-top:.3em; padding-top:.35em; }
+  #pause .pBox { padding:1.6vh 18px; }
+  #pause .big { font-size:clamp(20px,7vh,30px); }
+  #pause .pTop { margin-bottom:1.4vh; padding-bottom:1vh; }
   #title .hint { bottom:6.5vh; }
   #title .credit { bottom:2vh; font-size:10px; }
   #prompt { bottom:30vh; font-size:clamp(13px,3.6vh,18px); }
