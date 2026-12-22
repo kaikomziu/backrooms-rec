@@ -24,13 +24,13 @@ function enterLevel1(how) {
   state = 'transition';
   if (how === 'pit') {
     // 穴の底：床に倒れた状態から、ゆっくり起き上がる
-    cam.h = .06; cam.pitch = -H * .5;
+    cam.h = .06; cam.pitch = -PH * .5;
     let t = 0;
     animFn = dt => {
       t += dt;
       const k = Math.min(1, Math.max(0, (t - .8) / 2.2));
       cam.h = .06 + (level1.eye - .06) * (1 - Math.pow(1 - k, 3));
-      cam.pitch = -H * .5 * (1 - k);
+      cam.pitch = -PH * .5 * (1 - k);
       walkAmt = 1.4 * (1 - k);
       if (k >= 1) { animFn = null; state = 'game'; }
     };

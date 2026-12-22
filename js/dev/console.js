@@ -235,7 +235,7 @@
     },
     l10ev(k = 'tornado') { if (scene !== 'level10') return; if (k === 'tornado') l10TorStart(); if (k === 'angel') l10.angT = 0; if (k === 'gust') { l10.gust = 1; l10.gustT = 8; } if (k === 'city') l10Km = 100; log(k); },
     thevoid() { quickStart(); setPrompt(''); enterVoid('dev'); log('The Void へ'); },
-    breakfloor() { ensureLevel0(); cam.pitch = -H * .35; for (let k = 0; k < L0_STOMPS; k++) FLOOR_USE.find(f => f.label()).use(); log('床を割った'); },
+    breakfloor() { ensureLevel0(); cam.pitch = -PH * .35; for (let k = 0; k < L0_STOMPS; k++) FLOOR_USE.find(f => f.label()).use(); log('床を割った'); },
     level11() { quickStart(); animFn = null; setPrompt(''); enterLevel11('dev'); log('Level 11 へ'); },
     l11to(k = 'store', inside = false) {
       if (scene !== 'level11') return log('Level 11 にいるときだけ使えます');

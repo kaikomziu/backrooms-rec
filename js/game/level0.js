@@ -112,7 +112,7 @@ function fallIntoPit(cx, cy) {
     cam.x += (tx - cam.x) * Math.min(1, dt * 6);
     cam.y += (ty - cam.y) * Math.min(1, dt * 6);
     cam.h = Math.max(.02, cam.h - dt * .7);
-    cam.pitch = Math.max(-H * .6, cam.pitch - dt * 180);
+    cam.pitch = Math.max(-PH * .6, cam.pitch - dt * 180);
     walkAmt = 2;
   };
   setTimeout(() => fadeTo(1, .5), 900);

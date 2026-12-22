@@ -5,6 +5,7 @@ function updateLens(dt) {
   focus.next -= dt;
   // ズームした直後や、ときどき勝手にピントを探す
   if (focus.t <= 0 && (focus.next < 0 || Math.abs(cam.tzoom - cam.zoom) > .25)) { focus.t = 1.1 + rnd() * .8; focus.next = 9 + rnd() * 10; }
+  // LDM では、画面全体をぼかす処理が重いのでピントぼけは付けない
   let blur = settings.vhs === 'HIGH' ? .6 : settings.vhs === 'LOW' ? .35 : 0;
   const af = document.getElementById('af');
   if (focus.t > 0) {
@@ -16,5 +17,5 @@ function updateLens(dt) {
   const target = 1 + Math.max(0, 1 - lightLevel) * .7;
   exposure += (target - exposure) * (1 - Math.exp(-dt * 1.5));
   const base = settings.vhs === 'OFF' ? '' : 'contrast(1.08) saturate(.85) ';
-  view.style.filter = `${base}brightness(${exposure.toFixed(3)}) blur(${blur.toFixed(2)}px) ${fxFilter}`;
+  view.style.filter = `${base}brightness(${exposure.toFixed(3)}) ${LDM ? '' : `blur(${blur.toFixed(2)}px) `}${fxFilter}`;
 }

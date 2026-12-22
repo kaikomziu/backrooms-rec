@@ -142,7 +142,7 @@ function l10Tornado(dt, d) {
   if (!o.pass && o.t < 30) { const q = Math.atan2(cam.y - o.y, cam.x - o.x) + Math.sin(o.t * .7) * .5, k = 1 - Math.exp(-dt * .9); o.vx += (Math.cos(q) * 1.15 - o.vx) * k; o.vy += (Math.sin(q) * 1.15 - o.vy) * k; }
   o.x += o.vx * dt; o.y += o.vy * dt;
   if (state !== 'game') return;
-  if (d < 6) { const s = (1 - d / 6) * (l10.inHole ? .6 : 1); cam.a += (Math.random() - .5) * s * .03; cam.pitch = Math.max(-H * .45, Math.min(H * .45, cam.pitch + (Math.random() - .5) * s * 7)); if (Math.random() < dt * 3) noiseHit(.3, 'bandpass', 300 + Math.random() * 900, 3, .2 * s, .02); }
+  if (d < 6) { const s = (1 - d / 6) * (l10.inHole ? .6 : 1); cam.a += (Math.random() - .5) * s * .03; cam.pitch = Math.max(-PH * .45, Math.min(PH * .45, cam.pitch + (Math.random() - .5) * s * 7)); if (Math.random() < dt * 3) noiseHit(.3, 'bandpass', 300 + Math.random() * 900, 3, .2 * s, .02); }
   if (d < 6 && w.inHut) l10Say('hutTor', '小屋の板が、一枚ずつ剥がれていく。……ここでは、もたない！', 4);
   if (d < 1.8 && l10.inHole) l10Say('over', '轟音が、頭の上を通り過ぎていく。', 4);
   if (d < 1.6 && !l10.inHole) l10Thrown();

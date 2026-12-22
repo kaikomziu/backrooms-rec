@@ -23,6 +23,7 @@ addEventListener('keydown', e => {
   }
   if (state === 'pause') {
     if (e.code === 'KeyQ') backToTitle();
+    else if (e.code === 'KeyL') pauseToggleLdm();
     else if (e.code === 'Enter' || e.code === 'Space') resumeGame();
     return;
   }
@@ -53,5 +54,6 @@ $('boot').addEventListener('click', startTape);
 $('intro').addEventListener('click', () => state === 'intro' && showTitle());
 $('msg').addEventListener('click', () => msgClose && msgClose());
 $('pause').addEventListener('click', resumeGame);
+$('pauseLdm').addEventListener('click', e => { e.stopPropagation(); if (state === 'pause') pauseToggleLdm(); });
 // 一時停止中の「タイトルへ戻る」はクリック・タップでも押せる
 $('pauseQuit').addEventListener('click', e => { e.stopPropagation(); if (state === 'pause') backToTitle(); });

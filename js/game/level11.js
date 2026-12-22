@@ -227,7 +227,7 @@ SPRITE_LABEL.l11up = '[E] 地上へ上がる'; SPRITE_USE.l11up = () => l11Up();
 SPRITE_LABEL.l11back = '[E] 裏口を開ける';
 SPRITE_USE.l11back = () => { noiseHit(.12, 'bandpass', 1800, 4, .15, .005); l11Go('裏口の向こうは、昼ではなかった。', () => enterLevel61('back')); };
 SPRITE_LABEL.l11fox = '[E] 床に寝転んで、眠る';
-SPRITE_USE.l11fox = () => { rustle(); let t = 0; const h = cam.h; animFn = dt => { t += dt; cam.h = Math.max(.12, h - t * .35); cam.pitch = Math.min(H * .3, t * 40); }; l11Go('青い床に横になって、目を閉じた。……遠くで、子どもの笑う声がする。', () => enterLevel1005('sleep'), '#0a1440', 2.4); };
+SPRITE_USE.l11fox = () => { rustle(); let t = 0; const h = cam.h; animFn = dt => { t += dt; cam.h = Math.max(.12, h - t * .35); cam.pitch = Math.min(PH * .3, t * 40); }; l11Go('青い床に横になって、目を閉じた。……遠くで、子どもの笑う声がする。', () => enterLevel1005('sleep'), '#0a1440', 2.4); };
 SPRITE_LABEL.l11booth = '[E] 個室ブースに入る';
 SPRITE_USE.l11booth = () => l11Go('狭い個室に体を滑り込ませ、机の上の本を開いた。', () => { cam.a += Math.PI; enterLevel111('book'); });
 SPRITE_LABEL.l11sand = '[E] 砂の上で眠る';

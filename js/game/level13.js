@@ -130,14 +130,14 @@ const L13_THING = {
 function l13Food(q, id, text) { noiseHit(.25, 'lowpass', 300, 1, .25, .02); if (q.took[id]) return toast('さっき、もらってしまった。もう残っていない。', 3.5); q.took[id] = true; l110s.bagF++; l110Save(); rustle(); toast(`${text}\n食べ物を、鞄に入れた。（水 ${l110s.bagW}・食べ物 ${l110s.bagF}）`, 5.5); }
 function l13Water(q) { noiseHit(1.6, 'bandpass', 1900, .8, .12, .1); if (q.took.water) return toast('冷たい水が、勢いよく出た。……止めると、また静かになった。', 4); q.took.water = true; l110s.bagW++; l110Save(); toast(`冷たい水が、勢いよく出た。空き瓶に汲んで、鞄に入れた。（水 ${l110s.bagW}・食べ物 ${l110s.bagF}）`, 5); }
 function l13Sleep() {
-  state = 'transition'; setPrompt(''); rustle(); const h = cam.h; let t = 0; animFn = dt => { t += dt; cam.h = Math.max(.42, h - t * .3); cam.pitch = Math.min(H * .3, t * 45); };
+  state = 'transition'; setPrompt(''); rustle(); const h = cam.h; let t = 0; animFn = dt => { t += dt; cam.h = Math.max(.42, h - t * .3); cam.pitch = Math.min(PH * .3, t * 45); };
   toast('知らない誰かの寝台に、横になった。', 3); fadeTo(1, 2.2);
   setTimeout(() => {
     if (scene !== 'level13') return; const on = l13C.t < L13_ON, left = (on ? L13_ON : L13_ON + L13_OFF) - l13C.t, hr = Math.max(1, Math.round(on ? left / L13_ON * 15 + 9 : left / L13_OFF * 9)); clock += hr * 3600; l13C.t = 0; l13.on = true; l13.flV = 0;
     animFn = null; cam.h = h; cam.pitch = 0; state = 'game'; fadeTo(0, 2); toast(`目が覚めた。${hr} 時間ほど眠っていたらしい。……廊下の灯りが、点いている。`, 5);
   }, 3400);
 }
-const l13OnFloor = () => cam.pitch < -H * .3 && level13.kind[level13.I(Math.floor(cam.x), Math.floor(cam.y))] === K13.hall;
+const l13OnFloor = () => cam.pitch < -PH * .3 && level13.kind[level13.I(Math.floor(cam.x), Math.floor(cam.y))] === K13.hall;
 FLOOR_USE.push({
   label: () => {
     if (scene !== 'level13' || !l13 || l13.busy) return ''; if (l13OnFloor()) return l13.dig ? '[E] もっと強く、押し付ける' : '[E] 床に体を押し付ける';

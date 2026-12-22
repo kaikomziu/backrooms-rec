@@ -1,8 +1,12 @@
 // ---------- レイキャスト描画 ----------
-const W = 480, H = 270;
+// PW・PH：基準の画面の細かさ。視線の上下（cam.pitch）など、ゲーム側の画素の数はこの細かさで数える
+// W・H：いま実際に描いている細かさ。LDM（低負荷モード）では下げる。下の配列は PW×PH 分を取っておき、先頭だけを使う
+const PW = 480, PH = 270;
+let W = PW, H = PH, RK = 1;   // RK：基準に対する倍率（W / PW）
+let LDM = false;              // 低負荷モードか（見た目だけを軽くする。階層の作り・敵・当たり判定は変えない）
 const low = document.createElement('canvas'); low.width = W; low.height = H;
 const lctx = low.getContext('2d');
-const img = lctx.createImageData(W, H);
+let img = lctx.createImageData(W, H);
 const buf = new Uint32Array(img.data.buffer);
 const tmp = new Uint32Array(W * H);
 const zbuf = new Float32Array(W);
@@ -13,10 +17,23 @@ const view = document.getElementById('view'), vctx = view.getContext('2d');
 let lightLevel = 1;
 let videoLight = 0;   // カメラのビデオライトの強さ（0:消灯 〜 1）。game/videolight.js が決める
 // ビデオライトの照らす範囲（画面の中心ほど明るい円。カメラに付いているので画面上の位置は動かない）
-const SPOT = new Float32Array(W * H);
-for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
-  const r = Math.hypot((x - W / 2) / (W * .3), (y - H / 2) / (H * .46));
-  SPOT[y * W + x] = (r < 1 ? Math.pow(1 - r * r, 1.4) : 0) + .1 * Math.max(0, 1 - r / 2.2);
+const SPOT = new Float32Array(W * H), SPOT_CV = new Float32Array(W * H);   // SPOT_CV：洞窟用（岩に跳ね返った光がまわりにも回るので、円を広くなだらかにする）
+function makeSpot() {
+  for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+    const r = Math.hypot((x - W / 2) / (W * .3), (y - H / 2) / (H * .46)), v = (r < 1 ? Math.pow(1 - r * r, 1.4) : 0) + .1 * Math.max(0, 1 - r / 2.2);
+    SPOT[y * W + x] = v; SPOT_CV[y * W + x] = Math.pow(v, .62) * .95 + .05;
+  }
+}
+makeSpot();
+// LDM の切り替え（settings.js の saveSettings から）。遊んでいる途中でも切り替えられる
+function applyLdm() {
+  if (LDM === !!settings.ldm) return;
+  LDM = !!settings.ldm;
+  W = LDM ? 288 : PW; H = LDM ? 162 : PH; RK = W / PW;   // 3 で割り切れる数にする（suburb.js のにじみが 1/3 で計算するため）
+  low.width = W; low.height = H;
+  img = new ImageData(new Uint8ClampedArray(buf.buffer, 0, W * H * 4), W, H);
+  GW3 = W / 3; GH3 = H / 3; WTW = W * 2; WTH = H * 2;
+  wmask.fill(0); makeSpot();
 }
 const FOG = [26, 22, 11]; // 今いるワールドの霧の色（描画のたびに入れ替える）
 const seen = { manila: false }; // このフレームで画面に映った特別な壁
@@ -78,8 +95,8 @@ function render(hh) {
   const fov = .95 / cam.zoom;   // 視野を広めに（約 87°）
   const F = (W / 2) / fov; // 焦点距離（正方形ピクセルになるように）
   const plX = -dirY * fov, plY = dirX * fov;
-  const bob = settings.bob ? (1 - Math.abs(Math.sin(cam.phase))) * 3.6 * walkAmt : 0;
-  const horizon = H / 2 + bob + hh.pitch + cam.pitch;
+  const bob = settings.bob ? (1 - Math.abs(Math.sin(cam.phase))) * 3.6 * walkAmt : 0;   // 基準の細かさでの画素数
+  const horizon = H / 2 + (bob + hh.pitch + cam.pitch) * RK;
   const eye = cam.h;                         // 目の高さ（床 0 / 天井 1）
   const rd0x = dirX - plX, rd0y = dirY - plY, rd1x = dirX + plX, rd1y = dirY + plY;
   const LL = lightLevel * 1.25;
@@ -156,7 +173,7 @@ function render(hh) {
           if (water) wmask[row + x] = 1 + ((1 - dk) * 254 | 0);   // 1 以上：水面（大きいほど、水の下の影で暗い）
           let c = shade(t.r[ti], t.g[ti], t.b[ti], (sampleL(w, w.fmap, fx, fy) * LL * .95 * (.42 + .58 * ao) + lamp) * dk, ff);
           // 水たまり：床で跳ね返った視線の先（天井）に点いた灯りがあれば、映り込ませる
-          if (fv === w.wetVar && puddleMask[ti]) {
+          if (!LDM && fv === w.wetVar && puddleMask[ti]) {
             const k = 1 + (1 - eye) / eye;
             const rx = cam.x + (fx - cam.x) * k, ry = cam.y + (fy - cam.y) * k;
             const rcx = Math.floor(rx), rcy = Math.floor(ry);
@@ -349,7 +366,7 @@ function render(hh) {
     }
   }
 
-  if (settings.vhs !== 'OFF') tapeDamage();
+  if (settings.vhs !== 'OFF' && !LDM) tapeDamage();
   lctx.putImageData(img, 0, 0);
 }
 
@@ -526,12 +543,13 @@ function present(hh) {
   if (glitch > 0) {
     const strips = 18, sh = H / strips;
     for (let i = 0; i < strips; i++) {
-      const off = rnd() < .4 ? (rnd() - .5) * 60 : 0;
+      const off = rnd() < .4 ? (rnd() - .5) * 60 * RK : 0;
       vctx.drawImage(low, 0, i * sh, W, sh, off * s, i * sh * s, dw, sh * s + 1);
     }
   } else {
     vctx.drawImage(low, 0, 0, dw, dh);
   }
+  if (LDM) { vctx.globalAlpha = 1; return; }   // にじみは、描いた絵を読み戻すので重い
   makeBloom();
   vctx.globalCompositeOperation = 'lighter';
   vctx.globalAlpha = .22; vctx.drawImage(bloomA, 0, 0, dw, dh);

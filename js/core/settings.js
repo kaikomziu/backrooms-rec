@@ -10,10 +10,12 @@ const IS_TOUCH = (() => {
     return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
   } catch (e) { return false; }
 })();
-const settings = Object.assign({ volume: 7, vhs: 'HIGH', bob: true, sens: 5 },
+const settings = Object.assign({ volume: 7, vhs: 'HIGH', bob: true, sens: 5, ldm: false },
   JSON.parse(localStorage.getItem('brrec-settings') || '{}'));
 function saveSettings() {
   localStorage.setItem('brrec-settings', JSON.stringify(settings));
   for (const v of ['off', 'low', 'high']) document.body.classList.toggle('vhs-' + v, settings.vhs.toLowerCase() === v);
+  document.body.classList.toggle('ldm', settings.ldm);
+  applyLdm();
   if (master) master.gain.value = settings.volume / 10 * 0.8;
 }

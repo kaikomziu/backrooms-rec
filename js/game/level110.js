@@ -76,7 +76,7 @@ function l110Stuff() {
 // ---------- 何を見ているか ----------
 // 視線がかごのどの面に当たるか：'btn'（いちばん近いボタン） / 'door' / 'mirror' / 'wall' / 'floor'
 function l110Look() {
-  const px = cam.x - 4, py = cam.y - 3, dx = Math.cos(cam.a), dy = Math.sin(cam.a), s = cam.pitch / (W / 2 / .95);
+  const px = cam.x - 4, py = cam.y - 3, dx = Math.cos(cam.a), dy = Math.sin(cam.a), s = cam.pitch / (PW / 2 / .95);
   if (py < .1) return { kind: 'door' };
   if (dy < -.05) {
     const t = (L110.PY - py) / dy, x = px + dx * t, z = cam.h + s * t;

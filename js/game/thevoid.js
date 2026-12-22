@@ -23,7 +23,7 @@ function enterVoid(how) {
   animFn = null; fxFilter = ''; lightLevel = 1;
   setLevelName('THE VOID'); moveMul = .25;
   vd = { how, t: 0, a, hole: how in VD_HOLE ? VD_HOLE[how] : VD_HOLE.dev, day: 0, life: 3, awake: 0, msg: 0, flap: 1, tape: counter, busy: false };
-  placePlayer({ x: 2000, y: 2000, a }); cam.pitch = H * .45;   // 仰向けに落ちながら、入ってきた所を見上げている
+  placePlayer({ x: 2000, y: 2000, a }); cam.pitch = PH * .45;   // 仰向けに落ちながら、入ってきた所を見上げている
   vdAudio();
   if (humGain) humGain.gain.setTargetAtTime(0, actx.currentTime, .2);
   state = 'transition'; fadeTo(0, .7);
@@ -116,7 +116,7 @@ function vdEnd() {
 // 足もとを見下ろして踏み続けると、カーペットが裂け、下地が割れて、その下の何も無い所へ抜ける
 const L0_STOMPS = 9;
 function l0Spot() {                                          // 踏める床（少し前のマス）
-  if (scene !== 'level0' || cam.pitch > -H * .26) return -1;
+  if (scene !== 'level0' || cam.pitch > -PH * .26) return -1;
   const w = level0, x = Math.floor(cam.x + Math.cos(cam.a) * .75), y = Math.floor(cam.y + Math.sin(cam.a) * .75), i = y * w.MW + x;
   return x < 1 || y < 1 || x >= w.MW - 1 || y >= w.MH - 1 || w.map[i] || w.floor[i] === F_HOLE || (w.crack && w.crack.get(i) >= 1) ? -1 : i;
 }
@@ -137,7 +137,7 @@ function l0IntoVoid() {
   if (Math.hypot(cam.x - x - .5, cam.y - y - .5) > .25) return false;
   state = 'transition'; setPrompt(''); noiseHit(1.2, 'bandpass', 500, .7, .35, .3);
   const tx = x + .5, ty = y + .5; let v = 0;
-  animFn = dt => { v += dt * 2; cam.x += (tx - cam.x) * Math.min(1, dt * 8); cam.y += (ty - cam.y) * Math.min(1, dt * 8); cam.h = Math.max(.02, cam.h - v * dt); cam.pitch = Math.max(-H * .6, cam.pitch - dt * 120); };
+  animFn = dt => { v += dt * 2; cam.x += (tx - cam.x) * Math.min(1, dt * 8); cam.y += (ty - cam.y) * Math.min(1, dt * 8); cam.h = Math.max(.02, cam.h - v * dt); cam.pitch = Math.max(-PH * .6, cam.pitch - dt * 120); };
   setTimeout(() => fadeTo(1, .3), 550);
   setTimeout(() => { if (scene === 'level0') enterVoid('floor'); }, 1000);
   return true;

@@ -39,7 +39,7 @@ function enterLevel12(how) {
   animFn = null; fxFilter = ''; lightLevel = 1;
   setLevelName('LEVEL 12'); moveMul = .62;
   l12 = { t: 0, msg: {}, clock, tape: counter, rate: 1, rateT: 7, stage: 0, chairT: 16, sat: 0, name: 'LEVEL 12', nameT: 14, busy: false };
-  placePlayer(level12.spawn); cam.pitch = -H * .1;           // 机と椅子が、ちょうど収まる向き
+  placePlayer(level12.spawn); cam.pitch = -PH * .1;           // 机と椅子が、ちょうど収まる向き
   l12Audio();
   if (humGain) humGain.gain.setTargetAtTime(0, actx.currentTime, .2);
   state = 'transition'; fadeTo(0, 2.6, '#fff');

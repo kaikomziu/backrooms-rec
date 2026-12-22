@@ -18,5 +18,7 @@ canvas { position:absolute; inset:0; width:100%; height:100%; display:block; }
 body.vhs-off #noise, body.vhs-off .scan { display:none; }
 body.vhs-low #noise { opacity:.06; }
 body.vhs-low .scan { opacity:.5; }
+/* LDM（低負荷モード）：画面全体に重ねる砂嵐は、映像が乱れたとき（style で opacity が付く）だけ出す */
+body.ldm #noise { mix-blend-mode:normal; opacity:0; }
 
 .osd-text { text-shadow:2px 0 rgba(255,0,40,.55),-2px 0 rgba(0,190,255,.45),0 0 6px rgba(255,255,255,.25); }

@@ -112,7 +112,7 @@ function wtShadow(list, out) {
 }
 
 // ----- 1 枚を描く -----
-const WTW = W * 2, WTH = H * 2, wtZ = new Float32Array(WTW * WTH), wtCol = new Uint32Array(WTW * WTH);
+let WTW = W * 2, WTH = H * 2; const wtZ = new Float32Array(WTW * WTH), wtCol = new Uint32Array(WTW * WTH);
 let wtX = new Float32Array(0), wtY = wtX, wtI = wtX; const wtBB = [0, 0, 0, 0];
 function wtDraw(m, ox, oy, dirX, dirY, F, horizon, eye, fogK, white) {
   const { V, C, T, n } = m; if (wtX.length < n) { wtX = new Float32Array(n); wtY = new Float32Array(n); wtI = new Float32Array(n); }
@@ -172,7 +172,7 @@ function renderWhite(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK) {
   for (let i = i0; i <= i1; i++) for (let j = j0; j <= j1; j++) {
     if (!w.has(i, j)) continue;
     const ox = O + i * P, oy = O + j * P, rx = ox - cx, ry = oy - cy, d = Math.hypot(rx, ry), z = rx * dirX + ry * dirY; if (z < -1 || d > 26 || Math.abs(ry * dirX - rx * dirY) > z * 1.02 + 1.4) continue;
-    const l = d < WT.LODD ? 0 : 1;
+    const l = d < (LDM ? 1.3 : WT.LODD) ? 0 : 1;
     wtDraw(w.table[l], ox, oy, dirX, dirY, F, horizon, eye, fogK, white); wtDraw(w.chair[l], ox, oy, dirX, dirY, F, horizon, eye, fogK, white);
     if (w.marks && i === w.marks.i && j === w.marks.j) wtDraw(w.marks.m, ox, oy, dirX, dirY, F, horizon, eye, fogK, white);
   }

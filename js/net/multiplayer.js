@@ -464,7 +464,7 @@ function mpUpdate(dt) {
         const camX = (dirX * dy - dx * dirY) / det / depth, scrX = (camX + 1) * W / 2;
         const xi = Math.round(scrX);
         if (xi >= 0 && xi < W && depth < zbuf[xi] + .05) {
-          const horizon = H / 2 + cam.pitch, top = horizon + F * cam.h / depth - F * s.h / depth;
+          const horizon = H / 2 + cam.pitch * RK, top = horizon + F * cam.h / depth - F * s.h / depth;
           p.tag.style.transform = `translate(${(scrX * sx).toFixed(0)}px, ${(top * sy - 4).toFixed(0)}px) translate(-50%, -100%)`;
           p.tag.style.opacity = Math.max(.25, 1 - d / 16).toFixed(2);
           show = true;

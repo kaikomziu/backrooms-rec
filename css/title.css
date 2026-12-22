@@ -28,7 +28,7 @@
   font-size:clamp(10px,1.1vw,13px); letter-spacing:.12em; opacity:.45; text-shadow:none; }
 
 /* テープデッキ風メニュー */
-#menu { list-style:none; margin-top:7vh; font-size:clamp(24px,3vw,40px); letter-spacing:.15em; min-width:12em;
+#menu { list-style:none; margin-top:4vh; font-size:clamp(24px,3vw,40px); letter-spacing:.15em; min-width:12em;
   border:2px solid rgba(242,240,226,.7); padding:.35em .3em; background:rgba(0,0,0,.25); }
 #menu li { padding:.02em .5em; cursor:pointer; display:flex; justify-content:space-between; gap:1em; }
 #menu li .ic { display:inline-block; width:1.7em; }
@@ -36,4 +36,4 @@
 #menu li.disabled { opacity:.35; cursor:default; }
 #menu li small { font-size:.6em; align-self:center; letter-spacing:.1em; }
 .meter { letter-spacing:0; }
-.hint { position:absolute; bottom:13vh; font-size:clamp(14px,1.5vw,20px); letter-spacing:.3em; opacity:.5; }
+.hint { position:absolute; bottom:10vh; font-size:clamp(14px,1.5vw,20px); letter-spacing:.3em; opacity:.5; }

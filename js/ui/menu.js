@@ -18,6 +18,7 @@ const menus = {
       right: () => settings.volume = Math.min(10, settings.volume + 1),
       act: () => settings.volume = (settings.volume + 1) % 11 },
     { label: 'VHS FILTER', note: settings.vhs, act: () => cycleVhs(1), left: () => cycleVhs(-1), right: () => cycleVhs(1) },
+    { label: 'LDM', note: settings.ldm ? 'ON' : 'OFF', act: toggleLdm, left: toggleLdm, right: toggleLdm },   // Low Detail Mode（低負荷モード）
     { label: 'HEAD BOB', note: settings.bob ? 'ON' : 'OFF', act: () => settings.bob = !settings.bob,
       left: () => settings.bob = !settings.bob, right: () => settings.bob = !settings.bob },
     { label: 'MOUSE SENS', note: '<span class="meter">' + '&#9608;'.repeat(settings.sens) + '&#9617;'.repeat(10 - settings.sens) + '</span>',
@@ -28,6 +29,7 @@ const menus = {
   ],
 };
 function cycleVhs(d) { const o = ['OFF', 'LOW', 'HIGH']; settings.vhs = o[(o.indexOf(settings.vhs) + d + 3) % 3]; }
+function toggleLdm() { settings.ldm = !settings.ldm; }
 let items = [];
 function buildMenu() {
   items = menus[menuMode]();

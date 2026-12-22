@@ -50,8 +50,12 @@ function pauseGame() {
   for (const k in keys) keys[k] = false;
   setPrompt('');
   unlockMouse();
+  showPauseLdm();
   $('pause').classList.add('show');
 }
+// 一時停止の画面から LDM（低負荷モード）を切り替える
+function showPauseLdm() { $('pauseLdm').textContent = `${IS_TOUCH ? '' : '[L] '}LDM（低負荷モード）：${settings.ldm ? 'ON' : 'OFF'}`; }
+function pauseToggleLdm() { toggleLdm(); saveSettings(); showPauseLdm(); blip(900, .03); }
 function resumeGame() {
   if (state !== 'pause') return;
   $('pause').classList.remove('show');

@@ -3,7 +3,7 @@
 // 順番：空 → 地面（道・歩道・芝・濡れた路面の映り込み） → 面（近い順） → 木と草 → 霧の中の街灯のにじみ → 雨
 const SB_FAR = 34;                                    // 面を描く距離
 const sbExp = new Float32Array(1024);                  // 霧の効き方の早見表（距離 1/16 マスごと）
-const GW3 = W / 3, GH3 = H / 3;                       // にじみは 1/3 の細かさで計算してぼかす
+let GW3 = W / 3, GH3 = H / 3;                         // にじみは 1/3 の細かさで計算してぼかす
 const sbGlow = new Float32Array(GW3 * GH3 * 3);
 const sbA = Array.from({ length: 8 }, () => new Float64Array(9)), sbB = Array.from({ length: 8 }, () => new Float64Array(9));
 const sbVis = [];
@@ -44,7 +44,7 @@ function sbGround(w, dirX, dirY, plX, plY, F, horizon, eye, VL, lamps, wx) {
     buf.fill(c, y * W, y * W + W);
   }
   dbuf.fill(1e9, 0, yh * W);
-  const near = lamps.filter(o => o.d < 26).slice(0, 7), nl = near.length, wet = wx.wet, tt = performance.now() * .001;
+  const near = lamps.filter(o => o.d < 26).slice(0, LDM ? 4 : 7), nl = near.length, wet = wx.wet, tt = performance.now() * .001;
   const STEP = 6;
   for (let y = yh; y < H; y++) {
     const dist = F * eye / (y - horizon), row = y * W;
@@ -199,7 +199,7 @@ function sbCard(t, env, plX, plY, w) {
 function sbTufts(w, put, env, plX, plY) {
   if (l9Field(w, 'rd', cam.x, cam.y) < 2.5) return;
   const R = 8, cx = Math.floor(cam.x), cy = Math.floor(cam.y);
-  for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) for (let k = 0; k < 2; k++) {
+  for (let j = -R; j <= R; j++) for (let i = -R; i <= R; i++) for (let k = 0; k < (LDM ? 1 : 2); k++) {
     const X = cx + i, Y = cy + j, x = X + l9Hash(X, Y, k, 1), y = Y + l9Hash(X, Y, k, 2), rd = l9Field(w, 'rd', x, y);
     if (rd < 8.6 + l9Hash(X, Y, k, 3) * 1.4 || l9Field(w, 'pv', x, y) < .35) continue;
     const s = .3 + l9Hash(X, Y, k, 4) * .3 + Math.min(.25, (rd - 8.6) * .06), l = [l9Field(w, 'lr', x, y) * 1.5, l9Field(w, 'lg', x, y) * 1.5, l9Field(w, 'lb', x, y) * 1.5];
@@ -212,7 +212,7 @@ function sbTufts(w, put, env, plX, plY) {
 // 霧の粒が光を散らす：視線に沿って、灯りのまわりの明るさを足し合わせる（手前の木や家は黒く浮かび上がる）
 function sbHaze(w, dirX, dirY, plX, plY, F, horizon, eye, lamps, wx) {
   const g = sbGlow; g.fill(0);
-  const K = 9 + wx.mist * 11, use = lamps.filter(o => o.z > -4 && o.d < 40).slice(0, 14);
+  const K = 9 + wx.mist * 11, use = lamps.filter(o => o.z > -4 && o.d < 40).slice(0, LDM ? 7 : 14);
   for (const o of use) {
     const l = o.l, k0 = K * l.pow * Math.exp(-o.d * w.fogK * .55), ox = -o.dx, oy = -o.dy, oz = eye - l.z, C = ox * ox + oy * oy + oz * oz + .09;
     // 影響の及ぶ範囲だけ計算する
@@ -252,7 +252,7 @@ function sbHaze(w, dirX, dirY, plX, plY, F, horizon, eye, lamps, wx) {
 
 // ---------- 横殴りの雨 ----------
 function sbRain(w, dirX, dirY, plX, plY, F, horizon, eye, VL, wx) {
-  const n = (wx.rain * 420) | 0, side = Math.sin(wx.dir - cam.a) * wx.wind, home = w.inHouse;
+  const n = (wx.rain * (LDM ? 170 : 420)) | 0, side = Math.sin(wx.dir - cam.a) * wx.wind, home = w.inHouse;
   for (let k = 0; k < n; k++) {
     const d = .7 + Math.random() * Math.random() * 9, x = Math.random() * W, y = Math.random() * H, len = F * .16 / d + 2, sl = side * 1.1;
     const c = 2 * x / W - 1, X = cam.x + (dirX + plX * c) * d, Y = cam.y + (dirY + plY * c) * d, z = eye + (horizon - y) / F * d;

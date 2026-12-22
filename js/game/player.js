@@ -22,7 +22,7 @@ function updatePlayer(dt) {
   // 視点（マウス、または ←→）
   const sens = .0008 + settings.sens * .00035;
   cam.a += mouseDX * sens;
-  cam.pitch = Math.max(-H * .45, Math.min(H * .45, cam.pitch - mouseDY * sens * 170));
+  cam.pitch = Math.max(-PH * .45, Math.min(PH * .45, cam.pitch - mouseDY * sens * 170));
   mouseDX = mouseDY = 0;
   if (keys.ArrowLeft) cam.a -= dt * 1.9;
   if (keys.ArrowRight) cam.a += dt * 1.9;

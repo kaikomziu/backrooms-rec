@@ -102,7 +102,7 @@ function renderApart(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK) {
   for (let n = 0; n < vis.length; n += 3) {
     const ci = vis[n], X = vis[n + 1], Y = vis[n + 2], k = kind[ci], d = Math.hypot(X + .5 - cx, Y + .5 - cy), p = w.power;
     if (k === 1) {
-      if (w.lampAt[ci] && d < 60) { const d2 = Math.hypot(X + .5 - cx, Y + .5 - cy); apDraw(d < 7 ? M.lamp : M.lampFar, X + .5, Y + .5, 1, 0, 0, 1, dirX, dirY, F, horizon, eye, .1 + 1.15 * p, vk * .3, Math.exp(-d2 * fogK * .35)); }
+      if (w.lampAt[ci] && d < 60) { const d2 = Math.hypot(X + .5 - cx, Y + .5 - cy); apDraw(d < (LDM ? 3 : 7) ? M.lamp : M.lampFar, X + .5, Y + .5, 1, 0, 0, 1, dirX, dirY, F, horizon, eye, .1 + 1.15 * p, vk * .3, Math.exp(-d2 * fogK * .35)); }
       if (X % 9 === 0 && (Y % NY) % 4 === 0 && d < 40) D(M.beam, X + .5, Y + .02, 1, 0, 0, 1, .1 + .3 * p);
     }
     // 扉の枠と、開いた扉

@@ -17,12 +17,10 @@ function caveAt(c, m, x, y) {
 }
 const caveIdx = (c, x, y) => Math.max(0, Math.min(c.GH - 1, (y * c.RES) | 0)) * c.GW + Math.max(0, Math.min(c.GW - 1, (x * c.RES) | 0));
 
-// 洞窟では、岩に跳ね返った光がまわりにも回るので、ライトの円を広くなだらかにする
-const SPOT_CV = SPOT.map(v => Math.pow(v, .62) * .95 + .05);
 const cvRef = new Uint32Array(H * 3);    // 水面に映った色（隣の列と使い回す）
 function renderCave(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK) {
   const c = w.cave, { hf, hc, liq, mat, tint } = c, texs = w.tex.cave, far = w.caveFar || 17, tm = performance.now() / 1000;
-  const E = .6 / c.RES;
+  const E = .6 / c.RES, sMin = LDM ? .05 : .035, sK = LDM ? .04 : .028;   // sMin・sK：視線を進める細かさ
   const n0 = [0, 0, 1], n1 = [0, 0, 1];
   for (let x = 0; x < W; x++) {
     const camX = 2 * x / W - 1, rx = dirX + plX * camX, ry = dirY + plY * camX;
@@ -32,7 +30,7 @@ function renderCave(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK) {
     let fN = false, cN = false;
     const fn = [0, 0, 1], cn = [0, 0, -1];                // 直前の区間の向き
     while (t0 < far && yHi + 1 < yLo) {
-      const t1 = t0 + Math.max(.035, t0 * .028), px = cam.x + rx * t1, py = cam.y + ry * t1;
+      const t1 = t0 + Math.max(sMin, t0 * sK), px = cam.x + rx * t1, py = cam.y + ry * t1;
       let f1 = caveAt(c, hf, px, py); const c1 = caveAt(c, hc, px, py), gi = caveIdx(c, px, py);
       let lq = liq[gi];
       if (lq && f1 < LIQ_LEVEL) f1 = LIQ_LEVEL; else lq = 0;
