@@ -3,7 +3,7 @@
 ゲームの中や、作るときにもらった設定で「入口」「出口」として名前が出ているのに、まだ作っていない階層です。
 階層を追加・変更するたびに、この一覧も直します（作ったものは一覧から消して、下の「作った」に移します）。
 
-最終更新：v0.20.1（2026-12-22）
+最終更新：v0.21.0（2026-12-22）
 
 ## ゲームの中で行き先として出てくる（行こうとすると「まだ作られていません」と出る）
 
@@ -23,7 +23,6 @@
 | Level 178 | Level 7：家の部屋のベッドで眠る ／ Level 11：京風の屋敷の戸を開ける | 眠りの底で、どこか別の場所へ流されていく ／ 磨かれた廊下が奥へ続き、水の音がする |
 | Level -206 | Level 6.1：暗闇のどこかにある「-206」の下り道 | 水の流れる音と、下水の匂い |
 | Level -1 〜 -6 | The Hub：マイナスの番号の茶色い扉 | 扉の向こうへは進めなかった |
-| The Void | Level 1005η：黒くなっている壁に触れる ／ Level 110η：壁を叩いて壊す ／ Level 11（外側の街）：ビルの壁へ外れ落ちる | 何も無い、真っ白な虚無 |
 | Level 3η ／ 6η ／ 9η ／ 20η | Level 53η：来た電車に乗り、罵声に最後まで耐える（4 つのどれか） | 扉が開き、見知らぬ場所の空気が流れ込んでくる |
 | Level 8η（別名 The Hub η） | Level 53η：ホームにたまに現れる、地下への階段を下りる ／ Level 110η：非常用ボタンを 3 秒押す | 下から、湿った冷たい空気が上がってくる ／ いくつもの扉が並ぶ長い通路 |
 | Level 17η | Level 53η：真っ暗な森を、立ち止まらずに進み続ける | 暗闇がふいに途切れ、足もとの感触が変わる |
@@ -47,9 +46,10 @@
 | Level 178 | Level 178 の小さな山のトンネルから Level 11 へ |
 | Level 375η | Level 375η のベランダから飛び降りると、低い確率で Level 11 へ |
 | Level 1660 | Level 1660 を約 10 km 歩くと Level 11 へ |
+| Level 999 | Level 999 から落ちると The Void へ |
 | The Frontrooms | The Frontrooms のエレベーターから Level 110η へ |
 | Level 110η の 6 階・7 階 | 行き先は分かっていない（押そうとすると指が止まる） |
 
 ## 作った階層（参考）
 
-Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 1005η ・ Level 11.111η ・ Level 53η（入口の Level 20η・26η がまだ無いので、今は CheatMenu か開発用コマンドでだけ行ける） ・ Level 110η
+Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ The Void ・ Level 1005η ・ Level 11.111η ・ Level 53η（入口の Level 20η・26η がまだ無いので、今は CheatMenu か開発用コマンドでだけ行ける） ・ Level 110η

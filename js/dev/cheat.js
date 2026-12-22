@@ -160,7 +160,7 @@
   const WARPS = [
     ['Level 0', () => dev.start()], ['Manila Room', () => dev.enterManila()], ['Level 0.2', () => dev.level02()], ['L0 の白い扉', () => { if (scene !== 'level0') dev.start(); dev.remodel(); }], ['Level 0.3', () => dev.level03()], ['L0.2 のラジオ', () => dev.radio()], ['Level 1', () => dev.level1()],
     ['Level 2', () => dev.level2()], ['Level 3', () => dev.level3()], ['Level 4', () => dev.level4()],
-    ['Level 5', () => dev.level5()], ['Level 6', () => dev.level6()], ['Level 6.1', () => dev.level61()], ['Level 7', () => dev.level7()], ['Level 8', () => dev.level8()], ['Level 9', () => dev.level9()], ['Level 10', () => dev.level10()], ['Level 11', () => dev.level11()], ['Level 1005η', () => dev.level1005()], ['Level 11.111η', () => dev.level111()], ['Level 53η', () => dev.level53()], ['L4 のエレベーター', () => dev.elev110()], ['Level 110η', () => dev.level110()], ['The Hub', () => dev.hub()],
+    ['Level 5', () => dev.level5()], ['Level 6', () => dev.level6()], ['Level 6.1', () => dev.level61()], ['Level 7', () => dev.level7()], ['Level 8', () => dev.level8()], ['Level 9', () => dev.level9()], ['Level 10', () => dev.level10()], ['Level 11', () => dev.level11()], ['The Void', () => dev.thevoid()], ['Level 1005η', () => dev.level1005()], ['Level 11.111η', () => dev.level111()], ['Level 53η', () => dev.level53()], ['L4 のエレベーター', () => dev.elev110()], ['Level 110η', () => dev.level110()], ['The Hub', () => dev.hub()],
   ];
   const L5EV = ['whisper', 'tap', 'face', 'voices', 'item', 'corner', 'phone', 'pa', 'machine'];
   let exitN = 0;

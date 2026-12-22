@@ -85,7 +85,7 @@ function render(hh) {
   const LL = lightLevel * 1.25;
   // absorb：光を吸う空気（Level 6）。ビデオライトが近くしか照らさない
   const absorb = w.lightAbsorb || 0, noCeil = !!w.noCeil;
-  const useD = !!(w.cave || w.suburb || w.field || w.city || (w.boxes && w.boxes.length)), cmask = w.ceilMask;
+  const useD = !!(w.cave || w.suburb || w.field || w.city || w.isVoid || (w.boxes && w.boxes.length)), cmask = w.ceilMask;
   // water：床はすべて水面。sky：天井の無い所は空の色（[r,g,b] 0〜1023 の明るさ）。floorDark：水の下を通る大きな影
   const water = !!w.water, sky = w.sky, fdk = w.floorDark;
   if (water) wmask.fill(0);
@@ -100,6 +100,8 @@ function render(hh) {
   else if (w.field) renderField(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   // 晴れた街（Level 11）
   else if (w.city === true) renderCity(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
+  // 何も無い（The Void）
+  else if (w.isVoid) renderVoid(w, dirX, dirY, F, horizon);
   // 床と天井
   else for (let y = 0; y < H; y++) {
     const floor = y > horizon;
@@ -125,7 +127,10 @@ function render(hh) {
       const ti = (((fy - cy) * TS) & TM) * TS + (((fx - cx) * TS) & TM);
       const ao = inside && dist < 14 ? cornerAO(nm[ci], fx - cx, fy - cy) : 1;
       if (floor) {
-        if (inside && w.floor[ci] === F_HOLE) {
+        if (inside && w.floor[ci] === F_CRACK && l0Crack(w.crack.get(ci), fx - cx, fy - cy)) {
+          // 踏み割った床
+          const c = l0CrackC; buf[row + x] = c[0] ? shade(c[0], c[1], c[2], sampleL(w, w.fmap, fx, fy) * LL * .95 + lamp, f) : 0xff000000;
+        } else if (inside && w.floor[ci] === F_HOLE) {
           // 床に開いた穴：縁はめくれたカーペット、中は底の見えない闇
           const u = fx - cx, v = fy - cy, e = Math.min(u, v, 1 - u, 1 - v);
           if (e > .1) { const d = Math.max(0, 14 - (e - .1) * 120); buf[row + x] = 0xff000000 | ((d * .6) << 16) | ((d * .8) << 8) | d; }
@@ -191,7 +196,7 @@ function render(hh) {
   }
 
   // 壁
-  if (!w.cave && !w.suburb && !w.field && !w.city) for (let x = 0; x < W; x++) {
+  if (!w.cave && !w.suburb && !w.field && !w.city && !w.isVoid) for (let x = 0; x < W; x++) {
     const camX = 2 * x / W - 1;
     const rdx = dirX + plX * camX, rdy = dirY + plY * camX;
     let mx = Math.floor(cam.x), my = Math.floor(cam.y);

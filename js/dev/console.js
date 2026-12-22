@@ -79,6 +79,8 @@
         'dev.level10()': 'Level 10（小麦畑）に直接行く',
         'dev.l10to(名前)': 'Level 10 の名所へ（hut / lump / car / road / fence）',
         'dev.l10ev(名前)': 'Level 10 の出来事を起こす（tornado / angel / gust / city）',
+        'dev.thevoid()': 'The Void（虚空）に直接行く',
+        'dev.breakfloor()': 'Level 0 の目の前の床を踏み割る（The Void への穴）',
         'dev.level11()': 'Level 11（無限の都市）に直接行く',
         'dev.l11to(名前, 中へ)': 'Level 11 の名所へ（store / metro / park / l0〜l5 / snack / apart / fox / lib / kyoto / house / sand / hole / stairs / car）',
         'dev.l11ev(名前)': 'Level 11 の出来事を起こす（song / under / outer）',
@@ -227,13 +229,15 @@
       log('近くに見つかりません');
     },
     l10ev(k = 'tornado') { if (scene !== 'level10') return; if (k === 'tornado') l10TorStart(); if (k === 'angel') l10.angT = 0; if (k === 'gust') { l10.gust = 1; l10.gustT = 8; } if (k === 'city') l10Km = 100; log(k); },
+    thevoid() { quickStart(); setPrompt(''); enterVoid('dev'); log('The Void へ'); },
+    breakfloor() { ensureLevel0(); cam.pitch = -H * .35; for (let k = 0; k < L0_STOMPS; k++) FLOOR_USE.find(f => f.label()).use(); log('床を割った'); },
     level11() { quickStart(); animFn = null; setPrompt(''); enterLevel11('dev'); log('Level 11 へ'); },
     l11to(k = 'store', inside = false) {
       if (scene !== 'level11') return log('Level 11 にいるときだけ使えます');
       const w = level11, go = (x, y, a) => { w.under = false; w.inB = null; placePlayer({ x, y, a }); l11.px = x; l11.py = y; l11.h = 0; w.ccx = null; l11Stream(w, 121, 4); l11Gather(w); return log('移動した'); };
       if (k === 'stairs' || k === 'car') { const cs = [...w.lays.values()].filter(c => c.ready), o = k === 'car' ? cs.flatMap(c => c.cars)[0] : cs.flatMap(c => c.ramps)[0]; if (!o) return log('近くに見つかりません'); return k === 'car' ? go(o.x + 1.6, o.y + 1.2, Math.atan2(-1.2, -1.6)) : go(o.o.x - o.o.c * .7, o.o.y - o.o.s * .7, Math.atan2(o.o.s, o.o.c)); }
       for (const [q, v] of w.ring) if (v === k) {
-        const [i, j] = q.split(',').map(Number), c = l11Lay(w, L11.C0 + i, L11.C0 + j);
+        const [i, j] = q.split(',').map(Number), c = l11Lay(w, L11.C0 + i + (k === 'void' ? L11.OUT : 0), L11.C0 + j);
         if (c.room) { const o = c.room, d = inside ? -(o.F + 1) : o.hd + 2.4; return go(o.x + o.n[0] * d, o.y + o.n[1] * d, Math.atan2(-o.n[1], -o.n[0])); }
         if (c.kyoto) return go(c.kyoto.x, c.kyoto.y - 5, Math.PI / 2); if (c.homes) return go(c.homes[0].x, c.homes[0].y - 5, Math.PI / 2); if (c.bush) return go(c.bush.x, c.bush.y - 1.2, Math.PI / 2);
         return go(c.x1 - 4, (c.y0 + c.y1) / 2 - 1.4, Math.PI / 2);

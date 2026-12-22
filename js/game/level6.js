@@ -233,7 +233,7 @@ function l6Through() {
   const dx = Math.cos(cam.a), dy = Math.sin(cam.a); let t = 0;
   animFn = dt => { t += dt; cam.x += dx * dt * .35; cam.y += dy * dt * .35; if (t > .5) cam.h -= dt * .5; };
   fadeTo(1, 1.1);
-  setTimeout(() => { animFn = null; lightLevel = 1; moveMul = 1; fxFilter = ''; enterLevel9('noclip'); }, 2000);
+  setTimeout(() => { animFn = null; lightLevel = 1; moveMul = 1; fxFilter = ''; voidSlip() ? enterVoid('noclip') : enterLevel9('noclip'); }, 2000);
 }
 
 // ---------- コードに引っかかって転ぶ ----------

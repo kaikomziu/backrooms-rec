@@ -3,7 +3,7 @@
 // ・Level 0 によく似ているが、何もかもが青い。ほとんど無音で、どこからか子どもの小さな笑い声が聞こえる
 // ・微弱な電波が通っていて、カメラがときどき何かの放送を拾う
 // ・ふだんは安全（危険度 1/5）。ときどき階層が「活性化」し、照明が深い青に沈み、狐のような影が追ってくる（危険度 5/5）
-// ・出口：黒くなっている壁に当たる → The Void（未作成） / 転ぶ（積み木につまずく） → 来る前の階層へ戻る / 一部の絵本 → Level 11.111η
+// ・出口：黒くなっている壁に当たる → The Void / 転ぶ（積み木につまずく） → 来る前の階層へ戻る / 一部の絵本 → Level 11.111η
 let level1005 = null, fx = null;
 
 const FX_BOOKS = [
@@ -157,19 +157,13 @@ function fxDead() {
       () => MP.active ? enterLevel1005('rewind') : backToTitle());
   }, 1500);
 }
-// 黒い壁：The Void（未作成）
+// 黒い壁：The Void
 function fxVoid() {
   state = 'transition'; setPrompt('');
-  const s = fx.safe || level1005.spawn, back = { x: s.x, y: s.y, a: cam.a + Math.PI };
   staticBurst(.8, .3); doGlitch(.8);
+  toast('黒い壁に触れた瞬間、体が壁の中へ吸い込まれた。', 3);
   fadeTo(1, .5);
-  setTimeout(() => {
-    unlockMouse();
-    showMsg('<div>THE VOID</div><div class="jp">黒い壁に触れた瞬間、体が壁の中へ吸い込まれていった。何も無い、真っ白な虚無。<br>この先（The Void）は……まだ作られていません。</div><div class="k">PRESS ENTER</div>', () => {
-      // 触れる前の場所へ、壁に背を向けて戻す
-      placePlayer(back); state = 'game'; fadeTo(0, .9);
-    });
-  }, 900);
+  setTimeout(() => { if (scene === 'level1005') enterVoid('black'); }, 1000);
 }
 // 転ぶ：来る前の階層へ戻る
 function fxTrip() {

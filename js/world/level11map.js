@@ -12,18 +12,18 @@ const L11_SP = {
   l0: { name: 'ZERO BUILDING', bg: '#c8b04a', fg: '#2a2410', lv: 0 }, l1: { name: '第一倉庫', bg: '#5c6064', fg: '#f0f0ea', lv: 1 }, l2: { name: '第二配管所', bg: '#4a3226', fg: '#f2c27a', lv: 2 },
   l3: { name: '第三発電所', bg: '#6a2a22', fg: '#ffe9c8', lv: 3 }, l4: { name: 'OFFICE FOUR', bg: '#dcdcd4', fg: '#2c3840', lv: 4 }, l5: { name: 'HOTEL FIVE', bg: '#4a1420', fg: '#f0cf84', lv: 5 },
   snack: { name: 'スナック 裏口', bg: '#5a1c50', fg: '#ffb8d8' }, apart: { name: 'コーポ十三', bg: '#e4dcc8', fg: '#4a3a2a' }, fox: { name: 'FOX', bg: '#1d3c8c', fg: '#ffffff' },
-  lib: { name: '図書館', bg: '#3c5a44', fg: '#f4ecd0' }, sand: { name: '砂原ビル', bg: '#caa66a', fg: '#3a2a14' }, kyoto: { name: '京風の屋敷' }, house: { name: '日本風の民家' }, hole: { name: '穴のある広場' },
+  lib: { name: '図書館', bg: '#3c5a44', fg: '#f4ecd0' }, sand: { name: '砂原ビル', bg: '#caa66a', fg: '#3a2a14' }, kyoto: { name: '京風の屋敷' }, house: { name: '日本風の民家' }, hole: { name: '穴のある広場' }, void: { name: '白い扉の部屋' },
 };
 const L11_NEAR = ['store', 'metro', 'park', 'tower'], L11_MID = ['l0', 'l1', 'l2', 'l3', 'l4', 'l5', 'snack', 'apart', 'fox', 'lib', 'kyoto', 'house'], L11_FARSP = ['sand', 'hole', 'park', 'store', 'metro', 'park', 'hole', 'kyoto'];
 const L11_ANY = ['store', 'store', 'metro', 'l0', 'l1', 'l2', 'l3', 'l4', 'l5', 'snack', 'apart', 'apart', 'fox', 'lib', 'sand', 'kyoto', 'house', 'house', 'hole', 'hole'];
 function l11Ring(seed) {
   const R = mulberry32(seed + 77), m = new Map(), mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const ring = k => { const o = []; for (let j = -k; j < k; j++) for (let i = -k; i < k; i++) if (Math.max(i < 0 ? -i : i + 1, j < 0 ? -j : j + 1) === k) o.push([i, j]); return o; };
-  [[1, L11_NEAR], [2, L11_MID], [3, L11_FARSP]].forEach(([k, l]) => { const c = mix(ring(k)); mix(l).forEach((s, i) => m.set(c[i][0] + ',' + c[i][1], s)); });
+  [[1, L11_NEAR], [2, L11_MID], [3, L11_FARSP]].forEach(([k, l]) => { const c = mix(ring(k)); mix(l).forEach((s, i) => m.set(c[i][0] + ',' + c[i][1], s)); if (k === 3) { const v = c[l.length]; m.set(v[0] + ',' + v[1], 'void'); } });   // void：外側の街だけ（l11Kind）
   return m;
 }
 function l11Kind(w, cx, cy) {
-  const { C0, OUT } = L11, a = w.ring.get((cx - C0) + ',' + (cy - C0)) || w.ring.get((cx - C0 - OUT) + ',' + (cy - C0)); if (a) return a;
+  const { C0, OUT } = L11, a = w.ring.get((cx - C0) + ',' + (cy - C0)) || w.ring.get((cx - C0 - OUT) + ',' + (cy - C0)); if (a) return a === 'void' && cx < C0 + OUT / 2 ? 'tower' : a;
   const h = l9Hash(w.seed, cx, cy, 5), q = l9Hash(w.seed, cx, cy, 6);
   return h < .3 ? L11_ANY[(q * L11_ANY.length) | 0] : h < .4 ? 'park' : 'tower';
 }
@@ -64,9 +64,10 @@ function l11Lay(w, cx, cy) {
     const L = lots(true), b = L[(l9Hash(w.seed, cx, cy, 12) * 4) | 0], vert = R() < .5, side = vert ? (b.i ? 2 : 3) : (b.j ? 1 : 0), n = L11_N[side], P = L11_SP[sp];
     // 上が細くなるビルでも、下の段は必ず 2 階ぶんより高い
     const hw = (side < 2 ? b.x1 - b.x0 : b.y1 - b.y0) / 2, hd = (side < 2 ? b.y1 - b.y0 : b.x1 - b.x0) / 2, wide = sp === 'store' || sp === 'metro';
-    b.fac = L11F[sp === 'apart' ? 'mansion' : sp === 'lib' ? 'paris' : sp === 'l5' ? 'stone' : sp === 'l3' || sp === 'l1' ? 'brick' : sp === 'snack' ? 'zakkyo' : sp === 'l4' ? 'bands' : sp === 'sand' ? 'arch' : 'zakkyo']; b.store = L11S[sp === 'lib' || sp === 'l5' ? 'rust' : 'plain'];
+    b.fac = L11F[sp === 'apart' ? 'mansion' : sp === 'lib' ? 'paris' : sp === 'l5' ? 'stone' : sp === 'l3' || sp === 'l1' ? 'brick' : sp === 'snack' ? 'zakkyo' : sp === 'l4' ? 'bands' : sp === 'sand' ? 'arch' : sp === 'void' ? 'stone' : 'zakkyo']; b.store = L11S[sp === 'lib' || sp === 'l5' ? 'rust' : 'plain'];
     if (sp === 'fox') b.tint = [.72, .86, 1.2];
-    c.room = { type: sp, P, box: b, x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2, c: -n[1], s: n[0], n, hw, hd, rw: Math.min(sp === 'snack' ? 2.4 : 4, hw - .2), dp: sp === 'metro' ? 3.2 : sp === 'snack' ? 5 : Math.min(8, hd * 2 - .3), rad: Math.hypot(hw, hd), goods: [], q: [], deepQ: [], solids: [], deepS: [], uses: [], deep: P.lv !== undefined || sp === 'sand' };
+    if (sp === 'void') b.tint = [.76, .76, .75];
+    c.room = { type: sp, P, box: b, x: (b.x0 + b.x1) / 2, y: (b.y0 + b.y1) / 2, c: -n[1], s: n[0], n, hw, hd, rw: Math.min(sp === 'snack' || sp === 'void' ? 2.4 : 4, hw - .2), dp: sp === 'metro' ? 3.2 : sp === 'snack' || sp === 'void' ? 5 : Math.min(8, hd * 2 - .3), rad: Math.hypot(hw, hd), goods: [], q: [], deepQ: [], solids: [], deepS: [], uses: [], deep: P.lv !== undefined || sp === 'sand' };
     b.hole = { side, w: wide ? 3 : 1.1, z: 1 }; b.room = c.room;
   }
   // ---- 街路樹・公園の木 ----
@@ -234,6 +235,7 @@ const L11_IN = () => ({
   l0: [wallTex[0], floorTex, ceilTex[0], lightTex, [150, 132, 62]], l1: [level1WallTex[0], level1FloorTex[0], level1CeilTex, lightTex, [96, 100, 100]], l2: [l2WallTex[0], l2FloorTex[0], l2CeilTex[0], lightTex, [70, 48, 30]],
   l3: [l3WallTex[0], l3FloorTex[0], l3CeilTex[0], lightTex, [70, 40, 26]], l4: [l4WallTex[0], l4FloorTex[0], l4CeilTex[0], lightTex, [150, 154, 152]], l5: [l5WallTex[0], l5FloorTex[0], l5CeilTex[0], l5LightTex, [84, 48, 36]],
   fox: [fxWallTex[0], fxFloorTex[0], fxCeilTex[0], fxLightTex, [30, 44, 110]], sand: [L11T.plaster, L11T.sand, L11T.ceil, lightTex, [200, 176, 132]], lib: [l111WallTex, L11T.wood, L11T.ceil, lightTex, [120, 104, 80]],
+  void: [L11T.white, L11T.wood, L11T.white, null, [190, 190, 186]],
   store: [L11T.plaster, L11T.floor, L11T.ceil, lightTex, [190, 190, 180]], snack: [l61InWallTex[0], l61CheckerTex, l61CeilTex, null, [60, 30, 30]], apart: [L11T.conc, L11T.floor, L11T.ceil, lightTex, [120, 116, 108]], metro: [L11T.subtile, L11T.floor, L11T.ceil, lightTex, [90, 96, 100]],
 });
 const l11Dune = (x, y) => .02 + .2 * Math.max(0, Math.sin(x * .9 + y * .35) * .6 + Math.sin(y * .8 - x * .3) * .5) * Math.min(1, Math.abs(x) / 1.6) + .34 * Math.max(0, Math.abs(x) - 2.4) * .3;
@@ -256,7 +258,7 @@ function l11Room(w, c, o) {
   if (o.deep) { const D = l10Kit(o, lin); o.dw = 11; o.dd = 30; shell(D, o.dw, o.dd, o.deepS, true); o.deepQ = D.Q; }
   // ---- 入口まわり：看板・枠・ひさし ----
   const O = l10Kit(o, l11Light(w)), dw = o.box.hole.w / 2, big = type === 'store' || type === 'metro' ? 3.2 : 2.2;
-  l11PicL(O, 0, -hd - .03, big, 1.03, 1.03 + big / 7, l11Sign(P.name, P.bg, P.fg, 7)); for (const s of [-1, 1]) O.box(s * dw - .04, -hd - .05, s * dw + .04, -hd + .06, 0, 1.02, T.metal); O.box(-dw, -hd - .05, dw, -hd + .06, .97, 1.02, T.metal);
+  if (P.bg) l11PicL(O, 0, -hd - .03, big, 1.03, 1.03 + big / 7, l11Sign(P.name, P.bg, P.fg, 7)); for (const s of [-1, 1]) O.box(s * dw - .04, -hd - .05, s * dw + .04, -hd + .06, 0, 1.02, T.metal); O.box(-dw, -hd - .05, dw, -hd + .06, .97, 1.02, T.metal);
   if (type === 'store') { for (const s of [-1, 1]) { l11PicL(O, s * (dw - .4), -hd - .01, .8, 0, .98, T.window, { two: true }); sol(s * (dw - .4) - .4, -hd - .05, s * (dw - .4) + .4, -hd + .1); } }
   if (type === 'apart') O.box(-.9, -hd - .5, .9, -hd, 1.38, 1.43, T.conc);
   // ---- 中の物 ----
@@ -281,6 +283,18 @@ function l11Room(w, c, o) {
     l11PicL(I, 2.55, B1 - 1.41, .6, .96, 1.1, l11Sign('個室', '#e8e0c8', '#3a2a1c', 4)); use(2.55, B1 - .55, 'l11booth'); use(-2.3, F + 2.6, 'l11book');
   } else if (type === 'fox') { l11PicL(I, 0, B1 - .012, 1.2, .35, .85, l11Sign('FOX', '#16307a', '#dfe8ff', 2.4)); use(0, F + dp * .6, 'l11fox'); }
   else if (type === 'apart') { for (const s of [-1, 1]) { I.wall(true, s * (rw - .03), F + .6, F + 2.6, .4, .9, [-s, 0, 0], T.shutter, { step: 40 }); } for (let k = 0; k < 3; k++) l11PicL(I, -2 + k * 2, B1 - .012, .6, 0, .95, T.darkwood); }
+  else if (type === 'void') {                                  // 白い部屋の奥で、両開きの扉が開いている。向こうは、完全な黒（The Void）
+    const W = T.white, y = B1 - .012, dk = { col: [196, 196, 192] };
+    l11PicL(I, 0, y, .8, .012, .96, W, { emit: [0, 0, 0] });
+    for (const s of [-1, 1]) {
+      I.box(s * .43 - .03, B1 - .04, s * .43 + .03, B1, 0, 1.02, W, dk);
+      const px = s * .45, py = B1 - .04, ex = px + s * .37, ey = py - .16, nx = -s * .4, ny = -.92, at = (u, z, o) => [px + (ex - px) * u + nx * o, py + (ey - py) * u + ny * o, z], pn = (u0, u1, z0, z1, o, col) => I.quad([at(u0, z1, o), at(u1, z1, o), at(u1, z0, o), at(u0, z0, o)], [0, 0, 1, 0, 1, 1, 0, 1], [nx, ny, 0], W, { col, two: true });   // 開いた扉
+      pn(0, 1, .02, .96, 0, [236, 236, 232]); for (const [a, b] of [[.08, .3], [.37, .6], [.67, .9]]) { pn(.16, .84, a, b, .004, [176, 176, 172]); pn(.2, .8, a + .015, b - .015, .008, [226, 226, 222]); }
+      I.box(ex - s * .05 - .012, ey - .05, ex - s * .05 + .012, ey - .02, .46, .5, T.metal); sol(Math.min(px, ex), ey, Math.max(px, ex), B1);
+      I.box(Math.min(s * .9, s * rw), B1 - .02, Math.max(s * .9, s * rw), B1, 0, .07, W, dk); I.box(Math.min(s * rw, s * (rw - .02)), F, Math.max(s * rw, s * (rw - .02)), B1, 0, .07, W, dk);   // 幅木
+    }
+    I.box(-.46, B1 - .04, .46, B1, .96, 1.02, W, dk);
+  }
   else if (type === 'metro') { l11PicL(I, 0, B1 - .012, 2.6, 0, H, T.down); }
   if (type === 'sand') { const q = I.wp(0, F + 9); o.sandUse = l11Use(c, q[0], q[1], 'l11sand'); }
   o.q = [...I.Q, ...O.Q]; if (o.deep) o.deepQ = [...o.deepQ, ...O.Q];

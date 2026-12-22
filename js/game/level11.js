@@ -3,7 +3,8 @@
 // ・店の物は自由に使える。見ていないうちに、何も無い所から補充される。底の知れない穴は、ゴミ捨て場になっている
 // ・入口：Level 6.1 の裏口 / Level 9 の矢印に従う / Level 10 を 100 km 歩く / Level 110η の 3 階
 // ・出口：Level 0〜5 に似たビルの奥 → その階層 / スナックの裏口 → Level 6.1 / FOX ビルの青い部屋で眠る → Level 1005η / 図書館の個室ブース → Level 11.111η
-//   未作成：壁の中へ外れ落ちる → 内側の街は Level 12・外側の街は The Void / マンション → 13 / 砂の部屋で眠る → 48 / 低木 → 63 / 京風の屋敷 → 178 / 民家の敷地 → 478η / お囃子 → 1660
+//   外側の街で壁の中へ外れ落ちる・外側の街にある白い扉の部屋 → The Void
+//   未作成：壁の中へ外れ落ちる → 内側の街は Level 12 / マンション → 13 / 砂の部屋で眠る → 48 / 低木 → 63 / 京風の屋敷 → 178 / 民家の敷地 → 478η / お囃子 → 1660
 // ・外側の街へは、地下鉄で行ける
 let level11 = null, l11 = null;
 
@@ -82,7 +83,7 @@ function updateLevel11(dt) {
 const L11_ENTER = {
   store: '自動ドアが開いた。棚には食べ物も道具も、きれいに並んでいる。……店員はいない。', l0: '黄色い壁紙。湿ったカーペットの匂い。……外から見た大きさより、ずっと奥がある。', l1: 'コンクリートの壁に、足音が響く。奥は、霧でかすんでいる。……こんなに広いはずがない。',
   l2: 'むっとする熱気。パイプの這う壁が、ビルの大きさを無視して続いている。', l3: 'レンガの壁の奥から、機械の唸りが聞こえる。……このビルは、どこまで続いているのだろう。', l4: 'がらんとしたオフィスだ。白い光が、どこまでも続いている。', l5: '赤い絨毯と、ジャズ。ホテルのロビーは、外観よりもずっと広い。',
-  snack: '薄暗い、小さなスナック。カウンターの奥に、裏口がある。', fox: 'ビルの中は、壁も床も真っ青だった。……ひどく静かで、眠くなってくる。', lib: '図書館だ。隅に、扉の無い小さな個室ブースがある。', sand: '……砂だ。床が、一面の砂に埋もれている。壁は、ずっと遠くにある。', apart: 'マンションの玄関だ。郵便受けに、名前はひとつも無い。',
+  snack: '薄暗い、小さなスナック。カウンターの奥に、裏口がある。', fox: 'ビルの中は、壁も床も真っ青だった。……ひどく静かで、眠くなってくる。', lib: '図書館だ。隅に、扉の無い小さな個室ブースがある。', sand: '……砂だ。床が、一面の砂に埋もれている。壁は、ずっと遠くにある。', apart: 'マンションの玄関だ。郵便受けに、名前はひとつも無い。', void: '家具の無い、真っ白な部屋。奥で、白い両開きの扉が開いている。……向こう側が、見えない。',
 };
 function l11Enter(o) { if (o.type === 'store') { blip(1320, .16, 'sine', .035); setTimeout(() => blip(1050, .3, 'sine', .035), 190); } if (L11_ENTER[o.type]) l11Say('in-' + o.type, L11_ENTER[o.type], 5.5); }
 
@@ -106,6 +107,10 @@ function l11Ways(dt, moved) {
     const q = l9Loc(o, cam.x, cam.y), d = q[1] - o.F;
     if (o.type === 'metro' && d > 1.7) { l11Down(); return true; }
     if (o.type === 'apart' && d > 2.4) { l11NotYet('LEVEL 13', 'エレベーターホールの角を曲がると、同じ扉の並ぶ廊下が、果てしなく続いていた。入ってきた玄関は、もう見えない。<br>この先（Level 13）は……まだ作られていません。', '……引き返すと、マンションの前に立っていた。', l11Front(o)); return true; }
+    if (o.type === 'void') {
+      if (d > 3 && l11Say('voiddoor', '扉の向こうから、冷たい風が吹いてくる。床が、見当たらない。', 4.5)) noiseHit(1.2, 'lowpass', 300, 1, .25, .4);
+      if (d > o.dp - .34 && Math.abs(q[0]) < .42) { noiseHit(1, 'bandpass', 500, .7, .3, .2); l11Go('敷居をまたいだ足の下に、何も無かった。', () => enterVoid('door'), '#000', .7); return true; }
+    }
     if (o.P.lv !== undefined) {
       if (d > 7) l11Say('deep' + o.P.lv, '進むほど、街の音が遠くなる。……この先は、もうビルの中ではないのかもしれない。', 5);
       if (d > 14) { l11Go('……振り返っても、入口の光が見えない。', L11_TO[o.P.lv]); return true; }
@@ -121,7 +126,7 @@ function l11Ways(dt, moved) {
     if (c && c.boxes.some(b => x > b.x0 && x < b.x1 && y > b.y0 && y < b.y1)) {
       l11.push += dt;
       if (l11.push > 1.6) l11Say('push', '壁が、わずかに沈んだ気がする。……このまま押し続けたら、通り抜けてしまいそうだ。', 4.5);
-      if (l11.push > 4.6) { l11.push = 0; l11.msg.push = false; const back = { x: cam.x, y: cam.y, a: cam.a + Math.PI }; if (l11Outer(w)) l11NotYet('THE VOID', '壁を抜けた先に、街は無かった。床も、光も、音も。ただ、落ちていく。<br>この先（The Void）は……まだ作られていません。', '……気がつくと、壁の前に立っていた。', back); else l11NotYet('LEVEL 12', '体が、壁の中へ沈んだ。色が抜け落ち、街の音が消えていく。<br>この先（Level 12）は……まだ作られていません。', '……気がつくと、壁の前に立っていた。', back); return true; }
+      if (l11.push > 4.6) { l11.push = 0; l11.msg.push = false; const back = { x: cam.x, y: cam.y, a: cam.a + Math.PI }; if (l11Outer(w) || voidSlip()) l11Go('壁を抜けた先に、街は無かった。', () => enterVoid('city'), '#000', .9); else l11NotYet('LEVEL 12', '体が、壁の中へ沈んだ。色が抜け落ち、街の音が消えていく。<br>この先（Level 12）は……まだ作られていません。', '……気がつくと、壁の前に立っていた。', back); return true; }
     } else l11.push = 0;
   } else if (moved > .002) l11.push = 0;
   return l11Song(dt);
@@ -204,7 +209,7 @@ SPRITE_LABEL.l11map = '[E] 街の案内図を見る';
 SPRITE_USE.l11map = () => {
   // いちばん近い交差点から見て、何ブロック目にあるか
   const w = level11, { S, C0, OUT } = L11, at = w.under ? l11SpotAt(w, 'metro', l11.side) : cam, ix = Math.round(at.x / S), iy = Math.round(at.y / S), base = at.x / S > C0 + OUT / 2 ? C0 + OUT : C0, best = new Map();
-  for (const [k, v] of w.ring) { if (!L11_SP[v]) continue; const [i, j] = k.split(',').map(Number), dx = base + i - ix, dy = C0 + j - iy, X = dx < 0 ? dx : dx + 1, Y = dy < 0 ? dy : dy + 1, d = Math.abs(X) + Math.abs(Y); if (!best.has(v) || best.get(v).d > d) best.set(v, { d, t: `${X > 0 ? '南' : '北'}へ ${Math.abs(X)}・${Y > 0 ? '西' : '東'}へ ${Math.abs(Y)}` }); }
+  for (const [k, v] of w.ring) { if (!L11_SP[v] || (v === 'void' && base === C0)) continue; const [i, j] = k.split(',').map(Number), dx = base + i - ix, dy = C0 + j - iy, X = dx < 0 ? dx : dx + 1, Y = dy < 0 ? dy : dy + 1, d = Math.abs(X) + Math.abs(Y); if (!best.has(v) || best.get(v).d > d) best.set(v, { d, t: `${X > 0 ? '南' : '北'}へ ${Math.abs(X)}・${Y > 0 ? '西' : '東'}へ ${Math.abs(Y)}` }); }
   const rows = [...best].sort((a, b) => a[1].d - b[1].d).map(([v, o]) => `<span style="display:inline-block;width:46%;text-align:left;white-space:nowrap">${L11_SP[v].name}：${o.t}</span>`).join('');
   unlockMouse(); setPrompt('');
   showMsg(`<div>街の案内図</div><div class="jp" style="font-size:.72em;line-height:1.75">${rows}<br>数字は、いちばん近い交差点から何ブロック目か。光の差してくるほうが「南」。</div><div class="k">PRESS ENTER</div>`, () => { if (scene === 'level11') state = 'game'; });

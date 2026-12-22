@@ -8,6 +8,7 @@ const T_STEELDOOR = 7, T_DOOR_A = 8, T_DOOR_B = 9, T_ELEVATOR = 10, T_STAIRWELL 
 const T_L02DOOR = 51; // Level 0 の端の改装された区画にある白い扉（先は Level 0.2）
 const TRIGGERS = new Set([T_STAIRS, T_MANILA, T_EXIT, T_L2DOOR]); // 触れると何かが起きる壁
 // floor の値：0 = 普通 / 1 = 穴
+const F_CRACK = 2;   // 踏み割った床（Level 0。thevoid.js）
 const F_HOLE = 1;
 
 let world = null; // 今いるワールド

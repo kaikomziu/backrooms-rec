@@ -26,6 +26,7 @@ function updateLevel0(dt) {
     const u = cam.x - cx, v = cam.y - cy;
     if (Math.min(u, v, 1 - u, 1 - v) > .12) return fallIntoPit(cx, cy);
   }
+  if (l0IntoVoid()) return;                                  // 踏み破った穴 → The Void
   updateManilaDoor(dt);
   // 端の改装された区画（白い壁・赤茶のカーペット）
   const z = level0.remodel;

@@ -6,7 +6,7 @@
 //   一度押した階と、それより下の階のボタンは、もう効かない
 // ・非常用ボタンを 3 秒押すと Level 8η（The Hub η、未作成）。1〜7 階のどれかを押す前だけ使える
 // ・入った人ごとに別々の空間で、前に入ったときのまま保存される（置いた荷物・空き瓶・押した階。新しいテープで元に戻る）
-// ・壁を壊すと The Void（未作成）
+// ・壁を壊すと The Void
 let level110 = null, l110 = null;
 
 const L110_KEY = 'brrec-l110';
@@ -125,9 +125,10 @@ function l110Use() {
   }
   l110.hits++;
   thump(0); noiseHit(.2, 'lowpass', 260, 1, .3, .01); doGlitch(.12);
-  if (l110.hits < 8) { if (l110.hits % 2) toast(['鈍い音がした。', '壁の奥は、空洞のような響きだ。', '張り地が裂けて、金属の板がのぞいた。', '板がゆがんだ。隙間の向こうは、真っ白だ。'][l110.hits >> 1], 2.5); return; }
+  if (l110.hits < 8) { if (l110.hits % 2) toast(['鈍い音がした。', '壁の奥は、空洞のような響きだ。', '張り地が裂けて、金属の板がのぞいた。', '板がゆがんだ。隙間の向こうは、真っ黒だ。'][l110.hits >> 1], 2.5); return; }
   l110.hits = 0;
-  l110NotYet('THE VOID', '壁が抜けた。その先には、何も無かった。床も、光も、音も。<br>この先（The Void）は……まだ作られていません。', '……気がつくと、エレベーターの中だった。壁には、傷ひとつ無い。');
+  state = 'transition'; setPrompt(''); l110Save(); noiseHit(1.2, 'lowpass', 420, 1, .7, .01); toast('壁が抜けた。その先には、何も無かった。', 3); fadeTo(1, .8, '#000');  // The Void へ吸い出される
+  setTimeout(() => { if (scene === 'level110') enterVoid('elev'); }, 1300);
 }
 FLOOR_USE.push({ label: () => scene === 'level110' && l110 ? l110Label() : '', use: () => l110Use() });
 
