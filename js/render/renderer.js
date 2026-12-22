@@ -338,30 +338,35 @@ function render(hh) {
 
 // ---------- 立体の箱 ----------
 // w.boxes：{ x0, y0, x1, y1（床の上の範囲）, z0, z1（高さ。床 0・天井 1）, tex（128 の絵）または col（[r,g,b]）,
-//            ts（1 マスあたりの絵の画素数）, emit（光る強さ）, solid（ぶつかる） }
+//            ts（1 マスあたりの絵の画素数）, emit（光る強さ）, solid（ぶつかる）,
+//            fit（側面に絵をぴったり 1 枚貼る。文字も正しい向き。rep で横の繰り返し）, map（上下の面を場所ごとの明るさで描く。広い床や屋根用） }
+// w.boxFar：箱を描く距離（既定 26）。絵に emit があれば、その画素は自分で光る
 // 面を画面に投影して塗りつぶし、画素ごとの奥行き（dbuf）で前後を決める
 const BX_NEAR = .06;
 const bxV = [], bxC = [];
 function drawBoxes(w, dirX, dirY, F, horizon, eye, LL, VL, fogK, absorb) {
-  const cx = cam.x, cy = cam.y, ez = eye;
+  const cx = cam.x, cy = cam.y, ez = eye, far = w.boxFar || 26;
   for (const b of w.boxes) {
     if (b.hidden) continue;
     const mx = (b.x0 + b.x1) / 2, my = (b.y0 + b.y1) / 2, rx = mx - cx, ry = my - cy;
-    if (rx * rx + ry * ry > 26 * 26) continue;
-    const rad = Math.hypot(b.x1 - b.x0, b.y1 - b.y0) / 2 + .1;
+    const rad = Math.hypot(b.x1 - b.x0, b.y1 - b.y0) / 2 + .1, lim = far + (rad > 2 ? rad : 0);
+    if (rx * rx + ry * ry > lim * lim) continue;
     if (rx * dirX + ry * dirY < -rad) continue;
     if (b.L === undefined) b.L = b.emit ? 0 : sampleL(w, w.lmap, Math.max(.01, Math.min(w.MW - .01, mx)), Math.max(.01, Math.min(w.MH - .01, my)));
     const { x0, y0, x1, y1, z0, z1 } = b;
-    if (ez > z1) bxFace(b, [[x0, y0, z1, x0, y0], [x1, y0, z1, x1, y0], [x1, y1, z1, x1, y1], [x0, y1, z1, x0, y1]], 1, dirX, dirY, F, horizon, ez, LL, VL, fogK, absorb);
-    if (ez < z0) bxFace(b, [[x0, y0, z0, x0, y0], [x1, y0, z0, x1, y0], [x1, y1, z0, x1, y1], [x0, y1, z0, x0, y1]], .45, dirX, dirY, F, horizon, ez, LL, VL, fogK, absorb);
-    if (cy < y0) bxFace(b, [[x0, y0, z1, x0, z1], [x1, y0, z1, x1, z1], [x1, y0, z0, x1, z0], [x0, y0, z0, x0, z0]], .82, dirX, dirY, F, horizon, ez, LL, VL, fogK, absorb);
-    if (cy > y1) bxFace(b, [[x0, y1, z1, x0, z1], [x1, y1, z1, x1, z1], [x1, y1, z0, x1, z0], [x0, y1, z0, x0, z0]], .82, dirX, dirY, F, horizon, ez, LL, VL, fogK, absorb);
-    if (cx < x0) bxFace(b, [[x0, y0, z1, y0, z1], [x0, y1, z1, y1, z1], [x0, y1, z0, y1, z0], [x0, y0, z0, y0, z0]], .66, dirX, dirY, F, horizon, ez, LL, VL, fogK, absorb);
-    if (cx > x1) bxFace(b, [[x1, y0, z1, y0, z1], [x1, y1, z1, y1, z1], [x1, y1, z0, y1, z0], [x1, y0, z0, y0, z0]], .66, dirX, dirY, F, horizon, ez, LL, VL, fogK, absorb);
+    const A = [dirX, dirY, F, horizon, ez, LL, VL, fogK, absorb], m = b.map ? w : null;
+    if (ez > z1) bxFace(b, [[x0, y0, z1, x0, y0], [x1, y0, z1, x1, y0], [x1, y1, z1, x1, y1], [x0, y1, z1, x0, y1]], 1, ...A, m);
+    if (ez < z0) bxFace(b, [[x0, y0, z0, x0, y0], [x1, y0, z0, x1, y0], [x1, y1, z0, x1, y1], [x0, y1, z0, x0, y1]], .45, ...A, m);
+    // 側面の絵の座標。fit：見る側から左→右・上→下に 1 枚（rep 枚）
+    const ft = b.fit, R = (b.rep || 1) - .001, vT = ft ? 0 : z1, vB = ft ? .999 : z0;
+    if (cy < y0) { const a = ft ? R : x0, c = ft ? 0 : x1; bxFace(b, [[x0, y0, z1, a, vT], [x1, y0, z1, c, vT], [x1, y0, z0, c, vB], [x0, y0, z0, a, vB]], .82, ...A); }
+    if (cy > y1) { const a = ft ? 0 : x0, c = ft ? R : x1; bxFace(b, [[x0, y1, z1, a, vT], [x1, y1, z1, c, vT], [x1, y1, z0, c, vB], [x0, y1, z0, a, vB]], .82, ...A); }
+    if (cx < x0) { const a = ft ? 0 : y0, c = ft ? R : y1; bxFace(b, [[x0, y0, z1, a, vT], [x0, y1, z1, c, vT], [x0, y1, z0, c, vB], [x0, y0, z0, a, vB]], .66, ...A); }
+    if (cx > x1) { const a = ft ? R : y0, c = ft ? 0 : y1; bxFace(b, [[x1, y0, z1, a, vT], [x1, y1, z1, c, vT], [x1, y1, z0, c, vB], [x1, y0, z0, a, vB]], .66, ...A); }
   }
 }
 // 1 枚の面（四角形）を描く。q：[x, y, z, u, v]
-function bxFace(b, q, faceK, dirX, dirY, F, horizon, eye, LL, VL, fogK, absorb) {
+function bxFace(b, q, faceK, dirX, dirY, F, horizon, eye, LL, VL, fogK, absorb, lw) {
   const cx = cam.x, cy = cam.y;
   // カメラから見た座標（横・奥行き・高さ）
   bxV.length = 0;
@@ -406,14 +411,15 @@ function bxFace(b, q, faceK, dirX, dirY, F, horizon, eye, LL, VL, fogK, absorb) 
     for (let x = xS; x <= xE; x++) {
       const t = (x - xl) / span, iz = al[0] + (ar[0] - al[0]) * t, d = 1 / iz, i = row + x;
       if (d >= dbuf[i]) continue;
-      let r, g, bb;
+      let r, g, bb, l = L0;
       if (tex) {
         const u = (al[1] + (ar[1] - al[1]) * t) * d, v = (al[2] + (ar[2] - al[2]) * t) * d;
         const ti = ((((v * ts) | 0) & TM) * TS) + (((u * ts) | 0) & TM);
         r = tex.r[ti]; g = tex.g[ti]; bb = tex.b[ti];
         if (col) { r = r * col[0] / 200; g = g * col[1] / 200; bb = bb * col[2] / 200; }
+        if (lw) l = sampleL(lw, lw.lmap, u, v) * LL * faceK;
+        if (tex.emit && tex.emit[ti]) l = Math.max(l, tex.emit[ti] / 200);
       } else { r = col[0]; g = col[1]; bb = col[2]; }
-      let l = L0;
       if (VL) l += VL * 1.35 / (1 + d * d * .16) * (absorb ? Math.exp(-d * absorb) : 1) * SPOT[i] * faceK;
       if (em) l = Math.max(l, em);
       buf[i] = shade(r, g, bb, l, Math.exp(-d * fogK));

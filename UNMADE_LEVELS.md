@@ -3,7 +3,7 @@
 ゲームの中や、作るときにもらった設定で「入口」「出口」として名前が出ているのに、まだ作っていない階層です。
 階層を追加・変更するたびに、この一覧も直します（作ったものは一覧から消して、下の「作った」に移します）。
 
-最終更新：v0.14.0（2026-12-21）
+最終更新：v0.15.0（2026-12-22）
 
 ## ゲームの中で行き先として出てくる（行こうとすると「まだ作られていません」と出る）
 
@@ -16,6 +16,11 @@
 | Level -206 | Level 6.1：暗闇のどこかにある「-206」の下り道 | 水の流れる音と、下水の匂い |
 | Level -1 〜 -6 | The Hub：マイナスの番号の茶色い扉 | 扉の向こうへは進めなかった |
 | The Void | Level 1005η：黒くなっている壁に触れる | 何も無い、真っ白な虚無 |
+| Level 3η ／ 6η ／ 9η ／ 20η | Level 53η：来た電車に乗り、罵声に最後まで耐える（4 つのどれか） | 扉が開き、見知らぬ場所の空気が流れ込んでくる |
+| Level 8η | Level 53η：ホームにたまに現れる、地下への階段を下りる | 下から、湿った冷たい空気が上がってくる |
+| Level 17η | Level 53η：真っ暗な森を、立ち止まらずに進み続ける | 暗闇がふいに途切れ、足もとの感触が変わる |
+| Level → η | Level 53η：線路を右へ走り続ける | 線路が途切れ、矢印だけが先を指している |
+| Level 178η | Level 53η：過ちを犯さずに「One Good Turn Deserves Another」の電車に乗る | 車内は暖かく、いつの間にか眠っている |
 
 ## 設定にはあるが、まだゲームに入れていないつながり
 
@@ -25,10 +30,12 @@
 | Level 9 | Level 6 で、端から落ちると Level 9 へ ／ Level 94 の家の扉から Level 9 の部屋へ |
 | Level 11 | Level 11 のスナックバーの裏口から Level 6.1 へ ／ Level 11 の「FOX」と書かれたビルの青い部屋で寝転んで眠ると Level 1005η へ ／ Level 11 の図書館の個室ブースに入ると Level 11.111η へ |
 | Level 11η | Level 11η で外れ落ちると、稀に Level 11.111η へ |
+| Level 20η | Level 20η に止まっている "Melancholic" の車両に乗ると Level 53η へ |
+| Level 26η | Level 26η の色のついたベンチで眠ると Level 53η へ |
 | Level 37 | Level 37 で noclip すると Level 7 の上空へ |
 | Level 69η | Level 69η から Level 6 へ |
 | Level 94 | Level 94 の特定の家の扉から、Level 7 の部屋か Level 9 の部屋へ |
 
 ## 作った階層（参考）
 
-Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 1005η ・ Level 11.111η
+Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 1005η ・ Level 11.111η ・ Level 53η（入口の Level 20η・26η がまだ無いので、今は CheatMenu か開発用コマンドでだけ行ける）

@@ -170,6 +170,7 @@ CELL_USE[T_L111WALL] = {
     thump(0); noiseHit(.2, 'lowpass', 300, 1, .3, .01);
     doGlitch(.15);
     if (l111.hits < 6) { toast(['鈍い音がした。', '壁が、わずかにへこんだ。', '漆喰にひびが入った。', 'ひびが広がっていく。', 'もう少しで、壁が抜けそうだ。'][l111.hits - 1], 2.5); return; }
+    addSin('wall');             // Level 53η で責められる
     state = 'transition'; setPrompt('');
     staticBurst(1, .4); doGlitch(1);
     fadeTo(1, .5);

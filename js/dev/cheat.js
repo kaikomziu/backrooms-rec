@@ -64,6 +64,8 @@
   guard('frozen', () => { l03.cold = 0; godMsg('[無敵] 寒さを消しました'); });
   guard('l6Dead', () => { l6.fear = 0; godMsg('[無敵] 不安を消しました'); });
   guard('fxDead', () => { fxCalm(); godMsg('[無敵] 狐を追い払いました'); });
+  guard('l53Dead', () => { l53.mind = 1; godMsg('[無敵] 声を遠ざけました'); });
+  guard('l53Struck', () => godMsg('[無敵] 電車がすり抜けた'));
   guard('l7Dead', () => { if (l7.shadow) l7.shadow.leaving = true; godMsg('[無敵] 影を追い払いました'); });
   guard('l61Attack', () => { l61.warned = 0; godMsg('[無敵] 店の人たちは、見逃してくれた'); });
   guard('blasted', () => godMsg('[無敵] 破裂を防ぎました'));
@@ -155,7 +157,7 @@
   const WARPS = [
     ['Level 0', () => dev.start()], ['Manila Room', () => dev.enterManila()], ['Level 0.2', () => dev.level02()], ['L0 の白い扉', () => { if (scene !== 'level0') dev.start(); dev.remodel(); }], ['Level 0.3', () => dev.level03()], ['L0.2 のラジオ', () => dev.radio()], ['Level 1', () => dev.level1()],
     ['Level 2', () => dev.level2()], ['Level 3', () => dev.level3()], ['Level 4', () => dev.level4()],
-    ['Level 5', () => dev.level5()], ['Level 6', () => dev.level6()], ['Level 6.1', () => dev.level61()], ['Level 7', () => dev.level7()], ['Level 1005η', () => dev.level1005()], ['Level 11.111η', () => dev.level111()], ['The Hub', () => dev.hub()],
+    ['Level 5', () => dev.level5()], ['Level 6', () => dev.level6()], ['Level 6.1', () => dev.level61()], ['Level 7', () => dev.level7()], ['Level 1005η', () => dev.level1005()], ['Level 11.111η', () => dev.level111()], ['Level 53η', () => dev.level53()], ['The Hub', () => dev.hub()],
   ];
   const L5EV = ['whisper', 'tap', 'face', 'voices', 'item', 'corner', 'phone', 'pa', 'machine'];
   let exitN = 0;

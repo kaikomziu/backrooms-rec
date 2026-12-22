@@ -15,7 +15,8 @@ function fadeTo(opacity, sec, color = '#000') {
 let toastTimer = null;
 function toast(text, sec = 4) {
   const t = $('toast');
-  t.textContent = text;
+  t.style.whiteSpace = 'pre-line';
+  t.textContent = String(text).replace(/<br>/g, '\n').replace(/<\/?(span|b)\b[^>]*>/g, '');   // <br> は改行に。文字だけを出す
   t.classList.add('show');
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => t.classList.remove('show'), sec * 1000);
@@ -65,6 +66,7 @@ function startGame() {
   state = 'transition';
   lockMouse(); // クリック・キー入力の直後でないと許可されない
   resetVideoLight();
+  clearSins();   // 新しいテープ：過ちも白紙に戻る
   setTimeout(() => {
     enterLevel0(true);
     placePlayer(level0.spawn);
@@ -108,7 +110,7 @@ function levelSeed() {
 // ---------- 記録（REWIND で続きから） ----------
 // 新しい階層に着くたびに、その階層を localStorage に残す
 const SAVE_KEY = 'brrec-save';
-const LEVEL_LABEL = { level02: 'LEVEL 0.2', level03: 'LEVEL 0.3', level1: 'LEVEL 1', hub: 'THE HUB', level2: 'LEVEL 2', level3: 'LEVEL 3', level4: 'LEVEL 4', level5: 'LEVEL 5', level6: 'LEVEL 6', level61: 'LEVEL 6.1', level7: 'LEVEL 7', level1005: 'LEVEL 1005η', level111: 'LEVEL 11.111η' };
+const LEVEL_LABEL = { level02: 'LEVEL 0.2', level03: 'LEVEL 0.3', level1: 'LEVEL 1', hub: 'THE HUB', level2: 'LEVEL 2', level3: 'LEVEL 3', level4: 'LEVEL 4', level5: 'LEVEL 5', level6: 'LEVEL 6', level61: 'LEVEL 6.1', level7: 'LEVEL 7', level1005: 'LEVEL 1005η', level111: 'LEVEL 11.111η', level53: 'LEVEL 53η' };
 function loadSave() {
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -145,6 +147,7 @@ function rewindTape() {
     else if (s.level === 'level7') { animFn = null; setPrompt(''); enterLevel7('rewind'); }
     else if (s.level === 'level1005') { animFn = null; setPrompt(''); enterLevel1005('rewind'); }
     else if (s.level === 'level111') { animFn = null; setPrompt(''); enterLevel111('rewind'); }
+    else if (s.level === 'level53') { animFn = null; setPrompt(''); enterLevel53('rewind'); }
     else if (s.level === 'level02') { animFn = null; setPrompt(''); enterLevel02('rewind'); }
     else if (s.level === 'level5') { animFn = null; setPrompt(''); enterLevel5('rewind'); }
     else if (s.level === 'hub') { animFn = null; setPrompt(''); enterHub('rewind'); }

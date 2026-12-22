@@ -240,6 +240,7 @@ CELL_USE[T_L61SHELF] = {
 function l61Steal(what) {
   if (l61.angry) return;
   l61.warned++;
+  addSin('steal');              // Level 53η で責められる
   if (l61.warned === 1) {
     staticBurst(.2, .15);
     heartbeat && heartbeat(.6);

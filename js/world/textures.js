@@ -2013,3 +2013,80 @@ const l111CurtainTex = withEmit(makeTex((x, y) => {
 // 天井：板張り。真ん中に豆電球
 const l111CeilTex = withMip(makeTex((x, y) => { const g = Math.sin(y * .25 + fbW(x, y) * 2) * 5, n = (rnd() - .5) * 6; return x % 32 === 0 ? [90, 66, 44] : [150 + g + n, 120 + g + n, 86 + g + n]; }));
 const l111BulbTex = withMip(paintOver(l111CeilTex.near, (x, y) => { const d = Math.hypot(x - 64, y - 64); return d < 6 ? [255, 236, 190] : d < 9 ? [220, 190, 140] : d < 12 ? [90, 80, 70] : null; }));
+
+// ============ Level 53η（後悔：暗闇の中の、廃れた駅のホーム） ============
+// 箱の側面に貼る絵（fit 用）。canvasTex は鏡写しなので、もう一度返して正しい向きで描く。emitFn で光る画素を付ける
+function l53Draw(base, draw, emitFn) {
+  const t = canvasTex(base, ctx => { ctx.translate(TS, 0); ctx.scale(-1, 1); draw(ctx); });
+  if (emitFn) { t.emit = new Uint8Array(TS * TS); for (let i = 0; i < TS * TS; i++) t.emit[i] = emitFn(i % TS, (i / TS) | 0, t.r[i], t.g[i], t.b[i]) || 0; }
+  return t;
+}
+const l53Flat = (r, g, b, n = 8) => makeTex(() => { const v = (rnd() - .5) * n; return [r + v, g + v, b + v]; });
+const fb53 = makeFbm(7);
+// ホームの舗装：黒ずんだアスファルト。染みとひび
+const l53Asphalt = makeTex((x, y) => {
+  const m = fb53(x, y), v = m * 9 + (rnd() - .5) * 26, crack = Math.abs(fb53(x + 40, y + 9) - .12) < .018 ? -34 : 0;
+  return [112 + v + crack, 108 + v + crack, 104 + v + crack];
+});
+// ホームの縁の黄色い線（すり減っている）
+const l53Yellow = makeTex((x, y) => { const v = (rnd() - .5) * 26, w = fb53(x, y) > .9 ? .55 : 1; return [(206 + v) * w, (164 + v) * w, (44 + v * .5) * w]; });
+// 線路：砂利と枕木（half 0：上半分のマス / 1：下半分のマス。2 マスで 1 本の線路）
+const l53TrackTex = [0, 1].map(half => withMip(makeTex((x, y) => {
+  const v = (rnd() - .5) * 60 + fb53(x, y) * 8, on = (x % 64) >= 20 && (x % 64) <= 40 && (half ? y < 90 : y >= 38);
+  return on ? [74 + v * .3, 56 + v * .28, 42 + v * .25] : [92 + v, 82 + v, 74 + v];
+})));
+const l53SoilTex = withMip(makeTex((x, y) => { const v = (rnd() - .5) * 34 + fb53(x, y) * 10; return [50 + v, 48 + v, 34 + v * .8]; }));
+const l53BlackTex = withMip(l53Flat(2, 3, 5, 2));
+// 屋根の裏の波板・塗装の剥げた鉄・木の幹
+const l53Roof = makeTex((x, y) => { const v = Math.sin(x * Math.PI / 8) * 16 + (rnd() - .5) * 10, r = fb53(x, y) > .7 ? 26 : 0; return [84 + v + r, 80 + v + r * .3, 72 + v]; });
+const l53Steel = makeTex((x, y) => { const v = (rnd() - .5) * 14, r = fb53(x * 2, y) > .55; return r ? [118 + v, 72 + v, 44 + v] : [108 + v, 118 + v, 100 + v]; });
+const l53Bark = makeTex((x, y) => { const v = Math.sin(x * .55 + fb53(x, y) * 2) * 22 + (rnd() - .5) * 20; return [78 + v, 66 + v, 52 + v]; });
+const l53Wood = makeTex((x, y) => { const v = Math.sin(y * .5 + fb53(x, y)) * 10 + (rnd() - .5) * 12; return [122 + v, 78 + v, 50 + v]; });
+// 駅名標・つり看板
+const l53NameTex = l53Draw(l53Flat(196, 194, 182, 16), c => {
+  c.fillStyle = '#23303a'; c.textAlign = 'center';
+  c.font = 'bold 34px sans-serif'; c.fillText('後　悔', 64, 50, 118);
+  c.font = '15px sans-serif'; c.fillText('こうかい', 64, 70);
+  c.fillStyle = '#5a3d34'; c.fillRect(0, 82, 128, 14);
+  c.fillStyle = '#e8e2d2'; c.font = 'bold 13px monospace'; c.fillText('53 η', 64, 94);
+  c.fillStyle = '#4a4a46'; c.font = '12px sans-serif'; c.fillText('（かすれて読めない）', 64, 115, 116);
+  c.fillStyle = 'rgba(120,64,30,.45)'; for (let k = 0; k < 9; k++) c.fillRect((k * 37) % 128, 0, 2 + k % 4, 12 + (k * 23) % 46);   // 錆の垂れ
+});
+const l53HangTex = l53Draw(l53Flat(26, 36, 48, 6), c => { c.fillStyle = '#cfd6d2'; c.textAlign = 'center'; c.font = 'bold 60px sans-serif'; c.fillText('53η', 64, 84, 112); });
+// 何も映らない案内表示器
+const l53DeadLcd = l53Draw(l53Flat(16, 17, 19, 4), c => { c.strokeStyle = '#3a3c3e'; c.lineWidth = 5; c.strokeRect(3, 3, 122, 122); c.fillStyle = '#0a0b0c'; c.fillRect(8, 8, 112, 112); });
+// 地下への階段の入口
+const l53StairTex = l53Draw(l53Flat(120, 118, 110, 14), c => {
+  c.fillStyle = '#000'; c.fillRect(16, 26, 96, 102);
+  for (let k = 0; k < 7; k++) { const v = 74 - k * 11, w = 92 - k * 7; c.fillStyle = `rgb(${v},${v},${v - 4})`; c.fillRect(64 - w / 2, 120 - k * 9, w, 4); }
+  c.fillStyle = '#23303a'; c.fillRect(16, 4, 96, 18); c.fillStyle = '#dcdccf'; c.textAlign = 'center'; c.font = 'bold 14px sans-serif'; c.fillText('地下　↓', 64, 18);
+});
+// 電車の側面（1 枚に扉ひとつと、左右の窓）。open：扉が開いている
+const l53TrainSide = open => l53Draw(makeTex((x, y) => { const v = (rnd() - .5) * 10 + (fb53(x, y) > .8 ? -22 : 0); return y > 74 && y < 86 ? [112 + v, 34 + v, 34 + v] : [136 + v, 138 + v, 132 + v]; }), c => {
+  c.fillStyle = '#c9c29a'; c.fillRect(6, 34, 34, 34); c.fillRect(88, 34, 34, 34);           // 窓の明かり
+  c.fillStyle = '#4b4c48'; c.fillRect(22, 34, 2, 34); c.fillRect(104, 34, 2, 34);
+  if (open) { // 開いた扉の奥：天井の灯り・向かいの扉と窓・座席の端・床
+    for (const [col, x, y, w, h] of [['#8a8266', 48, 24, 32, 94], ['#a39a78', 48, 24, 32, 9], ['#d9d2ac', 58, 27, 12, 3], ['#6f6952', 54, 38, 20, 62], ['#08090b', 57, 46, 6, 22], ['#08090b', 65, 46, 6, 22],
+      ['#4a4636', 63.5, 38, 1, 62], ['#5e1f24', 48, 78, 4, 22], ['#5e1f24', 76, 78, 4, 22], ['#4d4536', 48, 100, 32, 18], ['#3a3a38', 46, 22, 2, 96], ['#3a3a38', 80, 22, 2, 96]]) { c.fillStyle = col; c.fillRect(x, y, w, h); }
+  }
+  else { c.fillStyle = '#7d7f7a'; c.fillRect(48, 24, 32, 94); c.fillStyle = '#c9c29a'; c.fillRect(51, 34, 11, 30); c.fillRect(66, 34, 11, 30); c.fillStyle = '#2a2a28'; c.fillRect(63, 24, 2, 94); }
+}, (x, y, r, g, b) => r > 190 && r - b > 30 ? 150 : open && x > 48 && x < 80 && y > 24 && y < 118 ? 110 : 0);
+const l53SideTex = [l53TrainSide(false), l53TrainSide(true)];
+const l53FrontTex = l53Draw(l53Flat(126, 128, 122, 12), c => {
+  c.fillStyle = '#15181a'; c.fillRect(12, 26, 104, 42); c.fillStyle = '#6e2222'; c.fillRect(0, 78, 128, 12);
+  c.fillStyle = '#fffbe6'; for (const x of [22, 106]) { c.beginPath(); c.arc(x, 102, 9, 0, 7); c.fill(); }
+}, (x, y, r) => r > 235 ? 255 : 0);
+// 車体の札
+const l53PlateTex = ['One Good Turn', 'Deserves Another'].map(s => l53Draw(l53Flat(20, 26, 22, 4), c => { c.fillStyle = '#ffe9a0'; c.textAlign = 'center'; c.font = 'bold 92px serif'; c.fillText(s, 64, 94, 124); }, (x, y, r) => r > 90 ? Math.min(255, r) : 0));
+// 車内：窓のある壁。frame 0：外は真っ暗 / 1・2：何かの明かりが流れていく
+const l53CarWallTex = [0, 1, 2].map(k => withMip(paintOver(l53Flat(172, 164, 140, 12), (x, y) => {
+  if (y > 100) return [74, 66, 58];
+  if (x < 16 || x > 111 || y < 30 || y > 78) return null;
+  if (x < 19 || x > 108 || y < 33 || y > 75) return [90, 88, 80];
+  const s = k && Math.abs(x - (k === 1 ? 44 : 84)) < 5 && y < 62 ? 90 : 0;
+  return [8 + s, 10 + s, 14 + s * .7];
+})));
+const l53CarDoorTex = withMip(paintOver(l53Flat(150, 146, 130, 10), (x, y) => (x < 34 || x > 93 || y < 14) ? null : (x > 48 && x < 80 && y > 30 && y < 72) ? [6, 7, 9] : (x < 37 || x > 90 || y < 17) ? [70, 68, 62] : [112, 112, 106]));
+const l53CarFloorTex = withMip(makeTex((x, y) => { const v = (rnd() - .5) * 18 + fb53(x, y) * 7; return [88 + v, 78 + v, 66 + v]; }));
+const l53CarCeilTex = withMip(l53Flat(164, 158, 138, 10));
+const l53CarLightTex = withMip(paintOver(l53CarCeilTex.near, (x, y) => (y > 54 && y < 74 && x > 8 && x < 120) ? [255, 250, 226] : null));
