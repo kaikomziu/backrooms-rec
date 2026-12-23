@@ -3,12 +3,14 @@
 ゲームの中や、作るときにもらった設定で「入口」「出口」として名前が出ているのに、まだ作っていない階層です。
 階層を追加・変更するたびに、この一覧も直します（作ったものは一覧から消して、下の「作った」に移します）。
 
-最終更新：v0.29.0（2026-12-23）
+最終更新：v0.30.0（2026-12-23）
 
 ## ゲームの中で行き先として出てくる（行こうとすると「まだ作られていません」と出る）
 
 | 階層 | どこから行こうとするか | ゲームの中での見え方 |
 |---|---|---|
+| Level 43 | Level 37：壁の小さなトンネルを進む（同じ部屋へ戻ってしまうこともある） | 腹ばいで進むうちに、タイルの継ぎ目が数えられなくなる |
+| Level 330 | Level 37：壁の暗い出口に入る | 出口の奥で、水の色が少しずつ変わっていく |
 | Level ZH 336 | Level ZH 338：白い駅を、左右どちらかへ歩き続ける | 白い壁も、線路も、いつの間にか無くなっている |
 | Level 17 | Level ZH 338：売場の、水につかった通気口を上る | 水から顔を出すと、鉄の匂いのする空気がある |
 | Level ZH -337 | Level ZH 338：暗い所の壁に、体を押しつけ続ける | 暗闇の中へ抜け落ち、上下も分からなくなる |
@@ -30,7 +32,6 @@
 | Level 364η | Level 9：板塀にはさまれた細い道を奥まで進む | 進むほど道が細くなり、街灯が見えなくなる |
 | Level 958 | Level 10：彷徨っていると、まれに | 霧が急に濃くなり、麦の音が消えて、足もとの感触が変わる |
 | Level 901η | Level 11.111η：扉の横の壁を叩いて壊す | 壁が崩れ、その向こうへ放り出される |
-| Level 37 | Level 7：鍾乳洞の奥の入口 | 温かい湯気と塩素の匂い。タイル張りのプールのよう |
 | Level 178 | Level 7：家の部屋のベッドで眠る ／ Level 11：京風の屋敷の戸を開ける | 眠りの底で、どこか別の場所へ流されていく ／ 磨かれた廊下が奥へ続き、水の音がする |
 | Level -206 | Level 6.1：暗闇のどこかにある「-206」の下り道 | 水の流れる音と、下水の匂い |
 | Level -3 〜 -6 | The Hub：マイナスの番号の茶色い扉 | 扉の向こうへは進めなかった |
@@ -50,7 +51,8 @@
 | Level 11η | Level 11η で外れ落ちると、稀に Level 11.111η へ |
 | Level 20η | Level 20η に止まっている "Melancholic" の車両に乗ると Level 53η へ |
 | Level 26η | Level 26η の色のついたベンチで眠ると Level 53η へ |
-| Level 37 | Level 37 で noclip すると Level 7 の上空へ |
+| Level 30 | Level 30 の入口から Level 37 へ |
+| Level 330 | Level 330 の入口から Level 37 へ |
 | Level 69η | Level 69η から Level 6 へ ／ Level 69η のテントに 3 日以上いると、Level 9 の一軒家の入り口へ |
 | Level 39 | Level 39 の壁の上のほうの窓で外れ落ちると、以前の Level 14（軍事病院）へ |
 | Level 0.111 | Level 0.111 の腐った壁を突き破ると、以前の Level 14（軍事病院）へ |
@@ -70,4 +72,4 @@
 
 ## 作った階層（参考）
 
-Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 28 ・ Level ZH 338 ・ The Void ・ Level 1005η ・ Level 11.111η ・ Level 53η（入口の Level 20η・26η がまだ無いので、今は CheatMenu か開発用コマンドでだけ行ける） ・ Level 110η
+Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 28 ・ Level 37 ・ Level ZH 338 ・ The Void ・ Level 1005η ・ Level 11.111η ・ Level 53η（入口の Level 20η・26η がまだ無いので、今は CheatMenu か開発用コマンドでだけ行ける） ・ Level 110η

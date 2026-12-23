@@ -86,6 +86,7 @@
         'dev.l11ev(名前)': 'Level 11 の出来事を起こす（song / under / outer）',
         'dev.level12()': 'Level 12（Matrix）に直接行く',
         'dev.l12t(秒, 苦痛)': 'Level 12 の時間を進める（165 で終わり）',
+        'dev.level37()': 'Level 37（Pool Rooms）に直接行く',
         'dev.level28(どこから)': 'Level 28（嵐が石砦）に直接行く（paint / vent / far / rewind）',
         'dev.keep(段階)': 'Level 28 の物語の段階を変える（0 はじめ / 1 広間 / 2 庭 / 3 見張り台 / 4 名前のあと / 5 結末のあと / \'life\' 結末を見る）',
         'dev.level338(場所)': 'Level ZH 338（奇妙なショッピングモール）に直接行く（mall / broken / station / beds）',
@@ -265,6 +266,7 @@
     blueRoom() { if (scene !== 'level0' || !level0.blueRoom) return log('Level 0 にいるときだけ使えます'); const b = level0.blueRoom; for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) if (!level0.map[y * level0.MW + x] && level0.reach[y * level0.MW + x] >= 0) { placePlayer({ x: x + .5, y: y + .5, a: 0 }); return log('青い部屋へ'); } },
     level12() { quickStart(); setPrompt(''); enterLevel12('dev'); log('Level 12 へ'); },
     l12t(t = 165, pain) { if (scene !== 'level12') return log('Level 12 にいるときだけ使えます'); l12.t = t; if (pain !== undefined) l12.pain = pain; log(t + ' 秒'); },
+    level37(how = 'dev') { quickStart(); animFn = null; setPrompt(''); enterLevel37(how); log('Level 37 へ'); },
     level28(how = 'dev') { quickStart(); animFn = null; setPrompt(''); enterLevel28(how); log('Level 28 へ'); },
     keep(n = 0) {
       const life = n === 'life', s = n === 0 ? {} : { act: life ? 4 : Math.min(4, n), ...(life || n >= 4 ? { name: k28Load().name || 'ナギ' } : {}), ...(n === 5 ? { end: true, told: true } : {}) };

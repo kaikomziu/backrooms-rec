@@ -2,7 +2,7 @@
 // ・Level 6 の潮の匂いがする扉を開けると、浸水した家の部屋の中に出る
 // ・外は、どこまでも続く明るい海。泳いで進む。ときどき家が浮かび、ときどき鍾乳洞がある
 // ・海の上に長くいると、水の下を巨大な影が通る。近づいてきたら、家か洞窟の中へ逃げ込む（追いつかれると引きずり込まれる）
-// ・部屋の「EXIT」の扉 → Level 4 / 部屋のベッドで眠る → Level 178（未作成） / 洞窟の奥の入口 → Level 37（未作成） / 洞窟の水の無い横穴 → Level 8
+// ・部屋の「EXIT」の扉 → Level 4 / 部屋のベッドで眠る → Level 178（未作成） / 洞窟の奥の入口 → Level 37（そこから外れ落ちると、この海の上空に出る） / 洞窟の水の無い横穴 → Level 8
 let level7 = null, l7 = null;
 
 function enterLevel7(how) {
@@ -17,17 +17,26 @@ function enterLevel7(how) {
   // Level 8 の水の底から来たときは、洞窟の中に浮かび上がる
   const cv = how === 'dive' && level7.caves[0];
   if (cv) { l7.zone = 2; l7.caveMsg = true; }
-  placePlayer(cv ? { x: Math.floor(cv.cx) + .5, y: Math.floor(cv.cy) + .5, a: Math.random() * 6.28 } : level7.spawn);
+  // Level 37 から外れ落ちたときは、家も洞窟も無い海の上へ
+  let sky = null; if (how === 'sky') for (let k = 0; k < 400 && !sky; k++) { const x = 24 + Math.random() * 80, y = 24 + Math.random() * 80; let ok = true; for (let j = -3; j <= 3 && ok; j++) for (let i = -3; i <= 3; i++) { const q = ((y | 0) + j) * level7.MW + (x | 0) + i; if (level7.map[q] || level7.zone[q]) { ok = false; break; } } if (ok) sky = { x, y, a: Math.random() * 6.28 }; }
+  placePlayer(sky || (cv ? { x: Math.floor(cv.cx) + .5, y: Math.floor(cv.cy) + .5, a: Math.random() * 6.28 } : level7.spawn));
   lightLevel = 1;
   if (humGain) humGain.gain.setTargetAtTime(0, actx.currentTime, .4);
   state = 'transition';
   doGlitch(.4);
-  fadeTo(0, 2.4);
-  setTimeout(() => { if (state === 'transition') state = 'game'; }, 1000);
+  if (sky) {                                                          // 白い霧の中を落ちて、海へ
+    const L = l7; let t = 0, hit = false; l7.zone = 0; l7.seaMsg = true; cam.h = .97; cam.pitch = -70; fadeTo(1, .01, '#dfe8ea');
+    animFn = dt => { t += dt; if (t < 1.8) { cam.h = .97; cam.a += dt * .5; } else { cam.h = Math.max(.12, .97 - (t - 1.8) ** 2 * 1.6); cam.pitch = -70 + Math.min(70, (t - 1.8) * 60); if (!hit && cam.h < .3) { hit = true; noiseHit(1.3, 'lowpass', 700, 1, .8, .01); noiseHit(.8, 'bandpass', 2200, .8, .3, .02); } if (t > 3.6) { cam.h += (level7.eye - cam.h) * .2; } } if (t > 4.2) { animFn = null; cam.pitch = 0; if (state === 'transition' && l7 === L) state = 'game'; } };
+    noiseHit(2, 'bandpass', 900, .5, .3, .4); setTimeout(() => { if (scene === 'level7' && l7 === L) fadeTo(0, 1.6, '#dfe8ea'); }, 300);
+  } else {
+    fadeTo(0, 2.4);
+    setTimeout(() => { if (state === 'transition') state = 'game'; }, 1000);
+  }
   const msg = how === 'rewind' ? '……テープはここから続いている。水の音がする。'
     : how === 'dive' ? '息が切れる寸前で、水面に顔を出した。……青緑に光る鍾乳洞の中だ。潜ってきた穴は、もう見えない。'
+    : how === 'sky' ? '水の底の、その下は、空だった。……白い霧の中を落ちて、海に叩きつけられた。息は、できる。'
     : '扉の向こうに、足場は無かった。冷たい水に落ちた。……浸水した部屋の中だ。振り返っても、扉はもう無い。';
-  setTimeout(() => toast(msg, 6.5), 2200);
+  setTimeout(() => toast(msg, 6.5), how === 'sky' ? 4400 : 2200);
   setTimeout(() => { if (scene === 'level7') toast('胸まで水に浸かっている。底に足が届かない。泳ぐしかない。', 5); }, 9500);
 }
 
@@ -177,19 +186,14 @@ SPRITE_USE.l7bed = () => {
     });
   }, 3200);
 };
-// 洞窟の奥の入口：Level 37（未作成）
+// 洞窟の奥の入口：Level 37
 CELL_USE[T_L7HOLE] = {
   label: () => '[E] 奥の入口に入る',
   use: () => {
     state = 'transition'; setPrompt('');
-    const back = { x: cam.x, y: cam.y, a: cam.a };
     noiseHit(1, 'lowpass', 300, 1, .3, .1);
-    fadeTo(1, 1.2);
-    setTimeout(() => {
-      unlockMouse();
-      showMsg('<div>LEVEL 37</div><div class="jp">入口の奥から、温かい湯気と、塩素の匂い。タイル張りのプールのようだ。<br>この先（Level 37）は……まだ作られていません。</div><div class="k">PRESS ENTER</div>', () => {
-        placePlayer(back); state = 'game'; fadeTo(0, .9);
-      });
-    }, 1300);
+    toast('入口の奥から、温かい湯気と、塩素の匂いがする。', 2.5);
+    fadeTo(1, 1.8);
+    setTimeout(() => { if (scene === 'level7') { moveMul = 1; enterLevel37('cave'); } }, 2000);
   },
 };
