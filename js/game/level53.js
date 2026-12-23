@@ -211,7 +211,8 @@ function l53SetStairs(on) {
 SPRITE_LABEL.l53stairs = '[E] 地下への階段を下りる';
 SPRITE_USE.l53stairs = () => {
   for (let k = 0; k < 5; k++) setTimeout(() => stairStep(k), k * 380);
-  l53NotYet('LEVEL 8η', '階段は、思ったよりずっと長かった。下から、湿った冷たい空気が上がってくる。<br>この先（Level 8η）は……まだ作られていません。', 2000);
+  state = 'transition'; setPrompt(''); animFn = null; fadeTo(1, 1.9); toast('階段は、思ったよりずっと長かった。下から、湿った冷たい空気が上がってくる。', 4);
+  setTimeout(() => { if (scene !== 'level53') return; fxFilter = ''; moveMul = 1; enterLevel8n('l53'); }, 2500);
 };
 
 // まだ作っていない階層：メッセージのあと、ホームのベンチに戻る

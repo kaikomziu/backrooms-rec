@@ -102,7 +102,7 @@ function render(hh) {
   const LL = lightLevel * 1.25;
   // absorb：光を吸う空気（Level 6）。ビデオライトが近くしか照らさない
   const absorb = w.lightAbsorb || 0, noCeil = !!w.noCeil;
-  const useD = !!(w.cave || w.suburb || w.field || w.city || w.isVoid || w.white || w.apart || w.forest || w.keep || w.pool || w.sky256 || w.park22 || w.hosp || (w.boxes && w.boxes.length)), cmask = w.ceilMask;
+  const useD = !!(w.tube || w.neon || w.cave || w.suburb || w.field || w.city || w.isVoid || w.white || w.apart || w.forest || w.keep || w.pool || w.sky256 || w.park22 || w.hosp || (w.boxes && w.boxes.length)), cmask = w.ceilMask;
   // water：床はすべて水面。sky：天井の無い所は空の色（[r,g,b] 0〜1023 の明るさ）。floorDark：水の下を通る大きな影
   const water = !!w.water, sky = w.sky, fdk = w.floorDark;
   const wet = w.hosp && !LDM ? w.wet : null, gloss = w.hosp && !LDM && w.gloss ? w.gloss * 255 | 0 : 0;   // wet：水たまりの深さの地図（軍事病院） / gloss：床全体のつや（Level ZH 338）。濃さを wmask に残し、あとで映り込みを重ねる
@@ -113,6 +113,10 @@ function render(hh) {
 
   // 洞窟（Level 8）は、マス目ではなく起伏で描く
   if (w.cave) renderCave(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
+  // 地下通路（Level 8η）は、管の集まりとして描く
+  // 輝く下水道（Level -206）は、アーチ形の管と、水面の映り込みとして描く
+  else if (w.neon) renderNeon(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
+  else if (w.tube) renderTube(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   // 夜の郊外（Level 9）は、向きの自由な面で描く
   else if (w.suburb) renderSuburb(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   // 霧の麦畑（Level 10）
@@ -230,7 +234,7 @@ function render(hh) {
 
   // 壁（昼の谷あいは、地図の端の壁を描かない。端は山肌が隠す）
   if (w.vale) zbuf.fill(1e9);
-  if (!w.cave && !w.suburb && !w.field && !w.city && !w.isVoid && !w.white && !w.apart && !w.forest && !w.keep && !w.pool && !w.sky256 && !w.park22 && !w.vale) for (let x = 0; x < W; x++) {
+  if (!w.tube && !w.neon && !w.cave && !w.suburb && !w.field && !w.city && !w.isVoid && !w.white && !w.apart && !w.forest && !w.keep && !w.pool && !w.sky256 && !w.park22 && !w.vale) for (let x = 0; x < W; x++) {
     const camX = 2 * x / W - 1;
     const rdx = dirX + plX * camX, rdy = dirY + plY * camX;
     let mx = Math.floor(cam.x), my = Math.floor(cam.y);

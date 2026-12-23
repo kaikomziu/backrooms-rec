@@ -160,44 +160,62 @@
     showFab();
   }
 
-  const WARPS = [
-    ['Level 0', () => dev.start()], ['Manila Room', () => dev.enterManila()], ['Level 0.2', () => dev.level02()], ['L0 の白い扉', () => { if (scene !== 'level0') dev.start(); dev.remodel(); }], ['Level 0.3', () => dev.level03()], ['L0.2 のラジオ', () => dev.radio()], ['Level 1', () => dev.level1()],
-    ['Level 2', () => dev.level2()], ['Level 3', () => dev.level3()], ['Level 4', () => dev.level4()],
-    ['Level 5', () => dev.level5()], ['Level 6', () => dev.level6()], ['Level 6.1', () => dev.level61()], ['Level 7', () => dev.level7()], ['Level 8', () => dev.level8()], ['Level 9', () => dev.level9()], ['Level 10', () => dev.level10()], ['Level 11', () => dev.level11()], ['Level 12', () => dev.level12()], ['Level 13', () => dev.level13()], ['Level 14', () => dev.level14()], ['Level 14 旧（病院）', () => dev.level14old()], ['Level ZH 338', () => dev.level338()], ['Level 28（砦）', () => dev.level28()], ['Level 37', () => dev.level37()], ['The Void', () => dev.thevoid()], ['Level 1005η', () => dev.level1005()], ['Level 11.111η', () => dev.level111()], ['Level 20η（二月駅）', () => dev.level20n()], ['Level 20.1η（地下ホーム）', () => dev.level201n()], ['Level 901η（書物）', () => dev.level901n()], ['Level ZH 336（暇道）', () => dev.level336()], ['Level 53η', () => dev.level53()], ['Level 256η（空島）', () => dev.level256()], ['Level -382η', () => dev.level382()], ['Level ??? η（遊園地）', () => dev.level22n()], ['256η を夜にする', () => dev.night256()], ['L4 のエレベーター', () => dev.elev110()], ['Level 110η', () => dev.level110()], ['The Hub', () => dev.hub()],
+  // 移動先の表：[番号, 呼び名, 実行, scene の名前（今いる階層を光らせるため）]。階層を足したら、ここに 1 行足す
+  const GROUPS = [
+    ['番号の階層', [
+      ['0', 'ロビー', () => dev.start(), 'level0'], ['0.2', '改装された階', () => dev.level02(), 'level02'], ['0.3', '凍った階', () => dev.level03(), 'level03'], ['1', '倉庫', () => dev.level1(), 'level1'],
+      ['2', '配管の通路', () => dev.level2(), 'level2'], ['3', '電気室', () => dev.level3(), 'level3'], ['4', '廃オフィス', () => dev.level4(), 'level4'], ['5', 'ホテル', () => dev.level5(), 'level5'],
+      ['6', '消灯', () => dev.level6(), 'level6'], ['6.1', '古いバー', () => dev.level61(), 'level61'], ['7', '浸水した家', () => dev.level7(), 'level7'], ['8', '洞窟網', () => dev.level8(), 'level8'],
+      ['9', '暗闇の郊外', () => dev.level9(), 'level9'], ['10', '小麦畑', () => dev.level10(), 'level10'], ['11', '無限の都市', () => dev.level11(), 'level11'], ['12', '白い部屋', () => dev.level12(), 'level12'],
+      ['13', '無限マンション', () => dev.level13(), 'level13'], ['14', '赤い森', () => dev.level14(), 'level14'], ['14 旧', '軍事病院', () => dev.level14old(), 'level14old'], ['28', '嵐が石砦', () => dev.level28(), 'level28'],
+      ['37', 'プールの部屋', () => dev.level37(), 'level37'], ['-206', '輝く下水道', () => dev.level206(), 'level206'],
+    ]],
+    ['η の階層', [
+      ['8η', '地下通路', () => dev.level8n(), 'level8n'], ['11.111η', '書斎', () => dev.level111(), 'level111'], ['20η', '二月駅', () => dev.level20n(), 'level20n'], ['20.1η', '地下ホーム', () => dev.level201n(), 'level201n'],
+      ['53η', '駅のホーム', () => dev.level53(), 'level53'], ['110η', 'エレベーター', () => dev.level110(), 'level110'], ['256η', '空島', () => dev.level256(), 'level256'], ['901η', '書物', () => dev.level901n(), 'level901n'],
+      ['1005η', '青い部屋', () => dev.level1005(), 'level1005'], ['-382η', 'チーズプリン', () => dev.level382(), 'level382'], ['??? η', '遊園地', () => dev.level22n(), 'level22n'],
+    ]],
+    ['そのほかの階層', [
+      ['HUB', 'The Hub', () => dev.hub(), 'hub'], ['MANILA', 'マニラルーム', () => dev.enterManila(), 'manila'], ['VOID', '虚空', () => dev.thevoid(), 'void'], ['ZH 336', '暇道', () => dev.level336(), 'level336'], ['ZH 338', '奇妙なモール', () => dev.level338(), 'level338'],
+    ]],
+    ['場面の途中から', [
+      ['0', '白い扉の前', () => { if (scene !== 'level0') dev.start(); dev.remodel(); }], ['0.2', 'ラジオの前', () => dev.radio()], ['4', '開いたエレベーター', () => dev.elev110()], ['256η', '夜', () => dev.night256()],
+      ['ZH 336', '町', () => dev.level336('town')], ['ZH 336', '農地', () => dev.level336('farm')], ['ZH 336', '3 号山', () => dev.level336('mount')],
+      ['901η', 'フェーズ 2', () => dev.level901n(2)], ['901η', 'フェーズ 3', () => dev.level901n(3)], ['901η', 'フェーズ 4', () => dev.level901n(4)], ['901η', 'フェーズ 5', () => dev.level901n(5)],
+    ]],
   ];
   const L5EV = ['whisper', 'tap', 'face', 'voices', 'item', 'corner', 'phone', 'pa', 'machine'];
   let exitN = 0;
   const inGame = () => state === 'game';
 
+  // 今いる階層だけで使える操作：scene の名前 → [文字, data-a]
+  const LOCAL = { level3: [['ブレーカーを全部入れる', 'power']], level5: [['現象を起こす', 'l5ev']] };
+  let query = '';                                                                 // 検索の文字（描き直しても残す）
+  const norm = t => t.normalize('NFKC').toLowerCase().replace(/level|\s/g, '');
+  function hits(g, w) { const q = norm(query); return !q || norm(w[0]).startsWith(q) || norm(w[1]).includes(q); }
+
   function drawMenu() {
-    const on = b => b ? '<b class="on">ON</b>' : '<b>OFF</b>';
-    const here = typeof scene !== 'undefined' ? scene : '-';
-    root.innerHTML = `<div class="box wide">
-      <div class="hd">CHEAT MENU <span class="sub">現在地：${here}</span><span class="x" data-a="close">×</span></div>
+    const here = typeof scene !== 'undefined' ? scene : '-', top = root.querySelector('.body')?.scrollTop || 0;
+    const cur = GROUPS.flatMap(g => g[1]).find(w => w[3] === here), sw = (a, name, on, val) => `<button data-a="${a}" class="sw ${on ? 'on' : ''}" aria-pressed="${!!on}"><i>${name}</i><b>${val || (on ? 'ON' : 'OFF')}</b></button>`;
+    const local = (LOCAL[here] || []).map(([t, a]) => `<button data-a="${a}">${t}</button>`).join('');
+    root.innerHTML = `<div class="box wide menu">
+      <div class="hd">CHEAT MENU <span class="sub">現在地：${cur ? cur[0] + '　' + cur[1] : 'タイトル'}</span><span class="x" data-a="close" role="button" aria-label="閉じる">×</span></div>
+      <div class="sws">${sw('god', '無敵', cheat.god)}${sw('noclip', '壁抜け', noclip)}${sw('bright', '明るく', cheat.bright)}${sw('battery', '電池無限', cheat.battery)}${sw('speed', '速さ', speedMul > 1, '×' + speedMul)}</div>
+      <div class="acts"><button data-a="exit" ${inGame() ? '' : 'disabled'}>出口の前へ</button><button data-a="tear" ${inGame() ? '' : 'disabled'}>テープの傷み</button>${local}</div>
       ${MP.active ? '<div class="warn">マルチプレイ中：階層を移ると、部屋の全員が一緒に移動します</div>' : ''}
-      <div class="sec">階層へ移動</div>
-      <div class="grid">${WARPS.map((w, i) => `<button data-a="warp" data-i="${i}">${w[0]}</button>`).join('')}</div>
-      <div class="sec">からだ</div>
-      <div class="grid">
-        <button data-a="god">無敵 ${on(cheat.god)}</button>
-        <button data-a="noclip">壁抜け ${on(noclip)}</button>
-        <button data-a="speed">速さ <b class="${speedMul > 1 ? 'on' : ''}">×${speedMul}</b></button>
-        <button data-a="bright">明るく ${on(cheat.bright)}</button>
-        <button data-a="battery">電池無限 ${on(cheat.battery)}</button>
-        <button data-a="exit" ${inGame() ? '' : 'disabled'}>出口の前へ</button>
-      </div>
-      <div class="sec">今いる階層</div>
-      <div class="grid">
-        <button data-a="power" ${here === 'level3' ? '' : 'disabled'}>L3 ブレーカー全部</button>
-        <button data-a="l5ev" ${here === 'level5' ? '' : 'disabled'}>L5 現象を起こす</button>
-        <button data-a="tear" ${inGame() ? '' : 'disabled'}>テープの傷み</button>
-      </div>
-      <div class="sec">管理</div>
-      <div class="grid">
-        <button data-a="title">タイトルへ</button>
-        <button data-a="logout">この端末から外す</button>
-      </div>
-      <div class="foot">F9 で開閉 · Esc で閉じる</div></div>`;
+      <input class="find" type="search" autocomplete="off" spellcheck="false" placeholder="階層をさがす（番号か名前）">
+      <div class="body">${GROUPS.map((g, i) => `<section data-g="${i}"><div class="sec">${g[0]}</div><div class="warps">${g[1].map((w, j) => `<button data-a="warp" data-g="${i}" data-i="${j}" class="${w[3] === here ? 'here' : ''}"><b>${w[0]}</b><i>${w[1]}</i></button>`).join('')}</div></section>`).join('')}<div class="none">見つかりません</div></div>
+      <div class="foot"><button data-a="title">タイトルへ</button><button data-a="logout">この端末から外す</button><span>F9 / Esc で閉じる</span></div></div>`;
+    const f = root.querySelector('.find'); f.value = query; filter(); root.querySelector('.body').scrollTop = top;
+    f.addEventListener('input', () => { query = f.value; filter(); });
+    f.addEventListener('keydown', e => { if (e.key === 'Enter' && query) root.querySelector('.warps button:not([hidden])')?.click(); });
+    if (!isTouch) f.focus({ preventScroll: true });
+  }
+  // 検索に合うものだけを残す
+  function filter() {
+    let n = 0;
+    for (const s of root.querySelectorAll('section')) { let m = 0; for (const b of s.querySelectorAll('.warps button')) { const g = GROUPS[+b.dataset.g]; b.hidden = !hits(g, g[1][+b.dataset.i]); if (!b.hidden) m++; } s.hidden = !m; n += m; }
+    root.querySelector('.none').hidden = !!n;
   }
 
   root.addEventListener('click', e => {
@@ -207,7 +225,7 @@
     if (a === 'close') return close();
     if (!cheat.admin) return;
     switch (a) {
-      case 'warp': close(false); $('pause').classList.remove('show'); WARPS[+b.dataset.i][1](); if (!isTouch) lockMouse(); return;
+      case 'warp': query = ''; close(false); $('pause').classList.remove('show'); GROUPS[+b.dataset.g][1][+b.dataset.i][2](); if (!isTouch) lockMouse(); return;
       case 'title': close(false); dev.title(); return;
       case 'god': cheat.god = !cheat.god; break;
       case 'noclip': noclip = !noclip; break;

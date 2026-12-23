@@ -59,10 +59,10 @@ function plColumn(X, rx, ry) {
     if (!g || g.t === 'win') { plT[i] = PL_WALL; plB[i] = g && Math.abs(u - g.uc) < g.hw ? 1 : 0; plO[i] = plB[i] ? g : c; plLit(i, c, te, u, nx, ny, rx, ry); return; }
     const dep = g.t === 'dead' ? g.dep : TH * 2, t2 = te + dep / Math.abs(sd < 2 ? rx : ry), u2 = sd < 2 ? oy + ry * t2 : ox + rx * t2; plT[i] = PL_GATE; plB[i] = u - g.uc; plC[i] = t2; plD[i] = u2 - g.uc; plLit(i, c, te, u, nx, ny, rx, ry);
     if (Math.abs(u - g.uc) >= g.hw) { plT[i] = PL_WALL; plB[i] = 0; return; }
-    if (g.t === 'dead' || Math.abs(u2 - g.uc) >= g.hw) { const k = plN++; plT[k] = PL_BLACK; plA[k] = t2; return; }
+    if (g.t === 'dead' || Math.abs(u2 - g.uc) >= g.hw) { const k = plN++; plT[k] = PL_BLACK; plA[k] = t2; plO[k] = g.neon ? g : null; plB[k] = u2 - g.uc; return; }
     c = cells[c.id + dirS[sd]]; t0 = t2;
   }
-  const k = plN++; plT[k] = PL_BLACK; plA[k] = t0 + 9;
+  const k = plN++; plT[k] = PL_BLACK; plA[k] = t0 + 9; plO[k] = null;
 }
 function plSwap(a, b) { for (const A of [plT, plA, plB, plC, plD, plU, plK, plS0, plS1, plM, plO]) { const v = A[a]; A[a] = A[b]; A[b] = v; } }
 // らせん階段：外の円を通る区間を、段の角度の境目で切り分ける
@@ -121,11 +121,14 @@ function plTrace(X, z0, s, t0, under) {
       if (zi > zb && zi < zt) { if (t > t0) { best = t; kind = PH_SIDE; bi = i; } }
       else if (s < 0 && zi >= zt) { const u = (zt - z0) / s; if (u < tO && u < best) { best = u; kind = PH_TOP; bi = i; } }
       else if (s > 0 && zi <= zb) { const u = (zb - z0) / s; if (u < tO && u < best) { best = u; kind = PH_BOT; bi = i; } }
-    } else { if (t > t0) { best = t; kind = PH_BLACK; } break; }
+    } else { if (t > t0) { best = t; kind = PH_BLACK; bi = i; } break; }
   }
   plHit = best; if (kind === PH_WATER) return 3;
   // ---- 色 ----
   const w = plW, z = z0 + s * best, wp = best / plF; let m = 0, sun = 0, ln = 0, base = 1, hz = 0;
+  if (kind === PH_BLACK && plO[bi] && plO[bi].neon && plT[bi] === PL_BLACK) {   // 「-206」と表示された扉。煉瓦と、光る線
+    const g = plO[bi], T = n6PoolTex(), u = (g.s === 1 || g.s === 2 ? -plB[bi] : plB[bi]) / g.hw * .5 + .5, v = 1 - z / g.zt, j = ((v < 0 ? 0 : v > .999 ? .999 : v) * 128 | 0) << 7 | (u < 0 ? 0 : u > .999 ? .999 : u) * 128; plR = T.r[j] * 1.25; plG = T.g[j] * 1.25; plBl = T.b[j] * 1.25; return 0;
+  }
   if (kind === PH_BLACK) { plR = 2; plG = 4; plBl = 3; return 0; }
   if (kind === PH_SKY) { plR = 310; plG = 302; plBl = 256; return 0; }
   if (kind === PH_WALL || kind === PH_RISER || kind === PH_SHAFT || kind === PH_JAMB || kind === PH_SIDE) {

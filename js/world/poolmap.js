@@ -81,6 +81,12 @@ function buildLevel37(seed) {
     const small = k < 2, uc = (s < 2 ? c.cy : c.cx) + rr(-1.4, 1.4), g = small ? { t: 'dead', k: 0, uc, zc: .44, R: .3, hw: .3, zt: .74, dep: 3.2 } : { t: 'dead', k: 1, uc, zc: 0, R: 0, hw: .4, zt: 1.08, dep: 3 };
     c.side[s] = g; sprites.push({ x: s === 0 ? c.x1 - TH : s === 1 ? c.x0 + TH : uc, y: s === 2 ? c.y1 - TH : s === 3 ? c.y0 + TH : uc, w: 0, h: 0, r: 0, hidden: true, use: small ? 'l37tunnel' : 'l37door', nx: -DX[s], ny: -DY[s] });
   });
+  // 「-206」と表示された扉：最初の部屋にいちばん近い、空いている壁（暗い出口を置いたあとなので、ほかの置き場所は変わらない）
+  { const s1 = C(1, 1), rest = spots.slice(4).sort((a, b) => (a[0] === s1) - (b[0] === s1) || Math.hypot(a[0].cx - s1.cx, a[0].cy - s1.cy) - Math.hypot(b[0].cx - s1.cx, b[0].cy - s1.cy));
+    // 柱や段に隠れない所を選ぶ
+    const clear = (c, s, uc) => [.45, .8, 1.2, 1.6, 2.1, 2.6].every(d => [-.4, 0, .4].every(q => { const x = s < 2 ? (s ? c.x0 + TH + d : c.x1 - TH - d) : uc + q, y = s < 2 ? uc + q : s === 3 ? c.y0 + TH + d : c.y1 - TH - d; return !p37Hit(w, x, y, .05) && !c.boxes.some(b => x > b[0] && x < b[2] && y > b[1] && y < b[3]); }));
+    let hit = null; for (const [c, s] of rest) { for (const o of [0, .8, -.8, 1.5, -1.5]) if (!hit && clear(c, s, (s < 2 ? c.cy : c.cx) + o)) hit = [c, s, (s < 2 ? c.cy : c.cx) + o]; if (hit) break; } if (!hit && rest[0]) hit = [...rest[0], rest[0][1] < 2 ? rest[0][0].cy : rest[0][0].cx];
+    if (hit) { const [c, s, uc] = hit; c.side[s] = { t: 'dead', k: 1, uc, zc: 0, R: 0, hw: .42, zt: 1.06, dep: .22, neon: true, s }; w.neonAt = sprites[sprites.push({ x: s === 0 ? c.x1 - TH : s === 1 ? c.x0 + TH : uc, y: s === 2 ? c.y1 - TH : s === 3 ? c.y0 + TH : uc, w: 0, h: 0, r: 0, hidden: true, use: 'l37neon', nx: -DX[s], ny: -DY[s] }) - 1]; } }
   w.seed = seed; w.groundZ = (x, y) => p37Ground(w, x, y, 0); w.blockFn = (x, y) => p37Blocked(w, x, y); w.sampleFn = (m, x, y) => p37Amb(w, x, y);
   p37Bake(w);
   // 最初の部屋：らせん階段と、丸い門が見える所

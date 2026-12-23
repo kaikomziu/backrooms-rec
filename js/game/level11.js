@@ -1,8 +1,9 @@
 // ---------- Level 11（The Endless City：無限の都市） ----------
 // ・危険度 0/5。いつも晴れで、24℃・湿度 50%。空に太陽は無いのに、光は 45 度で差している（差してくるほうを「南」と呼ぶ）。敵は出ない
 // ・店の物は自由に使える。見ていないうちに、何も無い所から補充される。底の知れない穴は、ゴミ捨て場になっている
-// ・入口：Level 6.1 の裏口 / Level 9 の矢印に従う / Level 10 を 100 km 歩く / Level 110η の 3 階
+// ・入口：Level 6.1 の店の扉（表も裏も） / Level 9 の矢印に従う / Level 10 を 100 km 歩く / Level 110η の 3 階 / Level -206 の梯子
 // ・出口：Level 0〜5 に似たビルの奥 → その階層 / スナックの裏口 → Level 6.1 / FOX ビルの青い部屋で眠る → Level 1005η / 図書館の個室ブース → Level 11.111η / 遊園地の門 → Level ??? η
+//   最初の交差点の横で輝くマンホール → Level -206
 //   外側の街で壁の中へ外れ落ちる・外側の街にある白い扉の部屋 → The Void
 //   内側の街で壁の中へ外れ落ちる → Level 12 / マンションの奥 → Level 13
 //   未作成：砂の部屋で眠る → 48 / 低木 → 63 / 京風の屋敷 → 178 / 民家の敷地 → 478η / お囃子 → 1660
@@ -17,7 +18,7 @@ function enterLevel11(how) {
   setLevelName('LEVEL 11');
   saveProgress('level11');
   l11 = { msg: {}, px: 0, py: 0, walk: 0, h: 0, push: 0, sigT: 9, side: 0, last: null, taken: 0, song: 150 + Math.random() * 120, songT: 0, beep: 0, busy: false };
-  placePlayer(how === 'back' ? l11SpotAt(w, 'snack', 0) : w.spawn);
+  placePlayer(how === 'back' || how === 'front' ? l11SpotAt(w, 'snack', 0) : w.spawn);
   l11Stream(w, 121, 6);
   l11.px = cam.x; l11.py = cam.y;
   l11Audio();
@@ -28,6 +29,8 @@ function enterLevel11(how) {
   setTimeout(() => { if (state === 'transition' && scene === 'level11') state = 'game'; }, 1000);
   const msg = how === 'rewind' ? '……テープはここから続いている。人のいない、明るい街。'
     : how === 'back' ? '裏口を出ると、昼の街だった。……スナックの看板。店の中は、さっきとは別の、小さな店に見える。'
+    : how === 'front' ? '店の扉を出ると、昼の街だった。……振り返ると、スナックの看板。すりガラスの向こうは、もう別の店に見える。'
+    : how === 'ladder' ? '重い蓋を押し上げると、昼の街だった。……すぐそばで、マンホールだけが、まだ桃色に光っている。'
     : how === 'arrow' ? '角を曲がると、急に昼になった。……人のいない、大きな街だ。'
     : how === 'wheat' ? '麦が途切れ、足の裏が舗装を踏んだ。……振り返っても、麦畑は無い。ビルが並んでいるだけだ。'
     : how === 'train' ? '改札の無い出口を抜けると、昼の街だった。……人のいない、大きな街だ。振り返っても、駅は無い。'
@@ -235,7 +238,9 @@ l11Look('l11shop', '[E] 店をのぞく', s => ['', '光南飯店。厨房から
 l11Look('l11book', '[E] 本棚を見る', '知らない国の地図帳、読めない文字の辞書、この街の電話帳。電話帳の名前の欄は、すべて空白だった。', () => noiseHit(.2, 'bandpass', 2600, 2, .08));
 SPRITE_LABEL.l11up = '[E] 地上へ上がる'; SPRITE_USE.l11up = () => l11Up();
 SPRITE_LABEL.l11back = '[E] 裏口を開ける';
-SPRITE_USE.l11back = () => { noiseHit(.12, 'bandpass', 1800, 4, .15, .005); l11Go('裏口の向こうは、昼ではなかった。', () => enterLevel61('back')); };
+SPRITE_USE.l11back = () => { noiseHit(.12, 'bandpass', 1800, 4, .15, .005); l11Go('裏口の向こうから、古い音楽が聞こえてくる。', () => enterLevel61('back')); };
+SPRITE_LABEL.l11neon = '[E] 輝くマンホールを開けて、下りる';
+SPRITE_USE.l11neon = () => { noiseHit(.9, 'bandpass', 380, 5, .3, .1); setTimeout(() => thump(0), 700); l11Go('蓋は、思ったより軽かった。……はしごの下から、桃色の光が上がってくる。', () => enterLevel206('l11'), '#ff9ae4', 2); };
 SPRITE_LABEL.l11fox = '[E] 床に寝転んで、眠る';
 SPRITE_USE.l11fox = () => { rustle(); let t = 0; const h = cam.h; animFn = dt => { t += dt; cam.h = Math.max(.12, h - t * .35); cam.pitch = Math.min(PH * .3, t * 40); }; l11Go('青い床に横になって、目を閉じた。……遠くで、子どもの笑う声がする。', () => enterLevel1005('sleep'), '#0a1440', 2.4); };
 SPRITE_LABEL.l11booth = '[E] 個室ブースに入る';

@@ -86,6 +86,12 @@ function footstep() {
     l14oStep();                                                      // 砂利の散ったタイル・水たまり
   } else if (scene === 'level901n') {
     l901Step();                                                      // 床板・泥・水（フェーズごと）
+  } else if (scene === 'level8n') {
+    l8nStep();                                                       // 通路の反響・木の床・岩
+  } else if (scene === 'level206') {
+    l206Step();                                                      // 浅い水・煉瓦の歩道・絨毯
+  } else if (scene === 'level61') {
+    l61Step();                                                       // 磨かれた床板・タイル
   } else if (scene === 'level336') {
     z6Step();                                                        // 石畳・落ち葉・山の岩
   } else if (scene === 'level338') {

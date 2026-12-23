@@ -2,7 +2,7 @@
 // 設定にある列車を、全部そのまま持つ。行き先の階層がゲームに実装されている列車だけが来る（l21Live が自動で確かめる）
 // → 今は、名前で書かれた行き先（PL・WPL・A・FR・ES・IT・PT・C の各階層）がどれも未作成なので、1〜11 番線は運休
 //   種別でしか書かれていない 3 つ（Train-Z・Train-K・番号だけの電車）は、実装済みの「η 以外」の階層から選んで停まる
-const L21_Z = ['Level 1', 'Level 4', 'Level 6.1', 'Level 10', 'Level 11', 'Level 13', 'Level 37'];              // 住める所・危険度 0〜1 くらい
+const L21_Z = ['Level 1', 'Level 4', 'Level 6.1', 'Level 10', 'Level 11', 'Level 13', 'Level 37', 'Level -206'];              // 住める所・危険度 0〜1 くらい
 const L21_K = ['Level 0', 'Level 2', 'Level 7', 'Level 9', 'Level 12', 'Level 14', 'Level 28', 'Level ZH 336'];                 // 危険度 2 以上で、存在が乏しい
 const L21_N = ['Level 3', 'Level 5', 'Level 6', 'Level 8', 'Level 14 (OLD)', 'Level ZH 338'];                   // 危険度 4 以上くらい
 const l21C = s => s.split(',').map(n => 'Level C-' + n), l21L = s => s.split(',').map(n => 'Level ' + n);

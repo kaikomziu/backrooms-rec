@@ -1,10 +1,10 @@
 // ---------- Level 6.1（The Snackrooms） ----------
-// ・Level 6 の床のコードに引っかかって転ぶと、まれにここへ落ちる
-// ・暗闇の中に、古めかしいバーやダイナーが点在している。外の空気は光を吸うので、店は音と匂いで探す
-// ・店の中には、頭が黒い煙の人たちがいる。客・バーテンダー・料理人。英語（フロントルームズの言葉）しか話さない
+// ・古めかしいバーの中。1 軒だけで、店の名前や内装は種で変わる。中は暖かく明るい
+// ・頭が黒い煙の人たちがいる。客・バーテンダー・料理人。英語（フロントルームズの言葉）しか話さない
 // ・注文は無料。料理人は黒い煙の中から材料を取り出し、残りは黒い炎のゴミ箱へ捨てる。料理はとてもおいしい
 // ・店の物を持ち出そうとしたり、壊そうとしたりすると、店じゅうから襲われる
-// ・裏口（STAFF ONLY）の先は Level 11、「-206」の下り道の先は Level -206（未作成）
+// ・入口：Level 6 の床のコードに引っかかって転ぶ ／ Level 11 のスナックの裏口 ／ Level -206 の「6.1」の廊下
+// ・出口：表の扉・裏口（STAFF ONLY） → Level 11 ／ 物置の「-206」の下り階段 → Level -206
 let level61 = null, l61 = null;
 
 // 客のひとこと（英語と、その意味）
@@ -15,8 +15,9 @@ const L61_TALK = [
   ['Don\'t go poking behind the counter, pal.', 'カウンターの奥には手を出すなよ。'],
   ['My wife says the coffee here never gets cold.', '女房が言うには、ここのコーヒーは冷めないんだと。'],
   ['Somebody keeps playing that same record.', '誰かが、ずっと同じレコードをかけてる。'],
-  ['Out there? Nothing out there but the dark, honey.', '外？ 外には暗闇しかないよ。'],
+  ['Out there? Same old city, honey. Never see a soul.', '外？ いつもの街だよ。人っ子ひとり見かけないけどね。'],
   ['The back door? Sometimes it opens somewhere else.', '裏口？ たまに別の所につながるんだ。'],
+  ['Down in the cellar? Pretty lights. Real pretty.', '地下かい？ きれいな光があるよ。本当に、きれいなんだ。'],
   ['Mind your manners and they\'ll mind theirs.', '行儀よくしてりゃ、向こうも行儀よくしてくれる。'],
   ['I came here for one drink. Can\'t remember when.', '一杯だけのつもりで来たんだ。いつだったかは思い出せない。'],
 ];
@@ -40,65 +41,53 @@ function enterLevel61(how) {
   fxFilter = ''; moveMul = 1;
   setLevelName('LEVEL 6.1');
   saveProgress('level61');
-  l61 = { musicT: 1, voiceT: 2, clinkT: 3, smokeT: 0, smellMsg: {}, inside: -1, warned: 0, angry: 0, dead: false,
-    orders: 0, cooking: null, food: [], talkI: (Math.random() * L61_TALK.length) | 0, airMsg: false, humMsg: false };
-  placePlayer(level61.spawn);
-  lightLevel = 1;
+  const w = level61, L = l61 = { musicT: 1, beat: 0, song: (Math.random() * L61_SONGS.length) | 0, voiceT: 2, clinkT: 3, smokeT: 0, msg: {}, warned: 0, angry: 0, dead: false, busy: false,
+    orders: 0, cooking: null, talkI: (Math.random() * L61_TALK.length) | 0 };
+  placePlayer(how === 'back' ? w.spawnBack : how === 'l206' ? w.spawnCellar : w.spawn);
+  lightLevel = 1; animFn = null;
   if (humGain) humGain.gain.setTargetAtTime(0, actx.currentTime, .4);
   state = 'transition';
-  doGlitch(.6);
-  fadeTo(0, 2.6);
-  setTimeout(() => { if (state === 'transition') state = 'game'; }, 1000);
-  const msg = how === 'rewind' ? '……テープはここから続いている。暗闇の向こうに、小さな明かりが見える。'
-    : how === 'back' ? '裏口を抜けると、真っ暗だった。湿った、暖かい空気。……暗闇の向こうに、店の明かりが見える。'
-    : '……床が無かった。落ちて、平らで硬い地面に叩きつけられた。周りは真っ暗だ。どこか遠くで、音楽が鳴っている。';
-  setTimeout(() => toast(msg, 7), 2200);
-  setTimeout(() => { if (scene === 'level61') toast('暖かい。湿った空気。かすかに、揚げ物とコーヒーの匂いがする。', 5); }, 10000);
+  doGlitch(how === 'fall' ? .6 : .25);
+  fadeTo(0, 2.2);
+  setTimeout(() => { if (scene === 'level61' && l61 === L && state === 'transition' && !L.busy) state = 'game'; }, 1000);
+  const msg = how === 'rewind' ? '……テープはここから続いている。明るい店の中。同じレコードが、まだ鳴っている。'
+    : how === 'back' ? '裏口を抜けると、狭い廊下だった。奥から、音楽と、揚げ物の匂いがする。……さっきのスナックとは、別の店だ。'
+    : how === 'l206' ? '階段を上がりきると、酒瓶と木箱の並ぶ物置だった。壁の向こうから、古い音楽が聞こえてくる。'
+    : how === 'fall' ? '……床が無かった。落ちて、尻もちをついたのは、磨かれた床の上だった。音楽と、話し声。……明るい店の中だ。'
+    : '扉の先は、古めかしい店の中だった。音楽と、話し声。揚げ物とコーヒーの匂いがする。';
+  setTimeout(() => { if (scene === 'level61' && l61 === L) toast(msg, 6.5); }, 1800);
 }
+const l61Say = (id, text, sec = 5) => { if (l61.msg[id]) return; l61.msg[id] = true; toast(text, sec); };
+const l61Hall = () => cam.x < 17;                         // 客のいる広間
 
-// 店の範囲までの距離（中なら 0）
-function l61BarDist(b, x, y) {
-  const dx = Math.max(b.x0 - x, 0, x - (b.x1 + 0)), dy = Math.max(b.y0 - y, 0, y - (b.y1 + 0));
-  return Math.hypot(dx, dy);
-}
-// 店の中にいるか
-const l61In = (b, x, y) => x > b.x0 + 1 && x < b.x1 - 1 && y > b.y0 + 1 && y < b.y1;
+function l61Step() { const t = level61.floorVar[(cam.y | 0) * level61.MW + (cam.x | 0)]; noiseHit(.06, 'bandpass', t === 1 ? 1500 : 760 + Math.random() * 160, 1.6, .13); noiseHit(.11, 'lowpass', t === 1 ? 190 : 240, 1, .26); }
 
-// ---------- 店から漏れる音 ----------
-// 音のする方へのパン（-1〜1）と、壁越しのこもり具合
-function l61Out(b, d, inside) {
-  const a = Math.atan2(b.y0 + 4.5 - cam.y, b.x0 + 5.5 - cam.x) - cam.a;
-  return behindWall(inside ? Math.sin(a) * .3 : Math.max(-1, Math.min(1, Math.sin(a))), inside ? 5000 : Math.max(500, 2600 - d * 90));
+// ---------- 店の音 ----------
+// 音のする方へのパンと、壁越しのこもり具合（広間なら、はっきり聞こえる）
+function l61Out(x, y) {
+  const a = Math.atan2(y - cam.y, x - cam.x) - cam.a, d = Math.hypot(x - cam.x, y - cam.y);
+  return behindWall(Math.sin(a) * Math.min(.7, d * .12), l61Hall() ? 5000 : 900);
 }
-// 古いジャズの和音（店ごとに調が違う）
-function l61Chord(b, d, inside) {
+// ジュークボックスの曲：和音の進み方・調・1 つの和音の長さ
+const L61_SONGS = [
+  { name: 'MIDNIGHT PIE', key: 48, len: 2.4, prog: [[0, 4, 7, 11], [5, 9, 12, 16], [2, 5, 9, 12], [7, 11, 14, 17]] },
+  { name: 'SLOW TRAIN HOME', key: 45, len: 3, prog: [[0, 3, 7, 10], [5, 8, 12, 15], [0, 3, 7, 10], [7, 11, 14, 17]] },
+  { name: 'CHERRY LIPS', key: 50, len: 1.8, prog: [[0, 4, 7, 9], [9, 12, 16, 19], [2, 5, 9, 12], [7, 11, 14, 17]] },
+  { name: 'NO ONE AT THE DOOR', key: 46, len: 2.7, prog: [[0, 4, 7, 11], [4, 7, 11, 14], [9, 12, 16, 19], [5, 9, 12, 16]] },
+];
+function l61Chord() {
   if (!actx) return;
-  const out = l61Out(b, d, inside), t = actx.currentTime, vol = (inside ? .05 : .07) * Math.pow(Math.max(0, 1 - d / 30), 2);
-  if (vol < .002) return;
-  const prog = [[0, 4, 7, 11], [5, 9, 12, 16], [2, 5, 9, 12], [7, 11, 14, 17]], root = 46 + (b.idx % 5);
-  const ch = prog[((t / 2.4) | 0) % 4];
-  for (const iv of ch) {
-    const o = actx.createOscillator(), g = actx.createGain(); o.type = 'triangle';
-    o.frequency.value = 440 * 2 ** ((root + 12 + iv - 69) / 12);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.0005, t + 2.2);
-    o.connect(g); g.connect(out); o.start(t); o.stop(t + 2.3);
-  }
-  // ウッドベース
-  const o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine';
-  o.frequency.value = 440 * 2 ** ((root + ch[0] - 69 - 12) / 12);
-  g.gain.setValueAtTime(vol * 1.6, t); g.gain.exponentialRampToValueAtTime(.0005, t + .9);
-  o.connect(g); g.connect(out); o.start(t); o.stop(t + 1);
+  const S = L61_SONGS[l61.song], out = l61Out(3.3, 8.7), t = actx.currentTime, vol = l61Hall() ? .05 : .03, ch = S.prog[l61.beat++ % 4], hz = m => 440 * 2 ** ((S.key + m - 69) / 12);
+  const note = (type, f, v, at, len) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0, t + at); g.gain.linearRampToValueAtTime(v, t + at + .02); g.gain.exponentialRampToValueAtTime(.0005, t + at + len); o.connect(g); g.connect(out); o.start(t + at); o.stop(t + at + len + .1); };
+  for (const iv of ch) note('triangle', hz(12 + iv), vol, 0, S.len * .92);
+  note('sine', hz(ch[0] - 12), vol * 1.6, 0, .9); note('sine', hz(ch[2] - 12), vol * 1.3, S.len / 2, .8);          // ウッドベース
+  if (Math.random() < .7) for (let k = 0; k < 3; k++) if (Math.random() < .75) note('triangle', hz(24 + pick(ch)), vol * .8, S.len * (.25 + k * .22), .6);   // 上の旋律
 }
 // グラスの触れ合う音
-function l61Clink(b, d, inside) {
+function l61Clink() {
   if (!actx) return;
-  const out = l61Out(b, d, inside), t = actx.currentTime, vol = (inside ? .05 : .03) * Math.pow(Math.max(0, 1 - d / 22), 2);
-  if (vol < .002) return;
-  for (const f of [2600 + Math.random() * 800, 3900 + Math.random() * 900]) {
-    const o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = f;
-    g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.0003, t + .5);
-    o.connect(g); g.connect(out); o.start(t); o.stop(t + .55);
-  }
+  const out = l61Out(4 + Math.random() * 10, 6 + Math.random() * 5), t = actx.currentTime;
+  for (const f of [2600 + Math.random() * 800, 3900 + Math.random() * 900]) { const o = actx.createOscillator(), g = actx.createGain(); o.type = 'sine'; o.frequency.value = f; g.gain.setValueAtTime(l61Hall() ? .035 : .015, t); g.gain.exponentialRampToValueAtTime(.0003, t + .5); o.connect(g); g.connect(out); o.start(t); o.stop(t + .55); }
 }
 // ジュウジュウ焼ける音
 function l61Sizzle(len = 3) {
@@ -110,65 +99,28 @@ function l61Sizzle(len = 3) {
 }
 
 function updateLevel61(dt) {
-  if (!l61) return;
-  const w = level61;
-  // いちばん近い店
-  let near = null, nd = 1e9;
-  for (const b of w.bars) { const d = l61BarDist(b, cam.x, cam.y); if (d < nd) { nd = d; near = b; } }
-  const inside = near && l61In(near, cam.x, cam.y);
-  // 外の空気は光を吸う（店から離れるほど、ライトも店の明かりも届かない）
-  const k = Math.min(1, Math.max(0, nd - .5) / 4);
-  w.fogK = (cheat.bright ? .03 : .05 + .08 * k);
-  w.lightAbsorb = cheat.bright ? 0 : .55 * k;
-
-  if (state !== 'game') return;
+  if (!l61 || state !== 'game') return;
+  const L = l61, w = level61, hall = l61Hall();
   // 煙の頭がゆらめく・黒い炎が揺れる
-  l61.smokeT += dt;
-  if (l61.smokeT > .14) {
-    l61.smokeT = 0;
+  L.smokeT += dt;
+  if (L.smokeT > .14) {
+    L.smokeT = 0;
     for (const s of w.sprites) {
       if (s.smoke) s.tex = l61Smoke[((performance.now() / 140 + s.ph * 3) | 0) % 3];
       else if (s.flame) s.tex = l61BlackFlame[((performance.now() / 180) | 0) % 2];
     }
   }
-  // 店から漏れる音（近い 3 軒）
-  l61.musicT -= dt;
-  if (l61.musicT < 0) {
-    l61.musicT = 2.4;
-    const ds = w.bars.map(b => [b, l61BarDist(b, cam.x, cam.y)]).sort((p, q) => p[1] - q[1]).slice(0, 3);
-    for (const [b, d] of ds) l61Chord(b, d, inside && b === near);
-  }
-  l61.voiceT -= dt;
-  if (l61.voiceT < 0) {
-    l61.voiceT = .8 + Math.random() * 1.6;
-    if (nd < 14) {
-      const a = Math.atan2(near.y0 + 4.5 - cam.y, near.x0 + 5.5 - cam.x) - cam.a;
-      l5Voice(inside ? Math.random() * 1.6 - .8 : Math.max(-1, Math.min(1, Math.sin(a))), (inside ? .05 : .03) * Math.max(0, 1 - nd / 14), .6 + Math.random() * 1.4, Math.random() < .5);
-    }
-  }
-  l61.clinkT -= dt;
-  if (l61.clinkT < 0) { l61.clinkT = 1 + Math.random() * 3; if (nd < 12) l61Clink(near, nd, inside); }
-
-  // 匂い（初めて近づいた店で）
-  if (nd < 7 && !l61.smellMsg[near.idx] && !inside) {
-    l61.smellMsg[near.idx] = true;
-    toast(pick(['揚げ物と、焦げたバターの匂い。すぐ近くに店がある。', 'コーヒーと、煙草の匂い。暗闇の中に、レンガの壁が見えてきた。', '甘いパイの匂いがする。音楽も、だんだんはっきり聞こえてくる。']), 4.5);
-  }
-  if (!l61.airMsg && nd > 6 && vlight.on) { l61.airMsg = true; toast('ライトを点けても、光がすぐに闇に吸われてしまう。店の明かりを探すしかない。', 5); }
-  // 店に入った
-  const inIdx = inside ? near.idx : -1;
-  if (inIdx !== l61.inside) {
-    l61.inside = inIdx;
-    if (inIdx >= 0) {
-      toast(`「${near.name}」——中は暖かく、明るい。客たちの頭は、どれも黒い煙だった。……誰も、こちらを気にしていない。`, 6);
-      if (!l61.humMsg) { l61.humMsg = true; setTimeout(() => { if (scene === 'level61' && l61.inside >= 0) toast('壁の温度計は 22℃、湿度計は 60% を指している。', 4); }, 7000); }
-    }
+  if (!L.angry) {
+    L.musicT -= dt; if (L.musicT < 0) { L.musicT = L61_SONGS[L.song].len; l61Chord(); }
+    L.voiceT -= dt; if (L.voiceT < 0) { L.voiceT = .8 + Math.random() * 1.6; l5Voice(Math.random() * 1.6 - .8, hall ? .05 : .02, .6 + Math.random() * 1.4, Math.random() < .5); }
+    L.clinkT -= dt; if (L.clinkT < 0) { L.clinkT = 1 + Math.random() * 3; l61Clink(); }
+    // ---- 気づき ----
+    if (hall && cam.y < 10.4) l61Say('in', `「${w.bar.name}」——中は暖かく、明るい。客たちの頭は、どれも黒い煙だった。……誰も、こちらを気にしていない。`, 6);
+    if (cam.x > 18 && cam.y < 6) l61Say('cellar', '酒瓶と木箱の物置だ。……奥のアーチの下から、桃色と水色の光が漏れている。', 5);
+    if (hall && L.msg.in && cam.y < 7.6) l61Say('temp', '壁の温度計は 22℃、湿度計は 60% を指している。', 4);
   }
   // 料理ができあがる
-  if (l61.cooking) {
-    l61.cooking.t -= dt;
-    if (l61.cooking.t <= 0) l61Serve();
-  }
+  if (L.cooking) { L.cooking.t -= dt; if (L.cooking.t <= 0) l61Serve(); }
 }
 
 // ---------- 店の人と話す・注文する ----------
@@ -180,28 +132,28 @@ SPRITE_USE.l61talk = () => {
   toast(`「${en}」<br><span style="opacity:.7">（${ja}）</span>`, 5.5);
 };
 SPRITE_LABEL.l61staff = () => l61 && l61.cooking ? '[E] バーテンダー（料理を待っている）' : '[E] 注文する';
-SPRITE_USE.l61staff = s => {
+SPRITE_USE.l61staff = () => {
   if (l61.angry) return;
   if (l61.cooking) { toast('「Hang tight, it\'s on the grill.」<br><span style="opacity:.7">（もう少し待ってな、焼いてるところだ）</span>', 4); return; }
   l5Voice(0, .06, 1, true);
   const pages = L61_MENU.map(([name, en], i) => `<h3>MENU（${i + 1} / ${L61_MENU.length}）</h3><p style="font-size:1.4em">${name}</p><p>「What'll it be?」<br>（何にする？）</p><p style="opacity:.7">お代はいらないらしい。<br>このページで閉じると注文する（← → で選ぶ）</p>`);
   pages.push('<h3>やめておく</h3><p>「No? Suit yourself.」<br>（いらない？ お好きに）</p><p style="opacity:.7">このページで閉じると、何も頼まない</p>');
   openReader(pages, 0);
-  readerOnClose = p => { if (p < L61_MENU.length) l61Order(s.bar, p); };
+  readerOnClose = p => { if (p < L61_MENU.length) l61Order(p); };
 };
-function l61Order(barIdx, i) {
-  const b = level61.bars[barIdx], [name, en, how] = L61_MENU[i];
+function l61Order(i) {
+  const [name, en, how] = L61_MENU[i];
   l61.orders++;
   toast(`「${en}」<br>バーテンダーが奥へ声をかけた。`, 4);
   setTimeout(() => { if (scene === 'level61') { toast(how, 6); l61Sizzle(5); } }, 3500);
   setTimeout(() => { if (scene === 'level61') { toast('切れ端と包み紙は、黒い炎の燃えるゴミ箱に放り込まれた。炎は音もなく、それを呑み込んだ。', 5); noiseHit(.6, 'lowpass', 200, 1, .2, .05); } }, 9500);
-  l61.cooking = { t: 14, bar: barIdx, name };
+  l61.cooking = { t: 14, name };
 }
 // 料理を出す：プレイヤーのいちばん近いカウンターの上に、皿を置く
 function l61Serve() {
   const c = l61.cooking; l61.cooking = null;
-  const b = level61.bars[c.bar];
-  const x = Math.max(b.x0 + 1.4, Math.min(b.x0 + 7.4, cam.x)), y = b.counterY + .28;
+  const b = level61.bar;
+  const x = Math.max(b.x0 + .4, Math.min(b.x0 + 6, cam.x)), y = b.counterY + .28;
   const boxes = [
     { x0: x - .17, y0: y - .14, x1: x + .17, y1: y + .14, z0: .39, z1: .405, tex: l61PlateTex, ts: 128 },
     { x0: x - .09, y0: y - .07, x1: x + .09, y1: y + .07, z0: .405, z1: .44, col: [170, 110, 60] },
@@ -272,29 +224,28 @@ function l61Dead() {
   }, 1600);
 }
 
-// 裏口（STAFF ONLY）：Level 11
-CELL_USE[T_L61BACK] = {
-  label: () => '[E] 裏口（STAFF ONLY）を開ける',
-  use: () => {
-    state = 'transition'; setPrompt(''); noiseHit(.12, 'bandpass', 1800, 4, .15, .005);
-    toast('裏口を開けると、まぶしい昼の光が差し込んできた。', 3); fadeTo(1, 1.3, '#fff');
-    setTimeout(() => { if (scene === 'level61') { moveMul = 1; enterLevel11('back'); } }, 1900);
-  },
+// ---------- 店の中の物 ----------
+SPRITE_LABEL.l61juke = '[E] ジュークボックスの曲を変える';
+SPRITE_USE.l61juke = () => { if (l61.angry) return; const L = l61; L.song = (L.song + 1) % L61_SONGS.length; L.beat = 0; L.musicT = 1.1; blip(700, .05, 'square', .03); setTimeout(() => noiseHit(.5, 'bandpass', 2400, 1, .04), 300); toast(`♪ 「${L61_SONGS[L.song].name}」`, 4); };
+SPRITE_LABEL.l61pie = '[E] パイの皿を見る';
+SPRITE_USE.l61pie = () => toast('チェリーパイと、カスタードパイ。焼きたてで、まだ湯気が立っている。……食べるなら、注文したほうがよさそうだ。', 5);
+SPRITE_LABEL.l61pool = '[E] 玉を突く';
+SPRITE_USE.l61pool = () => {
+  if (l61.angry) return; const B = level61.bar.balls, move = b => { const x = 12.8 + Math.random() * 1.5, y = 8.45 + Math.random() * .6; b.x0 = x - .024; b.x1 = x + .024; b.y0 = y - .024; b.y1 = y + .024; };
+  blip(1700, .03, 'square', .05); for (let k = 0; k < 4; k++) setTimeout(() => { if (scene !== 'level61') return; blip(1500 + Math.random() * 500, .025, 'square', .03); move(B[(Math.random() * B.length) | 0]); }, 160 + k * 170);
+  const inn = Math.random() < .3; if (inn) setTimeout(() => thump(.3), 900); toast(inn ? 'ことん、と 1 つ落ちた。奥の席から、小さな拍手が聞こえた。' : pick(['玉が散らばった。……どれも、穴の手前で止まった。', 'かん、といい音がした。近くの客が、帽子のつばを少し上げた。']), 4);
 };
-// 下水へ下りる道：Level -206
-CELL_USE[T_L61SEWER] = {
-  label: () => '[E] 「-206」の階段を下りる',
-  use: () => l61NotYet('LEVEL -206', '階段を下りていくと、水の流れる音と、下水の匂い。<br>この先（Level -206）は……まだ作られていません。'),
-};
-function l61NotYet(title, text) {
-  state = 'transition'; setPrompt('');
-  const back = { x: cam.x, y: cam.y, a: cam.a };
-  noiseHit(.12, 'bandpass', 1800, 4, .15, .005);
-  fadeTo(1, 1.2);
-  setTimeout(() => {
-    unlockMouse();
-    showMsg(`<div>${title}</div><div class="jp">${text}</div><div class="k">PRESS ENTER</div>`, () => {
-      placePlayer(back); state = 'game'; fadeTo(0, .9);
-    });
-  }, 1300);
-}
+SPRITE_LABEL.l61clock = '[E] 柱時計を見る';
+SPRITE_USE.l61clock = () => toast('針は 9 時 5 分前。……さっきから、振り子だけが動いている。', 4);
+SPRITE_LABEL.l61cans = '[E] 棚の缶詰を見る';
+SPRITE_USE.l61cans = () => toast('トマト、桃、コーンビーフ。どの缶にも、製造年の所に「1956」とだけ書いてある。……店の物だ。触らないでおこう。', 5);
+SPRITE_LABEL.l61mirror = '[E] 洗面台の鏡を見る';
+SPRITE_USE.l61mirror = () => { noiseHit(1.2, 'bandpass', 1500, .8, .07, .1); toast('顔を洗って、鏡を見た。……大丈夫。まだ、自分の顔がある。', 5); };
+
+// ---------- 出口 ----------
+function l61Go(sec, col, f) { const L = l61; if (L.busy || L.angry) return; L.busy = true; state = 'transition'; setPrompt(''); noiseHit(.12, 'bandpass', 1800, 4, .15, .005); fadeTo(1, sec, col); setTimeout(() => { if (scene === 'level61' && l61 === L) { moveMul = 1; f(); } }, sec * 1000 + 500); }
+// 表の扉と裏口（STAFF ONLY）：Level 11
+CELL_USE[T_L61FRONT] = { label: () => '[E] 店の外へ出る', use: () => { toast('ドアの鈴が鳴った。……外は、まぶしい昼だ。「Come back soon!」という声がした。', 3); blip(2300, .3, 'sine', .03); l61Go(1.3, '#fff', () => enterLevel11('front')); } };
+CELL_USE[T_L61BACK] = { label: () => '[E] 裏口（STAFF ONLY）を開ける', use: () => { toast('裏口を開けると、まぶしい昼の光が差し込んできた。', 3); l61Go(1.3, '#fff', () => enterLevel11('back')); } };
+// 物置の下り階段：Level -206
+CELL_USE[T_L61SEWER] = { label: () => '[E] 「-206」の階段を下りる', use: () => { toast('階段を下りるほど、明るくなっていく。水の流れる音。……壁に映る色が、ゆっくり変わっている。', 4); l61Go(1.8, '#000', () => enterLevel206('l61')); } };
