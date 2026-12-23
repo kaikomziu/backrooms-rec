@@ -82,10 +82,11 @@ const l20ClockTex = min => l53Draw(l53Flat(236, 236, 226, 4), c => {
 
 // ================= 車両 =================
 // 種別の絵（側面・前面）は一度だけ作る。行き先の札は列車ごとに作る
+const l20Kind = k => L20N_KINDS[k] || L21_KINDS[k];   // L21_KINDS：地下ホーム（Level 20.1η）の列車
 const l20Skin = {};
 function l20GetSkin(kind) {
   if (l20Skin[kind]) return l20Skin[kind];
-  const K = L20N_KINDS[kind], glass = K.dim ? '#8f98a4' : K.old ? '#d9b274' : '#efe6c4', zy = z => (1.3 - z) / 1.2 * 128, ux = u => u / 6 * 128;
+  const K = l20Kind(kind), glass = K.dim ? '#8f98a4' : K.old ? '#d9b274' : '#efe6c4', zy = z => (1.3 - z) / 1.2 * 128, ux = u => u / 6 * 128;
   const side = l53Draw(l53Flat(...K.body, 8), c => {
     c.fillStyle = l20Rgb(K.low); c.fillRect(0, zy(.64), 128, 90); c.fillStyle = l20Rgb(K.band); c.fillRect(0, zy(.62), 128, 7);
     for (const u of [1, 4.2]) { c.fillStyle = l20Rgb(K.body, .82); c.fillRect(ux(u), zy(1), ux(.8), zy(.32) - zy(1)); c.fillStyle = '#222'; c.fillRect(ux(u + .4) - .5, zy(1), 1, zy(.32) - zy(1)); }
@@ -96,7 +97,7 @@ function l20GetSkin(kind) {
   return l20Skin[kind] = { side };
 }
 function l20Front(kind, dest) {
-  const K = L20N_KINDS[kind];
+  const K = l20Kind(kind);
   return l53Draw(l53Flat(...K.body, 8), c => {
     c.fillStyle = l20Rgb(K.low); c.fillRect(0, 74, 128, 54); c.fillStyle = l20Rgb(K.band); c.fillRect(0, 70, 128, 7);
     c.fillStyle = '#0d1013'; if (K.old) for (const x of [10, 49, 88]) c.fillRect(x, 26, 30, 36); else c.fillRect(10, 24, 108, 40);
@@ -104,13 +105,13 @@ function l20Front(kind, dest) {
     c.fillStyle = '#fffbe6'; for (const x of K.old ? [64] : [20, 108]) { c.beginPath(); c.arc(x, K.old ? 92 : 94, 8, 0, 7); c.fill(); }
   }, (x, y, r, g, b) => (r > 240 && g > 235 && y > 80) ? 255 : y < 20 && r > 140 && x > 24 && x < 104 ? 220 : 0);
 }
-const l20Plate = (kind, dest) => l53Draw(l53Flat(14, 16, 18, 3), c => l20Text(c, [[L20N_KINDS[kind].name, 64, 38, 52, '#8fe6a4', 122, .2], [dest, 64, 94, 56, '#ffb850', 122, .2]]), (x, y, r, g) => Math.max(r, g) > 100 ? 230 : 40);
+const l20Plate = (kind, dest) => l53Draw(l53Flat(14, 16, 18, 3), c => l20Text(c, [[l20Kind(kind).name, 64, 38, 52, '#8fe6a4', 122, .2], [dest, 64, 94, 56, '#ffb850', 122, .2]]), (x, y, r, g) => Math.max(r, g) > 100 ? 230 : 40);
 const l20Logo = (s, serif) => l53Draw(l53Flat(...(serif ? [150, 22, 24] : [60, 72, 90]), 5), c => l20Text(c, [[s, 64, 66, 96, '#f4ead8', 122, .22, serif ? 'Times New Roman, serif' : 'Georgia, serif']]), (x, y, r, g) => g > 120 ? 110 : 0);
 
 // 1 編成を組み立てる。side：扉の開く側（-1：y の小さい方 / 1：大きい方）
 // 戻り値 { kind, cars:[{ det:[箱], far:[箱] }], boxes, leaves }。箱は dx・y を持ち、l20Place で動かす
-function l20Build(kind, side, dest) {
-  const K = L20N_KINDS[kind], S = L20N, C = S.CAR, n = K.cars, ty = S.TY[K.track], skin = l20GetSkin(kind), front = l20Front(kind, dest), plate = l20Plate(kind, dest), logo = K.logo && l20Logo(K.logo, kind === 'inter');
+function l20Build(kind, side, dest, at) {
+  const K = l20Kind(kind), S = L20N, C = S.CAR, n = K.cars, ty = at === undefined ? S.TY[K.track] : at, skin = l20GetSkin(kind), front = l20Front(kind, dest), plate = l20Plate(kind, dest), logo = K.logo && l20Logo(K.logo, kind === 'inter');
   const tr = { kind, K, n, side, ty, len: n * C, cars: [], boxes: [], leaves: [], open: 0, x: 0 }, il = K.dim ? .34 : K.old ? .62 : .72, inn = K.inn, dk = c => c.map(v => v * .72);
   const segs = [[.02, 1], [1.8, 4.2], [5, C - .02]], pil = [[.02, .25], [.85, 1], [1.8, 2], [2.95, 3.05], [4, 4.2], [5, 5.15], [5.75, C - .02]], doors = [1, 4.2];
   for (let k = 0; k < n; k++) {
@@ -170,11 +171,11 @@ function l20Build(kind, side, dest) {
   return tr;
 }
 // 今の位置に置く。Lout：外側の明るさ、near：細かく描く距離
-function l20Place(tr, w, near = 9) {
+function l20Place(tr, w, near = 9, nearY = 11) {
   const o = tr.open, sl = o * o * (3 - 2 * o);
   for (const b of tr.leaves) { b.dx0 = b.d0 + b.leaf * sl; b.dx1 = b.d1 + b.leaf * sl; }
   for (const c of tr.cars) {
-    const mx = tr.x + c.mid, d = Math.abs(cam.x - mx) - 3, det = d < near && Math.abs(cam.y - tr.ty) < 11, vis = d < 104;
+    const mx = tr.x + c.mid, d = Math.abs(cam.x - mx) - 3, det = d < near && Math.abs(cam.y - tr.ty) < nearY, vis = d < 104;
     const L = Math.max(.05, sampleL(w, w.lmap, Math.max(1, Math.min(w.MW - 1, mx)), tr.ty + tr.side * 1.1)) * 1.06;
     for (const b of c.far) b.hidden = !vis || det;
     for (const b of c.det) b.hidden = !vis || !det;
@@ -411,10 +412,10 @@ function buildL20Run(seed) {
     for (const y of [30.6, 41.4]) BOX(x - .065, y - .065, x + .065, y + .065, 0, 2.9, { tex: T.conc, L: .8 }); BOX(x - .03, 30.6, x + .03, 41.4, 2.3, 2.38, { col: [120, 126, 122], L: .8 });
   }
   for (const y of [...L20N.TY, 30.6, 41.4]) for (let x = 0; x < MW; x += 8) BOX(x, y - .009, x + 8, y + .009, y > 34 && y < 38 ? 2.1 : 2.84, y > 34 && y < 38 ? 2.115 : 2.855, { col: [44, 46, 46], L: .7 });
-  const day = rails.concat(K.boxes); K.boxes.length = 0;
+  const day = rails.concat(K.boxes), tunWalls = []; K.boxes.length = 0;
   for (let o = 0; o < MW; o += PER) {                          // トンネルの壁と、流れていく灯り
-    for (const y of [33.7, 38.3]) BOX(o, y - .1, o + PER, y + .1, 0, 2, { tex: T.conc, L: .09 }); BOX(o, 33.6, o + PER, 38.4, 1.9, 2, { col: [120, 120, 112], L: .06 });
-    for (const x of [o + 4, o + 12]) for (const y of [33.84, 38.12]) BOX(x - .22, y, x + .22, y + .05, 1.02, 1.1, { col: [255, 214, 150], emit: 1.3 });
+    for (const y of [33.7, 38.3]) for (let x = o; x < o + PER; x += 4) tunWalls.push(BOX(x, y - .1, x + 4, y + .1, 0, 2, { tex: T.conc, L: .09, side: y > 36 ? 1 : 0 })); BOX(o, 33.6, o + PER, 38.4, 1.9, 2, { col: [120, 120, 112], L: .06 });
+    for (const x of [o + 4, o + 12]) for (const y of [33.84, 38.12]) tunWalls.push(BOX(x - .22, y, x + .22, y + .05, 1.02, 1.1, { col: [255, 214, 150], emit: 1.3, side: y > 36 ? 1 : 0 }));
   }
   const tun = rails.map(b => ({ ...b, L: .1 })).concat(K.boxes);
   const w = createWorld({
@@ -423,16 +424,22 @@ function buildL20Run(seed) {
     floorVarFn: (x, y) => y >= 34 && y < 38 ? 1 + (y & 1) : 0, panelFn: () => 0,
   });
   w.maps = { day: [w.lmap, w.fmap], tun: [w.lmap.map(v => v * .1), w.fmap.map(v => v * .1)] };
-  w.noCeil = true; w.boxFar = 44; w.boxMin = 2.5; w.vale = v; Object.assign(w, { boxes: day, sprites, base: day, baseDay: day, baseTun: tun });
+  w.noCeil = true; w.boxFar = 44; w.boxMin = 2.5; w.vale = v; Object.assign(w, { boxes: day, sprites, base: day, baseDay: day, baseTun: tun, tunWalls });
   return w;
 }
 // 行き先の駅のホーム（駅名は行き先の階層）。cx：中心の x
-function l20StopBoxes(track, cx, len, name) {
+// under：トンネルの中のホーム（地下ホームから出た電車）。天井と壁で囲う
+function l20StopBoxes(track, cx, len, name, under) {
   const K = l20Kit(), { BOX } = K, h = len / 2 + 2, x0 = cx - h, x1 = cx + h, y0 = track ? L20N.BY0 : 31.3, y1 = track ? 40.7 : L20N.AY1, edge = track ? y0 : y1, back = track ? y1 : y0, o = track ? -1 : 1;
   for (let x = x0; x < x1 - .01; x += 2) BOX(x, y0, Math.min(x1, x + 2), y1, 0, L20N.H, { tex: L20T.asph, L: .86 });
-  l20PlatBoxes(K, x0, x1, y0, y1, edge, null, 0, [cx - 5, cx + 5]); for (const b of K.boxes) { delete b.map; if (b.L === undefined && !b.emit) b.L = .72; }
+  l20PlatBoxes(K, x0, x1, y0, y1, edge, null, 0, under ? [x0, x1] : [cx - 5, cx + 5]); for (const b of K.boxes) { delete b.map; if (b.L === undefined && !b.emit) b.L = .72; }
   BOX(cx - 5, y0 + .1, cx + 5, y1 - .1, 1.58, 1.64, { tex: l53Roof, L: .72 });
   BOX(x0, back - .05, x1, back + .05, L20N.H, .9, { tex: L20T.stone, L: .74 });
+  if (under) {
+    const m = { tex: L20T.tile, L: .6 }, c = { col: [96, 98, 96], L: .5 };
+    for (let x = x0; x < x1 - .01; x += 2) { const e = Math.min(x1, x + 2); BOX(x, back - .05, e, back + .05, L20N.H, 1.6, m); BOX(x, y0, e, y1, 1.6, 1.66, c); }
+    for (const x of [x0, x1]) BOX(x - .05, y0, x + .05, y1, 0, 1.66, m);
+  }
   const t = l53Draw(l53Flat(224, 224, 214, 5), c => { c.fillStyle = '#2e5a86'; c.fillRect(0, 92, 128, 22); l20Text(c, [[name, 64, 48, 46, '#1c2a38', 120, .45], ['←', 14, 103, 20, '#fff', 20, .7], ['二月駅', 100, 103, 18, '#fff', 44, .6]]); }, () => 120);
   for (let x = cx - Math.floor(h / 6) * 6; x < x1 - 1; x += 6) BOX(x - .7, back + o * .06, x + .7, back + o * .1, .7, 1.16, { tex: t, fit: true, L: .9 });
   return { boxes: K.boxes, x0, x1, y0, y1 };

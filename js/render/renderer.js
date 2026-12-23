@@ -450,6 +450,8 @@ function bxFace(b, q, faceK, dirX, dirY, F, horizon, eye, LL, VL, fogK, absorb, 
   for (const p of P) { if (p[1] < ya) ya = p[1]; if (p[1] > yb) yb = p[1]; }
   const yS = Math.max(0, Math.ceil(ya)), yE = Math.min(H - 1, Math.floor(yb));
   if (yS > yE) return;
+  // shine：磨かれた床に、天井の細長い灯りを映す。{ s：灯りの位置（複数）, ax：0 なら x 方向・1 なら y 方向に伸びる灯り, z：天井の高さ, k：強さ }
+  const sh = lw && faceK === 1 && !LDM ? b.shine : null, shK = sh ? 1 + (sh.z - b.z1) / Math.max(.02, eye - b.z1) : 0, shA = sh ? (sh.k || 1) * .75 : 0;
   const tex = b.tex, col = b.col, ts = b.ts || TS, L0 = b.L * LL * faceK, em = b.emit || 0;
   for (let y = yS; y <= yE; y++) {
     let xl = 1e9, xr = -1e9, al = null, ar = null;
@@ -476,6 +478,7 @@ function bxFace(b, q, faceK, dirX, dirY, F, horizon, eye, LL, VL, fogK, absorb, 
         r = tex.r[ti]; g = tex.g[ti]; bb = tex.b[ti];
         if (col) { r = r * col[0] / 200; g = g * col[1] / 200; bb = bb * col[2] / 200; }
         if (lw) { if (x - lx > 1) { lc = sampleL(lw, lw.lmap, u, v) * LL * faceK; lx = x; } l = lc; }
+        if (sh) { const q = sh.ax ? cx + (u - cx) * shK : cy + (v - cy) * shK, w = .16 + d * .03; for (const e of sh.s) { const o = Math.abs(q - e); if (o < w) l += (1 - o / w) * shA * (.2 + .8 * Math.min(1, d / 7)) * LL; } }
         if (tex.emit && tex.emit[ti]) l = Math.max(l, tex.emit[ti] / 200);
       } else { r = col[0]; g = col[1]; bb = col[2]; }
       if (VL) l += VL * 1.35 / (1 + d * d * .16) * (absorb ? Math.exp(-d * absorb) : 1) * SPOT[i] * faceK;

@@ -3,7 +3,7 @@
 ゲームの中や、作るときにもらった設定で「入口」「出口」として名前が出ているのに、まだ作っていない階層です。
 階層を追加・変更するたびに、この一覧も直します（作ったものは一覧から消して、下の「作った」に移します）。
 
-最終更新：v0.37.1（2026-12-23）
+最終更新：v0.38.0（2026-12-23）
 
 ## ゲームの中で行き先として出てくる（行こうとすると「まだ作られていません」と出る）
 
@@ -45,8 +45,7 @@
 | Level 3η ／ 6η ／ 9η | Level 53η：来た電車に乗り、罵声に最後まで耐える（どれか。同じ抽選に入っている Level 20η は作成済み） ／ Level 6η は Level 20η：駅舎の外へ歩き続ける（どれか） ／ Level 9η だけは Level 256η：透けている地面から外れ落ちる | 扉が開き、見知らぬ場所の空気が流れ込んでくる |
 | Level 69η ／ Level 29 | Level 20η：駅舎の外へ歩き続ける（どれか） | 白い霧の中を歩くうちに、足もとや匂いが変わる |
 | Level 20.01η | Level 20η：「優等列車」の看板に沿って進む | 床の赤い線が、いつの間にか絨毯に変わっている |
-| Level 20.1η | Level 20η：地下ホームの入口の階段を下りる | 階段が、折り返しながらどこまでも下りていく |
-| Level 20.2η | Level 20η：待合室で眠る（低い確率） | 同じ駅の、少しだけちがう待合室で目を開ける |
+| Level 20.2η | Level 20η：待合室で眠る（低い確率） ／ Level 20.1η：ホームの椅子で眠る（中くらいの確率） | 同じ駅の、少しだけちがう待合室で目を開ける |
 | Level 8η（別名 The Hub η） | Level 53η：ホームにたまに現れる、地下への階段を下りる ／ Level 110η：非常用ボタンを 3 秒押す | 下から、湿った冷たい空気が上がってくる ／ いくつもの扉が並ぶ長い通路 |
 | Level 17η | Level 53η：真っ暗な森を、立ち止まらずに進み続ける ／ Level 20η：駅舎の外へ歩き続ける（どれか） | 暗闇がふいに途切れ、足もとの感触が変わる |
 | Level → η | Level 53η：線路を右へ走り続ける | 線路が途切れ、矢印だけが先を指している |
@@ -75,7 +74,6 @@
 | Level 8η | 階段を上るか、小さなトンネルを進むと Level 20η へ |
 | Level 17η ／ 420η | 森を探索する（420η は長時間とどまる）と、稀に Level 20η へ |
 | Level 20.01η | 「通常ホーム」の看板に沿って進むと Level 20η へ |
-| Level 20.1η | 地下ホームの出口から Level 20η へ |
 | Level 42η | 駅舎を見つけると Level 20η へ |
 | Level 178η | 「電車」の入り口を見つけると Level 20η へ |
 | Level 353η | 電車のマークの看板が示す道を進むと Level 20η へ |
@@ -115,6 +113,20 @@
 - 普通列車・古い電車：Level 3η・6η・7η・8η・11η・17η・26η・42η・44η・60η・62η・64η・69η・666η・Level -10・Level 29
 - 運行表の列車：Level -753η・Level -420η・Level -379η・Level -178η・Level -111η・Level -69η・Level -45η・Level -34η・Level -33η・Level -25η・Level -24η・Level -18η・Level -11η・Level -5η・Level -1.5η・Level 6.1η・Level 13η・Level 14η・Level 19η・Level 23η・Level 23.1η・Level 23.2η・Level 23.3η・Level 24η・Level 24.01η・Level 24.02η・Level 24.03η・Level 24.04η・Level 24.1η・Level 28η・Level 30η・Level 36η・Level 38η・Level 41η・Level 42.1η・Level 45η・Level 50η・Level 52η・Level 54η・Level 56η・Level 57η・Level 66η・Level 68η・Level 73η・Level 77η・Level 77.01η・Level 77.1η・Level 77.2η・Level 93η・Level 106η・Level 108η・Level 111η・Level 113η・Level 121η・Level 132η・Level 146η・Level 160η・Level 162η・Level 167η・Level 177η・Level 178η・Level 178.1η・Level 179η・Level 180η・Level 180.1η・Level 180.2η・Level 180.3η・Level 180.4η・Level 181η・Level 182η・Level 191η・Level 195η・Level 196η・Level 200η・Level 203.1η・Level 230η・Level 234η・Level 239η・Level 240η・Level 243η・Level 290η・Level 300η・Level 300.1η・Level 300.2η・Level 339η・Level 355η・Level 399η・Level 420η・Level 420.1η・Level 420.3η・Level 422η・Level 513η・Level 519η・Level 519.1η・Level 519.13η・Level 523η・Level 555η・Level 571η・Level 572η・Level 574η・Level 604η・Level 610η・Level 628η・Level 648η・Level 699η・Level 721η・Level 728η・Level 774η・Level 794η・Level 797η・Level 800η・Level 818η・Level 829η・Level 829.01η・Level 829.1η・Level 966η・Level 966.11η・Level 966.15η・Level 995.1η・Level 995.11η・Level 995.12η・Level 995.13η・Level 1165η・Level 1216η・Level 1986η・Level 3008η・The Monochrome Roomη・Level 🥞η・Level 🍔🍕🥙η・Level -150・Level -148・Level -100・Level -23・Level -10・Level -9・Level 11.5・Level 20・Level 36・Level 58・Level 69・Level 87・Level 90・Level 92・Level 118・Level 120・Level 129・Level 150・Level 153・Level 232・Level 347・Level 399・Level 450・Level 699・Level 900・Level 916・Level 950・Level 966・Level 1009・Level 1033・Level 1224・Level 1276・Level 1390・Level 1738・Level 1883・Level 1980・Level 2354・Level 2754・Level 3511・Level 4848・Level 6092・Level Fantasy・The Backrooms Expansion Cityη
 
+## Level 20.1η（二月駅地下ホーム）の電車の行き先で、まだ作っていないもの
+
+地上と同じ仕組みです。下の階層を作って登録すると、その列車が自動で走り始めます（運行表は `js/world/level201table.js`）。
+
+- 走っている列車：12 番線 Train-Z（Level 1・4・6.1・10・11・13・37）、13 番線 Train-K（Level 0・2・7・9・12・14・28）、14 番線 番号だけの電車（Level 3・5・6・8・以前の Level 14・ZH 338）。この 3 つは設定に種別しか書かれていないので、新しい階層を作ったら `L21_Z`・`L21_K`・`L21_N` のどれかに足す
+- 1 番線（PL 階層）：Level PL-0・PL-1・PL-3・PL-5・PL-9・PL-11・PL-14・PL-15・PL-21・PL-🌍、途中駅 Level 77η・177η・300.1η・300.2η・519η・519.1η・519.13η・966η・966.11η・966.15η
+- 2 番線（WPL 階層）：Level WPL-2・WPL-5・WPL-8・WPL-14・WPL-18
+- 3・4 番線（A 階層。封鎖中なので、作っても `closed` を外すまで走らない）：Level A-1・A-1.1・A-3・A-7・A-10・A-11・A-28・A-51・A-60
+- 5 番線（FR 階層）：Level 2-FR・10-FR・523-FR、途中駅 Level 77.1η・-753η
+- 6 番線（ES 階層）：Level ES-5・ES-8・ES-16・ES-18、途中駅 Level 77.1η・77.2η・-753η
+- 7 番線（IT 階層）：Level 0-IT・1-IT・2-IT・6-IT・-33-IT、途中駅 Level 77.1η・77.2η・-753η
+- 8 番線（PT 階層）：Level PT-1・PT-2・PT-5・PT-13・PT-17・PT-77、途中駅 Level 77.1η・77.2η・-753η
+- 9〜11 番線（C 階層）：Level C-18・23・35・61・67・70・71・72・100・102・117・286・302・512・530・535・545・571・612・668・673・750・798・799・810・993
+
 ## 入口がまだ無い階層（作ったけれど、ふつうに遊んでいるとたどり着けない）
 
 つながっている階層がどれも未作成なので、今は CheatMenu か開発用コマンドでだけ行けます。下の入口のどれかを作ったら、つないでこの表から消します。
@@ -126,4 +138,4 @@
 
 ## 作った階層（参考）
 
-Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 28 ・ Level 37 ・ Level ZH 338 ・ The Void ・ Level 1005η ・ Level 11.111η ・ Level 20η ・ Level 53η ・ Level 110η ・ Level 256η ・ Level -382η（入口なし） ・ Level ??? η
+Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 28 ・ Level 37 ・ Level ZH 338 ・ The Void ・ Level 1005η ・ Level 11.111η ・ Level 20η ・ Level 20.1η ・ Level 53η ・ Level 110η ・ Level 256η ・ Level -382η（入口なし） ・ Level ??? η

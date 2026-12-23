@@ -61,7 +61,7 @@ function noiseHit(dur, type, freq, q, vol, attack = .01) {
 }
 // 湿ったカーペットを踏む足音
 function footstep() {
-  if (scene === 'level1' || scene === 'hub' || scene === 'level2' || scene === 'level3' || scene === 'level53' || scene === 'level20n') {
+  if (scene === 'level1' || scene === 'hub' || scene === 'level2' || scene === 'level3' || scene === 'level53' || scene === 'level20n' || scene === 'level201n') {
     // コンクリート：硬い足音が倉庫に反響する
     noiseHit(.09, 'bandpass', 1100 + rnd() * 400, 1.2, .22);
     noiseHit(.12, 'lowpass', 180, 1, .25);
