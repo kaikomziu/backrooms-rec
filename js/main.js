@@ -19,6 +19,7 @@ function updateFlicker(dt) {
 }
 
 function loop(t) {
+  logTick(t);
   const dt = Math.min(.05, (t - lastT) / 1000); lastT = t;
 
   if (scene === 'title') updateCam(dt);

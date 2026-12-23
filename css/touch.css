@@ -41,7 +41,8 @@ body.touch { overscroll-behavior:none; }
   :root { --size:clamp(14px,3.6vh,22px); }
   #menu { margin-top:1.5vh; font-size:clamp(18px,6vh,30px); }
   #title.setup .logo { font-size:clamp(24px,11vh,48px); }
-  #menu[data-mode=settings], #menu[data-mode=history], #pauseMenu { font-size:clamp(14px,4.7vh,20px); }
+  #menu[data-mode=settings], #menu:is([data-mode=history],[data-mode=log]), #pauseMenu { font-size:clamp(14px,4.7vh,20px); }
+  .mLog { height:17vh; }
   .menu .mDesc { margin-top:.3em; padding-top:.35em; }
   #pause .pBox { padding:1.6vh 18px; }
   #pause .big { font-size:clamp(20px,7vh,30px); }

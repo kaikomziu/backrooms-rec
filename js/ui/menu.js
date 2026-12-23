@@ -6,7 +6,7 @@
 document.getElementById('ver').textContent = VERSION;
 let state = 'boot', menuMode = 'main', sel = 0, menuEl = document.getElementById('menu');
 const setMeter = (label, key, min, max, desc) => ({ label, desc, meter: [min, max], val: () => settings[key], set: v => settings[key] = Math.max(min, Math.min(max, v)), step(d) { this.set(settings[key] + d); } });
-const menuBack = () => state === 'pause' ? openMenu('pause', menuMode === 'controls' ? 2 : menuMode === 'history' ? 3 : menuMode === 'quit' ? 4 : 1) : openMenu('main', menuMode === 'history' ? 4 : 3);
+const menuBack = () => menuMode === 'log' ? openMenu('settings', 5) : state === 'pause' ? openMenu('pause', menuMode === 'controls' ? 2 : menuMode === 'history' ? 3 : menuMode === 'quit' ? 4 : 1) : openMenu('main', menuMode === 'history' ? 4 : 3);
 const menus = {
   main: () => [
     { ic: '&#9654;', label: 'PLAY', note: 'TAPE 01', act: newTape },
@@ -31,6 +31,13 @@ const menus = {
     { label: '画面の揺れ', desc: '歩くときに、画面を上下に揺らす。酔いやすい人は OFF', val: () => settings.bob ? 'ON' : 'OFF', step: () => settings.bob = !settings.bob },
     { label: 'ビデオの効果', desc: '砂嵐・走査線・ぼけの強さ。OFF がいちばん見やすい', val: () => ({ OFF: 'OFF', LOW: '弱', HIGH: '強' })[settings.vhs], step: cycleVhs },
     { label: '低負荷モード', desc: 'LDM：映像を粗くして軽くする。動きが重いときに ON', val: () => settings.ldm ? 'ON' : 'OFF', step: toggleLdm },
+    { label: 'ログ', desc: '動きがおかしいときの記録を、見る・書き出す', act: () => openMenu('log') },
+    { ic: '&#8617;', label: '戻る', act: menuBack },
+  ],
+  log: () => [
+    { label: 'ファイルに保存', note: IS_TOUCH ? '' : 'F8', act: logSave },
+    { label: 'コピー', act: logCopy },
+    { label: '記録を消す', act: () => { logClear(); openMenu('log', 2); } },
     { ic: '&#8617;', label: '戻る', act: menuBack },
   ],
   controls: () => [{ ic: '&#8617;', label: '戻る', act: menuBack }],
@@ -44,11 +51,12 @@ const menuHead = {
   controls: () => {
     const rows = IS_TOUCH
       ? [['移動', '画面の左側でスティック'], ['走る', 'スティックを端まで倒す'], ['見回す', '画面の右側をなぞる'], ['調べる・ライト', '右下のボタン']]
-      : [['移動', 'W A S D ／ ↑ ↓'], ['見回す', 'マウス ／ ← →'], ['走る', 'Shift'], ['調べる', 'E'], ['ライト', 'F'], ['一時停止', 'Esc']];
+      : [['移動', 'W A S D ／ ↑ ↓'], ['見回す', 'マウス ／ ← →'], ['走る', 'Shift'], ['調べる', 'E'], ['ライト', 'F'], ['一時停止', 'Esc'], ['ログを保存', 'F8']];
     if (MP.active) rows.push(...(IS_TOUCH ? [['チャット・マイク', '画面のボタン']] : [['チャット', 'T'], ['マイク', 'V']]));
     return '<table>' + rows.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('') + '</table>';
   },
   history: () => { loadHistory(); return `<div class="mHist">${histHtml || '<p>読み込んでいます……</p>'}</div>`; },
+  log: () => `<p class="s">エラーや階層の移動、動作の軽さの記録です。この端末の中にだけあり、どこにも送りません。名前・チャット・部屋 ID は入りません。</p><pre class="mLog">${LOG.lines.slice(-60).join('\n').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])}</pre>`,
   quit: () => {
     const s = loadSave();
     return '<p>タイトルへ戻りますか？</p><p class="s">' + (MP.active ? 'マルチプレイの部屋から抜けます。ここまでの様子は残り、<br>MULTIPLAYER の「続きから」で、同じ部屋に戻れます。' : s ? `次は REWIND で、${LEVEL_LABEL[s.level]} の始めから続けられます。` : '') + '</p>';
@@ -78,7 +86,8 @@ function buildMenu() {
   menuEl.dataset.mode = menuMode;
   $('title').classList.toggle('setup', menuMode !== 'main');
   menuEl.innerHTML = (menuHead[menuMode] ? `<div class="mHead">${menuHead[menuMode]()}</div>` : '') + '<ul></ul>' + (items.some(i => i.desc) ? '<div class="mDesc"></div>' : '');
-  const ul = menuEl.querySelector('ul');
+  const ul = menuEl.querySelector('ul'), lg = menuEl.querySelector('.mLog');
+  if (lg) lg.scrollTop = lg.scrollHeight;
   items.forEach((it, i) => {
     const li = it.el = document.createElement('li');
     li.innerHTML = `<span>${it.ic !== undefined ? `<span class="ic">${it.ic}</span>` : ''}${it.label}</span>` + (it.note ? `<small>${it.note}</small>` : '') +
