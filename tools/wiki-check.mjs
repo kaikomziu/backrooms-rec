@@ -15,7 +15,7 @@ const L = box.window.WIKI_LEVELS, M = box.window.WIKI_MAPS, by = new Map(L.map(l
 // 中身がそろっているか
 if (by.size !== L.length) ng('id が重なっている');
 for (const l of L) {
-  for (const k of ['no', 'name', 'cat', 'safe', 'sum']) if (!l[k]) ng(l.id, k, 'が無い');
+  for (const k of ['no', 'name', 'ja', 'cat', 'safe', 'sum']) if (!l[k]) ng(l.id, k, 'が無い');
   for (const k of ['traits', 'solve', 'tips']) if (!l[k]?.length) ng(l.id, k, 'が無い');
   if (!l.out.length && l.id !== 'void') ng(l.id, '出口が無い');
   if (!Object.values(M).some(m => m.lv === l.id)) ng(l.id, '地図が無い');
@@ -30,7 +30,7 @@ for (const f of readdirSync(new URL('../wiki/maps/', import.meta.url))) if (f.en
 const cheat = read('js/dev/cheat.js'), g = cheat.slice(cheat.indexOf('GROUPS')), ids = new Set([...g.slice(0, g.indexOf('];')).matchAll(/'(level\w+|hub|manila|void)'/g)].map(m => m[1]));
 for (const i of ids) if (!by.has(i)) ng('Wiki に無い階層', i); for (const i of by.keys()) if (!ids.has(i)) ng('一覧に無い階層', i);
 // 出口の表と比べる（The Void 行きは表の数に入っていない。「来た階層」へ戻る扉は level0 と書いている）
-const no = new Map(L.map(l => [l.no, l])); let rows = 0;
+const no = new Map(L.map(l => [l.no.replace('Level 14 (OLD)', '以前の Level 14'), l])); let rows = 0;
 for (const m of read('UNMADE_LEVELS.md').split('## 最優先')[0].matchAll(/^\| ((?:Level|The|以前)[^|]*) \| [*\d]+ \| ([^|]*) \|/gm)) {
   const l = no.get(m[1].trim()); if (!l) { ng('表の階層が Wiki に無い', m[1]); continue; } rows++;
   const a = new Set(m[2].split('・').map(s => no.get(s.trim())?.id).filter(Boolean)), b = new Set(l.out.map(o => o.to).filter(t => typeof t === 'string' && t !== 'void' && !(l.id === 'level111' && t === 'level0')));
@@ -40,9 +40,11 @@ for (const m of read('UNMADE_LEVELS.md').split('## 最優先')[0].matchAll(/^\| 
 const flat = s => s.replace(/\s/g, ''), alias = { 'ZH338': 'level338', 'TheVoid': 'void' };
 for (const [id, m] of Object.entries(M)) for (const q of m.items) {
   if (!q.t.includes('→')) continue; const to = q.t.split('→').pop(), l = by.get(m.lv);
-  if (q.k === 'exit') for (const x of flat(to).matchAll(/以前のLevel14|Level(?:ZH|\?\?\?)?-?[\d.]*η?|TheVoid|TheHub/g)) { const d = L.find(e => flat(e.no) === x[0])?.id || alias[x[0]]; if (d && !l.out.some(o => o.to === d)) ng(id, '印の行き先が文章に無い', q.t); }
+  if (q.k === 'exit') for (const x of flat(to).matchAll(/Level14\(OLD\)|Level(?:ZH|\?\?\?)?-?[\d.]*η?|TheVoid|TheHub/g)) { const d = L.find(e => flat(e.no) === x[0])?.id || alias[x[0]]; if (d && !l.out.some(o => o.to === d)) ng(id, '印の行き先が文章に無い', q.t); }
   if (q.k === 'none') for (const x of flat(to).matchAll(/-?[\d.]+η?/g)) if (!l.out.some(o => o.to.none && flat(o.to.none).includes(x[0]))) ng(id, '未作成の印が文章に無い', q.t);
 }
+// 階層名は英語で書く
+for (const l of L) if (/[ぁ-んァ-ヶ一-龠]/.test(l.no + l.name)) ng(l.id, '名前が英語でない', l.no, l.name);
 // 載せない言葉
 for (const f of ['wiki/levels.js', 'wiki/maps/maps.js', 'wiki/app.js', 'wiki/index.html']) for (const w of ['CheatMenu', 'チート', '合言葉', 'ADMIN', 'F9', '管理者', '虫', '蜘蛛', 'クモ', '蛾', '蜂', '蟻', '@gmail']) if (read(f).includes(w)) ng(f, '載せない言葉', w);
 

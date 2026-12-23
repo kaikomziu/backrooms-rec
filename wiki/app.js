@@ -4,6 +4,7 @@
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const CAT = { num: '番号の階層', eta: 'η の階層', etc: 'そのほか' }, SAFE = { safe: '安全', care: '注意', danger: '終わりの危険あり' };
   const KIND = { spawn: '着く所', exit: '出口', none: '出口（行き先は未作成）', key: '大事な物・場所', danger: '危険' };
+  const full = l => l.name === l.no ? l.no : `${l.no} ${l.name}`;   // The Hub などは、番号の欄と名前が同じ
   const mapsOf = id => Object.entries(MAPS).filter(([, m]) => m.lv === id), link = l => `<a href="#${l.id}">${esc(l.no)}</a>`, badge = l => `<span class="safe s-${l.safe}">${SAFE[l.safe]}</span>`;
   // 入口は、ほかの階層の出口から作る（同じ所からの行き方は 1 つにまとめる）
   const waysIn = l => L.flatMap(f => f.out.filter(o => o.to === l.id).map(o => ({ from: f, how: o.how, rare: o.rare })));
@@ -13,13 +14,13 @@
 
   // ---- 一覧 ----
   function listHtml() {
-    const w = norm(word), num = /^-?[\d.]+η?$/.test(w), hit = L.filter(l => (cat === 'all' || l.cat === cat) && (!w || (num ? norm(l.no).replace(/^.*level/, '').replace(/^zh/, '').startsWith(w) : norm(l.no + l.name + l.sum).includes(w))));
+    const w = norm(word), num = /^-?[\d.]+η?$/.test(w), hit = L.filter(l => (cat === 'all' || l.cat === cat) && (!w || (num ? norm(l.no).replace(/^.*level/, '').replace(/^zh/, '').startsWith(w) : norm(l.no + l.name + l.ja + l.sum).includes(w))));
     if (!hit.length) return '<p>当てはまる階層がありません。番号か、名前の一部で探してください。まだ作られていない階層は載っていません。</p>';
-    return Object.keys(CAT).map(c => { const a = hit.filter(l => l.cat === c); return a.length ? `<h2>${CAT[c]}</h2><ul class="list">${a.map(l => `<li><a href="#${l.id}"><img src="maps/${mapsOf(l.id)[0][0]}.webp" alt="" width="76" height="76" loading="lazy"><span><b>${esc(l.no)}</b><span class="nm">${esc(l.name)}</span>${badge(l)}</span></a></li>`).join('')}</ul>` : ''; }).join('');
+    return Object.keys(CAT).map(c => { const a = hit.filter(l => l.cat === c); return a.length ? `<h2>${CAT[c]}</h2><ul class="list">${a.map(l => `<li><a href="#${l.id}"><img src="maps/${mapsOf(l.id)[0][0]}.webp" alt="" width="76" height="76" loading="lazy"><span><b>${esc(l.no)}</b>${l.name === l.no ? '' : `<span class="nm">${esc(l.name)}</span>`}${badge(l)}</span></a></li>`).join('')}</ul>` : ''; }).join('');
   }
   function home() {
     main.innerHTML = `<h1>階層の記録</h1><p>Backrooms:REC に出てくる ${L.length} の階層の、見下ろしマップ・入口・出口・特性・解き方です。解き方は折りたたんであります。</p>
-      <div class="find"><input type="search" id="q" placeholder="番号や名前で探す（例：37、ホテル、420η）" aria-label="階層を探す" value="${esc(word)}"><div class="chips" role="group" aria-label="分類">${[['all', 'すべて'], ...Object.entries(CAT)].map(([k, t]) => `<button data-c="${k}" aria-pressed="${cat === k}">${t}</button>`).join('')}</div></div><div id="out" aria-live="polite">${listHtml()}</div>`;
+      <div class="find"><input type="search" id="q" placeholder="番号や名前で探す（例：37、Hotel、420η）" aria-label="階層を探す" value="${esc(word)}"><div class="chips" role="group" aria-label="分類">${[['all', 'すべて'], ...Object.entries(CAT)].map(([k, t]) => `<button data-c="${k}" aria-pressed="${cat === k}">${t}</button>`).join('')}</div></div><div id="out" aria-live="polite">${listHtml()}</div>`;
     const out = main.querySelector('#out'); main.querySelector('#q').oninput = e => { word = e.target.value; out.innerHTML = listHtml(); };
     for (const b of main.querySelectorAll('[data-c]')) b.onclick = () => { cat = b.dataset.c; for (const q of main.querySelectorAll('[data-c]')) q.setAttribute('aria-pressed', q === b); out.innerHTML = listHtml(); };
   }
@@ -44,7 +45,7 @@
   function page(l) {
     const ms = mapsOf(l.id), ins = waysIn(l), made = l.out.filter(o => by.has(o.to)), not = l.out.filter(o => !by.has(o.to)), rare = o => o.rare ? '<span class="tag">まれ・条件つき</span>' : '', i = L.indexOf(l), a = L[i - 1], b = L[i + 1];
     const notHtml = `<ul class="ways">${not.map(o => `<li><span class="t n">${esc(o.to.none)}<span class="tag">未作成</span></span><span>${esc(o.how)}</span></li>`).join('')}</ul>`;
-    main.innerHTML = `<p class="no">${esc(l.no)}</p><div class="top"><h1>${esc(l.name)}</h1>${badge(l)}</div><p class="lead">${esc(l.sum)}</p>
+    main.innerHTML = `${l.name === l.no ? '' : `<p class="no">${esc(l.no)}</p>`}<div class="top"><h1>${esc(l.name)}</h1>${badge(l)}</div><p class="lead">${esc(l.sum)}</p>
       <h2>見下ろしマップ</h2><p class="dim">実際のゲームの地図生成から書き出した、例の一枚です。凡例を押すと、その場所だけが目立ちます。</p>${ms.map(([id, m]) => `<section data-map>${mapHtml(id, m)}</section>`).join('')}
       <h2>入口</h2>${l.noIn ? `<p>${esc(l.noIn)}ふつうに遊んでいる間は、まだ行けません。</p>` : ''}${l.id === 'level0' ? '<p>ゲームを始めると、最初に着く階層です。ほかの階層からも来られます。</p>' : ''}${ins.length ? `<ul class="ways">${ins.map(w => `<li><span class="t">${link(w.from)}${rare(w)}</span><span>${esc(w.how)}</span></li>`).join('')}</ul>` : ''}
       <h2>出口</h2>${made.length ? `<ul class="ways">${made.map(o => `<li><span class="t">${link(by.get(o.to))}${rare(o)}</span><span>${esc(o.how)}</span></li>`).join('')}</ul>` : `<p>${l.out.length ? '今のところ、作成済みの階層へ行ける出口はありません。' : 'この階層に、出口はありません。'}</p>`}
@@ -62,18 +63,18 @@
   function links() {
     const C = 500, R = 330, n = L.length, at = i => { const t = i / n * Math.PI * 2 - Math.PI / 2; return [C + Math.cos(t) * R, C + Math.sin(t) * R, t]; }, E = [], seen = new Set();
     for (const l of L) for (const o of l.out) if (by.has(o.to) && o.to !== l.id && !seen.has(l.id + '>' + o.to)) { seen.add(l.id + '>' + o.to); E.push([l.id, o.to]); }
-    const ix = new Map(L.map((l, i) => [l.id, i])), sh = l => l.no.replace(/^Level /, '').replace('以前の Level 14', '14（以前）').replace('The Manila Room', 'Manila');
+    const ix = new Map(L.map((l, i) => [l.id, i])), sh = l => l.no.replace(/^Level /, '').replace('14 (OLD)', '14 OLD').replace('The Manila Room', 'Manila');
     main.innerHTML = `<h1>階層のつながり</h1><p>作成済みの階層どうしを結んだ図です。番号を選ぶと、<span class="cO">緑で「行ける階層」</span>、<span class="cI">青で「来られる階層」</span>が光ります。</p>
       <div class="wheel"><svg viewBox="80 80 840 840" role="group" aria-label="階層のつながりの図">${E.map(([a, b]) => { const p = at(ix.get(a)), q = at(ix.get(b)); return `<path data-a="${a}" data-b="${b}" d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}Q${C} ${C} ${q[0].toFixed(1)} ${q[1].toFixed(1)}"/>`; }).join('')}
-      ${L.map((l, i) => { const [x, y, t] = at(i), left = Math.cos(t) < -.001, d = t * 180 / Math.PI + (left ? 180 : 0); return `<g role="button" tabindex="0" data-n="${l.id}" aria-label="${esc(l.no)} ${esc(l.name)}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5"/><text transform="translate(${(C + Math.cos(t) * (R + 13)).toFixed(1)} ${(C + Math.sin(t) * (R + 13)).toFixed(1)}) rotate(${d.toFixed(1)})" text-anchor="${left ? 'end' : 'start'}" dy=".35em">${esc(sh(l))}</text></g>`; }).join('')}</svg></div>
+      ${L.map((l, i) => { const [x, y, t] = at(i), left = Math.cos(t) < -.001, d = t * 180 / Math.PI + (left ? 180 : 0); return `<g role="button" tabindex="0" data-n="${l.id}" aria-label="${esc(full(l))}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5"/><text transform="translate(${(C + Math.cos(t) * (R + 13)).toFixed(1)} ${(C + Math.sin(t) * (R + 13)).toFixed(1)}) rotate(${d.toFixed(1)})" text-anchor="${left ? 'end' : 'start'}" dy=".35em">${esc(sh(l))}</text></g>`; }).join('')}</svg></div>
       <div id="sel" aria-live="polite"><p class="dim">階層を選ぶと、ここに行き先が出ます。</p></div>
-      <h2>全階層の行き先</h2><div class="scroll"><table><thead><tr><th>階層</th><th>行ける階層</th><th>未作成の行き先</th></tr></thead><tbody>${L.map(l => `<tr><td>${link(l)}<br>${esc(l.name)}</td><td>${[...new Set(l.out.map(o => o.to).filter(t => by.has(t)))].map(t => link(by.get(t))).join('、') || 'なし'}</td><td>${l.out.filter(o => !by.has(o.to)).length || '―'}</td></tr>`).join('')}</tbody></table></div>`;
+      <h2>全階層の行き先</h2><div class="scroll"><table><thead><tr><th>階層</th><th>行ける階層</th><th>未作成の行き先</th></tr></thead><tbody>${L.map(l => `<tr><td>${link(l)}${l.name === l.no ? '' : '<br>' + esc(l.name)}</td><td>${[...new Set(l.out.map(o => o.to).filter(t => by.has(t)))].map(t => link(by.get(t))).join('、') || 'なし'}</td><td>${l.out.filter(o => !by.has(o.to)).length || '―'}</td></tr>`).join('')}</tbody></table></div>`;
     const W = main.querySelector('.wheel'), sel = main.querySelector('#sel');
     const pick = id => {
       W.classList.add('pick'); const near = new Set(); for (const p of W.querySelectorAll('path')) { const o = p.dataset.a === id, i = p.dataset.b === id; p.classList.toggle('o', o); p.classList.toggle('i', i && !o); if (o) near.add(p.dataset.b); if (i) near.add(p.dataset.a); }
       for (const g of W.querySelectorAll('g[data-n]')) { g.classList.toggle('on', near.has(g.dataset.n)); g.classList.toggle('me', g.dataset.n === id); }
       const l = by.get(id), to = E.filter(e => e[0] === id).map(e => link(by.get(e[1]))), fr = E.filter(e => e[1] === id).map(e => link(by.get(e[0])));
-      sel.innerHTML = `<h3>${link(l)}　${esc(l.name)}</h3><p><span class="cO">行ける階層：</span>${to.join('、') || 'なし'}</p><p><span class="cI">来られる階層：</span>${fr.join('、') || 'なし'}</p>`;
+      sel.innerHTML = `<h3>${link(l)}${l.name === l.no ? '' : '　' + esc(l.name)}</h3><p><span class="cO">行ける階層：</span>${to.join('、') || 'なし'}</p><p><span class="cI">来られる階層：</span>${fr.join('、') || 'なし'}</p>`;
     };
     for (const g of W.querySelectorAll('g[data-n]')) { g.onclick = () => pick(g.dataset.n); g.onkeydown = e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(g.dataset.n); } }; }
   }
@@ -90,7 +91,7 @@
   function route(first) {
     const h = decodeURIComponent(location.hash.slice(1)); if (h === 'main') return;
     const l = by.get(h); if (l) page(l); else if (h === 'links') links(); else if (h === 'guide') guide(); else home();
-    document.title = (l ? `${l.no} ${l.name}｜` : h === 'links' ? 'つながり｜' : h === 'guide' ? '遊び方｜' : '') + 'Backrooms:REC Wiki';
+    document.title = (l ? `${full(l)}｜` : h === 'links' ? 'つながり｜' : h === 'guide' ? '遊び方｜' : '') + 'Backrooms:REC Wiki';
     if (first !== true) { scrollTo(0, 0); main.focus({ preventScroll: true }); }
   }
   addEventListener('hashchange', route); route(true);
