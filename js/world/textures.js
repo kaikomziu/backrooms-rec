@@ -1184,7 +1184,7 @@ const l5StairsTex = withMip(canvasTex(paintOver(l5Wall(0), (x, y) => {
   c.fillStyle = '#c9a24a'; c.fillRect(40, 4, 48, 13);
   c.fillStyle = '#2a1a08'; c.font = 'bold 9px serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('STAIRS ↓', 64, 10.5);
 }));
-// 壁の隙間（奥で何かが羽ばたいている）
+// 壁の隙間（奥は真っ暗）
 const l5GapTex = withMip(paintOver(l5Wall(0), (x, y) => {
   const dx = x - 60 - Math.sin(y * .25) * 4, w = 6 - Math.abs(y - 58) * .09;
   if (y > 22 && y < 96 && Math.abs(dx) < w) return Math.abs(dx) < w - 2 ? [6, 5, 4] : [60, 40, 24];
@@ -1369,15 +1369,6 @@ const l5MachineSprites = [
     return null;
   }),
 ];
-// 約 1 m の蛾のようなもの
-const l5MothSprite = makeSprite((x, y) => {
-  const dx = Math.abs(x - 32), dy = y - 30;
-  if (dx < 3 && Math.abs(dy) < 12) return [50, 40, 30];
-  const wing = (dx / 28) ** 2 + ((dy + dx * .25) / 16) ** 2 < 1;
-  if (wing && dx > 2) return Math.hypot(dx - 14, dy + 2) < 4 ? [20, 16, 12] : [130 - dx, 112 - dx, 84 - dx];   // 目玉模様
-  return null;
-});
-
 // ============ Level 0.2（Remodeled Mess：改装された惨状） ============
 // 白っぽい塗り壁に、えんじ色の細い帯。床は赤茶のカーペット、天井は白い吸音板と細長い蛍光灯
 // kind 0:きれい 1:コンセント 2:石膏ボードのまま（塗りかけ） 3:剥がした跡から昔の黄色い壁紙 4:骨組みがむき出し

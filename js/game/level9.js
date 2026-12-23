@@ -14,7 +14,7 @@ const L9_SKY = {             // 天気：雨・風・霧の濃さ・かすみ
   storm: { rain: 1, wind: 1.25, fogK: .078, mist: .5, wet: 1.15 },
   mist: { rain: 0, wind: .12, fogK: .105, mist: 1.1, wet: .9 },
 };
-const L9_SKY_MSG = { storm: '急に、横殴りの雨になった。……氷のように冷たい。どこかの家に入ろう。', mist: '雨が止むと、入れ替わりに霧が降りてきた。', calm: '風が止んだ。……虫の声ひとつ、しない。' };
+const L9_SKY_MSG = { storm: '急に、横殴りの雨になった。……氷のように冷たい。どこかの家に入ろう。', mist: '雨が止むと、入れ替わりに霧が降りてきた。', calm: '風が止んだ。……物音ひとつ、しない。' };
 
 function enterLevel9(how) {
   level9 = buildLevel9(levelSeed()); level9.seed = lastSeed;

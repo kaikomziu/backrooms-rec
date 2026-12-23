@@ -120,7 +120,7 @@ function l11Ways(dt, moved) {
   }
   // 日本風の民家の敷地
   const c = w.lays.get(l11Key(Math.floor(cam.x / L11.S), Math.floor(cam.y / L11.S)));
-  if (c && c.yards) for (const y of c.yards) if (Math.abs(cam.x - y.x) < y.hw && cam.y - y.y > y.y0 + .5 && cam.y - y.y < 3.6) { l11NotYet('LEVEL 478η', '門をくぐると、蝉の声がした。同じ家、同じ庭。……けれど塀の外に、もう街は無い。<br>この先（Level 478η）は……まだ作られていません。', '……門を出ると、元の街だった。', { x: y.x, y: y.y + y.y0 - .8, a: -Math.PI / 2 }); return true; }
+  if (c && c.yards) for (const y of c.yards) if (Math.abs(cam.x - y.x) < y.hw && cam.y - y.y > y.y0 + .5 && cam.y - y.y < 3.6) { l11NotYet('LEVEL 478η', '門をくぐると、風鈴の音がした。同じ家、同じ庭。……けれど塀の外に、もう街は無い。<br>この先（Level 478η）は……まだ作られていません。', '……門を出ると、元の街だった。', { x: y.x, y: y.y + y.y0 - .8, a: -Math.PI / 2 }); return true; }
   // 壁に体を押し付け続けると、外れ落ちる
   if (F && moved < .002) {
     const x = cam.x + Math.cos(cam.a) * .4, y = cam.y + Math.sin(cam.a) * .4;

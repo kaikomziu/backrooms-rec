@@ -4,7 +4,7 @@
 //   背後で囁く・肩を叩く・壁に顔が浮く・遠くの話し声・荷物が消える・曲がり角の向こうに誰かいる・
 //   絵の目が追う・機械の中から声がする・眠っているとそばに誰かいる・そして「ロビー」へ来るよう促してくる
 // ・「ロビー」から戻ってきた人は知られていない（LOBBY の扉に入ると、テープはそこで途切れる）
-// ・壁の隙間には巨大な蛾が巣を作っていることがある。隙間を広げてはいけない
+// ・壁にときどき隙間がある。覗くと、壁の厚さより奥が深い（※作者の希望で、虫は一切出さない）
 // ・ビバリールームの中央（シャンデリアと麻雀卓）へは、なぜか近づけない。吊られた袋に銅貨が入っている
 // ・ボイラールームは暑く乾いていて、ところどころ蒸気で前が見えない
 // ・エレベーターで別の階へ。階段を下りると Level 6
@@ -20,8 +20,8 @@ function enterLevel5(how) {
   fxFilter = '';
   setLevelName('LEVEL 5');
   saveProgress('level5');
-  l5 = { evT: 14 + Math.random() * 10, corner: null, face: null, ringing: 0, ringT: 0, moths: [], mothT: 0, coins: l5 ? l5.coins : 0,
-    bevHint: false, steamHint: false, boilHint: false, bevSeen: false, dead: false, faceSeen: false, gapPeek: new Set(), lastLook: new Map() };
+  l5 = { evT: 14 + Math.random() * 10, corner: null, face: null, ringing: 0, ringT: 0, coins: l5 ? l5.coins : 0,
+    bevHint: false, steamHint: false, boilHint: false, bevSeen: false, dead: false, faceSeen: false, lastLook: new Map() };
   placePlayer(level5.spawn);
   lightLevel = 1;
   if (humGain) humGain.gain.setTargetAtTime(.01, actx.currentTime, .5);
@@ -171,20 +171,6 @@ function updateLevel5(dt) {
     if (l5.ringT < 0) { l5.ringT = 2; blip(1100, .4, 'square', .025); setTimeout(() => blip(1100, .4, 'square', .025), 450); }
   }
 
-  // 蛾：隙間から次々と出てきて、追ってくる
-  if (l5.moths.length) {
-    l5.mothT -= dt;
-    for (const m of l5.moths) {
-      const dx = cam.x - m.x, dy = cam.y - m.y, d = Math.hypot(dx, dy);
-      const sp = 2.9 + Math.sin(l5Now() * 9 + m.ph) * .8;
-      m.x += dx / d * sp * dt + Math.cos(l5Now() * 7 + m.ph) * dt * .8; m.y += dy / d * sp * dt + Math.sin(l5Now() * 6 + m.ph) * dt * .8;
-      m.h = .45 + Math.sin(l5Now() * 18 + m.ph) * .08;
-      if (d < .55 && state === 'game' && !l5.dead) l5Dead('moth');
-    }
-    if (Math.random() < dt * 1.5) l5Laugh();
-    if (l5.mothT < 0) { w.sprites = w.sprites.filter(s => !l5.moths.includes(s)); l5.moths = []; }
-  }
-
   // 曲がり角の向こうの誰か：近づくと消える
   if (l5.corner) {
     const c = l5.corner, d = Math.hypot(c.x - cam.x, c.y - cam.y);
@@ -255,28 +241,18 @@ function l5Event(z, force) {
   }
 }
 
-// 蛾の笑い声
-function l5Laugh() {
-  for (let k = 0; k < 5; k++) setTimeout(() => noiseHit(.08, 'bandpass', 2400 + Math.random() * 800, 8, .12, .005), k * 110);
-}
-
 // ---------- テープが途切れる ----------
-function l5Dead(kind) {
+function l5Dead() {
   l5.dead = true;
   state = 'transition'; setPrompt('');
   moveMul = 0;
-  const text = kind === 'lobby'
-    ? 'ロビーの扉を開けると、静かな声が「お待ちしておりました」と言った。<br>「ロビー」から戻ってきた人は、知られていない。'
-    : '壁の穴から、巨大な蛾が次々と出てきた。<br>あれらは、笑っていた。';
-  if (kind === 'lobby') { blip(1320, .5, 'sine', .05); setTimeout(() => blip(990, .8, 'sine', .05), 400); fadeTo(1, 1.6); }
-  else { doGlitch(1.4); staticBurst(1.6, .35); fadeTo(1, .4); }
+  blip(1320, .5, 'sine', .05); setTimeout(() => blip(990, .8, 'sine', .05), 400); fadeTo(1, 1.6);
   setTimeout(() => {
     unlockMouse();
     moveMul = 1;
-    level5.sprites = level5.sprites.filter(s => !l5.moths.includes(s)); l5.moths = [];
     const again = () => { placePlayer(level5.spawn); l5.dead = false; fadeTo(0, 1.5); state = 'game'; lockMouse(); };
-    showMsg(`<div>SIGNAL LOST</div><div class="jp">${text}<br>テープはここで途切れている。</div><div class="k">PRESS ENTER</div>`, MP.active ? again : backToTitle);
-  }, kind === 'lobby' ? 2600 : 2200);
+    showMsg('<div>SIGNAL LOST</div><div class="jp">ロビーの扉を開けると、静かな声が「お待ちしておりました」と言った。<br>「ロビー」から戻ってきた人は、知られていない。<br>テープはここで途切れている。</div><div class="k">PRESS ENTER</div>', MP.active ? again : backToTitle);
+  }, 2600);
 }
 
 // ---------- 調べられる物 ----------
@@ -309,7 +285,7 @@ CELL_USE[T_L5PHONE] = {
 CELL_USE[T_L5SIGN] = { label: () => '[E] 案内板を見る', use: () => toast('金色の案内板。「LOBBY」の矢印。……どの案内板も、こちらをそこへ誘っている気がする。', 4.5) };
 CELL_USE[T_L5LOBBY] = {
   label: () => '[E] ロビーへ入る',
-  use: () => l5Dead('lobby'),
+  use: () => l5Dead(),
 };
 CELL_USE[T_L5PILLAR] = { label: () => '', use: () => {} };
 CELL_USE[T_L5PIPE] = {
@@ -317,25 +293,10 @@ CELL_USE[T_L5PIPE] = {
   use: () => { noiseHit(.6, 'highpass', 3000, 1, .2, .01); doGlitch(.2); toast('熱い！ 中を、煮えたぎったアーモンドウォーターが流れている。', 4); },
 };
 CELL_USE[T_L5GAP] = {
-  label: c => l5 && l5.gapPeek.has(c.i) ? '[E] 隙間を広げる（やめたほうがいい）' : '[E] 壁の隙間を覗く',
-  use: c => {
-    if (!l5.gapPeek.has(c.i)) {
-      l5.gapPeek.add(c.i);
-      noiseHit(1.2, 'bandpass', 180, 2, .1, .3);
-      toast('厚さ 10cm ほどの壁のはずなのに、奥が深い。……何か大きなものが羽ばたいている。巣だ。壁を壊してはいけない。', 6);
-      return;
-    }
-    // 巣を壊してしまった
-    const w = level5, MW = w.MW, x = c.cx + .5, y = c.cy + .5;
-    noiseHit(.5, 'lowpass', 300, 1, .5, .005);
-    w.map[c.i] = 0; w.cellTex.delete(c.i); w.nmask = null;
-    for (let k = 0; k < 6; k++) {
-      const m = { x, y, w: 1, h: .45, tex: l5MothSprite, noShadow: true, ph: k * 1.7 };
-      setTimeout(() => { if (!l5.dead && scene === 'level5') { w.sprites.push(m); l5.moths.push(m); } }, k * 350);
-    }
-    l5.mothT = 10;
-    l5Laugh();
-    toast('穴から、巨大な蛾が次々と這い出してきた！', 3);
+  label: () => '[E] 壁の隙間を覗く',
+  use: () => {
+    noiseHit(1.2, 'bandpass', 180, 2, .1, .3);
+    toast(pick(['厚さ 10cm ほどの壁のはずなのに、奥が深い。……冷たい風が、ゆっくり吹いてくる。', '隙間の奥は、真っ暗だ。遠くから、同じジャズが少し遅れて聞こえてくる。', '隙間の奥に、廊下が見える。……今いる廊下と、まったく同じ壁紙だ。']), 5);
   },
 };
 CELL_USE[T_L5BDOOR] = {

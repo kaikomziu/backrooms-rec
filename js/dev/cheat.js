@@ -72,10 +72,7 @@
   guard('l10Thrown', () => { level10.tor.pass = true; });
   guard('l61Attack', () => { l61.warned = 0; godMsg('[無敵] 店の人たちは、見逃してくれた'); });
   guard('blasted', () => godMsg('[無敵] 破裂を防ぎました'));
-  guard('l5Dead', kind => {
-    if (kind === 'moth') { level5.sprites = level5.sprites.filter(s => !l5.moths.includes(s)); l5.moths = []; godMsg('[無敵] 蛾を消しました'); }
-    else godMsg('[無敵] ロビーには入れません');
-  });
+  guard('l5Dead', () => godMsg('[無敵] ロビーには入れません'));
 
   // ---------- 画面 ----------
   const root = document.createElement('div');
