@@ -228,8 +228,9 @@ function render(hh) {
     }
   }
 
-  // 壁
-  if (!w.cave && !w.suburb && !w.field && !w.city && !w.isVoid && !w.white && !w.apart && !w.forest && !w.keep && !w.pool && !w.sky256 && !w.park22) for (let x = 0; x < W; x++) {
+  // 壁（昼の谷あいは、地図の端の壁を描かない。端は山肌が隠す）
+  if (w.vale) zbuf.fill(1e9);
+  if (!w.cave && !w.suburb && !w.field && !w.city && !w.isVoid && !w.white && !w.apart && !w.forest && !w.keep && !w.pool && !w.sky256 && !w.park22 && !w.vale) for (let x = 0; x < W; x++) {
     const camX = 2 * x / W - 1;
     const rdx = dirX + plX * camX, rdy = dirY + plY * camX;
     let mx = Math.floor(cam.x), my = Math.floor(cam.y);
@@ -316,6 +317,8 @@ function render(hh) {
 
   // 立体の箱（机・カウンター・椅子・人の体など）
   if (useD && w.boxes) drawBoxes(w, dirX, dirY, F, horizon, eye, LL, VL, fogK, absorb);
+  // 昼の谷あいの山肌・木立（Level 20η）。箱のあとに描いて、隠れる所の計算を省く
+  if (w.vale && !w.valeOff) renderVale(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   // 家具・幽霊・水たまり（軍事病院）
   if (w.hosp) renderHospital(w, dirX, dirY, F, horizon, eye, LL, VL, fogK);
   // 水面に、壁・窓・空を映す（列ごとに壁の下端で折り返す）
@@ -390,7 +393,7 @@ function render(hh) {
 // w.boxes：{ x0, y0, x1, y1（床の上の範囲）, z0, z1（高さ。床 0・天井 1）, tex（128 の絵）または col（[r,g,b]）,
 //            ts（1 マスあたりの絵の画素数）, emit（光る強さ）, solid（ぶつかる）,
 //            fit（側面に絵をぴったり 1 枚貼る。文字も正しい向き。rep で横の繰り返し、flip で左右逆＝鏡の中）, map（上下の面を場所ごとの明るさで描く。広い床や屋根用） }
-// w.boxFar：箱を描く距離（既定 26）。絵に emit があれば、その画素は自分で光る
+// w.boxFar：箱を描く距離（既定 26。箱ごとに far でも決められる）。絵に emit があれば、その画素は自分で光る
 // 面を画面に投影して塗りつぶし、画素ごとの奥行き（dbuf）で前後を決める
 const BX_NEAR = .06;
 const bxV = [], bxC = [];
@@ -400,7 +403,7 @@ function drawBoxes(w, dirX, dirY, F, horizon, eye, LL, VL, fogK, absorb) {
   for (const b of w.boxes) {
     if (b.hidden) continue;
     const mx = (b.x0 + b.x1) / 2, my = (b.y0 + b.y1) / 2, rx = mx - cx, ry = my - cy;
-    const rad = Math.hypot(b.x1 - b.x0, b.y1 - b.y0) / 2 + .1, lim = far + (rad > 2 ? rad : 0);
+    const rad = Math.hypot(b.x1 - b.x0, b.y1 - b.y0) / 2 + .1, lim = (b.far || far) + (rad > 2 ? rad : 0);
     if (rx * rx + ry * ry > lim * lim) continue;
     const dep = rx * dirX + ry * dirY;
     if (dep < -rad) continue;

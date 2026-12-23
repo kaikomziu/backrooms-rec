@@ -41,12 +41,12 @@ body.touch { overscroll-behavior:none; }
   :root { --size:clamp(14px,3.6vh,22px); }
   #menu { margin-top:1.5vh; font-size:clamp(18px,6vh,30px); }
   #title.setup .logo { font-size:clamp(24px,11vh,48px); }
-  #menu[data-mode=settings], #pauseMenu { font-size:clamp(14px,4.7vh,20px); }
+  #menu[data-mode=settings], #menu[data-mode=history], #pauseMenu { font-size:clamp(14px,4.7vh,20px); }
   .menu .mDesc { margin-top:.3em; padding-top:.35em; }
   #pause .pBox { padding:1.6vh 18px; }
   #pause .big { font-size:clamp(20px,7vh,30px); }
   #pause .pTop { margin-bottom:1.4vh; padding-bottom:1vh; }
-  #title .hint { bottom:6.5vh; }
+  #title .hint { display:none; }
   #title .credit { bottom:2vh; font-size:10px; }
   #prompt { bottom:30vh; font-size:clamp(13px,3.6vh,18px); }
   #toast { bottom:8vh; font-size:clamp(11px,3vh,15px); }

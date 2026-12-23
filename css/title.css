@@ -37,9 +37,9 @@
 .menu li.disabled { opacity:.35; cursor:default; }
 .menu li small { font-size:.6em; align-self:center; letter-spacing:.1em; }
 /* 設定・一時停止：日本語の項目。にじみを消して、行を広くとる */
-#menu[data-mode=settings], #pauseMenu { font-family:'BIZ UDGothic','MS Gothic',monospace; letter-spacing:.04em; text-shadow:none; }
-#menu[data-mode=settings] { width:min(620px,88vw); font-size:clamp(17px,1.8vw,24px); background:rgba(8,8,8,.85); padding:.7em; }
-#menu[data-mode=settings] li, #pauseMenu li { padding:0 .7em; min-height:2.1em; }
+#menu[data-mode=settings], #menu[data-mode=history], #pauseMenu { font-family:'BIZ UDGothic','MS Gothic',monospace; letter-spacing:.04em; text-shadow:none; }
+#menu[data-mode=settings], #menu[data-mode=history] { width:min(620px,88vw); font-size:clamp(17px,1.8vw,24px); background:rgba(8,8,8,.85); padding:.7em; }
+#menu[data-mode=settings] li, #menu[data-mode=history] li, #pauseMenu li { padding:0 .7em; min-height:2.1em; }
 .mVal { display:flex; align-items:center; justify-content:flex-end; gap:.3em; }
 .mVal em { font-style:normal; min-width:2.6em; text-align:center; font-weight:bold; }
 .mVal b { padding:.1em .5em; font-size:.8em; opacity:.6; }
@@ -54,6 +54,14 @@
 .mHead table { width:100%; border-collapse:collapse; font-size:.85em; }
 .mHead th { text-align:left; font-weight:normal; opacity:.75; padding:.22em 1em .22em 0; white-space:nowrap; }
 .mHead td { text-align:right; padding:.22em 0; }
+/* 更新履歴 */
+.mHist { height:min(46vh,520px); overflow-y:auto; overscroll-behavior:contain; font-size:.74em; line-height:1.65; padding-right:.6em; text-align:left; scrollbar-width:thin; scrollbar-color:rgba(242,240,226,.5) transparent; }
+.mHist, .mHist * { touch-action:pan-y; }
+.mHist summary { cursor:pointer; font-weight:bold; padding:.35em 0; border-bottom:1px solid rgba(242,240,226,.25); }
+.mHist details[open] { padding-bottom:.8em; }
+.mHist .li { position:relative; padding:.12em 0 .12em 1.1em; }
+.mHist .li::before { content:'・'; position:absolute; left:0; }
+#menu[data-mode=history] { max-width:88vw; width:min(760px,88vw); }
 /* 設定を開いているあいだは、題字を小さくして場所を空ける */
 #title.setup .logo { font-size:clamp(32px,7vw,96px); }
 #title.setup .evid, #title.setup .sub, #title.setup .hint { display:none; }

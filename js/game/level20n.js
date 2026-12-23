@@ -1,5 +1,5 @@
 // ---------- Level 20η（二月駅 / The Metro η） ----------
-// ・人気のない場所の、小さな無人駅。電車が短い間隔で来る。運賃は無料。敵は出ない（駅舎の外の闇だけが、長くいてはいけない場所）
+// ・山あいの、小さな無人駅。いつも昼間。電車が短い間隔で来る。運賃は無料。敵は出ない（駅舎の外の道だけが、長くいてはいけない場所）
 // ・電車は、行き先の階層がゲームに実装されている種別だけが来て、実装されている駅にだけ停まる（level20ntable.js の l20Live）
 //   扉が開いたら歩いて乗り込む。走り出すと別の世界（buildL20Run）へ移り、停車駅のホームに降りると、その階層に着く
 //   終点まで降りなければ、折り返して二月駅に戻ってくる
@@ -8,7 +8,7 @@
 //   行き先が未作成なら「まだ作られていません」と出て戻る。作られたら、自動でつながる（l20Try）
 // ・入口：Level 0・1・2・4・9・11 と Level 53η
 let level20n = null, l20n = null;
-const L20_LIGHT = 2.3, L20_V = 13;                          // 明るさ / 走る速さ（マス/秒）
+const L20_LIGHT = 1, L20_V = 13;                          // 明るさ / 走る速さ（マス/秒）
 const l20Hm = m => { m = ((m % 1440) + 1440) % 1440; return p2(Math.floor(m / 60)) + ':' + p2(Math.floor(m) % 60); };
 const l20Name = s => s.replace(/\s+η/, 'η').replace(/^Level /, 'LEVEL ');
 
@@ -16,7 +16,7 @@ function enterLevel20n(how) {
   level20n = buildLevel20n(levelSeed()); level20n.seed = lastSeed;
   world = level20n; scene = 'level20n'; fxFilter = '';
   setLevelName('LEVEL 20η'); saveProgress('level20n');
-  const w = level20n, h = [6, 7, 8, 11, 14, 17, 20, 21][(Math.random() * 8) | 0];
+  const w = level20n, h = [8, 9, 10, 11, 12, 13, 14, 15][(Math.random() * 8) | 0];
   l20n = { how, min: h * 60 + Math.random() * 40, q: [], tr: null, ph: 'none', t: 0, ride: null, busy: false, msg: {}, outT: 0, odd: 6, chime: 0, rumble: 0, sh: null, drinks: 0, naps: 0, boardK: '', clockK: -1, last: null, trip: 0, windT: 3 };
   w.blockFn = l20Block; w.boxes = w.base;
   const at = { l2: 'plat', l53: 'plat', l9: 'cross', l11: 'front' }[how] || 'hall';
@@ -26,11 +26,13 @@ function enterLevel20n(how) {
   if (humGain) humGain.gain.setTargetAtTime(.02, actx.currentTime, .5);
   state = 'transition'; doGlitch(.3); fadeTo(0, 2.2);
   setTimeout(() => { if (scene === 'level20n' && state === 'transition' && !l20n.busy) state = 'game'; }, 1000);
-  const msg = { rewind: '……テープはここから続いている。人のいない、小さな駅だ。', l2: 'エレベーターの扉が開くと、夜の駅のホームだった。……振り返ると、扉はもう無い。', l53: '最後まで、耐えきった。扉の外は、明かりの点いた、静かなホームだった。',
-    l9: '線路をたどって歩くうちに、住宅街は見えなくなった。……小さな駅に着いた。', l11: '街並みが途切れ、あたりはすっかり暗くなっていた。目の前に、古びた小さな駅舎がある。', l0: '階段を下りたはずなのに、着いたのは地上の、小さな駅の中だった。' }[how] || '扉の先は、人のいない小さな駅だった。改札も、駅員の姿も無い。';
+  const msg = { rewind: '……テープはここから続いている。人のいない、小さな駅だ。', l2: 'エレベーターの扉が開くと、明るい駅のホームだった。山の緑がまぶしい。……振り返ると、扉はもう無い。', l53: '最後まで、耐えきった。扉の外は、日の当たる、静かなホームだった。',
+    l9: '線路をたどって歩くうちに、住宅街は見えなくなった。……小さな駅に着いた。', l11: '街並みが途切れ、いつの間にか山の中にいた。目の前に、古びた小さな駅舎がある。', l0: '階段を下りたはずなのに、着いたのは地上の、小さな駅の中だった。' }[how] || '扉の先は、人のいない小さな駅だった。改札も、駅員の姿も無い。';
   setTimeout(() => { if (scene === 'level20n' && !l20n.ride) toast(msg, 5.5); }, 1800);
-  setTimeout(() => { if (scene === 'level20n' && !l20n.ride) toast('「二月駅」。発車標が光っている。……電車は、ちゃんと来るらしい。', 5); }, 9000);
+  setTimeout(() => { if (scene === 'level20n' && !l20n.ride) toast('「二月駅」。……二月のはずなのに、山は夏のように青い。発車標によると、電車はちゃんと来るらしい。', 5.5); }, 9000);
 }
+// 山鳥の声
+function l20Bird() { const f = 2300 + Math.random() * 900, n = 2 + (Math.random() * 3 | 0); for (let k = 0; k < n; k++) setTimeout(() => { if (scene === 'level20n') { blip(f, .07, 'sine', .012); setTimeout(() => blip(f * 1.24, .1, 'sine', .01), 70); } }, k * 230); }
 const l20On = L => scene === 'level20n' && l20n === L;
 
 // ================= 運行の予定 =================
@@ -132,11 +134,13 @@ function l20UpdateStation(dt) {
   } else if (L.ph === 'close') {
     L.gate = true; if (L.t > .7) { tr.open = Math.max(0, tr.open - dt * 1.4); if (tr.open < .72) l20DoorPush(); }
     if (tr.open <= 0 && L.t > 2 && !onX) { L.ph = 'out'; L.t = 0; L.greet = false; l20Motor(tr.kind, false); if (l20Aboard()) { L.ride = { i: 0, away: false, t: 0, stop: null }; tr.inside = true; toast('扉が閉まり、電車が動き出した。', 3); } }
-  } else if (L.ph === 'out') {
+  } else if (L.ph === 'out') {                              // 乗っているときは、最後尾までトンネルに入ってから走行中の世界へ
     L.v = Math.min(L20_V, L.v + dt * 2.3); l20Move(L.dir * L.v * dt);
-    if (L.ride) { if (Math.abs(tr.x - S.CX) > 40) return l20ToRun(); } else if (Math.abs(tr.x - S.CX) > 112) l20Drop();
+    if (L.ride) { if (Math.abs(tr.x - S.CX) > 67) return l20ToRun(); } else if (Math.abs(tr.x - S.CX) > 112) l20Drop();
   }
   if (L.tr) { l20Roll(dt, L.v); l20Place(L.tr, world); }
+  // 電車でトンネルに入ったら、外の景色を消す
+  { const tn = cam.x < L20N.WX || cam.x > L20N.EX, w = level20n, D = L20_DAY; if (tn !== !!w.valeOff) { w.valeOff = tn; w.fog = tn ? [8, 8, 8] : D.fog; w.sky = tn ? [3, 3, 3] : D.sky; w.skyLow = tn ? [3, 3, 3] : D.skyLow; for (const b of w.mouth) b.hidden = tn; } }
   // 踏切：赤い灯が交互に点く
   const w = level20n, bl = (performance.now() / 420 | 0) & 1; for (const b of w.xLamps) { const on = L.gate && (b.ph > 0) === !!bl; b.col = on ? [255, 50, 40] : [70, 14, 14]; b.emit = on ? 1.5 : 0; if (!on) b.L = .5; } for (const b of w.xBars) b.hidden = !L.gate;
   L.chime -= dt; if (L.gate && L.chime < 0) { L.chime = .42; const d = Math.hypot(cam.x - 62.9, cam.y - 36); if (d < 34) blip(bl ? 740 : 690, .3, 'sine', .035 * Math.exp(-d / 14)); }
@@ -151,14 +155,20 @@ function l20StopMsg() {
 function l20ToRun() {
   const L = l20n, tr = L.tr, S = L20N; if (!level20n.run) level20n.run = buildL20Run(level20n.seed);
   const nx = S.CX + ((tr.x - S.CX) % S.PER), d = nx - tr.x; tr.x = nx; cam.x += d;
-  world = level20n.run; world.blockFn = l20Block; L.ride.away = true; L.ride.t = 0; L.ph = 'run'; L.t = 0; l20Boxes(); l20Place(tr, world);
+  world = level20n.run; world.blockFn = l20Block; L.ride.away = true; L.ride.t = 0; L.ph = 'run'; L.t = 0; l20RunLight(true); l20Place(tr, world);
+}
+// 走行中の世界を、トンネルの中と昼の谷あいで切り替える
+function l20RunLight(tun) {
+  const w = level20n.run, D = L20_DAY; l20n.tun = tun; w.base = tun ? w.baseTun : w.baseDay; [w.lmap, w.fmap] = tun ? w.maps.tun : w.maps.day; w.valeOff = tun;
+  w.fog = tun ? [8, 8, 8] : D.fog; w.sky = tun ? [3, 3, 3] : D.sky; w.skyLow = tun ? [3, 3, 3] : D.skyLow; l20Boxes();
 }
 function l20UpdateRide(dt) {
   const L = l20n, r = L.ride, tr = L.tr, S = L20N; L.t += dt; r.t += dt;
   const next = L.cur.stops[r.i];
   if (L.ph === 'run') {
     L.v = Math.min(L20_V, L.v + dt * 2.3);
-    if (tr.kind === 'mel') { if (!r.m1 && L.t > 3) { r.m1 = true; toast('窓の外を、同じ灯りが何度も通り過ぎていく。……どこかで見た駅のような気がする。', 5); } if (L.t > 14) return l20Leave('LEVEL 53 η', '電車が、速度を落とした。錆びた鉄の匂いがする。'); }
+    if (L.tun && tr.kind !== 'mel' && r.t > 3) { l20RunLight(false); noiseHit(.9, 'highpass', 900, 1, .1, .1); if (!r.day) { r.day = true; toast('トンネルを抜けた。窓いっぱいに、山の緑が流れていく。', 3.5); } }
+    if (tr.kind === 'mel') { if (!r.m1 && L.t > 3) { r.m1 = true; toast('トンネルが、終わらない。窓の外を、同じ灯りが何度も通り過ぎていく。', 5); } if (L.t > 14) return l20Leave('LEVEL 53 η', '電車が、速度を落とした。錆びた鉄の匂いがする。'); }
     else if (next) {
       if (!r.said && L.t > 4) { r.said = true; l20Chime(false); toast(`「次は、${l20Name(next)}、${l20Name(next)}です」`, 4.5); }
       if (L.t > 11) { L.ph = 'brake'; L.t = 0; r.left = L.v * 4.6; r.stop = l20StopBoxes(L.cur.track, tr.x + L.dir * r.left, tr.len, l20Name(next)); r.dec = L.v * L.v / (2 * r.left); l20Boxes(); l20Motor(tr.kind, true); }
@@ -208,7 +218,7 @@ function l20Try(name, text, back, put, wait = 1500) {
   }, wait);
 }
 const L20_OUT = ['Level 6 η', 'Level 17 η', 'Level 69 η', 'Level 29', 'The Void'];
-const L20_OUT_TEXT = { 'Level 6 η': '闇が、一段と濃くなった。伸ばした手の先さえ、もう見えない。', 'Level 17 η': '枝が頬をかすめた。いつの間にか、深い森の中を歩いている。', 'Level 69 η': '遠くに、小さな灯りがひとつ見えた。足もとは、柔らかい草に変わっている。', 'Level 29': '霧が出てきた。舗装の割れた道と、人のいない町の影が見える。' };
+const L20_OUT_TEXT = { 'Level 6 η': '霧の奥が、急に暗くなった。伸ばした手の先さえ、もう見えない。', 'Level 17 η': '枝が頬をかすめた。いつの間にか、深い森の中を歩いている。', 'Level 69 η': '遠くに、小さな灯りがひとつ見えた。足もとは、柔らかい草に変わっている。', 'Level 29': '霧が出てきた。舗装の割れた道と、人のいない町の影が見える。' };
 function l20OutThere() {
   const L = l20n, to = Math.random() < .36 ? 'The Void' : L20_OUT[(Math.random() * 4) | 0];
   if (to === 'The Void') { L.busy = true; state = 'transition'; setPrompt(''); toast('踏み出した足の下に、地面が無かった。', 3); fadeTo(1, 1.2); return setTimeout(() => { if (l20On(L)) { moveMul = 1; enterVoid('noclip'); } }, 1500); }
@@ -227,7 +237,7 @@ SPRITE_USE.u20bed = s => {
   setTimeout(() => { if (!l20On(L)) return; L.min += 90 + Math.random() * 120; L.q = []; l20Fill(L.min + 12); l20Boards(); placePlayer({ x: s.sx, y: s.sy, a: s.sa }); L.busy = false; state = 'game'; fadeTo(0, 2); toast(`少し眠っていたらしい。時計は ${l20Hm(L.min)} を指している。夢の中でも、電車を待っていた気がする。`, 5.5); }, 3000);
 };
 SPRITE_LABEL.u20bench = () => l20n.sit ? '' : '[E] ベンチに座る';
-SPRITE_USE.u20bench = s => { rustle(); placePlayer({ x: s.sx, y: s.sy, a: s.sa }); l20n.sit = { x: cam.x, y: cam.y }; toast(pick(['冷たいベンチに座って、線路を眺めた。レールの先は、すぐ闇に溶けている。', '誰かが忘れた新聞が、足もとにある。日付は、すべて二月だ。', '風の音もしない。……電車の音だけが、ときどき遠くを通る。']), 4.5); };
+SPRITE_USE.u20bench = s => { rustle(); placePlayer({ x: s.sx, y: s.sy, a: s.sa }); l20n.sit = { x: cam.x, y: cam.y }; toast(pick(['冷たいベンチに座って、線路を眺めた。レールの先は、トンネルの暗がりに消えている。', '誰かが忘れた新聞が、足もとにある。日付は、すべて二月だ。', '斜面の木が、風でゆっくり揺れている。……電車が来るまで、することは何も無い。']), 4.5); };
 SPRITE_LABEL.u20table = '[E] 列車時刻表を見る';
 SPRITE_USE.u20table = () => openReader(l20Pages());
 SPRITE_LABEL.u20map = '[E] 路線図を見る';
@@ -272,10 +282,11 @@ function updateLevel20n(dt) {
   if (h !== null) cam.h += (world.eye + h - (L.sit ? .14 : 0) + sway - cam.h) * (1 - Math.exp(-dt * 11));
   if (!L.ride) {
     const out = cam.y < L20N.BY - .8 || (cam.y < 30.2 && (cam.x < L20N.BX0 - .05 || cam.x > L20N.BX1 + .05)), d = Math.hypot(cam.x - 83, Math.min(0, cam.y - 24));
+    { const hh = (L.min / 60) % 24; if ((hh > 19 || hh < 4) && !L.msg.sun) { L.msg.sun = true; toast(`時計は ${l20Hm(L.min)}。……夜のはずなのに、日は少しも傾いていない。`, 5); } }
     level20n.fogK = cheat.bright ? .012 : level20n.baseFogK + (out ? Math.min(.12, Math.max(0, d - 4) * .009) : 0);
     if (out) {
       L.outT += dt; L.odd -= dt;
-      if (!L.msg.out && L.outT > (L.how === 'l11' ? 8 : 0)) { L.msg.out = true; toast('駅舎の外は、ひどく暗い。街灯の先は何も見えない。……「外へ出ないでください」と書いてあった。', 5.5); }
+      if (!L.msg.out && L.outT > (L.how === 'l11' ? 8 : 0)) { L.msg.out = true; toast('駅舎の外は、よく晴れている。……なのに、道の先だけが白い霧で見えない。「外へ出ないでください」と書いてあった。', 5.5); }
       if (L.odd < 0) { L.odd = 6 + Math.random() * 8; const r = Math.random(); if (r < .34) noiseHit(2.6, 'bandpass', 260 + Math.random() * 200, 9, .16, .9); else if (r < .67) for (let k = 0; k < 4; k++) setTimeout(() => noiseHit(.12, 'lowpass', 240, 1, .22), k * 420); else blip(150 + Math.random() * 60, 2.4, 'sine', .03); }
       if (!L.sh && L.outT > 5 && d > 5) { const a = Math.atan2(cam.y - 26, cam.x - 83) + (Math.random() - .5) * .7, q = 8; L.sh = { x: cam.x + Math.cos(a) * q, y: cam.y + Math.sin(a) * q, w: .4, h: 1, tex: zhLongTex, r: 0, al: 1 }; if (L.sh.y > 2 && L.sh.y < 25) level20n.sprites.push(L.sh); }
       if (d > 14.5) return l20OutThere();
@@ -283,7 +294,7 @@ function updateLevel20n(dt) {
     if (L.sh && level20n.sprites.includes(L.sh) && (Math.hypot(L.sh.x - cam.x, L.sh.y - cam.y) < 5 || !out)) { level20n.sprites = level20n.sprites.filter(s => s !== L.sh); if (out) { L.shN = (L.shN || 0) + 1; noiseHit(.9, 'lowpass', 300, 1, .2, .3); if (L.shN === 1) toast('……今、誰かが立っていた気がする。', 3.5); } }
     if (cam.x > 104 && cam.y > 37.7 && !L.msg.exp) { L.msg.exp = true; toast('「優等列車」と書かれた看板が、通路の奥を指している。', 4); }
     if (cam.x > 112.9 && cam.y > 37.7) return l20Try('Level 20.01 η', '看板に沿って歩き続けた。床の赤い線が、いつの間にか絨毯に変わっている。', '赤い線を逆にたどって、いつものホームに戻った。', 'exp');
-    L.windT -= dt; if (L.windT < 0) { L.windT = 6 + Math.random() * 6; noiseHit(4, 'lowpass', 340, 1, out ? .07 : .03, 1.8); }
+    L.windT -= dt; if (L.windT < 0) { L.windT = 5 + Math.random() * 6; noiseHit(4, 'bandpass', 900, .6, out ? .035 : .022, 1.8); if (Math.random() < .55) l20Bird(); }
   }
   setPrompt(useLabel());
 }

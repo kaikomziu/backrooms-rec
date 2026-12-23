@@ -6,7 +6,7 @@
 document.getElementById('ver').textContent = VERSION;
 let state = 'boot', menuMode = 'main', sel = 0, menuEl = document.getElementById('menu');
 const setMeter = (label, key, min, max, desc) => ({ label, desc, meter: [min, max], val: () => settings[key], set: v => settings[key] = Math.max(min, Math.min(max, v)), step(d) { this.set(settings[key] + d); } });
-const menuBack = () => state === 'pause' ? openMenu('pause', menuMode === 'controls' ? 2 : menuMode === 'quit' ? 3 : 1) : openMenu('main', 3);
+const menuBack = () => state === 'pause' ? openMenu('pause', menuMode === 'controls' ? 2 : menuMode === 'history' ? 3 : menuMode === 'quit' ? 4 : 1) : openMenu('main', menuMode === 'history' ? 4 : 3);
 const menus = {
   main: () => [
     { ic: '&#9654;', label: 'PLAY', note: 'TAPE 01', act: newTape },
@@ -15,12 +15,14 @@ const menus = {
       : { ic: '&#9664;&#9664;', label: 'REWIND', note: 'NO RECORDING', disabled: true })(loadSave()),
     { ic: '&#8644;', label: 'MULTIPLAYER', note: 'ONLINE', act: () => mpOpenLobby() },
     { ic: '&#9881;', label: 'SETUP', act: () => openMenu('settings') },
+    { ic: '&#8801;', label: 'HISTORY', note: '更新履歴', act: () => openMenu('history') },
     { ic: '&#9167;', label: 'EJECT', act: eject },
   ],
   pause: () => [
     { ic: '&#9654;', label: '再開する', act: resumeGame },
     { ic: '&#9881;', label: '設定', act: () => openMenu('settings') },
     { ic: '?', label: '操作方法', act: () => openMenu('controls') },
+    { ic: '&#8801;', label: '更新履歴', act: () => openMenu('history') },
     { ic: '&#9167;', label: 'タイトルへ戻る', act: () => openMenu('quit') },
   ],
   settings: () => [
@@ -32,6 +34,7 @@ const menus = {
     { ic: '&#8617;', label: '戻る', act: menuBack },
   ],
   controls: () => [{ ic: '&#8617;', label: '戻る', act: menuBack }],
+  history: () => [{ ic: '&#8617;', label: '戻る', act: menuBack }],
   quit: () => [
     { label: 'やめておく', act: menuBack },
     { label: 'タイトルへ戻る', act: backToTitle },
@@ -45,11 +48,26 @@ const menuHead = {
     if (MP.active) rows.push(...(IS_TOUCH ? [['チャット・マイク', '画面のボタン']] : [['チャット', 'T'], ['マイク', 'V']]));
     return '<table>' + rows.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('') + '</table>';
   },
+  history: () => { loadHistory(); return `<div class="mHist">${histHtml || '<p>読み込んでいます……</p>'}</div>`; },
   quit: () => {
     const s = loadSave();
     return '<p>タイトルへ戻りますか？</p><p class="s">' + (MP.active ? 'マルチプレイの部屋から抜けます。' : s ? `次は REWIND で、${LEVEL_LABEL[s.level]} の始めから続けられます。` : '') + '</p>';
   },
 };
+// 更新履歴：CHANGELOG.md をそのまま読んで見せる（書く場所は 1 か所だけ）。いちばん新しい版だけ開いておく
+let histHtml = '';
+function mdHistory(md) {
+  const esc = s => s.replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c]).replace(/`([^`]+)`/g, '$1').replace(/\*\*([^*]+)\*\*/g, '<b>$1</b>');
+  return '<p class="s">階層の入口や出口など、ネタバレを含みます。</p>' + md.replace(/\r/g, '').split(/^## /m).slice(1).map((v, i) => {
+    const [head, ...ls] = v.split('\n');
+    return `<details${i ? '' : ' open'}><summary>${esc(head)}</summary>${ls.filter(l => l.trim()).map(l => { const m = l.match(/^(\s*)- (.*)/); return m ? `<div class="li" style="margin-left:${m[1].length * .5}em">${esc(m[2])}</div>` : `<div>${esc(l)}</div>`; }).join('')}</details>`;
+  }).join('');
+}
+function loadHistory() {
+  if (histHtml) return;
+  const put = h => { const e = menuEl.querySelector('.mHist'); if (e) e.innerHTML = h; };
+  fetch('CHANGELOG.md?v=' + VERSION).then(r => r.ok ? r.text() : Promise.reject()).then(t => put(histHtml = mdHistory(t))).catch(() => put('<p>更新履歴を読み込めませんでした。通信を確かめて、もう一度開いてください。</p>'));
+}
 function cycleVhs(d) { const o = ['OFF', 'LOW', 'HIGH']; settings.vhs = o[(o.indexOf(settings.vhs) + d + 3) % 3]; }
 function toggleLdm() { settings.ldm = !settings.ldm; }
 const menuOpen = () => state === 'title' || state === 'pause';
@@ -103,6 +121,7 @@ function drawMenu() {
 }
 function openMenu(mode, s = 0) { menuMode = mode; sel = s; buildMenu(); }
 function move(d) {
+  if (menuMode === 'history') { menuEl.querySelector('.mHist').scrollBy({ top: d * 90 }); return; }   // ↑↓ で読み進める
   let n = sel;
   do { n = (n + d + items.length) % items.length; } while (items[n].disabled && n !== sel);
   sel = n; blip(700, .03); drawMenu();
