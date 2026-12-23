@@ -80,3 +80,5 @@
   #lvCard.show .lv-line { animation:lvFade 4.2s ease both; transform:none; }
   @keyframes lvFade { 0% { opacity:0; } 12%, 85% { opacity:1; } 100% { opacity:0; } }
 }
+/* Level 256η：映像の左上に写り込む数字（js/game/level256.js が字の形・大きさ・色を変える） */
+#l256num { position:absolute; top:calc(5vh + var(--size) * 2.7); left:5vw; line-height:1; letter-spacing:0; text-shadow:none; opacity:.92; white-space:nowrap; }

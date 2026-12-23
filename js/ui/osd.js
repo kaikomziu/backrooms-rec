@@ -79,6 +79,7 @@ function setLevelName(name) {
   if (typeof hsQuiet === 'function' && name !== 'LEVEL 14 (OLD)') hsQuiet();
   if (typeof l28Quiet === 'function') { if (name !== 'LEVEL 28') l28Quiet(); else talkAbort(); }
   if (typeof l37Quiet === 'function' && name !== 'LEVEL 37') l37Quiet();
+  if (typeof l256Quiet === 'function' && name !== 'LEVEL 256η') l256Quiet();
   if (typeof zhQuiet === 'function' && name !== 'LEVEL ZH 338') zhQuiet();
   if (typeof l12Leave === 'function') l12Leave();
   if (typeof vdLeave === 'function' && name !== 'THE VOID') vdLeave();

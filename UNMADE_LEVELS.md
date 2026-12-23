@@ -3,12 +3,16 @@
 ゲームの中や、作るときにもらった設定で「入口」「出口」として名前が出ているのに、まだ作っていない階層です。
 階層を追加・変更するたびに、この一覧も直します（作ったものは一覧から消して、下の「作った」に移します）。
 
-最終更新：v0.30.0（2026-12-23）
+最終更新：v0.31.0（2026-12-23）
 
 ## ゲームの中で行き先として出てくる（行こうとすると「まだ作られていません」と出る）
 
 | 階層 | どこから行こうとするか | ゲームの中での見え方 |
 |---|---|---|
+| Level -382η | Level 256η：どの島にも着かずに、一定時間落ち続ける | 風の音が消え、いつからか、上へ向かって落ちている |
+| The Backrooms Expansion City η | Level 256η：大きな島にある、地下シェルターのハッチを開ける | 長いはしごの下から、街のざわめきが聞こえてくる |
+| The ηrooms | Level 256η：「夜に堕ちる」あいだに、透けている地面から外れ落ちる | 暗い地面が水のように足をのみこみ、黄色い光が下から差してくる |
+| The Express η | Level 256η：「夜に堕ちる」あいだに捕まると、約 1/3 で | 線路の規則正しい音で目が覚め、列車の座席に座っている |
 | Level 43 | Level 37：壁の小さなトンネルを進む（同じ部屋へ戻ってしまうこともある） | 腹ばいで進むうちに、タイルの継ぎ目が数えられなくなる |
 | Level 330 | Level 37：壁の暗い出口に入る | 出口の奥で、水の色が少しずつ変わっていく |
 | Level ZH 336 | Level ZH 338：白い駅を、左右どちらかへ歩き続ける | 白い壁も、線路も、いつの間にか無くなっている |
@@ -35,7 +39,7 @@
 | Level 178 | Level 7：家の部屋のベッドで眠る ／ Level 11：京風の屋敷の戸を開ける | 眠りの底で、どこか別の場所へ流されていく ／ 磨かれた廊下が奥へ続き、水の音がする |
 | Level -206 | Level 6.1：暗闇のどこかにある「-206」の下り道 | 水の流れる音と、下水の匂い |
 | Level -3 〜 -6 | The Hub：マイナスの番号の茶色い扉 | 扉の向こうへは進めなかった |
-| Level 3η ／ 6η ／ 9η ／ 20η | Level 53η：来た電車に乗り、罵声に最後まで耐える（4 つのどれか） | 扉が開き、見知らぬ場所の空気が流れ込んでくる |
+| Level 3η ／ 6η ／ 9η ／ 20η | Level 53η：来た電車に乗り、罵声に最後まで耐える（4 つのどれか） ／ Level 9η だけは Level 256η：透けている地面から外れ落ちる | 扉が開き、見知らぬ場所の空気が流れ込んでくる |
 | Level 8η（別名 The Hub η） | Level 53η：ホームにたまに現れる、地下への階段を下りる ／ Level 110η：非常用ボタンを 3 秒押す | 下から、湿った冷たい空気が上がってくる ／ いくつもの扉が並ぶ長い通路 |
 | Level 17η | Level 53η：真っ暗な森を、立ち止まらずに進み続ける | 暗闇がふいに途切れ、足もとの感触が変わる |
 | Level → η | Level 53η：線路を右へ走り続ける | 線路が途切れ、矢印だけが先を指している |
@@ -51,6 +55,10 @@
 | Level 11η | Level 11η で外れ落ちると、稀に Level 11.111η へ |
 | Level 20η | Level 20η に止まっている "Melancholic" の車両に乗ると Level 53η へ |
 | Level 26η | Level 26η の色のついたベンチで眠ると Level 53η へ |
+| Level 254η | Level 254η を踏破すると Level 256η へ |
+| Level -140.5η | Level -140.5η で、驚くほど黄色い建物に入ると Level 256η へ |
+| Level 6698η | Level 6698η で、出身地が同じ人間を見つけると Level 256η へ |
+| Level UP η | Level UP η で、空島の絵を見つけると Level 256η へ |
 | Level 30 | Level 30 の入口から Level 37 へ |
 | Level 330 | Level 330 の入口から Level 37 へ |
 | Level 69η | Level 69η から Level 6 へ ／ Level 69η のテントに 3 日以上いると、Level 9 の一軒家の入り口へ |
@@ -70,6 +78,15 @@
 | The Frontrooms | The Frontrooms のエレベーターから Level 110η へ |
 | Level 110η の 6 階・7 階 | 行き先は分かっていない（押そうとすると指が止まる） |
 
+## 入口がまだ無い階層（作ったけれど、ふつうに遊んでいるとたどり着けない）
+
+つながっている階層がどれも未作成なので、今は CheatMenu か開発用コマンドでだけ行けます。下の入口のどれかを作ったら、つないでこの表から消します。
+
+| 作った階層 | 入口になるはずの階層（すべて未作成） | 今の行き方 |
+|---|---|---|
+| Level 53η | Level 20η ／ Level 26η | CheatMenu、`dev.level53()` |
+| Level 256η | Level 254η ／ Level -140.5η ／ Level 6698η ／ Level UP η | CheatMenu、`dev.level256()` |
+
 ## 作った階層（参考）
 
-Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 28 ・ Level 37 ・ Level ZH 338 ・ The Void ・ Level 1005η ・ Level 11.111η ・ Level 53η（入口の Level 20η・26η がまだ無いので、今は CheatMenu か開発用コマンドでだけ行ける） ・ Level 110η
+Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 28 ・ Level 37 ・ Level ZH 338 ・ The Void ・ Level 1005η ・ Level 11.111η ・ Level 53η（入口なし） ・ Level 110η ・ Level 256η（入口なし）

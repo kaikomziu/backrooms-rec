@@ -86,6 +86,8 @@ function footstep() {
     l14oStep();                                                      // 砂利の散ったタイル・水たまり
   } else if (scene === 'level338') {
     zhStep();                                                        // 磨かれた床
+  } else if (scene === 'level256') {
+    l256Step();                                                      // 草・拠点の土
   } else if (scene === 'level37') {
     l37Step();                                                       // 水の中・濡れたタイル
   } else if (scene === 'level28') {
