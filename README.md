@@ -4,6 +4,8 @@
 
 **遊ぶ：** https://kaikomziu.github.io/backrooms-rec/
 
+**攻略 Wiki：** https://kaikomziu.github.io/backrooms-rec/wiki/ （全階層の見下ろしマップ・入口・出口・特性・解き方）
+
 ## 操作
 
 | | PC | スマホ |
@@ -39,6 +41,14 @@ LDM（Low Detail Mode：低負荷モード）を ON にすると、映像を粗�
 ## まだ作っていない階層
 
 入口・出口として名前が出ているのに、まだ作っていない階層は [UNMADE_LEVELS.md](UNMADE_LEVELS.md) にまとめています。
+
+## Wiki の直し方
+
+`wiki/` に置いてあります。階層を足したり変えたりしたら、次の順に直します。
+
+1. `wiki/levels.js` に階層を 1 件足す（入口は、ほかの階層の `out` から自動で出る）
+2. `tools/wiki-maps-client.js` の `MAPS` に地図を 1 件足し、`node tools/wiki-maps.mjs` を動かして http://localhost:8831/__maps を開き、「全部書き出す」を押す（`wiki/maps/` に保存される）
+3. `node tools/wiki-check.mjs` で、抜けと食い違いが無いか確かめる
 
 ## OBJ ファイル（3D モデル）の置き方
 
