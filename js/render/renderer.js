@@ -396,12 +396,16 @@ const BX_NEAR = .06;
 const bxV = [], bxC = [];
 function drawBoxes(w, dirX, dirY, F, horizon, eye, LL, VL, fogK, absorb) {
   const cx = cam.x, cy = cam.y, ez = eye, far = w.boxFar || 26;
+  const sq = Math.hypot(F, W / 2 + 2), sc = F / sq, ss = (W / 2 + 2) / sq;                            // 画角の端の向き
   for (const b of w.boxes) {
     if (b.hidden) continue;
     const mx = (b.x0 + b.x1) / 2, my = (b.y0 + b.y1) / 2, rx = mx - cx, ry = my - cy;
     const rad = Math.hypot(b.x1 - b.x0, b.y1 - b.y0) / 2 + .1, lim = far + (rad > 2 ? rad : 0);
     if (rx * rx + ry * ry > lim * lim) continue;
-    if (rx * dirX + ry * dirY < -rad) continue;
+    const dep = rx * dirX + ry * dirY;
+    if (dep < -rad) continue;
+    if (Math.abs(ry * dirX - rx * dirY) * sc - dep * ss > rad) continue;                             // 画面の左右の外
+    if (w.boxMin && dep > rad && (rad + b.z1 - b.z0) * F < w.boxMin * dep) continue;                // 遠くて 1 画素に満たない小物（w.boxMin を決めた階層だけ）
     if (b.L === undefined) b.L = b.emit ? 0 : sampleL(w, w.lmap, Math.max(.01, Math.min(w.MW - .01, mx)), Math.max(.01, Math.min(w.MH - .01, my)));
     const { x0, y0, x1, y1, z0, z1 } = b;
     const A = [dirX, dirY, F, horizon, ez, LL, VL, fogK, absorb], m = b.map ? w : null;
@@ -458,6 +462,7 @@ function bxFace(b, q, faceK, dirX, dirY, F, horizon, eye, LL, VL, fogK, absorb, 
     if (!al || xr <= xl) continue;
     const xS = Math.max(0, Math.ceil(xl)), xE = Math.min(W - 1, Math.floor(xr));
     const span = xr - xl, row = y * W;
+    let lx = -9, lc = 0;                       // 床や天井の明かりは、なだらかなので 2 画素に 1 回だけ測る
     for (let x = xS; x <= xE; x++) {
       const t = (x - xl) / span, iz = al[0] + (ar[0] - al[0]) * t, d = 1 / iz, i = row + x;
       if (d >= dbuf[i]) continue;
@@ -467,7 +472,7 @@ function bxFace(b, q, faceK, dirX, dirY, F, horizon, eye, LL, VL, fogK, absorb, 
         const ti = ((((v * ts) | 0) & TM) * TS) + (((u * ts) | 0) & TM);
         r = tex.r[ti]; g = tex.g[ti]; bb = tex.b[ti];
         if (col) { r = r * col[0] / 200; g = g * col[1] / 200; bb = bb * col[2] / 200; }
-        if (lw) l = sampleL(lw, lw.lmap, u, v) * LL * faceK;
+        if (lw) { if (x - lx > 1) { lc = sampleL(lw, lw.lmap, u, v) * LL * faceK; lx = x; } l = lc; }
         if (tex.emit && tex.emit[ti]) l = Math.max(l, tex.emit[ti] / 200);
       } else { r = col[0]; g = col[1]; bb = col[2]; }
       if (VL) l += VL * 1.35 / (1 + d * d * .16) * (absorb ? Math.exp(-d * absorb) : 1) * SPOT[i] * faceK;

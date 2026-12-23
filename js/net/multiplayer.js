@@ -201,6 +201,8 @@ const MP_LABEL = { level20n: 'LEVEL 20η', level22n: 'LEVEL ??? η', level382: '
 
 // 高さのちがう所に立てる階層（空島・観覧車の上・駅のホームと電車の床）では、相手の高さも送る
 const mpHigh = () => scene === 'level256' || scene === 'level22n' || scene === 'level20n';
+// 二月駅の電車で走っているあいだは別の場所にいるので、駅に残った人とは互いに見えない（-99 は「ここにはいない」の印）
+const mpRiding = () => scene === 'level20n' && !!(l20n && l20n.ride && l20n.ride.away);
 
 // ---------- 部屋に入る / 作る / 抜ける ----------
 function mpNewId() { return 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 8); }
@@ -450,7 +452,7 @@ function mpUpdate(dt) {
   MP.sendT -= dt;
   if (MP.sendT < 0 && MP.started && MP.cur.key) {
     MP.sendT = .1;
-    mpSend({ t: 'p', x: +cam.x.toFixed(2), y: +cam.y.toFixed(2), a: +cam.a.toFixed(2), k: MP.cur.key, s: MP.cur.seed, l: vlight.on ? 1 : 0, m: MP.micLevel > 6 ? 1 : 0, z: mpHigh() ? +(cam.h - world.eye).toFixed(2) : undefined });
+    mpSend({ t: 'p', x: mpRiding() ? -99 : +cam.x.toFixed(2), y: mpRiding() ? -99 : +cam.y.toFixed(2), a: +cam.a.toFixed(2), k: MP.cur.key, s: MP.cur.seed, l: vlight.on ? 1 : 0, m: MP.micLevel > 6 ? 1 : 0, z: mpHigh() ? +(cam.h - world.eye).toFixed(2) : undefined });
   }
   // 他のプレイヤーを動かして描く
   const rect = $('view').getBoundingClientRect(), sx = rect.width / W, sy = rect.height / H;
@@ -458,7 +460,7 @@ function mpUpdate(dt) {
   const plX = -dirY * fov, plY = dirX * fov, det = dirX * plY - plX * dirY;
   for (const p of MP.peers.values()) {
     // Level 110η は一人ずつ別々の空間なので、ほかの人は見えない（声も届かない）
-    const here = scene !== 'level110' && p.seen && p.key === MP.cur.key && p.seed === MP.cur.seed && scene !== 'title';
+    const here = scene !== 'level110' && p.seen && p.key === MP.cur.key && p.seed === MP.cur.seed && scene !== 'title' && !mpRiding() && !(p.tx < -90);
     const s = p.sprite;
     if (here && p.spriteWorld !== world) {
       if (p.spriteWorld) { const i = p.spriteWorld.sprites.indexOf(s); if (i >= 0) p.spriteWorld.sprites.splice(i, 1); }

@@ -317,7 +317,7 @@ function buildLevel20n(seed) {
     tex: { walls: [T.black, T.black, T.black], floor: l53SoilTex, floors: [l53SoilTex, ...l53TrackTex, T.gravel], ceil: [T.black, T.black], light: T.black, deadLight: T.black, doors: {} },
     floorVarFn: (x, y) => y >= 34 && y < 38 ? 1 + (y & 1) : 0, panelFn: (x, y) => lamps[y * MW + x] ? 2 : 0,
   });
-  w.noCeil = true; w.sky = [3, 5, 10]; w.boxFar = 44; w.baseFogK = w.fogK;
+  w.noCeil = true; w.sky = [3, 5, 10]; w.boxFar = 44; w.boxMin = 2.5; w.baseFogK = w.fogK;
   Object.assign(w, { boxes, sprites, base: boxes, benches, boards, clocks, xLamps, xBars, street });
   w.at = { hall: { x: 83, y: 28.6, a: Math.PI / 2 }, plat: { x: 76.6, y: 32.6, a: .12 }, cross: { x: 62.9, y: 33.2, a: .1 }, front: { x: 83, y: 21.5, a: Math.PI / 2 }, wait: { x: 88.4, y: 29.1, a: -2.4 }, under: { x: 73.6, y: 31.6, a: .35 }, exp: { x: 105, y: 39.4, a: Math.PI } };
   w.spawn = w.at.hall;
@@ -341,7 +341,7 @@ function buildL20Run(seed) {
     tex: { walls: [L20T.black, L20T.black, L20T.black], floor: l53SoilTex, floors: [l53SoilTex, ...l53TrackTex], ceil: [L20T.black, L20T.black], light: L20T.black, deadLight: L20T.black, doors: {} },
     floorVarFn: (x, y) => y >= 34 && y < 38 ? 1 + (y & 1) : 0, panelFn: () => 0,
   });
-  w.noCeil = true; w.sky = [3, 5, 10]; w.boxFar = 40; Object.assign(w, { boxes, sprites, base: boxes });
+  w.noCeil = true; w.sky = [3, 5, 10]; w.boxFar = 40; w.boxMin = 2.5; Object.assign(w, { boxes, sprites, base: boxes });
   return w;
 }
 // 行き先の駅のホーム（駅名は行き先の階層）。cx：中心の x
