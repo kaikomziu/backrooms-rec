@@ -29,6 +29,7 @@
       bc.postMessage({ kind: 'mem', row: mem[peerId] });
     },
     async removeMember(peerId) { const mem = load('members'); delete mem[peerId]; save('members', mem); },
+    removeMemberNow(peerId) { this.removeMember(peerId); },
     async sendSignal(roomId, from, to, payload) { bc.postMessage({ kind: 'sig', id: Math.random(), from, to, payload }); },
     async deleteSignal() {},
     onSignals(peerId, h) { const f = m => m.to === peerId && h(m); sigH.push(f); return () => sigH.splice(sigH.indexOf(f), 1); },

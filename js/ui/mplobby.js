@@ -75,6 +75,7 @@
     const box = q('#mpRooms');
     try {
       await mpBackend.init();
+      if (!sub) { sub = [mpBackend.onRooms(() => lobby.classList.contains('show') && refreshSoon()), mpBackend.onMembers(() => lobby.classList.contains('show') && refreshSoon())]; }
       const rooms = await mpBackend.listPublicRooms();
       if (!rooms.length) { box.innerHTML = '<div class="mpEmpty">公開されている部屋はありません。「部屋を作る」から始められます。</div>'; return; }
       box.innerHTML = rooms.map(r => {
@@ -83,13 +84,13 @@
           <span class="ct">${r.members.length}/${r.maxMembers || MP_CONF.maxMembers}</span>
           <button data-join="${esc(r.$id)}" ${full ? 'disabled' : ''}>${full ? '満員' : '参加'}</button></div>`;
       }).join('');
-      if (!sub) { sub = [mpBackend.onRooms(() => lobby.classList.contains('show') && refreshSoon()), mpBackend.onMembers(() => lobby.classList.contains('show') && refreshSoon())]; }
     } catch (e) {
       console.warn('[mp]', e);
       box.innerHTML = '<div class="mpEmpty">部屋の一覧を読み込めませんでした。（通信サーバーに接続できません）</div>';
     }
   }
   let refreshT = null;
+  setInterval(() => { if (lobby.classList.contains('show') && !document.hidden && !MP.active && !busy) refresh(); }, 10000);   // 急に閉じた人は知らせが来ないので、開いているあいだは数え直す
   const refreshSoon = () => { clearTimeout(refreshT); refreshT = setTimeout(refresh, 600); };
 
   async function run(fn) {

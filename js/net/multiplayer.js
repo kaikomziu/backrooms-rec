@@ -349,10 +349,12 @@ async function mpJoin(room, asHost) {
     if (kind !== 'delete') MP.mesh.meet(m.peerId);
   }));
   await mpBackend.upsertMember(MP.myId, { roomId: MP.roomId, name: MP.name });
+  const me = MP.myId;
   const heartbeat = async () => {
-    if (!MP.active) return;
+    if (!MP.active || MP.myId !== me) return;
     try {
-      await mpBackend.upsertMember(MP.myId, { roomId: MP.roomId, name: MP.name });
+      await mpBackend.upsertMember(me, { roomId: MP.roomId, name: MP.name });
+      if (!MP.active || MP.myId !== me) return mpBackend.removeMember(me);   // 送っているあいだに抜けていたら、書き戻してしまった自分を消す
       for (const m of await mpBackend.listMembers(MP.roomId)) if (m.peerId !== MP.myId) MP.mesh.meet(m.peerId);
       if (MP.isHost) mpBackend.updateRoom(MP.roomId, { hostId: MP.myId });
     } catch (e) { /* 次の回にやり直す */ }
@@ -377,7 +379,7 @@ function mpLeave() {
   MP.micOn = false;
   mpInfo();
 }
-addEventListener('pagehide', () => { if (MP.active) { mpKeep(); mpBackend.removeMember(MP.myId); } });
+addEventListener('pagehide', () => { if (MP.active) { mpKeep(); mpBackend.removeMemberNow(MP.myId); if (MP.mesh) MP.mesh.closeAll(); } });   // 通信も閉じるので、一緒にいる人の画面からもすぐ消える
 
 // タイトルに戻ったら部屋から抜ける
 {
@@ -406,6 +408,7 @@ function mpPeerOpen(id) {
 function mpPeerClose(id) {
   const p = MP.peers.get(id);
   if (p && MP.started) toast(`${p.name} との通信が途切れた。`, 3.5);
+  if (MP.active) mpBackend.removeMember(id);                 // 急に閉じた人を人数に残さない（まだいる人なら、次の生存確認で戻る）
   mpRemovePeer(id);
   // 部屋の主がいなくなったら、残った中で ID がいちばん小さい人が引き継ぐ
   if (id === MP.hostId) {

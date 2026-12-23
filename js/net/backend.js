@@ -7,7 +7,7 @@ const MP_CONF = {
   db: 'mokumoku',     // 無料プランはデータベースが 1 つまでなので、もくもく自習室と同じ DB に brrec_ の表を置く
   tables: { rooms: 'brrec_rooms', members: 'brrec_members', signals: 'brrec_signals' },
   maxMembers: 4,
-  presenceTtl: 28,     // この秒数以内に生存確認があれば「いる」
+  presenceTtl: 20,     // この秒数以内に生存確認があれば「いる」（2 回続けて途切れたら、いないとみなす）
   heartbeat: 8,
   ice: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }],
 };
@@ -17,6 +17,10 @@ const mpBackend = (() => {
   const T = MP_CONF.tables, DB = MP_CONF.db;
   const isoAgo = sec => new Date(Date.now() - sec * 1000).toISOString();
   const now = () => new Date().toISOString();
+  // 「いる」の判定は、サーバーが付けた更新時刻（$updatedAt）で行う。書いた人の端末の時計がずれていても、閉じた人が残り続けない
+  let skew = 0;                                              // サーバーの時計 − この端末の時計（ミリ秒）
+  const clock = row => { if (row && row.$updatedAt) skew = Date.parse(row.$updatedAt) - Date.now(); return row; };
+  const alive = () => Q().greaterThan('$updatedAt', new Date(Date.now() + skew - MP_CONF.presenceTtl * 1000).toISOString());
 
   // SDK は使うときに読み込む（一人で遊ぶときは通信しない）
   async function init() {
@@ -41,7 +45,7 @@ const mpBackend = (() => {
   async function listPublicRooms() {
     const [rooms, members] = await Promise.all([
       db.listRows({ databaseId: DB, tableId: T.rooms, queries: [Q().equal('isPublic', true), Q().orderDesc('activeAt'), Q().limit(50)] }),
-      db.listRows({ databaseId: DB, tableId: T.members, queries: [Q().greaterThan('seenAt', isoAgo(MP_CONF.presenceTtl)), Q().limit(400)] }),
+      db.listRows({ databaseId: DB, tableId: T.members, queries: [alive(), Q().limit(400)] }),
     ]);
     const by = {};
     for (const m of members.rows) (by[m.roomId] ||= []).push(m);
@@ -64,14 +68,22 @@ const mpBackend = (() => {
 
   async function listMembers(roomId) {
     const r = await db.listRows({ databaseId: DB, tableId: T.members,
-      queries: [Q().equal('roomId', roomId), Q().greaterThan('seenAt', isoAgo(MP_CONF.presenceTtl)), Q().limit(20)] });
+      queries: [Q().equal('roomId', roomId), alive(), Q().limit(20)] });
     return r.rows;
   }
   async function upsertMember(peerId, data) {
-    return db.upsertRow({ databaseId: DB, tableId: T.members, rowId: peerId, data: { ...data, peerId, seenAt: now() } });
+    return clock(await db.upsertRow({ databaseId: DB, tableId: T.members, rowId: peerId, data: { ...data, peerId, seenAt: now() } }));
   }
   async function removeMember(peerId) {
     try { await db.deleteRow({ databaseId: DB, tableId: T.members, rowId: peerId }); } catch (e) { /* 無視 */ }
+  }
+
+  // ページを閉じるとき用。ふつうの通信はページと一緒に打ち切られるので、閉じたあとも送り終えてくれる keepalive で消す
+  function removeMemberNow(peerId) {
+    try {
+      const h = { 'X-Appwrite-Project': MP_CONF.projectId }, c = localStorage.getItem('cookieFallback'); if (c) h['X-Fallback-Cookies'] = c;   // Cookie が使えないブラウザ用（SDK と同じ）
+      fetch(`${MP_CONF.endpoint}/tablesdb/${DB}/tables/${T.members}/rows/${peerId}`, { method: 'DELETE', keepalive: true, credentials: 'include', headers: h }).catch(() => {});
+    } catch (e) { /* 無視 */ }
   }
 
   async function sendSignal(roomId, from, to, payload) {
@@ -104,12 +116,12 @@ const mpBackend = (() => {
       } catch (e) { /* 無視 */ }
     };
     await Promise.all([
-      del(T.members, [Q().lessThan('seenAt', isoAgo(300))]),
+      del(T.members, [Q().lessThan('$updatedAt', isoAgo(300))]),
       del(T.signals, [Q().lessThan('$createdAt', isoAgo(120))]),
       del(T.rooms, [Q().lessThan('activeAt', isoAgo(60 * 60 * 24))]),
     ]);
   }
 
-  return { init, listPublicRooms, getRoom, createRoom, updateRoom, listMembers, upsertMember, removeMember,
+  return { init, listPublicRooms, getRoom, createRoom, updateRoom, listMembers, upsertMember, removeMember, removeMemberNow,
     sendSignal, deleteSignal, onSignals, onMembers, onRooms, sweep };
 })();
