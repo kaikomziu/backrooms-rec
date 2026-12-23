@@ -86,6 +86,8 @@ function footstep() {
     l14oStep();                                                      // 砂利の散ったタイル・水たまり
   } else if (scene === 'level338') {
     zhStep();                                                        // 磨かれた床
+  } else if (scene === 'level28') {
+    l28Step();                                                       // 草・小道・石畳・嵐が石
   } else if (scene === 'level11') {
     l11Step();                                                       // 舗装・芝・地下街の床
   } else if (scene === 'level110') {

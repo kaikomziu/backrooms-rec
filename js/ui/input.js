@@ -2,6 +2,7 @@
 addEventListener('keydown', e => {
   if (state === 'boot') { startTape(); return; }
   if (state === 'intro') { showTitle(); return; }
+  if (state === 'talk') { talkKey(e); return; }                // 会話（talk.js）
   if (state === 'msg') { if (msgClose) msgClose(); return; }
 
   // 本編

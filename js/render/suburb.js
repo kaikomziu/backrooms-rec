@@ -126,7 +126,7 @@ function sbQuad(q, env) {
     if (d < minD) minD = d; if (d < BX_NEAR) nn++;
     const m = d * (W / 2 / F) * 1.02; if (lat < -m) l++; else if (lat > m) r++;
   }
-  if (nn === 4 || (nn === 0 && (l === 4 || r === 4)) || minD > SB_FAR) return;
+  if (nn === 4 || (nn === 0 && (l === 4 || r === 4)) || minD > (env.far || SB_FAR)) return;
   // 手前で切って、画面へ
   let n = 0;
   const add = (a, c, t) => {

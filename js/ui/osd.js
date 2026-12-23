@@ -7,7 +7,8 @@ function updateOSD(dt) {
   clock += dt;
   if (recording) counter += dt;
   const h = Math.floor(clock / 3600) % 24, m = Math.floor(clock / 60) % 60, s = Math.floor(clock) % 60;
-  document.getElementById('stamp').innerHTML =
+  // 砦で暮らす結末（Level 28）では、日付も時刻も、もう読めない
+  document.getElementById('stamp').innerHTML = scene === 'level28' && l28 && l28.mode !== 'story' ? '---.--.----<br>-- --:--:--' :
     `${MON[now.getMonth()]}.${p2(now.getDate())}.1996<br>${h < 12 ? 'AM' : 'PM'} ${(h % 12) || 12}:${p2(m)}:${p2(s)}`;
   const c = Math.floor(counter);
   document.getElementById('counter').textContent = `${Math.floor(c / 3600)}:${p2(Math.floor(c / 60) % 60)}:${p2(c % 60)}`;
@@ -76,6 +77,7 @@ function setLevelName(name) {
   if (typeof l13Quiet === 'function' && name !== 'LEVEL 13') l13Quiet();
   if (typeof l14Quiet === 'function' && name !== 'LEVEL 14') l14Quiet();
   if (typeof hsQuiet === 'function' && name !== 'LEVEL 14 (OLD)') hsQuiet();
+  if (typeof l28Quiet === 'function') { if (name !== 'LEVEL 28') l28Quiet(); else talkAbort(); }
   if (typeof zhQuiet === 'function' && name !== 'LEVEL ZH 338') zhQuiet();
   if (typeof l12Leave === 'function') l12Leave();
   if (typeof vdLeave === 'function' && name !== 'THE VOID') vdLeave();

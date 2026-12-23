@@ -7,8 +7,8 @@
 // ・暗い階と白い駅の左側には、笑顔だけのものが 1 つずついる。近づかず、ライトを向けず、走らなければ動かない。手の長い影は、近づくと消える
 //   ※作者の希望で、虫と、四本足で這うものは出さない
 // ・壊れた部屋へは、売場を歩き回っていると突然迷い込む。壁に半分埋まったカートを押し込んでも入れる
-// ・入口：Level 14 のショッピングモール（ほかは、Level ZH 337・ZH 336・28＝どれも未作成）
-// ・出口（行き先はどれも未作成。元の場所へ戻る）：白い駅を歩き続ける → Level ZH 336 ／ 通気口 → Level 28 ／ 水につかった通気口 → Level 17 ／ 暗い所で外れ落ちる → Level ZH -337
+// ・入口：Level 14 のショッピングモール（ほかは、Level ZH 337・ZH 336＝どれも未作成 ／ Level 28 のカビの生えたパン）
+// ・出口（Level 28 のほかは未作成。元の場所へ戻る）：白い駅を歩き続ける → Level ZH 336 ／ 通気口 → Level 28 ／ 水につかった通気口 → Level 17 ／ 暗い所で外れ落ちる → Level ZH -337
 let level338 = null, l338 = null;
 const ZH_ZONE = ['broken', 'station', 'beds', 'out', 'up', 'down', 'stair'];
 
@@ -26,7 +26,7 @@ function enterLevel338(how) {
   if (humGain) humGain.gain.setTargetAtTime(L.zone === 'mall' && L.fl > -2 ? .02 : .006, actx.currentTime, .4);
   state = 'transition'; doGlitch(how === 'broken' ? 1 : .35); fadeTo(0, how === 'broken' ? .8 : 2);
   setTimeout(() => { if (scene === 'level338' && l338 === L && state === 'transition' && !L.busy) state = 'game'; }, 900);
-  const msg = { rewind: '……テープはここから続いている。がらんとした、寒い売場だ。', broken: '……今、確かに売場にいたはずだ。棚と、駅の壁が、混ざり合っている。', station: '白い駅だ。……線路には、電車の来る気配が無い。左は、何も見えないほど暗い。', beds: '階段の下は、暗い緑色のベッドで埋めつくされていた。', out: '壁の裂け目を抜けると、売場に戻っていた。', stair: '階段を上がると、また、白いホームだった。',
+  const msg = { keep: '目が覚めると、寒い売場の床だった。口の中に、土の味が残っている。……雷の音は、もう聞こえない。', rewind: '……テープはここから続いている。がらんとした、寒い売場だ。', broken: '……今、確かに売場にいたはずだ。棚と、駅の壁が、混ざり合っている。', station: '白い駅だ。……線路には、電車の来る気配が無い。左は、何も見えないほど暗い。', beds: '階段の下は、暗い緑色のベッドで埋めつくされていた。', out: '壁の裂け目を抜けると、売場に戻っていた。', stair: '階段を上がると、また、白いホームだった。',
     up: ['', '一つ上の階だ。商品が少ない。……少し、暖かい。', '棚は、ほとんど空だ。暖かいが、天井が、やけに高く感じる。'][L.fl] || '一つ上の階へ戻った。', down: { '-1': '一つ下の階だ。息が白い。……明かりが、あちこち切れている。', '-2': '凍えるほど寒い。ほとんど真っ暗だ。……棚の奥で、何かが光った気がする。' }[L.fl] || '一つ下の階へ戻った。' }[how] || '自動ドアが、背中で閉まった。……誰もいない売場に、冷たい風が吹いている。';
   setTimeout(() => { if (scene === 'level338' && l338 === L && L.zone === w.zone) toast(msg, 5.5); }, 1500);
 }
@@ -120,7 +120,10 @@ function zhDead(kind) {
 
 // ---------- 触れるもの ----------
 CELL_USE[T_ZENTRY] = { label: () => '[E] 自動ドアを調べる', use: () => { noiseHit(.12, 'lowpass', 300, 1, .5); toast('「出口」と書いてあるのに、開かない。ガラスの向こうは、ただ白いだけだ。', 4.5); } };
-CELL_USE[T_ZVENT] = { label: () => '[E] 通気口に入る', use: () => { noiseHit(.8, 'bandpass', 500, 5, .3, .1); zhNotYet('LEVEL 28', '金属の管の中を、腹ばいで進む。風が、だんだん、古い布の匂いに変わっていく。<br>この先（Level 28）は……まだ作られていません。', '……通気口の前に、しゃがみ込んでいた。'); } };
+CELL_USE[T_ZVENT] = { label: () => '[E] 通気口に入る', use: () => {
+  const L = l338; if (L.busy) return; L.busy = true; noiseHit(.8, 'bandpass', 500, 5, .3, .1); state = 'transition'; setPrompt(''); toast('金属の管の中を、腹ばいで進む。風が、だんだん、草と、油の匂いに変わっていく。', 4); fadeTo(1, 1.4);
+  setTimeout(() => { if (scene !== 'level338' || l338 !== L) return; fxFilter = ''; moveMul = 1; enterLevel28('vent'); }, 2600);
+} };
 CELL_USE[T_ZWET] = { label: () => '[E] 水につかった通気口を上る', use: () => { noiseHit(1.2, 'lowpass', 600, 1, .45, .05); zhNotYet('LEVEL 17', '冷たい水が、胸まで来た。水の中を、上へ、上へと這い上がる。やがて、鉄の匂いのする空気に顔が出た。<br>この先（Level 17）は……まだ作られていません。', '……ずぶ濡れで、通気口の前に立っていた。', '#0a2a30'); } };
 CELL_USE[T_ZHALF] = { label: () => '[E] 埋まったカートを押し込む', use: () => { noiseHit(.6, 'lowpass', 220, 1, .5, .05); toast('カートごと、体が壁の中へ滑り込んだ。', 2); zhMove('broken', .5); } };
 CELL_USE[T_ZDOOR] = { label: () => '[E] 白い扉を開ける', use: () => { noiseHit(.4, 'bandpass', 420, 4, .3, .05); zhMove('station'); } };

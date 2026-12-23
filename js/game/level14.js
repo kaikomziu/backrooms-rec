@@ -5,8 +5,8 @@
 // ・襲ってくるものはいない。月に吠え続けるもの・土に潜ろうとしたまま動かないものは、こちらに気づきもしない（近くで聞くと、少し心が削れる）
 // ・木の貼り紙には、本当のことと、「安全で快適」と誘う嘘が混ざっている
 // ・入口：Level 13 の床へ外れ落ちる ／ Level -2 の階段（未作成）
-// ・出口（以前の Level 14 と Level ZH 338 のほかは未作成。元の場所へ戻る）：黄色い所の大穴 → Level -25η ／ 炎の剣 → Level -14η ／ 乱れた木を 3 回叩く → 以前の Level 14（軍事病院。level14old.js）／
-//   木から落ちて着地 → Level 26 ／ ショッピングモール → Level ZH 338 ／ 矢印の落書きをたどる → Level -2
+// ・出口（以前の Level 14・Level ZH 338・Level 28 のほかは未作成。元の場所へ戻る）：黄色い所の大穴 → Level -25η ／ 炎の剣 → Level -14η ／ 乱れた木を 3 回叩く → 以前の Level 14（軍事病院。level14old.js）／
+//   本当に遠く（190 マス）まで歩く → Level 28 ／ 木から落ちて着地 → Level 26 ／ ショッピングモール → Level ZH 338 ／ 矢印の落書きをたどる → Level -2
 let level14 = null, l14 = null;
 
 function enterLevel14(how) {
@@ -103,6 +103,11 @@ function updateLevel14(dt) {
   if (sd < 3.5) l14Say('stars2', '足の下には何も無いのに、落ちない。星が、ゆっくり瞬いている。……ずっと、ここにいてもいい。', 5.5);
   for (const h of w.howls) { const d = Math.hypot(h.x - cam.x, h.y - cam.y); if (d < 34 && (L.howlT -= dt) < 0) { L.howlT = 5 + Math.random() * 6; l14Howl(Math.sin(Math.atan2(h.y - cam.y, h.x - cam.x) - cam.a), .16 * (1 - d / 36) * (L.ears ? .3 : 1)); if (d < 6 && !L.ears && !cheat.god) L.mind = Math.max(.02, L.mind - .03); l14Say('howl', '森のどこかで、何かが吠えている。……いつまでも、やまない。', 5); } }
   if ((L.evT -= dt) < 0) { L.evT = 26 + Math.random() * 30; if (Math.random() < .5) { noiseHit(.07, 'bandpass', 1500, 5, .1, .003); } else { noiseHit(1.6, 'bandpass', 1300, .8, .05, .5); } if (L.mind < .5) { l5Voice(Math.random() * 1.6 - .8, .05, 1.4); toast('耳もとで、誰かが「おかえり」と言った。', 3.5); } }
+  // 本当に遠くまで歩くと、森の色が変わり、Level 28 に出る
+  const far = Math.hypot(cam.x - w.spawn.x, cam.y - w.spawn.y);
+  if (far > 105) l14Say('far1', 'ずいぶん、遠くまで来た。……木の幹が、少しだけ青く見える。', 5);
+  if (far > 150) { l14Say('far2', '赤い葉が、もう、ほとんど落ちていない。空の色も、違う気がする。', 5); fxFilter = `hue-rotate(${(-Math.min(1, (far - 150) / 40) * 110).toFixed(0)}deg)`; }
+  if (far > 190 && !L.busy) { L.busy = true; state = 'transition'; setPrompt(''); fadeTo(1, 1.6, '#26306e'); setTimeout(() => { if (scene !== 'level14' || l14 !== L) return; fxFilter = ''; moveMul = 1; enterLevel28('far'); }, 2200); return; }
   if (l14Places(w)) return;
   setPrompt(useLabel());
 }

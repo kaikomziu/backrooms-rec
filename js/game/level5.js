@@ -271,6 +271,11 @@ CELL_USE[T_L5RDOOR] = {
     toast(`${d.no} 号室。鍵は開いていた。ベッドはきれいに整えられている。`, 4);
   },
 };
+CELL_USE[T_L28PIC] = { label: () => l5.pic ? '[E] 絵に触れる' : '[E] 青い田園の絵を見る', use: () => {
+  if (!l5.pic) { l5.pic = true; toast('青い田園と、丘の上の塔の絵。……額縁の中から、風の音がする。草が、揺れた。', 5.5); noiseHit(1.8, 'bandpass', 420, .7, .12, .7); return; }
+  const w = level5; state = 'transition'; setPrompt(''); toast('絵の具は、乾いていなかった。……指が、手が、空の色の中へ沈んでいく。', 3.5); noiseHit(2.4, 'bandpass', 380, .7, .3, 1); fadeTo(1, 1.8, '#26306e');
+  setTimeout(() => { if (scene !== 'level5' || level5 !== w) return; l5JazzStop(); fxFilter = ''; moveMul = 1; enterLevel28('paint'); }, 2600);
+} };
 CELL_USE[T_L5PAINT] = { label: () => '[E] 絵を見る', use: () => toast(pick(['古い肖像画。……目が、こちらの動きを追っている。', '肖像画の目は、どこから見てもこちらを見ている。', '額縁の金箔に、指の跡ひとつない。']), 4) };
 CELL_USE[T_L5PHONE] = {
   label: () => l5 && l5.ringing > 0 ? '[E] 鳴っている電話に出る' : '[E] 受話器を取る',

@@ -102,7 +102,7 @@ function render(hh) {
   const LL = lightLevel * 1.25;
   // absorb：光を吸う空気（Level 6）。ビデオライトが近くしか照らさない
   const absorb = w.lightAbsorb || 0, noCeil = !!w.noCeil;
-  const useD = !!(w.cave || w.suburb || w.field || w.city || w.isVoid || w.white || w.apart || w.forest || w.hosp || (w.boxes && w.boxes.length)), cmask = w.ceilMask;
+  const useD = !!(w.cave || w.suburb || w.field || w.city || w.isVoid || w.white || w.apart || w.forest || w.keep || w.hosp || (w.boxes && w.boxes.length)), cmask = w.ceilMask;
   // water：床はすべて水面。sky：天井の無い所は空の色（[r,g,b] 0〜1023 の明るさ）。floorDark：水の下を通る大きな影
   const water = !!w.water, sky = w.sky, fdk = w.floorDark;
   const wet = w.hosp && !LDM ? w.wet : null, gloss = w.hosp && !LDM && w.gloss ? w.gloss * 255 | 0 : 0;   // wet：水たまりの深さの地図（軍事病院） / gloss：床全体のつや（Level ZH 338）。濃さを wmask に残し、あとで映り込みを重ねる
@@ -125,6 +125,8 @@ function render(hh) {
   else if (w.apart) renderApart(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   // 血に染まった森（Level 14）
   else if (w.forest) renderForest(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
+  // 嵐が石砦（Level 28）
+  else if (w.keep) renderKeep(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   // 何も無い（The Void）
   else if (w.isVoid) renderVoid(w, dirX, dirY, F, horizon);
   // 床と天井
@@ -223,7 +225,7 @@ function render(hh) {
   }
 
   // 壁
-  if (!w.cave && !w.suburb && !w.field && !w.city && !w.isVoid && !w.white && !w.apart && !w.forest) for (let x = 0; x < W; x++) {
+  if (!w.cave && !w.suburb && !w.field && !w.city && !w.isVoid && !w.white && !w.apart && !w.forest && !w.keep) for (let x = 0; x < W; x++) {
     const camX = 2 * x / W - 1;
     const rdx = dirX + plX * camX, rdy = dirY + plY * camX;
     let mx = Math.floor(cam.x), my = Math.floor(cam.y);
@@ -324,7 +326,7 @@ function render(hh) {
     for (const { s, depth, camX } of list) {
       const t = s.tex, scrX = (camX + 1) * W / 2;
       const hp = F * s.h * (w.sprK || 1) / depth, wp = F * s.w * (w.sprK || 1) / depth;   // sprK：天井の高い階層での、人の大きさ
-      const bottom = horizon + F * eye / depth, top = bottom - hp;
+      const bottom = horizon + F * (eye - (s.z || 0)) / depth, top = bottom - hp;
       const left = scrX - wp / 2;
       const x0 = Math.max(0, Math.ceil(left)), x1 = Math.min(W - 1, Math.floor(left + wp));
       const y0 = Math.max(0, Math.ceil(top)), y1 = Math.min(H - 1, Math.floor(bottom));

@@ -6,6 +6,7 @@
 // ・エレベーターで別の階へ、階段を下りると Level 6。どこかに「LOBBY」の扉がある（入ってはいけない）
 const T_L5RDOOR = 40, T_L5PAINT = 41, T_L5ELEV = 42, T_L5PHONE = 43, T_L5LOBBY = 44, T_L5SIGN = 45;
 const T_L5STAIRS = 46, T_L5GAP = 47, T_L5PILLAR = 48, T_L5BDOOR = 49, T_L5PIPE = 50;
+const T_L28PIC = 83;                                            // 青い田園の絵（Level 28 へ）
 // 場所の種類（w.zone）
 const Z5_HALL = 1, Z5_BOILER = 2, Z5_BEV = 3, Z5_ROOM = 4, Z5_LOUNGE = 5;
 
@@ -219,6 +220,8 @@ function buildLevel5(seed) {
     const rx = c.ny, ry = -c.nx;
     cellTex.set(c.i, l5LobbySign((lobby.x - c.x) * rx + (lobby.y - c.y) * ry > 0 ? 1 : -1));
   }
+  const keepPic = take(c => c.d > 12, T_L28PIC);                 // Level 28 へ続く、青い田園の絵
+  if (keepPic) cellTex.set(keepPic.i, K28T.painting);
   const paintings = [];
   for (const c of walls) if (!taken.has(c.i) && R() < .1 && ![-1, 1, -MW, MW].some(o => taken.has(c.i + o))) {
     taken.add(c.i); map[c.i] = T_L5PAINT; paintings.push(c);
@@ -244,7 +247,7 @@ function buildLevel5(seed) {
   w.cellTex = cellTex; w.zone = zone; w.rdoors = rdoors; w.paintings = paintings;
   w.walls = walls.filter(c => map[c.i] === T_WALL);   // 何も掛かっていない廊下の壁（顔が浮き出る所）
   w.bev = { ...bev, cx: bcx, cy: bcy }; w.boil = boil; w.hall = hall; w.steam = steam;
-  w.lobby = lobby; w.stairs = stairs; w.floorNo = floorNo;
+  w.keepPic = keepPic; w.lobby = lobby; w.stairs = stairs; w.floorNo = floorNo;
   w.spawn = spawn;
   w.sprites = sprites;
   return w;

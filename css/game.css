@@ -24,3 +24,18 @@
 #pauseMenu { font-size:clamp(17px,1.8vw,24px); }
 #pause .pKeys { margin-top:2vh; font-family:'BIZ UDGothic','MS Gothic',monospace; font-size:clamp(12px,1.1vw,14px); letter-spacing:.06em; text-align:center; opacity:.65; text-shadow:none; }
 body.touch #pause .pKeys { display:none; }
+
+/* 会話（字幕と選択肢） */
+#talk { position:absolute; left:50%; bottom:5vh; transform:translateX(-50%); z-index:2; width:min(760px,92vw); padding:1em 1.4em 1em; display:none; cursor:pointer; text-align:left;
+  background:rgba(6,8,18,.8); border:1px solid rgba(180,196,240,.35); color:#eef0f4; font-family:'BIZ UDGothic','MS Gothic',monospace; font-size:clamp(15px,1.55vw,21px); line-height:1.75; }
+#talk.show { display:block; }
+#talk .who { color:#a9bcf4; font-size:.85em; letter-spacing:.1em; }
+#talk .who:empty { display:none; }
+#talk .tx { white-space:pre-line; min-height:3.5em; overflow-wrap:anywhere; }
+#talk .go { position:absolute; right:1em; bottom:.5em; font-size:.8em; opacity:.7; }
+#talk .ch { display:grid; gap:.35em; }
+#talk button { font:inherit; text-align:left; color:inherit; background:rgba(150,170,230,.1); border:1px solid rgba(180,196,240,.25); padding:.3em .9em; min-height:44px; cursor:pointer; }
+#talk button.sel, #talk button:focus-visible { background:#c9d4f6; color:#10142a; outline:none; }
+#talk form { display:flex; gap:.5em; }
+#talk input { flex:1; min-width:0; font:inherit; font-size:max(16px,1em); user-select:text; -webkit-user-select:text; touch-action:auto; color:#eef0f4; background:#0c1022; border:1px solid rgba(180,196,240,.5); padding:.3em .8em; }
+@media (max-height:500px) { #talk { bottom:2vh; padding:.5em 1em; font-size:14px; line-height:1.55; } #talk .tx { min-height:1.6em; } #talk .ch { grid-template-columns:1fr 1fr; } }
