@@ -65,7 +65,7 @@ const L20N_KINDS = {
 };
 
 // ---------- その階層が、ゲームに入っているか ----------
-const l20Norm = s => s.replace(/\s+η/g, 'η').replace(/\s+/g, ' ').trim().toUpperCase();
+const l20Norm = s => s.replace(/\s+η/g, 'η').replace(/\s+/g, ' ').trim().toUpperCase().replace(/Η/g, 'η');   // toUpperCase は η（イータ）まで大文字にするので戻す
 const l20EnterName = key => 'enter' + key[0].toUpperCase() + key.slice(1);
 function l20Key(name) {
   const n = l20Norm(name), L = Object.assign({}, typeof MP_LABEL === 'undefined' ? {} : MP_LABEL, LEVEL_LABEL);

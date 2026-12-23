@@ -3,10 +3,10 @@
 // ・ホームの照明以外は、暗闇を照らせない（ビデオライトも点かない）。重い空気が、少しずつ心を削る
 // ・心が保たなくなると気を失い、ベンチで目を覚ます（電車に乗るまでは、ここで終わることができない）
 // ・電車がときどき来る。乗ると、過去に過ちを犯した者は、いくつもの声に責め立てられる。過ちが多いほど酷い
-//   アーモンドウォーターを飲むと落ち着く。最後まで耐えれば Level 3η・6η・9η・20η のどれか（未作成）。耐えられなければ、テープはそこで途切れる
+//   アーモンドウォーターを飲むと落ち着く。最後まで耐えれば Level 3η・6η・9η・20η のどれか（20η だけ作成済み）。耐えられなければ、テープはそこで途切れる
 // ・出口：たまに現れる地下への階段 → Level 8η / 暗い森を立ち止まらずに進み続ける → Level 17η / 線路を右へ走り続ける → Level → η
 //         「One Good Turn Deserves Another」の電車 → Level 178η（過ちのない者だけ。そうでない者は Level 6 へ放り出される）
-// ・入口（Level 20η・Level 26η）はまだ無い。開発用コマンドか CheatMenu で行ける
+// ・入口：Level 20η（二月駅）の "Melancholic" の電車。Level 26η はまだ無い
 let level53 = null, l53 = null;
 const L53_LIGHT = 2.7;   // 灯りの真下だけがはっきり見え、外れるとすぐ暗くなる
 
@@ -48,7 +48,7 @@ function enterLevel53(how) {
   doGlitch(.4);
   fadeTo(0, 3);
   setTimeout(() => { if (state === 'transition') state = 'game'; }, 1200);
-  setTimeout(() => toast(how === 'rewind' ? '……テープはここから続いている。暗い、駅のホームだ。' : '……駅のホームだ。錆びた鉄の匂い。吐く息が、かすかに白い。', 6), 2200);
+  setTimeout(() => toast(how === 'rewind' ? '……テープはここから続いている。暗い、駅のホームだ。' : how === 'train' ? '電車を降りると、扉はすぐに閉まった。……暗い、廃れた駅のホームだ。錆びた鉄の匂いがする。' : '……駅のホームだ。錆びた鉄の匂い。吐く息が、かすかに白い。', 6), 2200);
   setTimeout(() => { if (scene === 'level53' && !l53.ride) toast('時計も案内板も、何も映していない。空には、月も星も無い。', 5); }, 9500);
 }
 
@@ -299,7 +299,7 @@ function l53UpdateRide(dt) {
     noiseHit(2.5, 'bandpass', 3000, 14, .14, .5);
     const d = [3, 6, 9, 20][(Math.random() * 4) | 0];
     toast(n ? '声が、ぴたりと止んだ。電車が速度を落としていく。' : '電車が速度を落としていく。', 3);
-    setTimeout(() => { if (scene === 'level53' && l53.ride === r) l53NotYet(`LEVEL ${d}η`, `最後まで、耐えきった。扉が開き、見知らぬ場所の空気が流れ込んでくる。<br>この先（Level ${d}η）は……まだ作られていません。`); }, 2600);
+    setTimeout(() => { if (scene !== 'level53' || l53.ride !== r) return; if (d === 20) { state = 'transition'; setPrompt(''); fadeTo(1, 1.2); return setTimeout(() => { if (scene === 'level53') { fxFilter = ''; enterLevel20n('l53'); } }, 1400); } l53NotYet(`LEVEL ${d}η`, `最後まで、耐えきった。扉が開き、見知らぬ場所の空気が流れ込んでくる。<br>この先（Level ${d}η）は……まだ作られていません。`); }, 2600);
   }
 }
 function l53Dead() {

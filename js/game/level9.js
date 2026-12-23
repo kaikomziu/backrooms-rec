@@ -35,6 +35,7 @@ function enterLevel9(how) {
   setTimeout(() => { if (state === 'transition') state = 'game'; }, 1000);
   const msg = how === 'rewind' ? '……テープはここから続いている。濡れたアスファルトの匂い。'
     : how === 'noclip' ? '壁の中を落ちて、濡れた道路の上に放り出された。……夜の住宅街だ。'
+    : how === 'train' ? '古い電車を降りると、そこは夜の住宅街だった。……ホームも線路も、もう見えない。'
     : how === 'con' ? 'コンクリートの通路を抜けると、夜の住宅街に出た。……振り返っても、通路はもう無い。'
     : '夜の住宅街だ。道が濡れている。ついさっきまで、雨が降っていたらしい。';
   setTimeout(() => { if (scene === 'level9') toast(msg, 6); }, 2100);
@@ -181,6 +182,14 @@ function l9Ways(dt, rd, moved) {
     if (Math.abs(v) > .55 || u < -.5 || u > a.len + 1) continue;
     if (u > .5) l9Say('alley', '板塀にはさまれた、細い道。奥は真っ暗で、街灯の光も届かない。', 4.5);
     if (u > a.len - .6) { l9NotYet('LEVEL 364η', '塀のあいだを進むほど、道は細くなっていった。……背中のほうの街灯が、ふっと見えなくなった。<br>この先（Level 364η）は……まだ作られていません。', '……後ずさりすると、道の入口まで戻っていた。', { x: a.x - a.nx * .6, y: a.y - a.ny * .6, a: Math.atan2(-a.ny, -a.nx) }); return true; }
+  }
+  // 踏切：線路をたどると、二月駅（Level 20η）へ
+  for (const c of l9Near(w, cam.x, cam.y)) if (c.rails) {
+    const a = c.rails, dx = cam.x - a.x, dy = cam.y - a.y, u = Math.abs(dx * a.nx + dy * a.ny), v = -dx * a.ny + dy * a.nx;
+    if (u < 7 && Math.abs(v) < 4) l9Say('rails', '踏切だ。遮断機は上がったまま、警報機は黙っている。……錆びていない線路が、家並みの裏へ続いている。', 5.5);
+    if (Math.abs(v) > .8 || u > a.len + 1) continue;
+    if (u > L9.RW + 3) l9Say('rails2', '枕木を踏んで歩く。線路の先のほうに、小さな灯りが見える。', 4.5);
+    if (u > a.len - .5) { state = 'transition'; setPrompt(''); fadeTo(1, 1.8); setTimeout(() => { if (scene === 'level9') { animFn = null; moveMul = 1; fxFilter = ''; enterLevel20n('l9'); } }, 2200); return true; }
   }
   // 野原：道から離れて歩き続ける
   if (rd > 8.8 && !w.inHouse) {

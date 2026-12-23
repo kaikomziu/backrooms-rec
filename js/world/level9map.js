@@ -417,7 +417,7 @@ const l9Lamps = (w, x, y, r) => l9Near(w, x, y).flatMap(c => c.lamps).filter(l =
 // 家・木・標識などを置いて、明るさを焼く。時間がかかるので少しずつ進める（yield）
 function* l9Fill(w, c, seed) {
   const { S, RES, RW } = L9, R = mulberry32(seed), N = S * RES + 1, near = l9Near(w, c.ox + S / 2, c.oy + S / 2);
-  const out = { houses: [], trees: [], solids: [], posts: [], pave: [], alley: null, quads: [] };
+  const out = { houses: [], trees: [], solids: [], posts: [], pave: [], alley: null, rails: null, quads: [] };
   const rdAll = (x, y) => { let d = 99; for (const q of near) { const e = l9Rd(q, x, y); if (e < d) d = e; } return d; };
   const inside = (x, y, m) => x > c.ox + m && x < c.ox + S - m && y > c.oy + m && y < c.oy + S - m;
   // 向きのある箱が、道や区画の外・ほかの家にかからないか
@@ -427,6 +427,7 @@ function* l9Fill(w, c, seed) {
       if (!inside(X, Y, .3) || rdAll(X, Y) < minRd) return false;
       if (out.houses.some(h => { const q = l9Loc(h, X, Y), g = h.gar ? 2.1 : 0; return q[0] > -h.hw - (h.flip > 0 ? g : 0) - .7 && q[0] < h.hw + (h.flip < 0 ? g : 0) + .7 && Math.abs(q[1]) < h.hd + .9; })) return false;
       if (out.alley) { const a = out.alley, dx = X - a.x, dy = Y - a.y, u = dx * a.nx + dy * a.ny, v = -dx * a.ny + dy * a.nx; if (u > -1 && u < 8.6 && Math.abs(v) < .9) return false; }
+      if (out.rails) { const a = out.rails, dx = X - a.x, dy = Y - a.y; if (Math.abs(dx * a.nx + dy * a.ny) < a.len + .6 && Math.abs(-dx * a.ny + dy * a.nx) < 1) return false; }
     }
     return true;
   };
@@ -441,6 +442,14 @@ function* l9Fill(w, c, seed) {
     if (!fits(x, y, ny, -nx, -.8, 0, .8, 8.4, RW + .7)) continue;
     out.alley = { x, y, nx, ny, len: 8.2 };
   }
+  // ---- 踏切：道を横切る線路。両側へ続いている（たどると Level 20η へ） ----
+  if (spots.length && (c.cx + c.cy * 3) % 4 === (w.seed & 3)) for (let t = 0; t < 60 && !out.rails; t++) {
+    const [p, s] = spots[(R() * spots.length) | 0]; if (p.arc) continue;
+    const q = l9PathAt(p, s), nx = -q.ty, ny = q.tx, off = RW + .9, len = RW + 9;
+    if (c.sign && Math.hypot(c.sign.x - q.x, c.sign.y - q.y) < 3.5 || c.lamps.some(l => Math.abs((l.px - q.x) * q.tx + (l.py - q.y) * q.ty) < 1)) continue;
+    if (!fits(q.x + nx * off, q.y + ny * off, ny, -nx, -.8, 0, .8, 8.4, RW + .7) || !fits(q.x - nx * off, q.y - ny * off, -ny, nx, -.8, 0, .8, 8.4, RW + .7)) continue;
+    out.rails = { x: q.x, y: q.y, nx, ny, len };
+  }
   // ---- 家 ----
   for (const p of c.paths) for (const sd of R() < .5 ? [-1, 1] : [1, -1]) for (let s = R() * 2.5; s < p.len; s += .7) {
     const q = l9PathAt(p, s), nx = -q.ty * sd, ny = q.tx * sd, h = l9House(R, 0, 0, nx, ny), off = RW + 2.25 + R() * .7 + h.hd;
@@ -453,6 +462,7 @@ function* l9Fill(w, c, seed) {
     if (h.gar) out.pave.push({ h, x0: h.gar.x - .85, x1: h.gar.x + .85, y0: -off + RW - .1, y1: h.gar.y - h.gar.hd });
   }
   if (out.alley) { const a = out.alley; out.pave.push({ h: { x: a.x, y: a.y, c: a.ny, s: -a.nx }, x0: -.3, x1: .3, y0: -1, y1: a.len + 1 }); }
+  if (out.rails) { const a = out.rails; out.pave.push({ h: { x: a.x, y: a.y, c: a.ny, s: -a.nx }, x0: -.5, x1: .5, y0: -a.len, y1: a.len }); }
   yield;
   // ---- 地面の標本：道までの距離・舗装までの距離・光 ----
   const G = { rd: new Float32Array(N * N), pv: new Float32Array(N * N), lr: new Float32Array(N * N), lg: new Float32Array(N * N), lb: new Float32Array(N * N) };
@@ -494,6 +504,24 @@ function* l9Fill(w, c, seed) {
     const P = l9Builder({ x: s.rx, y: s.ry, c: s.tx, s: s.ty }, light(null));
     for (let i = 0; i < 3; i++) P.quad([[-1.1 + i * .74, -.36, .004], [-1.1 + (i + 1) * .74, -.36, .004], [-1.1 + (i + 1) * .74, .36, .004], [-1.1 + i * .74, .36, .004]], [i / 3, 0, (i + 1) / 3 - .001, 0, (i + 1) / 3 - .001, .999, i / 3, .999], [0, 0, 1], L9T.paint);
     out.posts.push({ x: s.x, y: s.y, q: [...B.Q, ...P.Q] }); out.solids.push([s.x, s.y, .06]);
+  }
+  // ---- 踏切と線路 ----
+  if (out.rails) {
+    const a = out.rails, o = { x: a.x, y: a.y, c: a.ny, s: -a.nx }, st = { col: [176, 172, 164] }, wd = { col: [150, 128, 110] };
+    for (let u = -a.len; u < a.len - .1; u += 2) {
+      const B = l9Builder(o, light(null)), e = Math.min(a.len, u + 2), onRoad = u + 1 > -RW - .3 && u + 1 < RW + .3;
+      if (!onRoad) for (let q = u + .15; q < e; q += .4) B.box(-.46, q, .46, q + .16, 0, .03, L9T.wood, wd);
+      for (const s of [-.3, .3]) B.box(s - .025, u, s + .025, e, 0, onRoad ? .035 : .075, L9T.metal, st);
+      const m = B.wp(0, (u + e) / 2); out.posts.push({ x: m[0], y: m[1], q: B.Q, r: 1.6 });
+    }
+    for (const s of [-1, 1]) {                               // 警報機：黄と黒の柱・交差した板・消えた赤い灯・上がったままの遮断棒
+      const B = l9Builder(o, light(null)), x = s * .85, y = -s * (RW + .4), yl = { col: [226, 190, 60] }, bk = { col: [44, 44, 42] };
+      for (let k = 0; k < 6; k++) B.box(x - .03, y - .03, x + .03, y + .03, k * .2, (k + 1) * .2, L9T.metal, k & 1 ? bk : yl);
+      for (const d of [-1, 1]) for (let k = -2; k < 2; k++) B.quad([[x + s * .035, y + k * .09, 1.1 + d * k * .06 + .025], [x + s * .035, y + (k + 1) * .09, 1.1 + d * (k + 1) * .06 + .025], [x + s * .035, y + (k + 1) * .09, 1.1 + d * (k + 1) * .06 - .025], [x + s * .035, y + k * .09, 1.1 + d * k * .06 - .025]], [0, 0, 1, 0, 1, .2, 0, .2], [s, 0, 0], L9T.trim, { ...(k & 1 ? bk : yl), two: true });
+      B.box(x - .02, y - .16, x + .04, y + .16, .8, .9, L9T.metal, bk); for (const d of [-.1, .1]) B.box(x - .035, y + d - .035, x + .055, y + d + .035, .815, .885, L9T.trim, { col: [120, 26, 24] });
+      B.box(x - .1, y + .1, x + .02, y + .22, 0, .4, L9T.metal, yl); for (let k = 0; k < 6; k++) B.box(x - .055, y + .145, x - .025, y + .175, .4 + k * .25, .65 + k * .25, L9T.trim, k & 1 ? bk : yl);
+      const m = B.wp(x, y); out.posts.push({ x: m[0], y: m[1], q: B.Q }); out.solids.push([m[0], m[1], .08]);
+    }
   }
   // ---- 塀 ----
   const walls = [], fence = (o, x0, y0, x1, y1, H = .8) => { const B = l9Builder(o, light(null)); const v = x0 === x1; for (const s of [-1, 1]) B.wall(v, (v ? x0 : y0) + s * .02, v ? y0 : x0, v ? y1 : x1, 0, H, v ? [s, 0, 0] : [0, s, 0], L9T.fence, { step: 1.2 }); const m = B.wp((x0 + x1) / 2, (y0 + y1) / 2); out.posts.push({ x: m[0], y: m[1], q: B.Q, r: 5 }); walls.push({ o, b: [x0 - .04, y0 - .04, x1 + .04, y1 + .04], x: m[0], y: m[1], r: Math.hypot(x1 - x0, y1 - y0) / 2 + .3 }); };

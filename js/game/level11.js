@@ -30,6 +30,7 @@ function enterLevel11(how) {
     : how === 'back' ? '裏口を出ると、昼の街だった。……スナックの看板。店の中は、さっきとは別の、小さな店に見える。'
     : how === 'arrow' ? '角を曲がると、急に昼になった。……人のいない、大きな街だ。'
     : how === 'wheat' ? '麦が途切れ、足の裏が舗装を踏んだ。……振り返っても、麦畑は無い。ビルが並んでいるだけだ。'
+    : how === 'train' ? '改札の無い出口を抜けると、昼の街だった。……人のいない、大きな街だ。振り返っても、駅は無い。'
     : how === 'elev' ? '3 時間ぶりに、外の光を浴びた。……人のいない、大きな街だ。振り返ると、エレベーターはもう無い。'
     : '人のいない、大きな街。通りが、どこまでもまっすぐ続いている。';
   setTimeout(() => { if (scene === 'level11') toast(msg, 6); }, 2100);
@@ -78,6 +79,12 @@ function updateLevel11(dt) {
   if (l11.walk > 120) l11Say('far', 'どこまで歩いても、街が続いている。通りの先に、果ては見えない。', 5);
   if (!w.under && l11Outer(w)) l11Say('outer', '見覚えのない街並みだ。……ここは「外側の街」と呼ばれている。壁には、触れないほうがいい。', 6);
   if (w.fz > 1.2 && l11Say('top', '登りきった。……行き先は、壁だ。', 4)) return;
+  // 郊外：着いた場所から遠くまで歩くと、二月駅（Level 20η）に行き着くことがある
+  if (!w.under && !w.inB) {
+    l11.sub = (l11.sub || 0) + moved; const far = Math.hypot(cam.x - w.spawn.x, cam.y - w.spawn.y);
+    if (far > 95) l11Say('suburb', 'ビルが、少しずつ低くなってきた。……街の外れが、近いのかもしれない。', 5);
+    if (far > 135 && l11.sub > 30) { l11.sub = 0; if (Math.random() < .4) return l11Go('街並みが途切れた。日が、急に傾いていく。……線路の音が聞こえる。', () => enterLevel20n('l11'), '#000', 2.2); }
+  }
   if (l11Ways(dt, moved)) return;
   setPrompt(useLabel());
 }
@@ -197,7 +204,7 @@ function l11Goods() {
 SPRITE_LABEL.l11goods = s => s.g.taken ? '' : { water: '[E] アーモンドウォーターを鞄に入れる', food: '[E] 食べ物を鞄に入れる', cell: '[E] 電池をもらう', tool: '[E] 工具を見る' }[s.g.k];
 SPRITE_USE.l11goods = s => {
   const g = s.g; if (g.taken) return; rustle();
-  if (g.k === 'tool') return toast('ドライバー、レンチ、ジャッキ。これだけあれば、外の車を直して動かせるかもしれない。……運転できれば、だが。', 5.5);
+  if (g.k === 'tool') { l11.tool = true; return toast('ドライバー、レンチ、ジャッキ。これだけあれば、外の車を直して動かせるかもしれない。……ひとそろい、借りていくことにした。', 5.5); }
   g.taken = true; g.at = performance.now();
   if (g.k === 'cell') { addBattery(.6); toast('棚の電池を、ライトに入れた。お金を払う相手はいない。', 4); return; }
   if (g.k === 'water') l110s.bagW++; else l110s.bagF++;
@@ -218,6 +225,9 @@ SPRITE_USE.l11map = () => {
 l11Look('l11tom', s => ({ stairs: '[E] 階段を見る', door2: '[E] 2 階の扉を見る', bricked: '[E] 塞がれた窓を見る', pure: '[E] 階段を見る', gate: '[E] 門を見る' }[s.k]), s => L11_LOOK[s.k] + (l11Say('tom', '') ? '\nこの街には、こういう物がやけに多い。' : ''));
 l11Look('l11hole', '[E] 穴に物を落としてみる', () => l11Say('hole', '') ? '直径 1 メートルほどの、真っ暗な穴。空き缶を落としてみた。……いつまで待っても、音がしない。\nまわりの袋を見ると、ゴミ捨て場に使われているらしい。' : pick(['小石を落とした。……何も聞こえない。', 'ライトを向けても、底は見えない。', '空き缶を落とした。光の届かない所まで、まっすぐ消えていった。']), () => noiseHit(.12, 'bandpass', 2400, 5, .12));
 l11Look('l11car', '[E] 車を調べる', s => s.id < .4 ? 'ドアは開いている。鍵も差したままだが、エンジンは掛からない。……直せば、使えるかもしれない。' : s.id < .7 ? '座席に、うっすらと埃。ついさっきまで、誰かが乗っていたような停め方だ。' : 'ナンバープレートの数字は、どの桁も 1 だった。', () => noiseHit(.3, 'bandpass', 700, 3, .2, .02));
+// 工具があれば、鍵の差さった車を直して、郊外まで走れる（→ Level 20η）
+{ const look = SPRITE_USE.l11car, ok = s => l11.tool && s.id < .4; SPRITE_LABEL.l11car = s => ok(s) ? '[E] 車を直して、郊外へ走る' : '[E] 車を調べる';
+  SPRITE_USE.l11car = s => { if (!ok(s)) return look(s); noiseHit(2.6, 'lowpass', 120, 2, .4, .4); l11Go('エンジンが掛かった。……信号をいくつも過ぎ、ビルが見えなくなるころ、あたりは夜になっていた。', () => enterLevel20n('l11'), '#000', 3); }; }
 l11Look('l11bench', '[E] ベンチに座って休む', () => pick(['暖かい日差しの中で、少し休んだ。……影の向きは、いつまでたっても変わらない。', '少し座った。風は無い。どこまでも、気持ちのいい昼だ。']));
 SPRITE_LABEL.l11vend = '[E] 自動販売機のボタンを押す';
 SPRITE_USE.l11vend = () => { blip(1500, .05, 'square', .04); setTimeout(() => noiseHit(.25, 'lowpass', 320, 1, .5), 350); l110s.bagW++; l110Save(); toast(`お金を入れなくても、アーモンドウォーターが落ちてきた。鞄に入れた。（水 ${l110s.bagW}・食べ物 ${l110s.bagF}）`, 4.5); };

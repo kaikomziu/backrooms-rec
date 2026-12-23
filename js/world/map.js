@@ -285,6 +285,7 @@ function buildLevel0(seed) {
   w.exits = exits;
   w.spawn = { x: sx + .5, y: sy + .5, a: bestA };
   w.reach = bfs(w, sx, sy);
+  if (typeof l20PlaceDoor === 'function') l20PlaceDoor(w, T_20DOWN, l20DownTex, seed, 14, 60);   // 駅の入口（Level 20η へ）
   return w;
 }
 
@@ -504,6 +505,7 @@ function buildLevel1(seed) {
     return { x: startW[0] + .5, y: startW[1] + .5, a: 0 };
   };
   w.inRoute = inRoute;
+  if (typeof l20PlaceDoor === 'function') l20PlaceDoor(w, T_20TRAIN, l20TrainDoorTex, seed, 14, 80, inRoute);   // 電車のロゴの扉（Level 20η へ）
   return w;
 }
 

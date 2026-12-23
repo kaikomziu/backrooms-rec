@@ -141,5 +141,6 @@ function buildLevel4(seed) {
   w.sprites = sprites;
   w.boxes = boxes; w.elev110 = elev110;
   if (elev110) w.blockFn = (x, y) => { const [lx, ly] = elev110.toLocal(x, y); return Math.abs(lx) < .5 && ly > -.16 && l110Blocked(lx, ly, true); };
+  if (typeof l20PlaceDoor === 'function') l20PlaceDoor(w, T_20METRO, l20MetroDoorTex, seed, 10, 90);   // 地下鉄のロゴの扉（Level 20η へ）
   return w;
 }

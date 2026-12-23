@@ -258,10 +258,15 @@ FLOOR_USE.push({
 
 // ---------- エレベーター・階段 ----------
 CELL_USE[T_ELEVATOR] = {
-  label: () => scene === 'level1' ? '[E] エレベーターを呼ぶ' : '[E] エレベーターのボタンを押す',
+  label: () => scene === 'level1' ? '[E] エレベーターを呼ぶ' : scene === 'level2' ? '[E] エレベーターの「上」を押す' : '[E] エレベーターのボタンを押す',
   use: () => {
     blip(900, .05, 'square', .04);
-    if (scene !== 'level1') { setTimeout(() => toast('ボタンを押しても反応しない。もう戻れないらしい。', 3.5), 1200); return; }
+    // Level 2：何度か押すと、たまに動く。上っていくと、二月駅（Level 20η）のホームに着く
+    if (scene === 'level2' && Math.random() < .3) {
+      state = 'transition'; setPrompt(''); setTimeout(() => { blip(1320, .25, 'sine', .07); noiseHit(.9, 'bandpass', 300, 2, .35, .1); toast('……扉が開いた。乗り込むと、エレベーターはゆっくりと上りはじめた。', 4); }, 900);
+      setTimeout(() => { fadeTo(1, 1.4); noiseHit(3.5, 'lowpass', 90, 1, .3, .6); }, 2600); setTimeout(() => { if (scene === 'level2') { animFn = null; moveMul = 1; fxFilter = ''; enterLevel20n('l2'); } }, 5600); return;
+    }
+    if (scene !== 'level1') { setTimeout(() => toast(scene === 'level2' ? 'ボタンは光ったが、動く気配はない。……もう一度押せば、来るだろうか。' : 'ボタンを押しても反応しない。もう戻れないらしい。', 3.5), 1200); return; }
     rideElevator();
   },
 };
