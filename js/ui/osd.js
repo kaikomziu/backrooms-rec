@@ -12,6 +12,7 @@ function updateOSD(dt) {
     `${MON[now.getMonth()]}.${p2(now.getDate())}.1996<br>${h < 12 ? 'AM' : 'PM'} ${(h % 12) || 12}:${p2(m)}:${p2(s)}`;
   const c = Math.floor(counter);
   document.getElementById('counter').textContent = `${Math.floor(c / 3600)}:${p2(Math.floor(c / 60) % 60)}:${p2(c % 60)}`;
+  if (pkNoNum) for (const id of ['stamp', 'counter']) { const e = document.getElementById(id); e.innerHTML = e.innerHTML.replace(/\d/g, '&nbsp;'); }   // 青い観覧車（Level ??? η）に乗ると、数字が読めなくなる
   const bat = document.getElementById('bat');
   bat.classList.toggle('low', counter > 90);
   bat.classList.toggle('empty', counter > 240);
@@ -80,6 +81,7 @@ function setLevelName(name) {
   if (typeof l28Quiet === 'function') { if (name !== 'LEVEL 28') l28Quiet(); else talkAbort(); }
   if (typeof l37Quiet === 'function' && name !== 'LEVEL 37') l37Quiet();
   if (typeof l256Quiet === 'function' && name !== 'LEVEL 256η') l256Quiet();
+  if (typeof l22nQuiet === 'function' && name !== 'LEVEL ??? η') l22nQuiet();
   if (typeof l382Quiet === 'function' && name !== 'LEVEL -382η') l382Quiet();
   if (typeof zhQuiet === 'function' && name !== 'LEVEL ZH 338') zhQuiet();
   if (typeof l12Leave === 'function') l12Leave();

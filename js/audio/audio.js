@@ -90,6 +90,8 @@ function footstep() {
     l382Step();                                                      // ホテルの絨毯・庭の草
   } else if (scene === 'level256') {
     l256Step();                                                      // 草・拠点の土
+  } else if (scene === 'level22n') {
+    l22nStep();                                                      // 遊園地の敷石・芝生
   } else if (scene === 'level37') {
     l37Step();                                                       // 水の中・濡れたタイル
   } else if (scene === 'level28') {
