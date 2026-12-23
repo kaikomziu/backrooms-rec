@@ -82,6 +82,7 @@ function buildZhMall(seed, fl) {
     panelFn: (x, y) => { if (!ceilMask[at(x, y)]) return 2; if (hist(x, y)) return x % 4 === 0 && y % 4 === 2 && fl > -2 ? 2 : 0; if (chem(x, y)) return x % 4 === 1 && y % 4 === 2 ? 1 : 0; return x % 2 === 1 && y % 2 === 0 ? (R() < live ? 2 : 1) : 0; } });
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) w.wallVar[at(x, y)] = hist(x, y) && x < 58 ? 2 : chem(x, y) ? 3 : R() < .3 ? 1 : 0;
   if (fl > -2) for (const m of [w.lmap, w.fmap]) for (let j = 0; j < w.LH; j++) for (let i = 0; i < w.LW; i++) m[j * w.LW + i] *= hist((i / w.LR) | 0, (j / w.LR) | 0) ? 1.1 : fl < 0 ? 1.1 : 1.18;   // 売場は隅まで明るい
+  if (fl >= 0) w.lightBoost = .15;   // 明るい売場では、ビデオライトで天井が白飛びしないように弱める
   Object.assign(w, { zone: 'mall', fl, gloss: fl < 0 ? .55 : .75, vent, wetV, half, hist, chem });
   const { put, use } = zhPut(w), H = Math.PI / 2, stock = [.45, .75, .97, .6, .25][fl + 2];
   // ---- 棚：中央の通路（x = 30.5）をはさんで並べる ----

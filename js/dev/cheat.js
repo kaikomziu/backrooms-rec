@@ -27,6 +27,12 @@
   // ---------- チートの状態 ----------
   const cheat = window.cheat = { admin: false, god: false, bright: false, battery: false };
   const fogSaved = new Map(); // 明るくする前の霧の濃さ（ワールドごと）
+  // 「明るく」で足す明るさ。もともと明るい階層に足すと天井が白飛びするので、ライトマップの中央の値を見て決める
+  const lifts = new WeakMap();
+  function lift(w) {
+    if (!lifts.has(w)) { const s = w.lmap ? Array.from(w.lmap).filter((v, i) => i % 7 === 0).sort((a, b) => a - b) : []; lifts.set(w, s.length && s[s.length >> 1] > .75 ? 1 : 1.6); }
+    return lifts.get(w);
+  }
 
   // 毎フレーム効かせるもの
   (function tick() {
@@ -34,7 +40,7 @@
       if (cheat.battery && typeof vlight !== 'undefined') vlight.battery = 1;
       if (cheat.bright && typeof world !== 'undefined' && world) {
         if (!fogSaved.has(world)) fogSaved.set(world, world.fogK);
-        lightLevel = Math.max(lightLevel, 1.6);
+        lightLevel = Math.max(lightLevel, lift(world));
         world.fogK = Math.min(world.fogK, .012);
       }
       if (cheat.god && typeof scene !== 'undefined' && scene === 'level2' && typeof l2 !== 'undefined') l2.walked = 0;
