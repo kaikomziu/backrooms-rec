@@ -102,10 +102,12 @@ function render(hh) {
   const LL = lightLevel * 1.25;
   // absorb：光を吸う空気（Level 6）。ビデオライトが近くしか照らさない
   const absorb = w.lightAbsorb || 0, noCeil = !!w.noCeil;
-  const useD = !!(w.cave || w.suburb || w.field || w.city || w.isVoid || w.white || w.apart || w.forest || (w.boxes && w.boxes.length)), cmask = w.ceilMask;
+  const useD = !!(w.cave || w.suburb || w.field || w.city || w.isVoid || w.white || w.apart || w.forest || w.hosp || (w.boxes && w.boxes.length)), cmask = w.ceilMask;
   // water：床はすべて水面。sky：天井の無い所は空の色（[r,g,b] 0〜1023 の明るさ）。floorDark：水の下を通る大きな影
   const water = !!w.water, sky = w.sky, fdk = w.floorDark;
-  if (water) wmask.fill(0);
+  const wet = w.hosp && !LDM ? w.wet : null;   // 水たまり（軍事病院）：深さの地図。水の濃さを wmask に残し、あとで映り込みを重ねる
+  if (water || wet) wmask.fill(0);
+  if (wet) w.mirrorOn = false;
   const nm = neighborMask(w);
   seen.manila = false;
 
@@ -173,6 +175,7 @@ function render(hh) {
           let dk = 1;
           if (fdk) { const ddx = fx - fdk.x, ddy = fy - fdk.y, q = (ddx * ddx * fdk.sx + ddy * ddy * fdk.sy) / (fdk.r * fdk.r); if (q < 1) dk = 1 - fdk.k * Math.min(1, (1 - q) * 1.6); }
           if (water) wmask[row + x] = 1 + ((1 - dk) * 254 | 0);   // 1 以上：水面（大きいほど、水の下の影で暗い）
+          if (wet && inside && dist < 22) { const q = (sampleL(w, wet, fx, fy) + hsWetN[ti] - .5) * 5; if (q > 0) { wmask[row + x] = q > 1 ? 255 : q * 255; w.mirrorOn = true; dk = 1 - .35 * Math.min(1, q); } }
           let c = shade(t.r[ti], t.g[ti], t.b[ti], (sampleL(w, w.fmap, fx, fy) * LL * .95 * (.42 + .58 * ao) + lamp) * dk, ff);
           // 水たまり：床で跳ね返った視線の先（天井）に点いた灯りがあれば、映り込ませる
           if (!LDM && fv === w.wetVar && puddleMask[ti]) {
@@ -304,6 +307,8 @@ function render(hh) {
 
   // 立体の箱（机・カウンター・椅子・人の体など）
   if (useD && w.boxes) drawBoxes(w, dirX, dirY, F, horizon, eye, LL, VL, fogK, absorb);
+  // 家具・幽霊・水たまり（軍事病院）
+  if (w.hosp) renderHospital(w, dirX, dirY, F, horizon, eye, LL, VL, fogK);
   // 水面に、壁・窓・空を映す（列ごとに壁の下端で折り返す）
   if (water) waterReflect(w, horizon, tNow);
 

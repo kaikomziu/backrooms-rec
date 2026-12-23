@@ -25,6 +25,7 @@ function enterLevel2(how) {
   setTimeout(() => { if (state === 'transition') state = 'game'; }, 1000);
   const msg = how === 'rewind' ? '……テープはここから続いている。'
     : how === 'door' ? '重い扉の先は、むっとする熱気の通路だった。壁という壁を、パイプが這っている。'
+    : how === 'gate' ? '正面玄関の外は、外ではなかった。むっとする熱気の通路だ。壁という壁を、パイプが這っている。'
     : 'エレベーターの扉が開いた。むっとする熱気。壁という壁を、パイプが這っている。';
   setTimeout(() => toast(msg, 5.5), 2300);
 }

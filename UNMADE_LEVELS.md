@@ -3,17 +3,20 @@
 ゲームの中や、作るときにもらった設定で「入口」「出口」として名前が出ているのに、まだ作っていない階層です。
 階層を追加・変更するたびに、この一覧も直します（作ったものは一覧から消して、下の「作った」に移します）。
 
-最終更新：v0.26.0（2026-12-23）
+最終更新：v0.27.0（2026-12-23）
 
 ## ゲームの中で行き先として出てくる（行こうとすると「まだ作られていません」と出る）
 
 | 階層 | どこから行こうとするか | ゲームの中での見え方 |
 |---|---|---|
+| Level 16 | 以前の Level 14（軍事病院）：廊下を歩き続ける | 壁のタイルも、床の矢印も、いつの間にか消えている |
+| Level 409 | 以前の Level 14（軍事病院）：「409」と書かれた扉に、体を押しつけ続ける | 扉は開かないまま、体だけが向こう側へ抜け落ちる |
+| Level 359 | 以前の Level 14（軍事病院）：瓦礫を登って、天井の穴から外れ落ちる | 霧が、体を上へ吸い込む |
+| Level 312 | 以前の Level 14（軍事病院）：スタッフルームの奥の「312」の扉を開ける | その先は、もう病院ではない |
 | Level 26 | Level 14：枝がはしごのように出ている木に登り、飛び降りて着地する | 森の音がすべて消え、まぶしい。まわりに、もう木は無い |
 | Level -14η | Level 14：地面に突き立てられた炎の剣に触れる | 視界のすべてが白く燃える |
 | Level -25η | Level 14：不自然に黄色い場所の、真ん中の大穴に落ちる | 落ちるほど、まわりが黄色く、明るくなっていく |
 | Level ZH 338 | Level 14：森の中のショッピングモールに入る | 明るい床と、止まったエスカレーター |
-| Level 14 (1)（以前の形の Level 14） | Level 14：映像の乱れている木を 3 回叩く | 木が画素になって崩れ、森の以前の姿が見える |
 | Level -2 | Level 14：矢印の落書きを順番にたどる ／ The Hub：マイナスの番号の茶色い扉 | 落ち葉の下に、コンクリートの階段が続いている |
 | Level ! | Level 13：非常口のドアを開ける | 赤い光と、けたたましい警報 |
 | Level -1 | Level 13：壁の赤い部分へ外れ落ちる ／ The Hub：マイナスの番号の茶色い扉 | 湿った、コンクリートの匂い |
@@ -41,12 +44,16 @@
 
 | 階層 | つながり（設定より） |
 |---|---|
-| Level -2 | Level -2 の壁が黄色い部分へ外れ落ちると Level 13 へ ／ Level -2 の階段を上ると Level 14 へ |
+| Level -2 | Level -2 の壁が黄色い部分へ外れ落ちると Level 13 へ ／ Level -2 の階段を上ると Level 14 へ（以前の Level 14 へも） |
 | Level 11η | Level 11η で外れ落ちると、稀に Level 11.111η へ |
 | Level 20η | Level 20η に止まっている "Melancholic" の車両に乗ると Level 53η へ |
 | Level 26η | Level 26η の色のついたベンチで眠ると Level 53η へ |
 | Level 37 | Level 37 で noclip すると Level 7 の上空へ |
 | Level 69η | Level 69η から Level 6 へ ／ Level 69η のテントに 3 日以上いると、Level 9 の一軒家の入り口へ |
+| Level 39 | Level 39 の壁の上のほうの窓で外れ落ちると、以前の Level 14（軍事病院）へ |
+| Level 0.111 | Level 0.111 の腐った壁を突き破ると、以前の Level 14（軍事病院）へ |
+| Level 331 | Level 331 で車いすに乗ると、以前の Level 14（軍事病院）へ |
+| Level 442 | Level 442 の病院用ベッドで外れ落ちると、以前の Level 14（軍事病院）へ |
 | Level 94 | Level 94 の特定の家の扉から、Level 7 の部屋か Level 9 の部屋へ |
 | Level 153 | Level 153 のモニターが置かれた机の下で眠ると Level 10 へ |
 | Level 958 | Level 10 から移動した場合、最初の地点から遠く離れると Level 10 へ |
@@ -59,4 +66,4 @@
 
 ## 作った階層（参考）
 
-Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ The Void ・ Level 1005η ・ Level 11.111η ・ Level 53η（入口の Level 20η・26η がまだ無いので、今は CheatMenu か開発用コマンドでだけ行ける） ・ Level 110η
+Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ The Void ・ Level 1005η ・ Level 11.111η ・ Level 53η（入口の Level 20η・26η がまだ無いので、今は CheatMenu か開発用コマンドでだけ行ける） ・ Level 110η

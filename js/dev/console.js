@@ -86,6 +86,8 @@
         'dev.l11ev(名前)': 'Level 11 の出来事を起こす（song / under / outer）',
         'dev.level12()': 'Level 12（Matrix）に直接行く',
         'dev.l12t(秒, 苦痛)': 'Level 12 の時間を進める（165 で終わり）',
+        'dev.level14old()': '以前の Level 14（軍事病院）に直接行く',
+        'dev.hsto(名前)': '軍事病院の場所へ（gate / win / heap / staff / 312 / 409 / kit / ghost / op / ward / hall）',
         'dev.level14()': 'Level 14（血に染まった森）に直接行く',
         'dev.l14to(名前)': 'Level 14 の場所へ（fall / stars / yellow / sword / glitch / mall / arrow / climb / howl / buried / bones / pack / note）',
         'dev.l14m(正気)': 'Level 14 の正気を変える（0〜1）',
@@ -259,6 +261,21 @@
     blueRoom() { if (scene !== 'level0' || !level0.blueRoom) return log('Level 0 にいるときだけ使えます'); const b = level0.blueRoom; for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) if (!level0.map[y * level0.MW + x] && level0.reach[y * level0.MW + x] >= 0) { placePlayer({ x: x + .5, y: y + .5, a: 0 }); return log('青い部屋へ'); } },
     level12() { quickStart(); setPrompt(''); enterLevel12('dev'); log('Level 12 へ'); },
     l12t(t = 165, pain) { if (scene !== 'level12') return log('Level 12 にいるときだけ使えます'); l12.t = t; if (pain !== undefined) l12.pain = pain; log(t + ' 秒'); },
+    level14old(how = 'dev') { quickStart(); animFn = null; setPrompt(''); enterLevel14old(how); log('以前の Level 14 へ'); },
+    hsto(k = 'gate') {
+      if (scene !== 'level14old') return log('以前の Level 14 にいるときだけ使えます');
+      const w = level14old, go = (x, y, tx, ty) => { placePlayer({ x, y, a: Math.atan2(ty - y, tx - x) }); l14o.px = x; l14o.py = y; }, room = r => go(r.dx + .5, r.dy + .5 - r.ny * .8, r.cx, r.cy);
+      if (k === 'gate') { const [x, y, dx, dy] = w.gate; go(x + .5 + dx * 1.6, y + .5 + dy * 1.6, x + .5, y + .5); }
+      else if (k === 'win') { const i = w.wins[(Math.random() * w.wins.length) | 0], x = i % w.MW, y = (i / w.MW) | 0; go(Math.max(1, Math.min(w.MW - 2, x)) + .5, Math.max(1, Math.min(w.MH - 2, y)) + .5, x + .5, y + .5); }
+      else if (k === '409' || k === 409) { const r = w.r409; go(r.dx + .5, r.dy + .5 + r.ny * .85, r.dx + .5, r.dy + .5); }
+      else if (k === '312' || k === 312) { const r = w.staff; go(r.bx + .5, r.by + .5 + r.ny * 1.1, r.bx + .5, r.by + .5); }
+      else if (k === 'kit') { const s = w.sprites.find(s => s.use === 'hskit'); for (let n = 0; n < 64; n++) { const a = n * .1, x = s.x + Math.cos(a) * .8, y = s.y + Math.sin(a) * .8; if (!blockedAt(x, y)) return go(x, y, s.x, s.y); } }
+      else if (k === 'ghost') { const g = w.ghosts[(Math.random() * w.ghosts.length) | 0]; g.show = true; g.al = 1; go(g.x + Math.cos(g.a) * 2, g.y + Math.sin(g.a) * 2, g.x, g.y); }
+      else if (k === 'heap') room(w.fallen); else if (k === 'staff') room(w.staff); else if (k === 'op') room(w.start);
+      else if (k === 'ward') room(w.rooms.filter(r => r.kind === 'ward')[(Math.random() * 3) | 0]);
+      else { const r = w.start; go(r.dx + .5, r.dy + .5 + r.ny, r.dx + 5, r.dy + .5 + r.ny); }
+      log(k);
+    },
     level14(how = 'dev') { quickStart(); animFn = null; setPrompt(''); enterLevel14(how); log('Level 14 へ'); },
     l14to(k = 'fall', d = 6) {
       if (scene !== 'level14') return log('Level 14 にいるときだけ使えます');

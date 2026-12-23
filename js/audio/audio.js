@@ -82,6 +82,8 @@ function footstep() {
     l13Step();                                                       // カーペット・台所の床・階段
   } else if (scene === 'level14') {
     l14Step();                                                       // 濡れた落ち葉
+  } else if (scene === 'level14old') {
+    l14oStep();                                                      // 砂利の散ったタイル・水たまり
   } else if (scene === 'level11') {
     l11Step();                                                       // 舗装・芝・地下街の床
   } else if (scene === 'level110') {
