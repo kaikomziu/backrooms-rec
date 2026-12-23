@@ -74,7 +74,7 @@ function l20Key(name) {
   return key && MP_WORLDS[key] && typeof window[l20EnterName(key)] === 'function' ? key : null;
 }
 // 実装済みの階層へ入る。how は相手の階層が知らなければ、ふつうの着き方になる
-function l20Go(name, how) { const k = l20Key(name); if (!k) return false; window[l20EnterName(k)](how); return true; }
+function l20Go(name, how) { const k = l20Key(name); if (!k) return false; if (k === 'level0') arriveLevel0(); else window[l20EnterName(k)](how); return true; }   // enterLevel0 は位置決めと暗転の解除をしない
 // その種別の停車駅（表の順）。live：実装済みだけ
 function l20Stops(kind) {
   const c = L20N_KINDS[kind].col;

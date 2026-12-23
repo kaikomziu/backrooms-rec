@@ -15,6 +15,13 @@ function enterLevel0(fresh) {
   setLevelName('LEVEL 0');
 }
 
+// ほかの階層から、新しい Level 0 に着く（位置決めと、暗転の解除まで）
+function arriveLevel0() {
+  enterLevel0(true); placePlayer(level0.spawn);
+  lightLevel = 1; state = 'transition'; fadeTo(0, 2.2);
+  setTimeout(() => { if (state === 'transition' && scene === 'level0') state = 'game'; }, 900);
+}
+
 function updateLevel0(dt) {
   // 階段・入口に触れた
   const hit = touchingCell();
