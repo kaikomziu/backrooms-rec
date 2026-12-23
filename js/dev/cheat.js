@@ -198,14 +198,30 @@
   const norm = t => t.normalize('NFKC').toLowerCase().replace(/level|\s/g, '');
   function hits(g, w) { const q = norm(query); return !q || norm(w[0]).startsWith(q) || norm(w[1]).includes(q); }
 
+  // OBJ の試し置き：手元のファイルを選んで、今いる階層に置く（自分の画面だけ。どこにも送らない）
+  let obj = null;
+  const pick = document.createElement('input'); pick.type = 'file'; pick.multiple = true; pick.accept = '.obj,.mtl,image/*';
+  pick.addEventListener('change', async () => {
+    const fs = [...pick.files], f = fs.find(q => /\.obj$/i.test(q.name)); pick.value = '';
+    if (!f) { if (fs.length) toast('OBJ ファイルを選んでください（MTL と画像も、一緒に選べます）'); return; }
+    toast('読み込み中… ' + f.name); const o = await dev.obj(f, {}, fs);
+    if (o.err) { toast('読み込めません：' + o.err.message); return; }
+    obj = o; o.name = f.name; toast([`${f.name}：${o.m.nt} 面を置きました`, o.m.nt > 20000 ? '面が多いので、重くなることがあります' : '', ...o.m.warn].filter(Boolean).join('\n'), 6); close();
+  });
+  const objMul = k => { objSet(obj, { scale: obj.scale * k }); toast(`高さ ${(obj.z1 - obj.z0).toFixed(2)} マス（天井は 1）`); };
+  // 階層のコードに書くための 1 行
+  const objLine = () => `objPut(w, 'models/${obj.name}', { x: ${obj.x.toFixed(2)}, y: ${obj.y.toFixed(2)}, z: ${obj.z.toFixed(2)}, a: ${Math.round(obj.a)}, scale: ${+obj.scale.toFixed(3)}, solid: true });`;
+
   function drawMenu() {
+    if (obj && obj.w !== world) obj = null;
     const here = typeof scene !== 'undefined' ? scene : '-', top = root.querySelector('.body')?.scrollTop || 0;
     const cur = GROUPS.flatMap(g => g[1]).find(w => w[3] === here), sw = (a, name, on, val) => `<button data-a="${a}" class="sw ${on ? 'on' : ''}" aria-pressed="${!!on}"><i>${name}</i><b>${val || (on ? 'ON' : 'OFF')}</b></button>`;
     const local = (LOCAL[here] || []).map(([t, a]) => `<button data-a="${a}">${t}</button>`).join('');
     root.innerHTML = `<div class="box wide menu">
       <div class="hd">CHEAT MENU <span class="sub">現在地：${cur ? cur[0] + '　' + cur[1] : 'タイトル'}</span><span class="x" data-a="close" role="button" aria-label="閉じる">×</span></div>
       <div class="sws">${sw('god', '無敵', cheat.god)}${sw('noclip', '壁抜け', noclip)}${sw('bright', '明るく', cheat.bright)}${sw('battery', '電池無限', cheat.battery)}${sw('speed', '速さ', speedMul > 1, '×' + speedMul)}</div>
-      <div class="acts"><button data-a="exit" ${inGame() ? '' : 'disabled'}>出口の前へ</button><button data-a="tear" ${inGame() ? '' : 'disabled'}>テープの傷み</button>${local}</div>
+      <div class="acts"><button data-a="exit" ${inGame() ? '' : 'disabled'}>出口の前へ</button><button data-a="tear" ${inGame() ? '' : 'disabled'}>テープの傷み</button><button data-a="obj" ${inGame() || state === 'pause' ? '' : 'disabled'}>OBJ を置く</button>${local}</div>
+      ${obj ? '<div class="acts"><button data-a="objBig">大きく</button><button data-a="objSmall">小さく</button><button data-a="objTurn">45° 回す</button><button data-a="objCopy">置く 1 行をコピー</button><button data-a="objDel">モデルを消す</button></div>' : ''}
       ${MP.active ? '<div class="warn">マルチプレイ中：階層を移ると、部屋の全員が一緒に移動します</div>' : ''}
       <input class="find" type="search" autocomplete="off" spellcheck="false" placeholder="階層をさがす（番号か名前）">
       <div class="body">${GROUPS.map((g, i) => `<section data-g="${i}"><div class="sec">${g[0]}</div><div class="warps">${g[1].map((w, j) => `<button data-a="warp" data-g="${i}" data-i="${j}" class="${w[3] === here ? 'here' : ''}"><b>${w[0]}</b><i>${w[1]}</i></button>`).join('')}</div></section>`).join('')}<div class="none">見つかりません</div></div>
@@ -243,6 +259,12 @@
       }
       case 'power': dev.power(); toast('ブレーカーを全部入れました'); break;
       case 'l5ev': { const ev = L5EV[Math.floor(Math.random() * L5EV.length)]; close(); dev.l5ev(ev); return; }
+      case 'obj': pick.click(); return;
+      case 'objBig': objMul(1.25); break;
+      case 'objSmall': objMul(.8); break;
+      case 'objTurn': objSet(obj, { a: obj.a + 45 }); break;
+      case 'objCopy': navigator.clipboard?.writeText(objLine()).then(() => toast('コピーしました'), () => toast(objLine(), 12)); break;
+      case 'objDel': objDrop(obj); obj = null; break;
       case 'tear': close(); dev.tear(); return;
       case 'logout':
         localStorage.removeItem(STORE);

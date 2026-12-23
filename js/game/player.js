@@ -13,6 +13,7 @@ function blockedAt(x, y) {
   if (solid(x - r, y - r) || solid(x + r, y - r) || solid(x - r, y + r) || solid(x + r, y + r)) return true;
   if (world.blockFn && world.blockFn(x, y, r)) return true;   // 段差（ホームの縁など）
   for (const s of world.sprites) if (s.r && Math.hypot(s.x - x, s.y - y) < s.r + r * .8) return true;
+  if (world.objs && objBlocked(world, x, y, r * .8)) return true;   // OBJ のモデル
   // 立体の箱（机・カウンターなど）
   if (world.boxes) { const q = r * .8; for (const b of world.boxes) if (b.solid && x > b.x0 - q && x < b.x1 + q && y > b.y0 - q && y < b.y1 + q) return true; }
   return false;

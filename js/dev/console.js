@@ -113,6 +113,7 @@
         'dev.level14n("night")': 'Level 14η（潰えた闘争）に直接行く。night で夜から',
         'dev.level394("l438")': 'Level 394η（赤いチューリップ畑）に直接行く。l438 で寝転んだ所から',
         'dev.level420("town")': 'Level 420η（古代の草原）に直接行く。town で町から',
+        'dev.obj("models/sample.obj", { a: 90 })': 'OBJ のモデルを目の前に置く（CheatMenu の「OBJ を置く」なら、手元のファイルも選べる）',
         'dev.poster14()': 'Level 14η へのポスターを Level 0 に貼って、その前へ行く',
         'dev.level8n()': 'Level 8η（地下通路）に直接行く',
         'dev.level206()': 'Level -206（輝く下水道）に直接行く',
@@ -337,6 +338,14 @@
     level14n(z) { quickStart(); animFn = null; setPrompt(''); enterLevel14n(z === 'night' ? 'devnight' : 'dev'); log('Level 14η へ'); },
     level394(how) { quickStart(); animFn = null; setPrompt(''); enterLevel394(how || 'dev'); log('Level 394η へ'); },
     level420(z) { quickStart(); animFn = null; setPrompt(''); enterLevel420(z === 'town' ? 'town' : 'dev'); log('Level 420η へ'); },
+    // OBJ のモデルを、目の前の床に置く。files を渡すと、選んだファイルから読む
+    async obj(src, opt = {}, files) {
+      const w = world, g = cam.h - (w.eye || .5), z = Math.abs(g) < .12 ? 0 : g;
+      const o = objPut(w, src, { x: cam.x, y: cam.y, z, ground: z, a: 90 - cam.a * 180 / Math.PI, files, ...opt, solid: false }); await o.ready;
+      if (o.err) { log('読み込めません：' + o.err.message); return o; }
+      const d = Math.min(8, o.r + .7); if (opt.x === undefined) Object.assign(o, { x: cam.x + Math.cos(cam.a) * d, y: cam.y + Math.sin(cam.a) * d }); objSet(o, { solid: opt.solid !== false });
+      log(`${src.name || src}：${o.m.nt} 面、幅 ${(o.r * 2).toFixed(2)} × 高さ ${(o.z1 - o.z0).toFixed(2)} マス`, ...o.m.warn); return o;
+    },
     poster14() { ensureLevel0(); state = 'game'; n14PostW = null; n14Poster.force = true; n14Poster(); n14Poster.force = false; const p = world.n14Post; if (!p) return log('ここには貼れなかった'); cam.x = p.x; cam.y = p.y; cam.a = cam.ta = p.a; log('ポスターの前へ'); },
     level8n() { quickStart(); animFn = null; setPrompt(''); enterLevel8n('dev'); log('Level 8η へ'); },
     level206(how = 'dev') { quickStart(); animFn = null; setPrompt(''); enterLevel206(how); log('Level -206 へ'); },
