@@ -88,6 +88,16 @@ function footstep() {
     l901Step();                                                      // 床板・泥・水（フェーズごと）
   } else if (scene === 'level3008n') {
     l3Step();                                                        // コンクリート・木・絨毯
+  } else if (scene === 'level4n') {
+    l4nStep();
+  } else if (scene === 'level5n') {
+    l5nStep();
+  } else if (scene === 'level420') {
+    l420Step();
+  } else if (scene === 'level394') {
+    l394Step();                                                      // 花・荒れ地・小屋の床
+  } else if (scene === 'level14n') {
+    l14nStep();
   } else if (scene === 'level8n') {
     l8nStep();                                                       // 通路の反響・木の床・岩
   } else if (scene === 'level206') {

@@ -120,6 +120,10 @@ function render(hh) {
   // 夜の郊外（Level 9）は、向きの自由な面で描く
   else if (w.suburb) renderSuburb(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   // 霧の麦畑（Level 10）
+  // 赤いチューリップ畑（Level 394η）・密林（Level 14η）
+  else if (w.steppe) renderSteppe(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 古代の草原（Level 420η）
+  else if (w.tulip) renderTulip(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
+  else if (w.jungle) renderJungle(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   else if (w.field) renderField(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   // 晴れた街（Level 11）
   else if (w.city === true) renderCity(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);

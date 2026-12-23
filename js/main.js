@@ -25,6 +25,7 @@ function loop(t) {
   if (scene === 'title') updateCam(dt);
   else if (state === 'game') updatePlayer(dt);
   if (animFn) animFn(dt);
+  n14Poster();                 // Level 14η への入口：階層に入ったとき、まれに壁へポスターを貼る
 
   if (scene === 'manila') updateManila(dt);
   else if (scene === 'level1') updateLevel1(dt);
@@ -60,6 +61,11 @@ function loop(t) {
   else if (scene === 'level201n') updateLevel201n(dt);
   else if (scene === 'level901n') updateLevel901n(dt);
   else if (scene === 'level8n') updateLevel8n(dt);
+  else if (scene === 'level4n') updateLevel4n(dt);
+  else if (scene === 'level5n') updateLevel5n(dt);
+  else if (scene === 'level420') updateLevel420(dt);
+  else if (scene === 'level394') updateLevel394(dt);
+  else if (scene === 'level14n') updateLevel14n(dt);
   else if (scene === 'level3008n') updateLevel3008n(dt);
   else if (scene === 'level206') updateLevel206(dt);
   else if (scene === 'level336') updateLevel336(dt);
