@@ -4,8 +4,8 @@
 // ・部屋では電気も水道も使える。食べ物は長持ちする物だけ。洋服だんすなどは、どれも空っぽ。窓は無い
 // ・ほかの階へは階段で。1 階から順に上るしかない。種の下 3 桁が階数で、同じ種なら同じ階になる（l13Go）
 // ・入口：Level 12 で約 1 時間たつ / Level 11 のマンション / Level -2 の黄色い壁（未作成）
-// ・出口：錆びたパイプを掴む → Level 3 / エレベーター → Level 0・1・2 など
-//   未作成：赤い壁へ外れ落ちる → Level -1 / 床へ外れ落ちる → Level 14（上の階からだと、1 階ずつ床を突き抜けて落ちる）/ 非常口 → Level !
+// ・出口：錆びたパイプを掴む → Level 3 / エレベーター → Level 0・1・2 など / 床へ外れ落ちる → Level 14（上の階からだと、1 階ずつ床を突き抜けて落ちる）
+//   未作成：赤い壁へ外れ落ちる → Level -1 / 非常口 → Level !
 let level13 = null, l13 = null, l13Via = -1;
 const L13_ON = 180, L13_OFF = 108, L13_WARN = 14, L13_KEY = 'brrec-l13';
 const l13C = { t: 0 };                                       // 灯りの周期（階を移っても続く）
@@ -183,7 +183,10 @@ function l13Dig() {
   if (l13.dig < 4) return toast(['', '床に、体重をかける。カーペットが、わずかに沈んだ。', '……腕が、床の中に入った。冷たい。', '体が、半分まで沈んでいる。もう一度押せば、落ちる。'][l13.dig], 3.5);
   l13.busy = true; state = 'transition'; setPrompt(''); vlight.on = false;
   const base = level13.base, top = level13.floorNo; let f = top, v = 0, wait = 0, hits = 0; cam.h = .3; noiseHit(.6, 'bandpass', 600, .8, .3, .1);
-  const end = () => { animFn = null; l13NotYet('LEVEL 14', (top > 1 ? `${top} 階ぶん、天井から落ちては床に叩きつけられ、また沈んでいった。最後の床を抜けると、` : '床を抜けると、') + '急に、あたりが静かになった。<br>この先（Level 14）は……まだ作られていません。', '', '#000', () => { forcedSeed = base * 1000 + 1; enterLevel13('fell'); }); };
+  const end = () => {                                        // 最下層の床を、勢いのまま抜ける → Level 14
+    animFn = null; fadeTo(1, .35); toast(top > 1 ? `${top} 階ぶんの床を抜けて、最後の床も抜けた。……急に、あたりが静かになった。` : '床を抜けると、急に、あたりが静かになった。', 3);
+    setTimeout(() => { if (scene === 'level13') enterLevel14('fell'); }, 1900);
+  };
   animFn = dt => {
     if (wait > 0) { wait -= dt; return; } v += dt * 3.4; cam.h -= v * dt; cam.a += dt * .25;
     if (cam.h > .06) return;

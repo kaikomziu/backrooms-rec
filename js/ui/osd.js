@@ -74,6 +74,7 @@ function setLevelName(name) {
   if (typeof l10Quiet === 'function' && name !== 'LEVEL 10') l10Quiet();
   if (typeof l11Quiet === 'function' && name !== 'LEVEL 11') l11Quiet();
   if (typeof l13Quiet === 'function' && name !== 'LEVEL 13') l13Quiet();
+  if (typeof l14Quiet === 'function' && name !== 'LEVEL 14') l14Quiet();
   if (typeof l12Leave === 'function') l12Leave();
   if (typeof vdLeave === 'function' && name !== 'THE VOID') vdLeave();
   document.getElementById('levelName').textContent = name;

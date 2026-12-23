@@ -86,6 +86,9 @@
         'dev.l11ev(名前)': 'Level 11 の出来事を起こす（song / under / outer）',
         'dev.level12()': 'Level 12（Matrix）に直接行く',
         'dev.l12t(秒, 苦痛)': 'Level 12 の時間を進める（165 で終わり）',
+        'dev.level14()': 'Level 14（血に染まった森）に直接行く',
+        'dev.l14to(名前)': 'Level 14 の場所へ（fall / stars / yellow / sword / glitch / mall / arrow / climb / howl / buried / bones / pack / note）',
+        'dev.l14m(正気)': 'Level 14 の正気を変える（0〜1）',
         'dev.level13(階)': 'Level 13（無限マンション）に直接行く',
         'dev.l13to(名前)': 'Level 13 の場所へ（door / open / up / dn / elev / exit / red / pipe / sign / panel / home）',
         'dev.l13t(秒)': 'Level 13 の灯りの周期を進める（180 で消灯、288 で点灯）',
@@ -256,6 +259,15 @@
     blueRoom() { if (scene !== 'level0' || !level0.blueRoom) return log('Level 0 にいるときだけ使えます'); const b = level0.blueRoom; for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) if (!level0.map[y * level0.MW + x] && level0.reach[y * level0.MW + x] >= 0) { placePlayer({ x: x + .5, y: y + .5, a: 0 }); return log('青い部屋へ'); } },
     level12() { quickStart(); setPrompt(''); enterLevel12('dev'); log('Level 12 へ'); },
     l12t(t = 165, pain) { if (scene !== 'level12') return log('Level 12 にいるときだけ使えます'); l12.t = t; if (pain !== undefined) l12.pain = pain; log(t + ' 秒'); },
+    level14(how = 'dev') { quickStart(); animFn = null; setPrompt(''); enterLevel14(how); log('Level 14 へ'); },
+    l14to(k = 'fall', d = 6) {
+      if (scene !== 'level14') return log('Level 14 にいるときだけ使えます');
+      const w = level14, C = L14.C0; let b = null, bd = 1e9; for (let j = -2; j <= 2; j++) for (let i = -2; i <= 2; i++) if (l14Kind(w, C + i, C + j) === k && Math.hypot(i, j) < bd) { bd = Math.hypot(i, j); b = [C + i, C + j]; }
+      if (!b) return log('見つかりません'); cam.x = (b[0] + .5) * L14.S; cam.y = (b[1] + .5) * L14.S; l14Stream(w); const c = w.chunks.get(b.join()), t = k === 'arrow' ? c.arrows[0] : k === 'fall' ? c.pools[0] : k === 'mall' ? c.pools[0] : { x: c.fx, y: c.fy };
+      let a = k === 'arrow' ? t.arrow.a : k === 'mall' || k === 'fall' ? Math.atan2(t.y - c.fy, t.x - c.fx) : k === 'howl' ? L14.MOON + Math.PI : k === 'note' ? c.trees[0].note.a : 0, n = 0; for (; n < 40; n++) { const q = a + (n >> 1) * (n & 1 ? .16 : -.16); if (!blockedAt(t.x + Math.cos(q) * d, t.y + Math.sin(q) * d)) { a = q; break; } }
+      placePlayer({ x: t.x + Math.cos(a) * d, y: t.y + Math.sin(a) * d, a: a + Math.PI }); l14.px = cam.x; l14.py = cam.y; log(k);
+    },
+    l14m(v = .3) { if (scene === 'level14') l14.mind = v; },
     level13(f = 1) { quickStart(); animFn = null; setPrompt(''); forcedSeed = (1 + (Math.random() * 2e6 | 0)) * 1000 + f; enterLevel13('dev'); log('Level 13 へ（' + f + ' 階）'); },
     l13to(k = 'door') {
       if (scene !== 'level13') return log('Level 13 にいるときだけ使えます');

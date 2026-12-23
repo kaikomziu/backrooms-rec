@@ -102,7 +102,7 @@ function render(hh) {
   const LL = lightLevel * 1.25;
   // absorb：光を吸う空気（Level 6）。ビデオライトが近くしか照らさない
   const absorb = w.lightAbsorb || 0, noCeil = !!w.noCeil;
-  const useD = !!(w.cave || w.suburb || w.field || w.city || w.isVoid || w.white || w.apart || (w.boxes && w.boxes.length)), cmask = w.ceilMask;
+  const useD = !!(w.cave || w.suburb || w.field || w.city || w.isVoid || w.white || w.apart || w.forest || (w.boxes && w.boxes.length)), cmask = w.ceilMask;
   // water：床はすべて水面。sky：天井の無い所は空の色（[r,g,b] 0〜1023 の明るさ）。floorDark：水の下を通る大きな影
   const water = !!w.water, sky = w.sky, fdk = w.floorDark;
   if (water) wmask.fill(0);
@@ -121,6 +121,8 @@ function render(hh) {
   else if (w.white) renderWhite(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   // 無限マンション（Level 13）
   else if (w.apart) renderApart(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
+  // 血に染まった森（Level 14）
+  else if (w.forest) renderForest(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   // 何も無い（The Void）
   else if (w.isVoid) renderVoid(w, dirX, dirY, F, horizon);
   // 床と天井
@@ -217,7 +219,7 @@ function render(hh) {
   }
 
   // 壁
-  if (!w.cave && !w.suburb && !w.field && !w.city && !w.isVoid && !w.white && !w.apart) for (let x = 0; x < W; x++) {
+  if (!w.cave && !w.suburb && !w.field && !w.city && !w.isVoid && !w.white && !w.apart && !w.forest) for (let x = 0; x < W; x++) {
     const camX = 2 * x / W - 1;
     const rdx = dirX + plX * camX, rdy = dirY + plY * camX;
     let mx = Math.floor(cam.x), my = Math.floor(cam.y);
