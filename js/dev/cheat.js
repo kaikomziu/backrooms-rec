@@ -176,14 +176,14 @@
       ['4η', 'プレイルーム', () => dev.level4n(), 'level4n'], ['5η', '遠い昔の思い出', () => dev.level5n(), 'level5n'], ['14η', '潰えた闘争', () => dev.level14n(), 'level14n'], ['394η', 'チューリップ畑', () => dev.level394(), 'level394'], ['420η', '古代の草原', () => dev.level420(), 'level420'],
       ['8η', '地下通路', () => dev.level8n(), 'level8n'], ['11.111η', '書斎', () => dev.level111(), 'level111'], ['20η', '二月駅', () => dev.level20n(), 'level20n'], ['20.1η', '地下ホーム', () => dev.level201n(), 'level201n'],
       ['53η', '駅のホーム', () => dev.level53(), 'level53'], ['110η', 'エレベーター', () => dev.level110(), 'level110'], ['256η', '空島', () => dev.level256(), 'level256'], ['901η', '書物', () => dev.level901n(), 'level901n'],
-      ['1005η', '青い部屋', () => dev.level1005(), 'level1005'], ['-382η', 'チーズプリン', () => dev.level382(), 'level382'], ['??? η', '遊園地', () => dev.level22n(), 'level22n'], ['3008η', 'ホームセンター', () => dev.level3008n(), 'level3008n'],
+      ['1005η', '青い部屋', () => dev.level1005(), 'level1005'], ['-382η', 'チーズプリン', () => dev.level382(), 'level382'], ['??? η', '遊園地', () => dev.level22n(), 'level22n'], ['3008η', 'ホームセンター', () => dev.level3008n(), 'level3008n'], ['3645η', '安らぎの森', () => dev.level3645(), 'level3645'],
     ]],
     ['そのほかの階層', [
       ['HUB', 'The Hub', () => dev.hub(), 'hub'], ['MANILA', 'マニラルーム', () => dev.enterManila(), 'manila'], ['VOID', '虚空', () => dev.thevoid(), 'void'], ['ZH 336', '暇道', () => dev.level336(), 'level336'], ['ZH 338', '奇妙なモール', () => dev.level338(), 'level338'],
     ]],
     ['場面の途中から', [
       ['0', '白い扉の前', () => { if (scene !== 'level0') dev.start(); dev.remodel(); }], ['0.2', 'ラジオの前', () => dev.radio()], ['4', '開いたエレベーター', () => dev.elev110()], ['256η', '夜', () => dev.night256()], ['3008η', '閉店', () => dev.level3008n('night')],
-      ['4η', '風船の体育館', () => { dev.level4n(); setTimeout(() => { if (scene === 'level4n') l4nWarp('gym'); }, 1300); }], ['5η', '夜', () => dev.level5n('night')], ['420η', '市の立つ町', () => dev.level420('town')], ['394η', '寝転んで', () => dev.level394('l438')], ['14η', '夜', () => dev.level14n('night')], ['14η', 'ポスターの前', () => dev.poster14()],
+      ['4η', '風船の体育館', () => { dev.level4n(); setTimeout(() => { if (scene === 'level4n') l4nWarp('gym'); }, 1300); }], ['5η', '夜', () => dev.level5n('night')], ['420η', '市の立つ町', () => dev.level420('town')], ['394η', '寝転んで', () => dev.level394('l438')], ['14η', '夜', () => dev.level14n('night')], ['3645η', '月の夜', () => dev.level3645('night')], ['14η', 'ポスターの前', () => dev.poster14()],
       ['ZH 336', '町', () => dev.level336('town')], ['ZH 336', '農地', () => dev.level336('farm')], ['ZH 336', '3 号山', () => dev.level336('mount')],
       ['901η', 'フェーズ 2', () => dev.level901n(2)], ['901η', 'フェーズ 3', () => dev.level901n(3)], ['901η', 'フェーズ 4', () => dev.level901n(4)], ['901η', 'フェーズ 5', () => dev.level901n(5)],
     ]],

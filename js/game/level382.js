@@ -3,7 +3,7 @@
 // ・建物はプリンのようにやわらかく、ぶつかっても全部吸収される。壁を抜けて外れ落ちることは、絶対に無い（w.dent：へこんで見える壁）
 // ・種（seed）は、元の種・棟の座標を 1 つの数にまとめたもの。マルチプレイで隣の棟へ行くと、みんな同じ棟へ移る
 // ・入口：Level 256η（落ち続ける）。256η 自体の入口がまだ無いので、今は CheatMenu から
-// ・出口：白いチーズプリンの部屋にある、森林と月の扉 → Level 3645η（未作成。元の場所へ戻る）
+// ・出口：白いチーズプリンの部屋にある、森林と月の扉 → Level 3645η（安らぎの森）
 let level382 = null, l382 = null;
 const L382_DIR = { w: [-1, 0, 'e'], e: [1, 0, 'w'], n: [0, -1, 's'], s: [0, 1, 'n'] };
 const l382Code = (b, x, y) => b * 10000 + (x + 50) * 100 + (y + 50);
@@ -75,7 +75,7 @@ CELL_USE[T_CWING] = { label: () => l382 && !l382.busy ? '[E] 扉を開けて、�
 } };
 CELL_USE[T_CMOON] = { label: () => l382 && !l382.busy ? '[E] 森林と月が描かれた扉を開ける' : '', use: () => {
   const L = l382, w = level382; if (L.busy) return; L.busy = true; state = 'transition'; setPrompt(''); noiseHit(.9, 'bandpass', 300, 4, .2, .1); fadeTo(1, 1.6, '#0f1a3c');
-  setTimeout(() => { if (!l382Go(L)) return; unlockMouse(); showMsg('<div>LEVEL 3645η</div><div class="jp">扉の向こうから、夜の森の匂いがした。絵と同じ月が、木々の上に出ている。<br>この先（Level 3645η）は……まだ作られていません。</div><div class="k">PRESS ENTER</div>', () => { if (!l382Go(L)) return; const z = w.zones.white, up = z.my > z.dy; cam.x = z.dx + .5; cam.y = z.my + (up ? -1.2 : 2.2); cam.a = up ? -Math.PI / 2 : Math.PI / 2; cam.pitch = 0; L.px = cam.x; L.py = cam.y; L.busy = false; state = 'game'; fadeTo(0, 1.6, '#0f1a3c'); toast('気がつくと、白い部屋に戻っていた。……靴の裏に、落ち葉が 1 枚ついている。', 5.5); }); }, 1800);
+  toast('扉の向こうから、夜の森の匂いがした。……絵と同じ月が、木々の上に出ている。', 4); setTimeout(() => { if (l382Go(L)) enterLevel3645('l382'); }, 1800);
 } };
 
 // ---------- 触れる物 ----------

@@ -111,6 +111,7 @@
         'dev.level4n()': 'Level 4η（プレイルーム）に直接行く',
         'dev.level5n("night")': 'Level 5η（遠い昔の思い出）に直接行く。night で夜から',
         'dev.level14n("night")': 'Level 14η（潰えた闘争）に直接行く。night で夜から',
+        'dev.level3645("night")': 'Level 3645η（安らぎの森）に直接行く。night で夜、dusk で夕方から',
         'dev.level394("l438")': 'Level 394η（赤いチューリップ畑）に直接行く。l438 で寝転んだ所から',
         'dev.level420("town")': 'Level 420η（古代の草原）に直接行く。town で町から',
         'dev.obj("models/sample.obj", { a: 90 })': 'OBJ のモデルを目の前に置く（CheatMenu の「OBJ を置く」なら、手元のファイルも選べる）',
@@ -337,6 +338,7 @@
     level5n(z) { quickStart(); animFn = null; setPrompt(''); enterLevel5n(z === 'night' ? 'devnight' : 'dev'); log('Level 5η へ'); },
     level14n(z) { quickStart(); animFn = null; setPrompt(''); enterLevel14n(z === 'night' ? 'devnight' : 'dev'); log('Level 14η へ'); },
     level394(how) { quickStart(); animFn = null; setPrompt(''); enterLevel394(how || 'dev'); log('Level 394η へ'); },
+    level3645(z) { quickStart(); animFn = null; setPrompt(''); enterLevel3645(z === 'night' ? 'devnight' : z === 'dusk' ? 'devdusk' : 'dev'); log('Level 3645η へ'); },
     level420(z) { quickStart(); animFn = null; setPrompt(''); enterLevel420(z === 'town' ? 'town' : 'dev'); log('Level 420η へ'); },
     // OBJ のモデルを、目の前の床に置く。files を渡すと、選んだファイルから読む
     async obj(src, opt = {}, files) {

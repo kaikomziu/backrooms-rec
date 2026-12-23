@@ -96,6 +96,8 @@ function footstep() {
     l420Step();
   } else if (scene === 'level394') {
     l394Step();                                                      // 花・荒れ地・小屋の床
+  } else if (scene === 'level3645') {
+    l36Step();                                                       // 落ち葉・小石・浅い水
   } else if (scene === 'level14n') {
     l14nStep();
   } else if (scene === 'level8n') {
