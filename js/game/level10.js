@@ -3,7 +3,7 @@
 // ・ときどき強い風が吹き、まれに竜巻が来る。地面に穴を掘って伏せればやり過ごせる。巻き込まれると、遠くへ飛ばされる（死なない）
 // ・霧の奥に、天使のような影が見えることがある（見えるだけで、何もしてこない）。生き物は出ない
 // ・入口：Level 8 の明るい「出口」 / Level 9 の野原
-// ・出口：延べ 100 km 歩く → 街並みが突然現れて Level 11 / 彷徨っていると、まれに Level 958（未作成）
+// ・出口：延べ 100 km 歩く → 街並みが突然現れて Level 11 / 彷徨っていると、まれに Level 958（天体観測）
 let level10 = null, l10 = null, l10Km = 0;
 const L10_KM = .26;           // 1 マス歩くと進む距離（km）。ここでは距離の感じ方がおかしい（約 5 分で 100 km）
 
@@ -26,6 +26,7 @@ function enterLevel10(how) {
   setTimeout(() => { if (state === 'transition') state = 'game'; }, 1000);
   const msg = how === 'rewind' ? '……テープはここから続いている。風と、麦のこすれる音。'
     : how === 'cave' ? '洞窟を出ると、霧の麦畑だった。……振り返っても、岩山など、どこにも無い。'
+    : how === 'l958' ? '星空が消え、気がつくと、白い霧の中にいた。……青い麦が、また風に鳴っている。'
     : how === 'field' ? '夜が、いつのまにか白く明けていた。……草むらだと思っていたのは、青い麦だ。'
     : '霧の中に、青い麦畑がどこまでも続いている。';
   setTimeout(() => { if (scene === 'level10') toast(msg, 6); }, 2100);
@@ -100,29 +101,20 @@ function l10Ways(moved) {
     const q = l9Loc({ x: w.city.x, y: w.city.y, c: Math.cos(w.city.a), s: Math.sin(w.city.a) }, cam.x, cam.y);
     if (q[0] > -1.2 && Math.abs(q[1]) < 12) { w.city = null; l10Km = 0; l10.msg = { ...l10.msg, city: false, km25: false, km50: false, km75: false, km92: false }; l10ToCity(); return true; }
   } else if (l10.walk > 90 && !w.tor && !w.inHut && Math.random() < moved / 800) {                     // 彷徨っているうちに
-    l10.walk = 0; l10NotYet('LEVEL 958', '霧が、急に濃くなった。伸ばした自分の手も見えない。麦の音が消え、足もとの感触も変わった。<br>この先（Level 958）は……まだ作られていません。', '……霧が薄れると、麦の音が戻ってきた。', true); return true;
+    l10.walk = 0; l10ToStars(); return true;
   }
   return false;
+}
+// 霧が急に濃くなり、晴れると夜空の下にいる：Level 958
+function l10ToStars() {
+  state = 'transition'; setPrompt(''); toast('霧が、急に濃くなった。伸ばした自分の手も見えない。……麦の音が消え、足もとの感触も変わった。', 5);
+  let t = 0; animFn = dt => { t += dt; level10.white = Math.min(1, t / 1.6); }; fadeTo(1, 2.6);
+  setTimeout(() => { if (scene === 'level10') { animFn = null; moveMul = 1; fxFilter = ''; enterLevel958('wheat'); } }, 3000);
 }
 // 街並みの中へ：Level 11
 function l10ToCity() {
   state = 'transition'; setPrompt(''); toast('麦の間に、舗装された道が見えた。', 3); fadeTo(1, 1.8, '#fff');
   setTimeout(() => { if (scene === 'level10') { animFn = null; moveMul = 1; fxFilter = ''; enterLevel11('wheat'); } }, 2300);
-}
-function l10NotYet(name, text, back, fog) {
-  state = 'transition'; setPrompt('');
-  if (fog) { let t = 0; animFn = dt => { t += dt; level10.white = Math.min(1, t / 1.6); }; }
-  fadeTo(1, fog ? 2.4 : 1.4, '#fff');
-  setTimeout(() => {
-    if (scene !== 'level10') return;
-    if (fog) animFn = null;
-    unlockMouse();
-    showMsg(`<div>${name}</div><div class="jp">${text}</div><div class="k">PRESS ENTER</div>`, () => {
-      if (scene !== 'level10') return;
-      level10.white = 0; l10.px = cam.x; l10.py = cam.y;
-      state = 'game'; fadeTo(0, 1.6, '#fff'); toast(back, 4.5);
-    });
-  }, fog ? 2500 : 1500);
 }
 
 // ---------- 竜巻 ----------

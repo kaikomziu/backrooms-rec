@@ -120,7 +120,7 @@ function levelSeed() {
 // ---------- 記録（REWIND で続きから） ----------
 // 新しい階層に着くたびに、その階層を localStorage に残す
 const SAVE_KEY = 'brrec-save';
-const LEVEL_LABEL = { level20n: 'LEVEL 20η', level201n: 'LEVEL 20.1η', level901n: 'LEVEL 901η', level4n: 'LEVEL 4η', level5n: 'LEVEL 5η', level14n: 'LEVEL 14η', level3645: 'LEVEL 3645η', level394: 'LEVEL 394η', level420: 'LEVEL 420η', level8n: 'LEVEL 8η', level3008n: 'LEVEL 3008η', level206: 'LEVEL -206', level336: 'LEVEL ZH 336', level22n: 'LEVEL ??? η', level382: 'LEVEL -382η', level37: 'LEVEL 37', level02: 'LEVEL 0.2', level03: 'LEVEL 0.3', level1: 'LEVEL 1', hub: 'THE HUB', level2: 'LEVEL 2', level3: 'LEVEL 3', level4: 'LEVEL 4', level5: 'LEVEL 5', level6: 'LEVEL 6', level61: 'LEVEL 6.1', level7: 'LEVEL 7', level8: 'LEVEL 8', level9: 'LEVEL 9', level10: 'LEVEL 10', level11: 'LEVEL 11', level13: 'LEVEL 13', level14: 'LEVEL 14', level14old: 'LEVEL 14 (OLD)', level338: 'LEVEL ZH 338', level28: 'LEVEL 28', level1005: 'LEVEL 1005η', level111: 'LEVEL 11.111η', level53: 'LEVEL 53η', level256: 'LEVEL 256η', level110: 'LEVEL 110η' };
+const LEVEL_LABEL = { level20n: 'LEVEL 20η', level201n: 'LEVEL 20.1η', level901n: 'LEVEL 901η', level4n: 'LEVEL 4η', level5n: 'LEVEL 5η', level14n: 'LEVEL 14η', level3645: 'LEVEL 3645η', level958: 'LEVEL 958', level394: 'LEVEL 394η', level420: 'LEVEL 420η', level8n: 'LEVEL 8η', level3008n: 'LEVEL 3008η', level206: 'LEVEL -206', level336: 'LEVEL ZH 336', level22n: 'LEVEL ??? η', level382: 'LEVEL -382η', level37: 'LEVEL 37', level02: 'LEVEL 0.2', level03: 'LEVEL 0.3', level1: 'LEVEL 1', hub: 'THE HUB', level2: 'LEVEL 2', level3: 'LEVEL 3', level4: 'LEVEL 4', level5: 'LEVEL 5', level6: 'LEVEL 6', level61: 'LEVEL 6.1', level7: 'LEVEL 7', level8: 'LEVEL 8', level9: 'LEVEL 9', level10: 'LEVEL 10', level11: 'LEVEL 11', level13: 'LEVEL 13', level14: 'LEVEL 14', level14old: 'LEVEL 14 (OLD)', level338: 'LEVEL ZH 338', level28: 'LEVEL 28', level1005: 'LEVEL 1005η', level111: 'LEVEL 11.111η', level53: 'LEVEL 53η', level256: 'LEVEL 256η', level110: 'LEVEL 110η' };
 function loadSave() {
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -178,6 +178,7 @@ function rewindTape() {
     else if (s.level === 'level420') { animFn = null; setPrompt(''); enterLevel420('rewind'); }
     else if (s.level === 'level394') { animFn = null; setPrompt(''); enterLevel394('rewind'); }
     else if (s.level === 'level3645') { animFn = null; setPrompt(''); enterLevel3645('rewind'); }
+    else if (s.level === 'level958') { animFn = null; setPrompt(''); enterLevel958('rewind'); }
     else if (s.level === 'level14n') { animFn = null; setPrompt(''); enterLevel14n('rewind'); }
     else if (s.level === 'level8n') { animFn = null; setPrompt(''); enterLevel8n('rewind'); }
     else if (s.level === 'level206') { animFn = null; setPrompt(''); enterLevel206('rewind'); }

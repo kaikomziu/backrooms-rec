@@ -124,6 +124,7 @@ function render(hh) {
   else if (w.steppe) renderSteppe(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 古代の草原（Level 420η）
   else if (w.tulip) renderTulip(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   else if (w.grove) renderGrove(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 安らぎの森（Level 3645η）
+  else if (w.stars958) renderStars(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 天体観測（Level 958）
   else if (w.jungle) renderJungle(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   else if (w.field) renderField(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   // 晴れた街（Level 11）

@@ -12,7 +12,7 @@ function enterLevel3645(how) {
   const L = l3645 = { how, t: 0, clock: (how === 'dev' ? 10 : how === 'devdusk' ? 17.6 : 21) / 24 * L36_CY, msg: {}, got: {}, walk: 0, wild: 0, next: 240, busy: false, amb: 1, bird: 5, calm: 0, lie: null, upT: 0, step: -1, talk: {}, rip: 0, wet: 0, n: {} };
   w.blockFn = l36Block; w.sky = L36_SKY; setLevelName('LEVEL 3645η'); saveProgress('level3645'); placePlayer(w.spawn); L.px = cam.x; L.py = cam.y; n14Near(w); l36Time(0, true); if (humGain) humGain.gain.setTargetAtTime(0, actx.currentTime, .5);
   state = 'transition'; doGlitch(.2); fadeTo(0, 2.6); setTimeout(() => { if (scene === 'level3645' && l3645 === L && state === 'transition' && !L.busy) state = 'game'; }, 1000);
-  const m = { l382: '扉をくぐると、足もとは苔だった。振り返っても、扉は無い。……甘い匂いだけが、少し残っている。', l8n: '蔓を抜けると、森の中の空き地に出た。来た道は、もう葉に閉ざされている。', rewind: '……テープはここから続いている。月明かりの、静かな森だ。' };
+  const m = { l382: '扉をくぐると、足もとは苔だった。振り返っても、扉は無い。……甘い匂いだけが、少し残っている。', l8n: '蔓を抜けると、森の中の空き地に出た。来た道は、もう葉に閉ざされている。', l958: '星空が遠ざかると、木の葉の匂いが戻ってきた。……はじめの空き地だ。', rewind: '……テープはここから続いている。月明かりの、静かな森だ。' };
   setTimeout(() => { if (scene === 'level3645' && l3645 === L) toast(m[how] || '静かな森だ。どこかで、小川の音がする。……空気が、とても澄んでいる。', 5.5); }, 1700);
 }
 const l36Say = (id, s, sec = 5) => { const L = l3645; if (L.msg[id] || (L.quiet || 0) > L.t) return false; L.msg[id] = true; L.quiet = L.t + sec + 2; toast(s, sec); return true; };
