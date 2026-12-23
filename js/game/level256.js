@@ -3,7 +3,7 @@
 // ・映像の左上に「256」の数字が現れる。字の形・大きさ・色は、そのたびにちがう
 // ・ときどき「夜に堕ちる」（設定では約 5 週間に 1 度。ここでは数分に 1 度）。拠点の灯りのそばにいれば安全
 // ・入口：無し（Level 254η・-140.5η・6698η・UP η はどれも未作成。CheatMenu か dev.level256() だけ）
-// ・出口（どれも未作成）：落ち続ける → Level -382η ／ 透けた地面 → Level 9η（夜は The ηrooms） ／ 地下シェルター → The Backrooms Expansion City η ／ 夜に死ぬと約 1/3 で The Express η
+// ・出口：落ち続ける → Level -382η ／（以下は未作成）透けた地面 → Level 9η（夜は The ηrooms） ／ 地下シェルター → The Backrooms Expansion City η ／ 夜に死ぬと約 1/3 で The Express η
 let level256 = null, l256 = null;
 const L256 = { DAY: [270, 390], WARN: 40, DARK: [70, 135], DAWN: 12, DROP: 50, G: 3.8, VT: 21 };
 
@@ -82,8 +82,14 @@ function updateLevel256(dt) {
     for (const o of w.near) { if (Math.abs(o.x - cam.x) > o.E || Math.abs(o.y - cam.y) > o.E || o.z + 9 < w.feet || o.z - 9 > z0) continue; if (!o.m) u256Bake(w, o); if (u256q(o, cam.x, cam.y) >= .995) continue; const t = u256Top(o, cam.x, cam.y); if (z0 >= t - .25 && w.feet <= t) { l256Land(o); return; } }
     if (L.airT > 2.2) l256Say('fall', '落ちている。……でも、下にもまだ、島がある。前へ進めば、落ちる先を選べる。', 5.5);
     if (L.airT > 28) l256Say('fall2', 'どの島にも当たらない。……空の色が、少しずつ変わってきた。', 5);
-    if (L.airT > L256.DROP) return l256NotYet('LEVEL -382η', '落ち続けるうちに、風の音が消えた。いつからか、上へ向かって落ちている。', '背中に、草の感触がある。……いつの間にか、島の上に寝ていた。', () => { const g = w.near.filter(o => o.R > 20).sort((a, b) => l256D(a, w.feet) - l256D(b, w.feet))[0] || w.home; l256Put(g); });
+    if (L.airT > L256.DROP) return l256Deep();
   }
+}
+
+// 落ち続けた先：やわらかいホテルに受けとめられる
+function l256Deep() {
+  const L = l256; L.busy = true; state = 'transition'; setPrompt(''); toast('風の音が、消えた。いつからか、上へ向かって落ちている。……甘い匂いがする。', 4); fadeTo(1, 2.4, '#f6e4b4');
+  setTimeout(() => { if (!l256Go(L)) return; moveMul = 1; cam.pitch = 0; enterLevel382('fall'); }, 2700);
 }
 
 // ---------- 夜に堕ちる ----------

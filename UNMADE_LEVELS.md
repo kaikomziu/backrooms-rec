@@ -3,13 +3,13 @@
 ゲームの中や、作るときにもらった設定で「入口」「出口」として名前が出ているのに、まだ作っていない階層です。
 階層を追加・変更するたびに、この一覧も直します（作ったものは一覧から消して、下の「作った」に移します）。
 
-最終更新：v0.31.0（2026-12-23）
+最終更新：v0.32.0（2026-12-23）
 
 ## ゲームの中で行き先として出てくる（行こうとすると「まだ作られていません」と出る）
 
 | 階層 | どこから行こうとするか | ゲームの中での見え方 |
 |---|---|---|
-| Level -382η | Level 256η：どの島にも着かずに、一定時間落ち続ける | 風の音が消え、いつからか、上へ向かって落ちている |
+| Level 3645η | Level -382η：白いチーズプリンの部屋にある、森林と月が描かれた扉を開ける | 夜の森の匂いがして、絵と同じ月が木々の上に出ている |
 | The Backrooms Expansion City η | Level 256η：大きな島にある、地下シェルターのハッチを開ける | 長いはしごの下から、街のざわめきが聞こえてくる |
 | The ηrooms | Level 256η：「夜に堕ちる」あいだに、透けている地面から外れ落ちる | 暗い地面が水のように足をのみこみ、黄色い光が下から差してくる |
 | The Express η | Level 256η：「夜に堕ちる」あいだに捕まると、約 1/3 で | 線路の規則正しい音で目が覚め、列車の座席に座っている |
@@ -86,7 +86,8 @@
 |---|---|---|
 | Level 53η | Level 20η ／ Level 26η | CheatMenu、`dev.level53()` |
 | Level 256η | Level 254η ／ Level -140.5η ／ Level 6698η ／ Level UP η | CheatMenu、`dev.level256()` |
+| Level -382η | 作ってある Level 256η で落ち続けると行けるが、その Level 256η の入口がまだ無い | Level 256η から、または CheatMenu、`dev.level382()` |
 
 ## 作った階層（参考）
 
-Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 28 ・ Level 37 ・ Level ZH 338 ・ The Void ・ Level 1005η ・ Level 11.111η ・ Level 53η（入口なし） ・ Level 110η ・ Level 256η（入口なし）
+Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 28 ・ Level 37 ・ Level ZH 338 ・ The Void ・ Level 1005η ・ Level 11.111η ・ Level 53η（入口なし） ・ Level 110η ・ Level 256η ・ Level -382η（入口なし）

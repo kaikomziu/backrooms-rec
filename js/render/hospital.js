@@ -11,6 +11,7 @@ function renderHospital(w, dirX, dirY, F, horizon, eye, LL, VL, fogK) {
   }
   vis.sort((a, b) => a[0] - b[0]);
   for (const [, o] of vis) { if (o.tube) { const on = Math.sin(t * 2.3 + o.x) + Math.sin(t * 17 + o.y) * .6 > -.7 ? 1 : .25; for (const q of o.tube) q.cr = q.cg = q.cb = on; } sbQuads(o.far && (o.x - cx) ** 2 + (o.y - cy) ** 2 > near * near ? o.far : o.q, hsEnv); }
+  if (w.cards) cpCards(w, dirX, dirY, hsEnv, LL);                 // 庭の木と草（Level -382η）
   for (const p of w.planks) hsPlank(w, p);
   if (w.mirrorOn && !LDM) hsMirror(w, F, horizon, eye, t);
   for (const g of w.ghosts) if (g.al > .01) hsGhost(g, dirX, dirY, F, horizon, eye);

@@ -241,7 +241,9 @@ function render(hh) {
       type = (mx < 0 || my < 0 || mx >= MW || my >= MH) ? T_WALL : map[my * MW + mx];
     }
     if (!type) { zbuf[x] = 1e9; ybot[x] = horizon; continue; }
-    const perp = Math.max(.05, side === 0 ? sdx - ddx : sdy - ddy);
+    let perp = Math.max(.05, side === 0 ? sdx - ddx : sdy - ddy);
+    // やわらかい壁（Level -382η）：押した所を中心に、奥へへこむ
+    if (w.dent && w.dent.k) { const ex = cam.x + perp * rdx - w.dent.x, ey = cam.y + perp * rdy - w.dent.y; perp = Math.max(.05, perp + w.dent.k * Math.exp(-(ex * ex + ey * ey) * 7)); }
     zbuf[x] = perp;
     const start = horizon - F * (1 - eye) / perp, lh = F / perp;
     ybot[x] = start + lh;
