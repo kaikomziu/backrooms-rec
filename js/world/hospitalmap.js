@@ -147,6 +147,8 @@ function buildHospital(seed) {
   // ---- 廊下の物：車いす・寝台・瓦礫（通り抜けられるように壁へ寄せる） ----
   const onPath = new Set(path.map(p => at(p[0], p[1])));
   for (let i = 0; i < n; i++) if (hall[i] && R() < .1) { const x = i % MW, y = (i / MW) | 0, hz = (y - 1) % PY === 0, vt = (x - 1) % PX === 0; if (hz && vt) continue; const nearDoor = rooms.some(r => r.dx === x && Math.abs(r.dy - y) === 1) || arrows[i], t = R(); if (nearDoor || onPath.has(i) && t < .5) { if (!arrows[i]) put(x + .5, y + .5, 0, HSF.debris, R); continue; } const sd = R() < .5 ? .15 : .85; if (t < .3) hz ? put(x + .5, y + sd, 0, HSF.bed) : put(x + sd, y + .5, H, HSF.bed); else if (t < .55) put(x + (hz ? .5 : sd), y + (hz ? sd : .5), hz ? 0 : H, HSF.wheelchair); else if (t < .7) put(x + (hz ? .5 : sd), y + (hz ? sd : .5), 0, HSF.iv); else put(x + .5, y + .5, 0, HSF.debris, R); }
+  // 「336」と書かれた包帯（アーモンドウォーターをかけると、Level ZH 336 へ外れ落ちる）
+  { const r = rooms.find(q => q.kind === 'ward') || start, x = r.cx + .7, y = r.cy; put(x, y, .4, B => { B.box(.16, -.05, .25, .05, 0, .09, HST.white); B.flat(-.2, -.05, .17, .05, .004, 1, hsBand336(), { fit: true }); }); w.band = use(x, y, 'hsband'); }
   if (kits.length < 3) kitAt(start.cx - 1.7 * start.s, start.cy, 0, 0);
   // ---- 幽霊：生きていた時のように、一人で行動している ----
   const ops = rooms.filter(r => r.kind === 'op' && r !== start), wards = rooms.filter(r => r.kind === 'ward'), hy = j => 1 + j * PY + .5, vx = i => 1 + i * PX + .5;
@@ -164,3 +166,5 @@ function hsSign(text) {
   const d = g.getImageData(0, 0, TS, TS).data, t = { r: new Uint8Array(TS * TS), g: new Uint8Array(TS * TS), b: new Uint8Array(TS * TS) }; for (let i = 0; i < TS * TS; i++) { t.r[i] = d[i * 4]; t.g[i] = d[i * 4 + 1]; t.b[i] = d[i * 4 + 2]; }
   return (hsSigns[text] = { near: t, far: t });
 }
+let hsB336 = null;
+function hsBand336() { return hsB336 || (hsB336 = withMip(l53Draw(l53Flat(214, 206, 184, 8), c => { c.strokeStyle = 'rgba(120,110,90,.5)'; for (let y = 8; y < 128; y += 14) { c.beginPath(); c.moveTo(0, y); c.lineTo(128, y); c.stroke(); } l20Text(c, [['336', 64, 66, 84, '#6a1c18', 120, .6]]); }))); }

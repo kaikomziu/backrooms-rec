@@ -63,7 +63,7 @@ const vlH = (v, x, y) => v.hm[Math.min(v.h - 1, Math.max(0, y * v.N | 0)) * v.w 
 
 const vlVis = [], vlTop = new Int16Array(PW);
 function renderVale(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK) {
-  const v = w.vale, { N, w: MW, h: MH, hm, rgb } = v, cx = cam.x, cy = cam.y, K = LL * .8 / 128, grow = LDM ? .034 : .02, P = VL_PANO, F0 = FOG[0], F1 = FOG[1], F2 = FOG[2];
+  const v = w.vale, { N, w: MW, h: MH, hm, rgb } = v, cx = cam.x, cy = cam.y, K = LL * .8 / 128, grow = LDM ? .034 : .02, P = v.pano || VL_PANO, F0 = FOG[0], F1 = FOG[1], F2 = FOG[2];
   for (let i = 0; i < 1024; i++) sbExp[i] = Math.exp(-i / 16 * fogK); foR.fill(F0); foG.fill(F1); foB.fill(F2);
   // ---- 山肌 ----
   for (let x = 0; x < W; x++) {
@@ -75,7 +75,7 @@ function renderVale(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK) {
       if (h >= 0) {
         const iz = F / d, y0 = Math.max(0, Math.ceil(horizon + (eye - h) * iz));
         if (y0 <= yb) {
-          const y1 = Math.min(yb, Math.floor(horizon + eye * iz)), f = sbExp[Math.min(1023, d * 16 | 0)], q = 1 - f, r = rgb[k * 3] * K * f, g = rgb[k * 3 + 1] * K * f, b = rgb[k * 3 + 2] * K * f, sc = d < 5 ? 40 : d < 12 ? 21 : d < 28 ? 10.5 : 5.2, u = ((cx + rx * d + cy + ry * d) * sc) & 63, dz = d / F * sc, zz = (eye + horizon / iz) * sc + 6400;
+          const y1 = Math.min(yb, Math.floor(horizon + eye * iz)), f = sbExp[Math.min(1023, d * 16 | 0)], q = 1 - f, KK = VL && d < 14 ? K + VL * .8 / (1 + d * d * .16) * SPOT[(y0 + yb >> 1) * W + x] / 128 : K, r = rgb[k * 3] * KK * f, g = rgb[k * 3 + 1] * KK * f, b = rgb[k * 3 + 2] * KK * f, sc = d < 5 ? 40 : d < 12 ? 21 : d < 28 ? 10.5 : 5.2, u = ((cx + rx * d + cy + ry * d) * sc) & 63, dz = d / F * sc, zz = (eye + horizon / iz) * sc + 6400;
           for (let y = y0, i = y0 * W + x; y <= y1; y++, i += W) { if (dbuf[i] <= d) continue; const t = VL_LEAF[(((zz - y * dz) & 63) << 6) + u]; foPut(i, r * t + F0 * q, g * t + F1 * q, b * t + F2 * q); dbuf[i] = d; }
           yb = y0 - 1; if (yb < 0) break;
         }
@@ -89,6 +89,7 @@ function renderVale(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK) {
     const s = 2 * (x + .5) / W - 1, rx = dirX + plX * s, ry = dirY + plY * s, fl = F * Math.hypot(rx, ry), col = (Math.atan2(ry, rx) / 6.283185 * VL_PW + VL_PW * 2) % VL_PW | 0, y0 = Math.max(0, Math.ceil(horizon - P.top[col] * fl)), y1 = Math.min(vlTop[x], H - 1, Math.floor(horizon)), k = LL * .8 * Math.max(.55, 1 - fogK * 9), q = 1 - k / (LL * .8);
     for (let y = y0, i = y0 * W + x; y <= y1; y++, i += W) { if (dbuf[i] < 1e8) continue; const j = Math.min(VL_PH - 1, (1 - (horizon - y) / fl / VL_EL) * VL_PH | 0) * VL_PW + col; foPut(i, P.r[j] * k + F0 * q, P.g[j] * k + F1 * q, P.b[j] * k + F2 * q); dbuf[i] = 9e8; }
   }
+  if (v.vlSky) v.vlSky(w, dirX, dirY, F, horizon);            // 夜空の星（Level ZH 336）
   // ---- 木・藪・草 ----
   const pl = W / 2 / F, env = { F, horizon, eye, VL }, t = performance.now() / 1000; vlVis.length = 0;
   for (const c of v.cards) { const dx = c.x - cx, dy = c.y - cy, z = dx * dirX + dy * dirY; if (z < .3 || z > (LDM ? c.far * .6 : c.far)) continue; const lat = dy * dirX - dx * dirY; if (Math.abs(lat) > z * pl + c.w) continue; vlVis.push([z, lat, c]); }

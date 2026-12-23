@@ -4,7 +4,7 @@
 // ・危険はほとんど無い（危険度 2/5）。ただ、しばらくいると、異様に本が読みたくなる
 //   A 面（小説・要旨集）と B 面（絵本・説話）は読んでも平気。C 面（羊皮紙のカバーの本）を開いて題名を見ると、精神が汚染される
 //   汚染が進むと本から離れられなくなり、扉を開けて出ていこうとしても手が止まる
-// ・出口：入口の扉 → 元いた階層 / 壁を壊す → Level 901η（未作成）
+// ・出口：入口の扉 → 元いた階層 / 壁を壊す → Level 901η
 let level111 = null, l111 = null;
 
 // A 面：近代〜最近の小説と、さまざまな研究の要旨集（どれも、ここにしかない本）
@@ -175,12 +175,7 @@ CELL_USE[T_L111WALL] = {
     staticBurst(1, .4); doGlitch(1);
     fadeTo(1, .5);
     setTimeout(() => {
-      unlockMouse();
-      showMsg('<div>LEVEL 901η</div><div class="jp">壁が崩れ、その向こうへ、体ごと放り出された。<br>この先（Level 901η）は……まだ作られていません。</div><div class="k">PRESS ENTER</div>', () => {
-        l111.hits = 0;
-        placePlayer(level111.spawn); state = 'game'; fadeTo(0, .9);
-        toast('……気がつくと、書斎の扉の前に立っていた。壁は元どおりになっている。', 4);
-      });
+      if (world === level111) { fxFilter = ''; moveMul = 1; enterLevel901n('l111'); }
     }, 900);
   },
 };

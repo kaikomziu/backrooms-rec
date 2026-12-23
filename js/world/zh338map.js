@@ -4,7 +4,7 @@
 // ・壊れた部屋（buildZhBroken）：売場と白い駅の両方が混ざった、狭い部屋。入るたびに見た目が違う
 // ・白い駅（buildZhStation）：左（x の小さい方）は真っ暗、右は階段が並ぶ。階段の下は、暗緑色のベッドの部屋（buildZhBeds）
 // ・描き方は軍事病院（render/hospital.js）と共用（w.hosp）。w.gloss は床のつやの強さ
-const T_ZVENT = 75, T_ZWET = 76, T_ZENTRY = 77, T_ZDOOR = 78, T_ZTEAR = 79, T_ZDOWN = 80, T_ZUP = 81, T_ZHALF = 82;
+const T_ZVENT = 75, T_ZWET = 76, T_ZENTRY = 77, T_ZDOOR = 78, T_ZTEAR = 79, T_ZDOWN = 80, T_ZUP = 81, T_ZHALF = 82, T_Z11111 = 87;
 const ZH = { C: 30.5, R: 28, MW: 61, SW: 170, MID: 85, END: 64 };   // 売場の中心・半径・広さ / 駅の長さ・中央・ここまで歩くと Level ZH 336
 
 function zhWorld(o) { return Object.assign(createWorld({ name: 'level338', hosp: true, LR: 4, eye: .5, wallVarRate: [2, 2], ceilStainRate: 0, damp: 0, ...o }), { items: [], planks: [], ghosts: [], boxes: [], sway: [], floats: [], far: 30, cellTex: new Map() }); }
@@ -62,6 +62,10 @@ const ZHF = {
   bed(B, S) { const T = ZHT; for (const [x, y] of [[-.32, -.13], [.32, -.13], [-.32, .13], [.32, .13]]) B.bar([x, y, 0], [x, y, x < 0 ? .26 : .32], .012, T.metal); B.box(-.32, -.14, .32, .14, .1, .19, T.green); B.box(.18, -.1, .3, .1, .19, .225, T.green, { col: [260, 260, 260] }); for (const s of [-1, 1]) B.bar([s * .32, -.13, s < 0 ? .26 : .32], [s * .32, .13, s < 0 ? .26 : .32], .012, T.metal); S.push([-.33, -.14, .33, .14]); },
 };
 
+// 「11111」と書かれた、古い鉄の扉
+let zhD11111 = null;
+const zhDoor11111 = () => zhD11111 || (zhD11111 = withMip(l53Draw(l53Flat(196, 192, 182, 6), c => { c.fillStyle = '#50565a'; c.fillRect(26, 18, 76, 110); c.fillStyle = '#6c7478'; c.fillRect(30, 22, 68, 106); c.strokeStyle = '#4a5054'; c.lineWidth = 2; c.strokeRect(36, 60, 56, 58); c.fillStyle = '#d8d2b4'; c.fillRect(38, 32, 52, 18); l20Text(c, [['11111', 64, 41.5, 17, '#2a2420', 50, 1]]); c.fillStyle = '#c8b060'; c.fillRect(88, 76, 4, 12); })));
+
 // ================= 売場 =================
 function buildZhMall(seed, fl) {
   const R = mulberry32(seed), { C, R: RD, MW } = ZH, MH = MW, n = MW * MH, at = (x, y) => y * MW + x, map = new Uint8Array(n).fill(T_WALL), rect = (x0, y0, x1, y1, v) => { for (let y = y0; y <= y1; y++) for (let x = x0; x <= x1; x++) map[at(x, y)] = v; };
@@ -74,16 +78,17 @@ function buildZhMall(seed, fl) {
   const rim = []; for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (map[at(x, y)] === T_WALL && !(x > 3 && x < 14 && y > 24 && y < 36) && !(x > 46 && y > 22 && y < 38)) { const o = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => !map[at(x + a, y + b)]); if (o.length === 1 && Math.abs(x - 30) > 3) rim.push([x, y, o[0][0], o[0][1]]); }
   const spot = f => { const c = rim.filter(q => !q.t && f(q)); const q = c[(R() * c.length) | 0]; q.t = 1; return q; }, vent = spot(q => q[1] > 38), wetV = spot(q => q[1] < 22), half = spot(q => q[1] < 24 || q[1] > 36);
   map[at(vent[0], vent[1])] = T_ZVENT; map[at(wetV[0], wetV[1])] = T_ZWET; map[at(half[0], half[1])] = T_ZHALF;
+  const d111 = spot(q => Math.abs(q[0] - 30) > 6); map[at(d111[0], d111[1])] = T_Z11111;       // 「11111」の扉 → Level ZH 336
   // 明かり：下の階ほど切れている
   const live = [.12, .55, .93, .96, .98][fl + 2], hist = (x, y) => x > 46 && y > 22 && y < 38, chem = (x, y) => x < 14 && y > 24 && y < 36, up = fl < 2 ? [28, 30] : null, ceilMask = new Uint8Array(n).fill(1); if (up) for (const x of [29, 30, 31]) ceilMask[at(x, 28)] = 0;
   const floor = new Uint8Array(n); if (fl > -2) for (const x of [30, 31]) floor[at(x, 32)] = F_HOLE;
   const cold = fl < 0, w = zhWorld({ MW, MH, map, floor, rand: R, seed, ceilMask, sky: [520, 505, 480], skyLow: [430, 415, 390], fogK: [.13, .075, .042, .042, .042][fl + 2], fog: [[16, 20, 24], [44, 50, 54], [120, 112, 104], [140, 124, 104], [160, 136, 104]][fl + 2], ambient: [.1, .22, .36, .4, .44][fl + 2], lightRadius: 4, lightPower: 1.1,
-    tex: { walls: [ZHT.wall, ZHT.wallPic, ZHT.hist, ZHT.chem], floor: ZHT.floor, floors: [ZHT.floor, ZHT.slime], ceil: [ZHT.ceil], light: ZHT.panel, deadLight: ZHT.dead, doors: { [T_ZVENT]: ZHT.vent, [T_ZWET]: ZHT.vent2, [T_ZENTRY]: ZHT.entry, [T_ZHALF]: ZHT.half } },
+    tex: { walls: [ZHT.wall, ZHT.wallPic, ZHT.hist, ZHT.chem], floor: ZHT.floor, floors: [ZHT.floor, ZHT.slime], ceil: [ZHT.ceil], light: ZHT.panel, deadLight: ZHT.dead, doors: { [T_ZVENT]: ZHT.vent, [T_ZWET]: ZHT.vent2, [T_ZENTRY]: ZHT.entry, [T_ZHALF]: ZHT.half, [T_Z11111]: zhDoor11111() } },
     panelFn: (x, y) => { if (!ceilMask[at(x, y)]) return 2; if (hist(x, y)) return x % 4 === 0 && y % 4 === 2 && fl > -2 ? 2 : 0; if (chem(x, y)) return x % 4 === 1 && y % 4 === 2 ? 1 : 0; return x % 2 === 1 && y % 2 === 0 ? (R() < live ? 2 : 1) : 0; } });
   for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++) w.wallVar[at(x, y)] = hist(x, y) && x < 58 ? 2 : chem(x, y) ? 3 : R() < .3 ? 1 : 0;
   if (fl > -2) for (const m of [w.lmap, w.fmap]) for (let j = 0; j < w.LH; j++) for (let i = 0; i < w.LW; i++) m[j * w.LW + i] *= hist((i / w.LR) | 0, (j / w.LR) | 0) ? 1.1 : fl < 0 ? 1.1 : 1.18;   // 売場は隅まで明るい
   if (fl >= 0) w.lightBoost = .15;   // 明るい売場では、ビデオライトで天井が白飛びしないように弱める
-  Object.assign(w, { zone: 'mall', fl, gloss: fl < 0 ? .55 : .75, vent, wetV, half, hist, chem });
+  Object.assign(w, { zone: 'mall', fl, gloss: fl < 0 ? .55 : .75, vent, wetV, half, d111, hist, chem });
   const { put, use } = zhPut(w), H = Math.PI / 2, stock = [.45, .75, .97, .6, .25][fl + 2];
   // ---- 棚：中央の通路（x = 30.5）をはさんで並べる ----
   const FG = ['g0', 'g1', 'g2', 'g3'], DG = ['g4', 'g5', 'g6', 'g7'], runs = [];

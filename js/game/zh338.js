@@ -81,7 +81,7 @@ function updateLevel338(dt) {
     if (L.zt > 75) return zhMove('broken', .1, '#fff');
   } else if (L.zone === 'station') {
     const d = Math.abs(cam.x - ZH.MID); if (cam.x < ZH.MID - 14) zhSay('left', '何も見えない。……足音だけが、遠くまで響いていく。', 4.5); if (d > 34) zhSay('endless', 'どこまで歩いても、同じ白い壁だ。……世界に、自分しかいない気がする。', 5);
-    if (d > ZH.END) return zhNotYet('LEVEL ZH 336', '同じ柱を、何本数えただろう。気がつくと、白い壁も、線路も、無くなっていた。<br>この先（Level ZH 336）は……まだ作られていません。', '……ホームの真ん中に、立っていた。', '#000', 1.2, () => placePlayer(w.spawn));
+    if (d > ZH.END) { toast('同じ柱を、何本数えただろう。気がつくと、白い壁も、線路も、無くなっていた。', 3.5); return zhTo336(1.6); }
   }
   // ---- 暗い所の壁に、体を押しつけ続けると外れ落ちる ----
   const F = facingCell(.55), fwd = keys.KeyW || keys.ArrowUp || touchMove.y > .3;
@@ -103,6 +103,11 @@ function zhSmile(w, dt, run, moved) {
 function zhMove(how, sec = .7, col = '#000') {
   const L = l338; if (L.busy) return; L.busy = true; state = 'transition'; setPrompt(''); fadeTo(1, sec, col); if (how === 'broken') { staticBurst(.6, .3); doGlitch(1); }
   setTimeout(() => { if (scene === 'level338' && l338 === L) enterLevel338(how); }, sec * 1000 + 80);
+}
+// Level ZH 336（暇道）へ：「11111」の扉・白い駅の果て
+function zhTo336(sec) {
+  const L = l338; if (L.busy) return; L.busy = true; state = 'transition'; setPrompt(''); fadeTo(1, sec);
+  setTimeout(() => { if (scene === 'level338' && l338 === L) { fxFilter = ''; moveMul = 1; enterLevel336('zh338'); } }, sec * 1000 + 150);
 }
 function zhNotYet(name, text, back, col = '#000', sec = 1.2, after) {
   const L = l338, coat = L.coat; L.busy = true; state = 'transition'; setPrompt(''); fadeTo(1, sec, col);
@@ -127,6 +132,7 @@ CELL_USE[T_ZVENT] = { label: () => '[E] 通気口に入る', use: () => {
 CELL_USE[T_ZWET] = { label: () => '[E] 水につかった通気口を上る', use: () => { noiseHit(1.2, 'lowpass', 600, 1, .45, .05); zhNotYet('LEVEL 17', '冷たい水が、胸まで来た。水の中を、上へ、上へと這い上がる。やがて、鉄の匂いのする空気に顔が出た。<br>この先（Level 17）は……まだ作られていません。', '……ずぶ濡れで、通気口の前に立っていた。', '#0a2a30'); } };
 CELL_USE[T_ZHALF] = { label: () => '[E] 埋まったカートを押し込む', use: () => { noiseHit(.6, 'lowpass', 220, 1, .5, .05); toast('カートごと、体が壁の中へ滑り込んだ。', 2); zhMove('broken', .5); } };
 CELL_USE[T_ZDOOR] = { label: () => '[E] 白い扉を開ける', use: () => { noiseHit(.4, 'bandpass', 420, 4, .3, .05); zhMove('station'); } };
+CELL_USE[T_Z11111] = { label: () => '[E] 「11111」と書かれた扉を開ける', use: () => { noiseHit(.5, 'bandpass', 380, 7, .3, .08); zhTo336(1); } };
 CELL_USE[T_ZTEAR] = { label: () => '[E] 壁の裂け目を抜ける', use: () => zhMove('out') };
 CELL_USE[T_ZDOWN] = { label: () => '[E] 階段を下りる', use: c => { l338.stair = level338.stairs.indexOf(c.cx); zhMove('beds'); } };
 CELL_USE[T_ZUP] = { label: () => '[E] 階段を上る', use: () => zhMove('stair') };

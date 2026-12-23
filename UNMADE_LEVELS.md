@@ -3,7 +3,7 @@
 ゲームの中や、作るときにもらった設定で「入口」「出口」として名前が出ているのに、まだ作っていない階層です。
 階層を追加・変更するたびに、この一覧も直します（作ったものは一覧から消して、下の「作った」に移します）。
 
-最終更新：v0.38.0（2026-12-23）
+最終更新：v0.39.0（2026-12-23）
 
 ## ゲームの中で行き先として出てくる（行こうとすると「まだ作られていません」と出る）
 
@@ -18,7 +18,8 @@
 | The Express η | Level 256η：「夜に堕ちる」あいだに捕まると、約 1/3 で | 線路の規則正しい音で目が覚め、列車の座席に座っている |
 | Level 43 | Level 37：壁の小さなトンネルを進む（同じ部屋へ戻ってしまうこともある） | 腹ばいで進むうちに、タイルの継ぎ目が数えられなくなる |
 | Level 330 | Level 37：壁の暗い出口に入る | 出口の奥で、水の色が少しずつ変わっていく |
-| Level ZH 336 | Level ZH 338：白い駅を、左右どちらかへ歩き続ける | 白い壁も、線路も、いつの間にか無くなっている |
+| Level ZH 337 | Level ZH 336：3 号山の頂上で、床星に手を伸ばす | 縞模様の大気が近づき、自分のほうが落ちている |
+| Level ZH 336.1 ／ Level 68 | Level ZH 336：西の「町の出口」から町を出ようとする（どちらか） | 見上げると廃墟が空に浮かんでいる ／ 足もとの道がふいに途切れる |
 | Level 17 | Level ZH 338：売場の、水につかった通気口を上る | 水から顔を出すと、鉄の匂いのする空気がある |
 | Level ZH -337 | Level ZH 338：暗い所の壁に、体を押しつけ続ける | 暗闇の中へ抜け落ち、上下も分からなくなる |
 | Level 16 | 以前の Level 14（軍事病院）：廊下を歩き続ける | 壁のタイルも、床の矢印も、いつの間にか消えている |
@@ -38,7 +39,6 @@
 | Level 69η | Level 9：矢印の標識に逆らい続ける | 足もとが柔らかい土になり、小さなテントがひとつ灯っている |
 | Level 364η | Level 9：板塀にはさまれた細い道を奥まで進む | 進むほど道が細くなり、街灯が見えなくなる |
 | Level 958 | Level 10：彷徨っていると、まれに | 霧が急に濃くなり、麦の音が消えて、足もとの感触が変わる |
-| Level 901η | Level 11.111η：扉の横の壁を叩いて壊す | 壁が崩れ、その向こうへ放り出される |
 | Level 178 | Level 7：家の部屋のベッドで眠る ／ Level 11：京風の屋敷の戸を開ける | 眠りの底で、どこか別の場所へ流されていく ／ 磨かれた廊下が奥へ続き、水の音がする |
 | Level -206 | Level 6.1：暗闇のどこかにある「-206」の下り道 | 水の流れる音と、下水の匂い |
 | Level -3 〜 -6 | The Hub：マイナスの番号の茶色い扉 | 扉の向こうへは進めなかった |
@@ -93,8 +93,9 @@
 | Level 0.111 | Level 0.111 の腐った壁を突き破ると、以前の Level 14（軍事病院）へ |
 | Level 331 | Level 331 で車いすに乗ると、以前の Level 14（軍事病院）へ |
 | Level 442 | Level 442 の病院用ベッドで外れ落ちると、以前の Level 14（軍事病院）へ |
-| Level ZH 337 | Level ZH 337 で落下すると Level ZH 338 へ |
-| Level ZH 336 | Level ZH 336 の閉まった売店か、2 階建ての家の「258258」の扉から Level ZH 338 へ |
+| Level ZH 337 | Level ZH 337 で落下すると Level ZH 338 へ ／ 高さ 100 m 以下で外れ落ちると Level ZH 336 へ |
+| Level ZH 336.1 | 浮遊する廃墟の下で外れ落ちると Level ZH 336 へ |
+| Level 900η | Level 900η から Level 901η へ |
 | Level 94 | Level 94 の特定の家の扉から、Level 7 の部屋か Level 9 の部屋へ |
 | Level 153 | Level 153 のモニターが置かれた机の下で眠ると Level 10 へ |
 | Level 958 | Level 10 から移動した場合、最初の地点から遠く離れると Level 10 へ |
@@ -117,7 +118,7 @@
 
 地上と同じ仕組みです。下の階層を作って登録すると、その列車が自動で走り始めます（運行表は `js/world/level201table.js`）。
 
-- 走っている列車：12 番線 Train-Z（Level 1・4・6.1・10・11・13・37）、13 番線 Train-K（Level 0・2・7・9・12・14・28）、14 番線 番号だけの電車（Level 3・5・6・8・以前の Level 14・ZH 338）。この 3 つは設定に種別しか書かれていないので、新しい階層を作ったら `L21_Z`・`L21_K`・`L21_N` のどれかに足す
+- 走っている列車：12 番線 Train-Z（Level 1・4・6.1・10・11・13・37）、13 番線 Train-K（Level 0・2・7・9・12・14・28・ZH 336）、14 番線 番号だけの電車（Level 3・5・6・8・以前の Level 14・ZH 338）。この 3 つは設定に種別しか書かれていないので、新しい階層を作ったら `L21_Z`・`L21_K`・`L21_N` のどれかに足す
 - 1 番線（PL 階層）：Level PL-0・PL-1・PL-3・PL-5・PL-9・PL-11・PL-14・PL-15・PL-21・PL-🌍、途中駅 Level 77η・177η・300.1η・300.2η・519η・519.1η・519.13η・966η・966.11η・966.15η
 - 2 番線（WPL 階層）：Level WPL-2・WPL-5・WPL-8・WPL-14・WPL-18
 - 3・4 番線（A 階層。封鎖中なので、作っても `closed` を外すまで走らない）：Level A-1・A-1.1・A-3・A-7・A-10・A-11・A-28・A-51・A-60
@@ -138,4 +139,4 @@
 
 ## 作った階層（参考）
 
-Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 28 ・ Level 37 ・ Level ZH 338 ・ The Void ・ Level 1005η ・ Level 11.111η ・ Level 20η ・ Level 20.1η ・ Level 53η ・ Level 110η ・ Level 256η ・ Level -382η（入口なし） ・ Level ??? η
+Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 28 ・ Level 37 ・ Level ZH 336 ・ Level ZH 338 ・ The Void ・ Level 1005η ・ Level 11.111η ・ Level 20η ・ Level 20.1η ・ Level 53η ・ Level 110η ・ Level 256η ・ Level 901η ・ Level -382η（入口なし） ・ Level ??? η

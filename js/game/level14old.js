@@ -5,7 +5,7 @@
 // ・窓の外は濃い霧。ときどき、別の階層や、表の世界（The Frontrooms）が見える
 // ・入口：Level 14 の乱れた木を 3 回叩く（ほかは、Level -2・39・442・331・0.111＝どれも未作成）
 // ・出口：床の矢印をたどって正面玄関 → Level 2 ／ 廊下を歩き続ける → Level 16 ／ 409 番の扉に体を押しつける → Level 409 ／
-//   崩れた天井の穴へ登る → Level 359 ／ スタッフルームの 312 番の扉 → Level 312（Level 2 のほかは未作成。元の場所へ戻る）
+//   「336」と書かれた包帯にアーモンドウォーターをかける → Level ZH 336 ／ 崩れた天井の穴へ登る → Level 359 ／ スタッフルームの 312 番の扉 → Level 312（Level 2 のほかは未作成。元の場所へ戻る）
 let level14old = null, l14o = null;
 
 function enterLevel14old(how) {
@@ -143,6 +143,12 @@ SPRITE_USE.hskit = s => {
   s.empty = true; gulp(); if (cheat.god) return toast('薬を使った。……何も起きない。', 3);
   if (L.mad > .25) { L.mad = 1; return l14oDead('二本目の薬を飲んだところで、名前が思い出せなくなった。<br>テープには、笑い声と、滴る水の音だけが残っている。'); }
   L.mad = 1; L.whisper = 1.5; doGlitch(.9); heartbeat(.5); toast('甘い味がした。……壁のタイルが、ゆっくり息をしている。', 5);
+};
+SPRITE_LABEL.hsband = () => l110s.bagW > 0 ? `[E] 「336」と書かれた包帯に、アーモンドウォーターをかける（残り ${l110s.bagW}）` : '[E] 床の包帯を調べる';
+SPRITE_USE.hsband = () => {
+  const L = l14o; if (L.busy) return; if (l110s.bagW < 1) { rustle(); return toast('ほどけた包帯に、赤黒い字で「336」と書いてある。……乾ききっている。水をかけたら、どうなるだろう。', 5.5); }
+  L.busy = true; l110s.bagW--; l110Save(); gulp(); state = 'transition'; setPrompt(''); toast('甘い匂いの水が、包帯に染みていく。……「336」の字がにじんで、床ごと、足もとが抜けた。', 4); setTimeout(() => { staticBurst(.6, .2); doGlitch(1); fallSound(); fadeTo(1, .8); }, 1500);
+  setTimeout(() => { if (scene === 'level14old' && l14o === L) { animFn = null; fxFilter = ''; moveMul = 1; enterLevel336('l14o'); } }, 2700);
 };
 SPRITE_LABEL.hsheap = '[E] 瓦礫を登って、天井の穴へ手を伸ばす';
 SPRITE_USE.hsheap = s => {

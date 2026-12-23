@@ -84,6 +84,10 @@ function footstep() {
     l14Step();                                                       // 濡れた落ち葉
   } else if (scene === 'level14old') {
     l14oStep();                                                      // 砂利の散ったタイル・水たまり
+  } else if (scene === 'level901n') {
+    l901Step();                                                      // 床板・泥・水（フェーズごと）
+  } else if (scene === 'level336') {
+    z6Step();                                                        // 石畳・落ち葉・山の岩
   } else if (scene === 'level338') {
     zhStep();                                                        // 磨かれた床
   } else if (scene === 'level382') {
