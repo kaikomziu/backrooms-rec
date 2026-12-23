@@ -3,7 +3,7 @@
 ゲームの中や、作るときにもらった設定で「入口」「出口」として名前が出ているのに、まだ作っていない階層です。
 階層を追加・変更するたびに、この一覧も直します（作ったものは一覧から消して、下の「作った」に移します）。
 
-最終更新：v0.40.0（2026-12-23）
+最終更新：v0.41.0（2026-12-23）
 
 ## ゲームの中で行き先として出てくる（行こうとすると「まだ作られていません」と出る）
 
@@ -16,6 +16,17 @@
 | Level -27η | Level 8η：黄色いタイル張りの通路を進む | 黄色いタイルが、足もとから壁、天井まで続いている。 |
 | Level 0η | Level 8η：透けて見える壁に、体を預ける | 壁の感触が、ふいに無くなった。湿ったカーペットの匂いがする。 |
 | Level 3η | Level 8η：古びたドアを開ける | 錆びた階段を上がる。上の階から、機械の唸る音が聞こえてくる。 |
+| The Frontrooms | Level 3008η：「出口」の自動ドアを出る | 自動ドアが開いた。外は、まぶしい駐車場だ。 |
+| Level -753η | Level 3008η：大理石の通路を奥まで進む | 通路の先も、ずっと大理石だった。 |
+| Level 0η | Level 3008η：黄色い廊下を奥まで進む | 黄色い壁紙。湿った絨毯の匂い。 |
+| Level 178η | Level 3008η：木の扉を開ける | 扉の向こうで、床板が小さく鳴った。 |
+| Level 6.1η | Level 3008η：フードコートかレストランに長くいる | まわりの机も、椅子も、さっきと違っていた。 |
+| Level 1η ／ Level 20 | Level 3008η：倉庫に長くいる（今は、かならず Level 1 に着く） | コンクリートの柱だけが残った。 |
+| Level 100η | Level 3008η：倉庫の棚の間に開いた、灰色の通路を進む | まっすぐ、灰色のまま続いている。 |
+| Level 420η | Level 3008η：「かがみ」売場の、光る枠をくぐる（向こうからも来られるはず） | 手だけが、別の場所の空気に触れた。 |
+| Level 569η | Level 3008η：白いドアを開ける | 唇をなめると、塩の味がした。 |
+| Level 📦η | Level 3008η：段ボールだけで出来た空洞を進む | 手で触れるものは、上も、下も、段ボールだけだ。 |
+| Level 723η | Level 3008η：夜に、扉へ体を押しつけ続ける | ドアは開かなかった。……それなのに、体は、もう向こう側にある。 |
 | Level 4η | Level 8η：ピンク色のドアを開ける | ドアの向こうは、同じ色の壁紙の、静かな部屋だ。 |
 | Level 5η | Level 8η：苔むした石のドアを押す | 重い石が、砂をこすりながら動いた。湿った土と、草の匂い。 |
 | Level 6η | Level 8η：非常階段を上る | 鉄の階段が、岩穴の上へ延びている。上のほうに、集合住宅の廊下の明かりが見えた。 |
@@ -44,7 +55,6 @@
 | Level 569η | Level 8η：塩でできたドアを開ける | 取っ手が、手の中で少し崩れた。唇が、塩辛い。 |
 | Level 966η | Level 8η：歩き回っているうちに開く廊下を進む | さっきまで無かった廊下。……同じ形の部屋が、ずっと奥まで並んでいる。 |
 | Level 1250η | Level 8η：「民ノ道駅」の案内に沿って進む | 改札の電子音が、かすかに聞こえる。 |
-| Level 3008η | Level 8η：「IKEA →」の案内に沿って進む | 矢印に沿って歩く。組み立てられた部屋が、いくつも、いくつも続いている。 |
 | Level 3645η | Level 8η：蔓の生い茂る通路を進む | 蔓をかき分けて進む。夜の森の匂いがした。 |
 | Level 4049η | Level 8η：古びたマンホールを開ける | 蓋は、錆びてほとんど崩れかけている。底のほうに、星のような光が見えた。 |
 | The Frontrooms | Level 8η：下水の流れに飛び込む（約 2%。ほとんどは The Void へ） | まぶしく、鳥の声と車の音がする |
@@ -113,7 +123,7 @@
 | Level 42η | 駅舎を見つけると Level 20η へ |
 | Level 178η | 「電車」の入り口を見つけると Level 20η へ |
 | Level 353η | 電車のマークの看板が示す道を進むと Level 20η へ |
-| Level 3008η | 上向きの階段か、「電車はこちら」の道を進むと Level 20η へ |
+| The Frontrooms ／ Level 271 ／ 1η ／ 2η ／ 6η ／ 339η ／ 420η | Level 3008η へ |
 | Level 26η | Level 26η の色のついたベンチで眠ると Level 53η へ |
 | Level 254η | Level 254η を踏破すると Level 256η へ |
 | Level -140.5η | Level -140.5η で、驚くほど黄色い建物に入ると Level 256η へ |
@@ -147,7 +157,7 @@
 
 設定では、次の階層の地下への階段・マンホール・通路などから Level 8η へ着きます。作ってあるのは Level 53η・110η・20η（普通列車）からの入口だけです。
 
-- Level -753η・0η・1η・1.5η・2η・3η・4η・5η・6η・7η・9η・10η・11η・14η・16η・17η・18η・21η・23η・24η・25η・26η・26.5η・27η・30η・31η・32η・35η・36η・37η・38η・39η・42η・43η・44η・46η・51η・71η・79η・90η・145η・154η・178η・202η・336η・353η・386η・500η・511η・515η・519η・568η・569η・670η・723η・737η・966η・1165η・1250η・3008η・7980η
+- Level -753η・0η・1η・1.5η・2η・3η・4η・5η・6η・7η・9η・10η・11η・14η・16η・17η・18η・21η・23η・24η・25η・26η・26.5η・27η・30η・31η・32η・35η・36η・37η・38η・39η・42η・43η・44η・46η・51η・71η・79η・90η・145η・154η・178η・202η・336η・353η・386η・500η・511η・515η・519η・568η・569η・670η・723η・737η・966η・1165η・1250η・7980η
 
 ## Level 20η（二月駅）の電車の行き先で、まだ作っていないもの
 
@@ -155,7 +165,7 @@
 
 - 作成済みの行き先：Level 4・Level 11（ホームライナー・特別快速・TLK Backrooms）、Level ??? η（Regio η。運行表では Level -22η）、Level 9（古い電車）、Level 53η（"Melancholic"）
 - 普通列車・古い電車：Level 3η・6η・7η・11η・17η・26η・42η・44η・60η・62η・64η・69η・666η・Level -10・Level 29
-- 運行表の列車：Level -753η・Level -420η・Level -379η・Level -178η・Level -111η・Level -69η・Level -45η・Level -34η・Level -33η・Level -25η・Level -24η・Level -18η・Level -11η・Level -5η・Level -1.5η・Level 6.1η・Level 13η・Level 14η・Level 19η・Level 23η・Level 23.1η・Level 23.2η・Level 23.3η・Level 24η・Level 24.01η・Level 24.02η・Level 24.03η・Level 24.04η・Level 24.1η・Level 28η・Level 30η・Level 36η・Level 38η・Level 41η・Level 42.1η・Level 45η・Level 50η・Level 52η・Level 54η・Level 56η・Level 57η・Level 66η・Level 68η・Level 73η・Level 77η・Level 77.01η・Level 77.1η・Level 77.2η・Level 93η・Level 106η・Level 108η・Level 111η・Level 113η・Level 121η・Level 132η・Level 146η・Level 160η・Level 162η・Level 167η・Level 177η・Level 178η・Level 178.1η・Level 179η・Level 180η・Level 180.1η・Level 180.2η・Level 180.3η・Level 180.4η・Level 181η・Level 182η・Level 191η・Level 195η・Level 196η・Level 200η・Level 203.1η・Level 230η・Level 234η・Level 239η・Level 240η・Level 243η・Level 290η・Level 300η・Level 300.1η・Level 300.2η・Level 339η・Level 355η・Level 399η・Level 420η・Level 420.1η・Level 420.3η・Level 422η・Level 513η・Level 519η・Level 519.1η・Level 519.13η・Level 523η・Level 555η・Level 571η・Level 572η・Level 574η・Level 604η・Level 610η・Level 628η・Level 648η・Level 699η・Level 721η・Level 728η・Level 774η・Level 794η・Level 797η・Level 800η・Level 818η・Level 829η・Level 829.01η・Level 829.1η・Level 966η・Level 966.11η・Level 966.15η・Level 995.1η・Level 995.11η・Level 995.12η・Level 995.13η・Level 1165η・Level 1216η・Level 1986η・Level 3008η・The Monochrome Roomη・Level 🥞η・Level 🍔🍕🥙η・Level -150・Level -148・Level -100・Level -23・Level -10・Level -9・Level 11.5・Level 20・Level 36・Level 58・Level 69・Level 87・Level 90・Level 92・Level 118・Level 120・Level 129・Level 150・Level 153・Level 232・Level 347・Level 399・Level 450・Level 699・Level 900・Level 916・Level 950・Level 966・Level 1009・Level 1033・Level 1224・Level 1276・Level 1390・Level 1738・Level 1883・Level 1980・Level 2354・Level 2754・Level 3511・Level 4848・Level 6092・Level Fantasy・The Backrooms Expansion Cityη
+- 運行表の列車：Level -753η・Level -420η・Level -379η・Level -178η・Level -111η・Level -69η・Level -45η・Level -34η・Level -33η・Level -25η・Level -24η・Level -18η・Level -11η・Level -5η・Level -1.5η・Level 6.1η・Level 13η・Level 14η・Level 19η・Level 23η・Level 23.1η・Level 23.2η・Level 23.3η・Level 24η・Level 24.01η・Level 24.02η・Level 24.03η・Level 24.04η・Level 24.1η・Level 28η・Level 30η・Level 36η・Level 38η・Level 41η・Level 42.1η・Level 45η・Level 50η・Level 52η・Level 54η・Level 56η・Level 57η・Level 66η・Level 68η・Level 73η・Level 77η・Level 77.01η・Level 77.1η・Level 77.2η・Level 93η・Level 106η・Level 108η・Level 111η・Level 113η・Level 121η・Level 132η・Level 146η・Level 160η・Level 162η・Level 167η・Level 177η・Level 178η・Level 178.1η・Level 179η・Level 180η・Level 180.1η・Level 180.2η・Level 180.3η・Level 180.4η・Level 181η・Level 182η・Level 191η・Level 195η・Level 196η・Level 200η・Level 203.1η・Level 230η・Level 234η・Level 239η・Level 240η・Level 243η・Level 290η・Level 300η・Level 300.1η・Level 300.2η・Level 339η・Level 355η・Level 399η・Level 420η・Level 420.1η・Level 420.3η・Level 422η・Level 513η・Level 519η・Level 519.1η・Level 519.13η・Level 523η・Level 555η・Level 571η・Level 572η・Level 574η・Level 604η・Level 610η・Level 628η・Level 648η・Level 699η・Level 721η・Level 728η・Level 774η・Level 794η・Level 797η・Level 800η・Level 818η・Level 829η・Level 829.01η・Level 829.1η・Level 966η・Level 966.11η・Level 966.15η・Level 995.1η・Level 995.11η・Level 995.12η・Level 995.13η・Level 1165η・Level 1216η・Level 1986η・The Monochrome Roomη・Level 🥞η・Level 🍔🍕🥙η・Level -150・Level -148・Level -100・Level -23・Level -10・Level -9・Level 11.5・Level 20・Level 36・Level 58・Level 69・Level 87・Level 90・Level 92・Level 118・Level 120・Level 129・Level 150・Level 153・Level 232・Level 347・Level 399・Level 450・Level 699・Level 900・Level 916・Level 950・Level 966・Level 1009・Level 1033・Level 1224・Level 1276・Level 1390・Level 1738・Level 1883・Level 1980・Level 2354・Level 2754・Level 3511・Level 4848・Level 6092・Level Fantasy・The Backrooms Expansion Cityη
 
 ## Level 20.1η（二月駅地下ホーム）の電車の行き先で、まだ作っていないもの
 
@@ -182,4 +192,4 @@
 
 ## 作った階層（参考）
 
-Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 28 ・ Level 37 ・ Level ZH 336 ・ Level ZH 338 ・ The Void ・ Level 1005η ・ Level 8η ・ Level 11.111η ・ Level 20η ・ Level 20.1η ・ Level 53η ・ Level 110η ・ Level 256η ・ Level 901η ・ Level -206 ・ Level -382η（入口なし） ・ Level ??? η
+Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 28 ・ Level 37 ・ Level ZH 336 ・ Level ZH 338 ・ The Void ・ Level 1005η ・ Level 8η ・ Level 11.111η ・ Level 20η ・ Level 20.1η ・ Level 53η ・ Level 110η ・ Level 256η ・ Level 901η ・ Level 3008η ・ Level -206 ・ Level -382η（入口なし） ・ Level ??? η

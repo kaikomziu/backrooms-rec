@@ -86,6 +86,8 @@ function footstep() {
     l14oStep();                                                      // 砂利の散ったタイル・水たまり
   } else if (scene === 'level901n') {
     l901Step();                                                      // 床板・泥・水（フェーズごと）
+  } else if (scene === 'level3008n') {
+    l3Step();                                                        // コンクリート・木・絨毯
   } else if (scene === 'level8n') {
     l8nStep();                                                       // 通路の反響・木の床・岩
   } else if (scene === 'level206') {

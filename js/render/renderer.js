@@ -413,6 +413,11 @@ function drawBoxes(w, dirX, dirY, F, horizon, eye, LL, VL, fogK, absorb) {
     if (dep < -rad) continue;
     if (Math.abs(ry * dirX - rx * dirY) * sc - dep * ss > rad) continue;                             // 画面の左右の外
     if (w.boxMin && dep > rad && (rad + b.z1 - b.z0) * F < w.boxMin * dep) continue;                // 遠くて 1 画素に満たない小物（w.boxMin を決めた階層だけ）
+    // 壁の向こうに、すっぽり隠れている箱は飛ばす（w.boxHide を付けた、壁が天井まである階層だけ）
+    if (w.boxHide && dep > rad + .3) {
+      const lt = ry * dirX - rx * dirY, d0 = dep - rad, d1 = dep + rad, l0 = lt - rad, l1 = lt + rad; let i = Math.max(0, Math.floor(W / 2 + F * l0 / (l0 < 0 ? d0 : d1))); const e = Math.min(W - 1, Math.ceil(W / 2 + F * l1 / (l1 > 0 ? d0 : d1)));
+      while (i <= e && zbuf[i] < d0) i++; if (i > e) continue;
+    }
     if (b.L === undefined) b.L = b.emit ? 0 : sampleL(w, w.lmap, Math.max(.01, Math.min(w.MW - .01, mx)), Math.max(.01, Math.min(w.MH - .01, my)));
     const { x0, y0, x1, y1, z0, z1 } = b;
     const A = [dirX, dirY, F, horizon, ez, LL, VL, fogK, absorb], m = b.map ? w : null;

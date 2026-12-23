@@ -12,7 +12,7 @@ function enterLevel8n(how) {
   const L = l8n = { how, t: 0, msg: {}, walk: 0, busy: false, amb: 2, drip: 1, cryT: 45 + Math.random() * 40, trainT: 30, belly: 0, flick: 0, took: {}, late: false, talk: {}, gave: {}, sips: 0, sewer: 0, sit: null };
   w.blockFn = l8nBlock; w.wrapP = L8N.P; setLevelName('LEVEL 8η'); saveProgress('level8n'); placePlayer(w.spawn); L.px = cam.x; L.py = cam.y; if (humGain) humGain.gain.setTargetAtTime(.006, actx.currentTime, .5);
   state = 'transition'; doGlitch(.25); fadeTo(0, 2.2); setTimeout(() => { if (scene === 'level8n' && l8n === L && state === 'transition' && !L.busy) state = 'game'; }, 1000);
-  const m = { l53: '階段を下りきると、白い通路に出た。……振り返ると、階段はもう無い。', l110: '扉が開いた。白いパネルの通路が、まっすぐ奥へ続いている。……エレベーターは、音も無く消えた。', l20n: '電車を降りると、そこはもう駅ではなく、白い地下通路だった。', rewind: '……テープはここから続いている。白い、地下の通路だ。' };
+  const m = { l3n: '裏口を抜けると、白い地下通路だった。……扉は、もう壁に戻っている。', l53: '階段を下りきると、白い通路に出た。……振り返ると、階段はもう無い。', l110: '扉が開いた。白いパネルの通路が、まっすぐ奥へ続いている。……エレベーターは、音も無く消えた。', l20n: '電車を降りると、そこはもう駅ではなく、白い地下通路だった。', rewind: '……テープはここから続いている。白い、地下の通路だ。' };
   setTimeout(() => { if (scene === 'level8n' && l8n === L) toast(m[how] || '白いパネルの地下通路。天井の明かりが、床に長く映っている。', 5.5); }, 1700);
 }
 const l8nSay = (id, s, sec = 5) => { if (l8n.msg[id]) return; l8n.msg[id] = true; toast(s, sec); };

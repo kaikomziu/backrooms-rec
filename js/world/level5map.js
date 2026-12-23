@@ -18,7 +18,7 @@ function buildLevel5(seed) {
   const I = (x, y) => y * MW + x;
   const open = (x, y, f = 0, z = 0) => { const i = I(x, y); map[i] = 0; fv[i] = f; zone[i] = z; };
   const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-  const cellTex = new Map(), sprites = [];
+  const cellTex = new Map(), sprites = [], lounges = [];
 
   // ---- 廊下（3 マス幅の碁盤の目）----
   for (let k = 0; k <= SX; k++) for (let y = 1; y < MH - 1; y++) for (let x = k * B + 1; x <= k * B + 3; x++) open(x, y);
@@ -162,7 +162,7 @@ function buildLevel5(seed) {
           rdoors.set(i, { no, locked: R() < .55, x: d[0], y: d[1], nx: d[2], ny: d[3] });
         }
         const bedX = d && d[2] === 1 ? x0 + 6.2 : x0 + 1.8;
-        sprites.push({ x: bedX, y: ry0 + 1.5, w: 1.3, h: .55, tex: l5BedSprite, r: .5, use: 'bed' });
+        sprites.push({ x: bedX, y: ry0 + 1.5, w: 1.3, h: .55, tex: l5BedSprite, r: .5, use: 'bed', room: { x0, y0: ry0, top, east: bedX > x0 + 4, no: roomNo } });
       }
     } else {
       // レストラン か ラウンジ（大きく開いた部屋）
@@ -175,11 +175,12 @@ function buildLevel5(seed) {
       for (const s of ok.slice(0, 2)) for (const [x, y] of s) open(x, y, rest ? 5 : 0, Z5_LOUNGE);
       if (rest) for (const [x, y] of [[x0 + 2.5, y0 + 2.5], [x0 + 6.5, y0 + 2.5], [x0 + 2.5, y0 + 6.5], [x0 + 6.5, y0 + 6.5], [x0 + 4.5, y0 + 4.5]]) {
         sprites.push({ x, y, w: .9, h: .62, tex: l5TableSprite, r: .4 });
-        sprites.push({ x: x + .7, y, w: .55, h: .55, tex: l5ChairSprite, r: .2 });
+        sprites.push({ x: x + .7, y, w: .55, h: .55, tex: l5ChairSprite, r: .2, face: [-1, 0], dine: true });
       } else {
         sprites.push({ x: x0 + 1.6, y: y0 + 1.6, w: 1.1, h: .95, tex: l5ShelfSprite, r: .4, use: 'shelf' });
         sprites.push({ x: x0 + 7.4, y: y0 + 1.6, w: 1.1, h: .95, tex: l5ShelfSprite, r: .4, use: 'shelf' });
-        for (const [x, y] of [[x0 + 3.5, y0 + 4.5], [x0 + 5.5, y0 + 4.5], [x0 + 4.5, y0 + 6.6]]) sprites.push({ x, y, w: .75, h: .62, tex: l5ChairSprite, r: .3 });
+        lounges.push([x0 + 4.5, y0 + 5]);
+        for (const [x, y, face] of [[x0 + 3.5, y0 + 4.5, [1, 0]], [x0 + 5.5, y0 + 4.5, [-1, 0]], [x0 + 4.5, y0 + 6.6, [0, -1]]]) sprites.push({ x, y, w: .75, h: .62, tex: l5ChairSprite, r: .3, face });
         sprites.push({ x: x0 + 7.4, y: y0 + 7.4, w: .9, h: .95, tex: l5PlantSprite, r: .3 });
       }
     }
@@ -249,6 +250,7 @@ function buildLevel5(seed) {
   w.bev = { ...bev, cx: bcx, cy: bcy }; w.boil = boil; w.hall = hall; w.steam = steam;
   w.keepPic = keepPic; w.lobby = lobby; w.stairs = stairs; w.floorNo = floorNo;
   w.spawn = spawn;
-  w.sprites = sprites;
+  w.sprites = sprites; w.lounges = lounges;
+  l5Furnish(w);                                                  // 家具を立体にする（js/world/level5furn.js）
   return w;
 }

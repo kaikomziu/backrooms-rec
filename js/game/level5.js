@@ -127,6 +127,7 @@ function l5Voice(pan, vol, len = 1.2, low = false) {
 function updateLevel5(dt) {
   if (!l5) return;
   const w = level5, MW = w.MW;
+  if (Math.hypot(cam.x - w.nx, cam.y - w.ny) > 1.5) l5Near(w, cam.x, cam.y);   // 近くの家具だけを描く
   if (!l5Jazz && actx && state === 'game') l5JazzStart();
   const ci = Math.floor(cam.y) * MW + Math.floor(cam.x), z = w.zone[ci];
 
