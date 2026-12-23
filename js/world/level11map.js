@@ -12,10 +12,10 @@ const L11_SP = {
   l0: { name: 'ZERO BUILDING', bg: '#c8b04a', fg: '#2a2410', lv: 0 }, l1: { name: '第一倉庫', bg: '#5c6064', fg: '#f0f0ea', lv: 1 }, l2: { name: '第二配管所', bg: '#4a3226', fg: '#f2c27a', lv: 2 },
   l3: { name: '第三発電所', bg: '#6a2a22', fg: '#ffe9c8', lv: 3 }, l4: { name: 'OFFICE FOUR', bg: '#dcdcd4', fg: '#2c3840', lv: 4 }, l5: { name: 'HOTEL FIVE', bg: '#4a1420', fg: '#f0cf84', lv: 5 },
   snack: { name: 'スナック 裏口', bg: '#5a1c50', fg: '#ffb8d8' }, apart: { name: 'コーポ十三', bg: '#e4dcc8', fg: '#4a3a2a' }, fox: { name: 'FOX', bg: '#1d3c8c', fg: '#ffffff' },
-  lib: { name: '図書館', bg: '#3c5a44', fg: '#f4ecd0' }, sand: { name: '砂原ビル', bg: '#caa66a', fg: '#3a2a14' }, kyoto: { name: '京風の屋敷' }, house: { name: '日本風の民家' }, hole: { name: '穴のある広場' }, void: { name: '白い扉の部屋' },
+  lib: { name: '図書館', bg: '#3c5a44', fg: '#f4ecd0' }, sand: { name: '砂原ビル', bg: '#caa66a', fg: '#3a2a14' }, kyoto: { name: '京風の屋敷' }, house: { name: '日本風の民家' }, hole: { name: '穴のある広場' }, yuen: { name: '遊園地' }, void: { name: '白い扉の部屋' },
 };
-const L11_NEAR = ['store', 'metro', 'park', 'tower'], L11_MID = ['l0', 'l1', 'l2', 'l3', 'l4', 'l5', 'snack', 'apart', 'fox', 'lib', 'kyoto', 'house'], L11_FARSP = ['sand', 'hole', 'park', 'store', 'metro', 'park', 'hole', 'kyoto'];
-const L11_ANY = ['store', 'store', 'metro', 'l0', 'l1', 'l2', 'l3', 'l4', 'l5', 'snack', 'apart', 'apart', 'fox', 'lib', 'sand', 'kyoto', 'house', 'house', 'hole', 'hole'];
+const L11_NEAR = ['store', 'metro', 'park', 'tower'], L11_MID = ['l0', 'l1', 'l2', 'l3', 'l4', 'l5', 'snack', 'apart', 'fox', 'lib', 'kyoto', 'house'], L11_FARSP = ['sand', 'hole', 'park', 'store', 'metro', 'park', 'hole', 'kyoto', 'yuen'];
+const L11_ANY = ['store', 'store', 'metro', 'l0', 'l1', 'l2', 'l3', 'l4', 'l5', 'snack', 'apart', 'apart', 'fox', 'lib', 'sand', 'kyoto', 'house', 'house', 'hole', 'hole', 'yuen'];
 function l11Ring(seed) {
   const R = mulberry32(seed + 77), m = new Map(), mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const ring = k => { const o = []; for (let j = -k; j < k; j++) for (let i = -k; i < k; i++) if (Math.max(i < 0 ? -i : i + 1, j < 0 ? -j : j + 1) === k) o.push([i, j]); return o; };
@@ -56,7 +56,7 @@ function l11Lay(w, cx, cy) {
     }
     return out;
   };
-  if (sp === 'park') c.gt = L11G.grass;
+  if (sp === 'park' || sp === 'yuen') c.gt = L11G.grass;
   else if (sp === 'kyoto' || sp === 'house') { c.gt = L11G.gravel; }
   else if (sp === 'hole') { c.gt = L11G.tile; box(x0 + 1, y0 + 1, (x0 + x1) / 2 - 1, y1 - 1, G + 8 + ((R() * 12) | 0), true); }
   else if (sp === 'tower') { c.gt = R() < .5 ? L11G.walk : L11G.tile; lots(false); }
@@ -76,6 +76,7 @@ function l11Lay(w, cx, cy) {
   const sides = [[true, X + rl + .42], [true, X + S - rr - .42], [false, Y + rt + .42], [false, Y + S - rb - .42]];
   for (const [v, at] of sides) if (R() < .72) for (let t = 6.5; t < S - 6; t += 4.3) if (R() < .86) tree(v ? at : X + t, v ? Y + t : at, 1);
   if (sp === 'park') { for (let k = 0; k < 15; k++) tree(x0 + 1.5 + R() * (x1 - x0 - 3), y0 + 1.5 + R() * (y1 - y0 - 3), 1.15); c.bush = { x: (x0 + x1) / 2 + (R() - .5) * 6, y: (y0 + y1) / 2 + (R() - .5) * 6 }; for (let k = -4; k <= 4; k++) c.trees.push({ x: c.bush.x + k * .55, y: c.bush.y + (R() - .5) * .2, h: .8 + R() * .2, w: 1.15, sw: .02, set: L11B.bush[k & 1], bush: true }); }
+  if (sp === 'yuen') { c.yuen = { x: (x0 + x1) / 2, y: y0 + 1.6 }; for (let t = x0 + 1.5; t < x1 - 1; t += 2.6) { tree(t, y1 - 1.3, 1.2); if (Math.abs(t - c.yuen.x) > 6) tree(t, y0 + 1.4, 1); } }   // 遊園地の門（Level ??? η へ）
   // ---- 停まったままの車 ----
   for (const [v, at, sg] of [[true, X + rl - .34, 1], [true, X + S - rr + .34, -1], [false, Y + rt - .34, 1], [false, Y + S - rb + .34, -1]]) for (let t = 7; t < S - 6; t += 2.3) if (R() < .16) {
     const o = { x: v ? at : X + t, y: v ? Y + t : at, a: (v ? Math.PI / 2 : 0) + (R() < .5 ? Math.PI : 0) + (R() - .5) * .05, col: pick1([[230, 230, 226], [70, 74, 80], [150, 154, 158], [156, 52, 44], [58, 84, 122], [196, 176, 120], [44, 70, 58]]), van: R() < .2, id: R() };
@@ -124,6 +125,15 @@ function l11Car(w, c, o) {
   for (let k = 0; k < 4; k++) { const j = (k + 1) & 3; B.face([[...lo[k], .3], [...lo[j], .3], [...hi[j], top], [...hi[k], top]], [0, .999, .999, .999, .999, 0, 0, 0], [0, 0, .3], T.carglass); B.bar([...lo[k], .3], [...hi[k], top], .015, P, C); }
   B.flat(hi[0][0], hi[0][1], hi[2][0], hi[2][1], top + .005, 1, P, C);
   c.items.push({ x: o.x, y: o.y, r: 1, q: B.Q }); c.solids.push({ x: o.x, y: o.y, r: 1.2, o: f, b: [-.84, -.33, .84, .33] }); l11Use(c, o.x, o.y, 'l11car', { id: o.id });
+}
+// 遊園地の門と、その奥で止まっている小さな観覧車。門の絵は Level ??? η と同じ
+function l11Yuen(w, c) {
+  pkTex(); const T = PKT, x = c.yuen.x, y = c.yuen.y, h = { x, y, c: 1, s: 0 }, B = l10Kit(h, l11Light(w)), RED = { col: [206, 92, 84] }, CRM = { col: [236, 224, 200] }, ST = { col: [120, 132, 138] };
+  for (const s of [-1, 1]) { B.box(s * 2.4 - .3, -.3, s * 2.4 + .3, .3, 0, 2, T.white, { ...RED, solid: true }); B.box(s * 2.4 - .36, -.36, s * 2.4 + .36, .36, 2, 2.14, T.white, CRM); for (let k = 0; k < 9; k++) B.bar([s * (2.8 + k * .42), 0, 0], [s * (2.8 + k * .42), 0, .7], .02, T.metal, RED); for (const z of [.2, .62]) B.bar([s * 2.7, 0, z], [s * 6.3, 0, z], .02, T.metal, RED); B.solids.push(s < 0 ? [-6.3, -.08, -2.7, .08] : [2.7, -.08, 6.3, .08]); }
+  B.box(-2.1, -.1, 2.1, .1, 1.5, 2.2, T.white, CRM); B.quad([[-2, -.11, 2.14], [2, -.11, 2.14], [2, -.11, 1.56], [-2, -.11, 1.56]], [0, 0, .999, 0, .999, .999, 0, .999], [0, -1, 0], T.sign);
+  const Y = 9.5, R = 5, Z = 6.1, N = 16, p = (k, r) => [Math.cos(k / N * 6.2832) * r, Y, Z + Math.sin(k / N * 6.2832) * r]; for (let k = 0; k < N; k++) { B.bar(p(k, R), p(k + 1, R), .06, T.metal, ST); B.bar(p(k, R - .8), p(k + 1, R - .8), .04, T.metal, ST); B.bar(p(k, .2), p(k, R), .03, T.metal, ST); const g = p(k, R); B.box(g[0] - .28, Y - .26, g[0] + .28, Y + .26, g[2] - .75, g[2] - .15, T.white, { col: PK_COL[['blue', 'green', 'yellow', 'red', 'purple'][k % 5]] }); }
+  for (const s of [-1, 1]) for (const e of [-1, 1]) B.bar([0, Y + e * .5, Z], [s * 2.3, Y + e * 1.1, 0], .1, T.metal, ST); B.solids.push([-2.6, Y - 1.3, 2.6, Y + 1.3]);
+  for (const b of B.solids) c.solids.push({ x, y, r: 14, o: h, b }); c.items.push({ x, y: y + 4, r: 8, q: B.Q, far: 90 }); l11Use(c, x, y + .1, 'l11yuen');
 }
 function l11Hole(w, c, x, y, R) {
   const B = l10Kit({ x, y, c: 1, s: 0 }, l11Light(w)), T = L11T, r = .27, ring = (r0, r1, z, tex, opt) => { for (let k = 0; k < 12; k++) { const a = k / 12 * 6.2832, b = (k + 1) / 12 * 6.2832; B.quad([[Math.cos(a) * r0, Math.sin(a) * r0, z], [Math.cos(b) * r0, Math.sin(b) * r0, z], [Math.cos(b) * r1, Math.sin(b) * r1, z], [Math.cos(a) * r1, Math.sin(a) * r1, z]], [0, 0, .2, 0, .2, .2, 0, .2], [0, 0, 1], tex, opt); } };
@@ -196,9 +206,9 @@ function l11Detail(w, c) {
     const hx = x1 - 4, hy = (y0 + y1) / 2; l11Hole(w, c, hx, hy, R); l11Hole(w, c, x1 - 3, y1 - 4, R);
     const px = (x0 + x1) / 2 + 2, py = y0 + 4; l11Ramp(w, c, px, py, 0, 1.6, .99, true); l11Use(c, px + .1, py, 'l11tom', { k: 'pure' });
     const gx = (x0 + x1) / 2 + 3.5, gy = y1 - 5, B = kit(gx, gy); for (const s of [-1, 1]) { B.box(s * .55 - .1, -.1, s * .55 + .1, .1, 0, 1.3, T.conc); c.solids.push({ x: gx, y: gy, r: 1.2, o: { x: gx, y: gy, ...W0 }, b: [s * .55 - .1, -.1, s * .55 + .1, .1] }); } B.box(-.75, -.12, .75, .12, 1.3, 1.42, T.conc); B.box(-.45, -.02, .45, .02, .05, 1.15, T.darkwood); c.solids.push({ x: gx, y: gy, r: 1, o: { x: gx, y: gy, ...W0 }, b: [-.45, -.02, .45, .02] }); c.items.push({ x: gx, y: gy, r: 1.2, q: B.Q }); l11Use(c, gx, gy, 'l11tom', { k: 'gate' });
-  } else if (c.sp !== 'park' && c.sp !== 'house' && c.sp !== 'kyoto' && R() < .3) { const x = X + S - c.rr - 1.05, y = Y + S - c.rb - 1.05; l11Hole(w, c, x, y, R); }
+  } else if (c.sp !== 'park' && c.sp !== 'yuen' && c.sp !== 'house' && c.sp !== 'kyoto' && R() < .3) { const x = X + S - c.rr - 1.05, y = Y + S - c.rb - 1.05; l11Hole(w, c, x, y, R); }
   if (c.sp === 'park') { l11Use(c, c.bush.x, c.bush.y, 'l11bush'); for (let k = 0; k < 3; k++) { const x = x0 + 3 + R() * (x1 - x0 - 6), y = y0 + 3 + R() * (y1 - y0 - 6), a = R() * 6.28, o = { x, y, c: Math.cos(a), s: Math.sin(a) }, B = l10Kit(o, Lt); if (Math.hypot(x - c.bush.x, y - c.bush.y) < 3.4) continue; B.box(-.55, -.12, .55, .12, .17, .2, T.wood); B.box(-.55, .1, .55, .13, .2, .42, T.wood); for (const s of [-1, 1]) B.box(s * .42 - .03, -.1, s * .42 + .03, .1, 0, .17, T.dark); c.items.push({ x, y, r: .8, q: B.Q }); c.solids.push({ x, y, r: .8, o, b: [-.55, -.12, .55, .13] }); l11Use(c, x, y, 'l11bench'); } }
-  if (c.kyoto) l11Kyoto(w, c); if (c.homes) for (const h of c.homes) l11House(w, c, h);
+  if (c.yuen) l11Yuen(w, c); if (c.kyoto) l11Kyoto(w, c); if (c.homes) for (const h of c.homes) l11House(w, c, h);
   // ---- 街の案内図（最初の交差点） ----
   if ((c.cx - L11.C0) % L11.OUT === 0 && c.cy === L11.C0) { const x = X + rl + 1.05, y = Y + rt + 1.05, a = .785, o = { x, y, c: Math.cos(a), s: Math.sin(a) }, B = l10Kit(o, Lt); B.box(-.42, -.03, .42, .03, .2, .95, T.metal, { col: [90, 104, 120] }); for (const s of [-1, 1]) { B.bar([s * .38, 0, 0], [s * .38, 0, .2], .03, T.metal); l11PicL(B, 0, s * .035, .76, .24, .91, T.map, {}, s); } c.items.push({ x, y, r: .8, q: B.Q }); c.solids.push({ x, y, r: .8, o, b: [-.42, -.04, .42, .04] }); l11Use(c, x, y, 'l11map'); }
   if (c.room) l11Room(w, c, c.room);

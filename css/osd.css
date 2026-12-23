@@ -82,3 +82,12 @@
 }
 /* Level 256η：映像の左上に写り込む数字（js/game/level256.js が字の形・大きさ・色を変える） */
 #l256num { position:absolute; top:calc(5vh + var(--size) * 2.7); left:5vw; line-height:1; letter-spacing:0; text-shadow:none; opacity:.92; white-space:nowrap; }
+/* Level ??? η：観覧車に乗ったあとの、画面の色（js/game/level22n.js） */
+#l22nfx { position:absolute; inset:0; pointer-events:none; opacity:0; }
+#l22nfx.red { background:radial-gradient(ellipse at center,transparent 52%,rgba(150,12,16,.62) 112%); }
+#l22nfx.purple { background:rgba(170,96,232,.62); mix-blend-mode:multiply; }
+#l22nfx.real { background:radial-gradient(ellipse at 60% 20%,rgba(255,240,206,.5),rgba(255,226,180,.12) 70%); }
+#l22nfx.faint { background:radial-gradient(ellipse at center,rgba(10,10,16,.25),rgba(4,4,8,.94) 78%); }
+/* 緑の観覧車：ここが現実だと思いこむ。ビデオの表示も、映像の乱れも消える */
+#screen.l22real #osd, #screen.l22real #lvCard, #screen.l22real #noise, #screen.l22real .scan { visibility:hidden; }
+#screen.l22real .vignette { opacity:.25; }

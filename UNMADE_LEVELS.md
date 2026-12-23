@@ -3,12 +3,15 @@
 ゲームの中や、作るときにもらった設定で「入口」「出口」として名前が出ているのに、まだ作っていない階層です。
 階層を追加・変更するたびに、この一覧も直します（作ったものは一覧から消して、下の「作った」に移します）。
 
-最終更新：v0.32.0（2026-12-23）
+最終更新：v0.33.0（2026-12-23）
 
 ## ゲームの中で行き先として出てくる（行こうとすると「まだ作られていません」と出る）
 
 | 階層 | どこから行こうとするか | ゲームの中での見え方 |
 |---|---|---|
+| Level 512063 η | Level ??? η：紫の観覧車に乗ったあと、地面に咲いた紫色の花を摘む | 花びらが一枚ずつほどけて、視界を紫で埋めていく |
+| Level 200 η | Level ??? η：ジェットコースターに、意識が遠のくまで乗り続ける | レールの音だけが残り、座席の感触が消えている |
+| Level Fun | Level ??? η：黄色の観覧車に乗って、てっぺんに近づく | 空に色とりどりの風船が見え、だれかが手招きしている。=) |
 | Level 3645η | Level -382η：白いチーズプリンの部屋にある、森林と月が描かれた扉を開ける | 夜の森の匂いがして、絵と同じ月が木々の上に出ている |
 | The Backrooms Expansion City η | Level 256η：大きな島にある、地下シェルターのハッチを開ける | 長いはしごの下から、街のざわめきが聞こえてくる |
 | The ηrooms | Level 256η：「夜に堕ちる」あいだに、透けている地面から外れ落ちる | 暗い地面が水のように足をのみこみ、黄色い光が下から差してくる |
@@ -53,12 +56,15 @@
 |---|---|
 | Level -2 | Level -2 の壁が黄色い部分へ外れ落ちると Level 13 へ ／ Level -2 の階段を上ると Level 14 へ（以前の Level 14 へも） |
 | Level 11η | Level 11η で外れ落ちると、稀に Level 11.111η へ |
-| Level 20η | Level 20η に止まっている "Melancholic" の車両に乗ると Level 53η へ |
+| Level 20η | Level 20η に止まっている "Melancholic" の車両に乗ると Level 53η へ ／ Level 20η（二月駅）の電車から Level ??? η へ（運行表では Level -22 η） |
 | Level 26η | Level 26η の色のついたベンチで眠ると Level 53η へ |
 | Level 254η | Level 254η を踏破すると Level 256η へ |
 | Level -140.5η | Level -140.5η で、驚くほど黄色い建物に入ると Level 256η へ |
 | Level 6698η | Level 6698η で、出身地が同じ人間を見つけると Level 256η へ |
 | Level UP η | Level UP η で、空島の絵を見つけると Level 256η へ |
+| Level 9223372036854775807 | Level 9223372036854775807 から Level ??? η へ |
+| Level 18 | Level 18 から Level ??? η へ |
+| Level Fog η | Level Fog η から Level ??? η へ |
 | Level 30 | Level 30 の入口から Level 37 へ |
 | Level 330 | Level 330 の入口から Level 37 へ |
 | Level 69η | Level 69η から Level 6 へ ／ Level 69η のテントに 3 日以上いると、Level 9 の一軒家の入り口へ |
@@ -90,4 +96,4 @@
 
 ## 作った階層（参考）
 
-Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 28 ・ Level 37 ・ Level ZH 338 ・ The Void ・ Level 1005η ・ Level 11.111η ・ Level 53η（入口なし） ・ Level 110η ・ Level 256η ・ Level -382η（入口なし）
+Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 28 ・ Level 37 ・ Level ZH 338 ・ The Void ・ Level 1005η ・ Level 11.111η ・ Level 53η（入口なし） ・ Level 110η ・ Level 256η ・ Level -382η（入口なし） ・ Level ??? η
