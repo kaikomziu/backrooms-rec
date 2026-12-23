@@ -18,8 +18,8 @@
       return Object.values(rooms).filter(r => r.isPublic).map(r => ({ ...r, members: mem.filter(m => m.roomId === r.$id) })).filter(r => r.members.length);
     },
     async getRoom(id) { const r = load('rooms')[id]; if (!r) throw new Error('none'); return r; },
-    async createRoom(d) {
-      const rooms = load('rooms'), id = Math.random().toString(36).slice(2, 8).toUpperCase();
+    async createRoom({ id: want, ...d }) {
+      const rooms = load('rooms'), id = want || Math.random().toString(36).slice(2, 8).toUpperCase();
       rooms[id] = { $id: id, ...d, maxMembers: MP_CONF.maxMembers }; save('rooms', rooms); return rooms[id];
     },
     async updateRoom(id, d) { const rooms = load('rooms'); if (rooms[id]) { Object.assign(rooms[id], d); save('rooms', rooms); } },

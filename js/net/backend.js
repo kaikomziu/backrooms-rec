@@ -49,12 +49,12 @@ const mpBackend = (() => {
     return rooms.rows.map(r => ({ ...r, members: by[r.$id] || [] })).filter(r => r.members.length);
   }
   async function getRoom(id) { return db.getRow({ databaseId: DB, tableId: T.rooms, rowId: id }); }
-  async function createRoom({ name, isPublic, hostId, level }) {
+  async function createRoom({ id, name, isPublic, hostId, level }) {
     for (let k = 0; k < 5; k++) {
       try {
-        return await db.createRow({ databaseId: DB, tableId: T.rooms, rowId: newCode(),
+        return await db.createRow({ databaseId: DB, tableId: T.rooms, rowId: id || newCode(),
           data: { name, isPublic, hostId, level, maxMembers: MP_CONF.maxMembers, activeAt: now() } });
-      } catch (e) { if (e.code !== 409) throw e; }   // ID がかぶったら作り直す
+      } catch (e) { if (e.code !== 409 || id) throw e; }   // ID がかぶったら作り直す
     }
     throw new Error('部屋を作れませんでした');
   }

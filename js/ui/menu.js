@@ -51,7 +51,7 @@ const menuHead = {
   history: () => { loadHistory(); return `<div class="mHist">${histHtml || '<p>読み込んでいます……</p>'}</div>`; },
   quit: () => {
     const s = loadSave();
-    return '<p>タイトルへ戻りますか？</p><p class="s">' + (MP.active ? 'マルチプレイの部屋から抜けます。' : s ? `次は REWIND で、${LEVEL_LABEL[s.level]} の始めから続けられます。` : '') + '</p>';
+    return '<p>タイトルへ戻りますか？</p><p class="s">' + (MP.active ? 'マルチプレイの部屋から抜けます。ここまでの様子は残り、<br>MULTIPLAYER の「続きから」で、同じ部屋に戻れます。' : s ? `次は REWIND で、${LEVEL_LABEL[s.level]} の始めから続けられます。` : '') + '</p>';
   },
 };
 // 更新履歴：CHANGELOG.md をそのまま読んで見せる（書く場所は 1 か所だけ）。いちばん新しい版だけ開いておく

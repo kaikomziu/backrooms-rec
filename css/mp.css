@@ -21,6 +21,11 @@
 #mpLobby .mpRoom .nm { flex:1; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 #mpLobby .mpRoom .lv { font-family:'VT323',monospace; font-size:1.2em; opacity:.75; }
 #mpLobby .mpRoom .ct { font-family:'VT323',monospace; font-size:1.25em; }
+#mpKept { display:flex; flex-direction:column; gap:.45em; }
+#mpKept .mpKeptHd { margin-top:.4em; }
+#mpKept small { opacity:.65; font-size:.8em; }
+#mpKept .nm small { display:block; overflow:hidden; text-overflow:ellipsis; }
+#mpKept button { white-space:nowrap; }
 #mpLobby .mpEmpty { opacity:.6; padding:1.2em 0; }
 #mpLobby .mpVis { display:flex; gap:.5em; margin:.8em 0 .3em; }
 #mpLobby .mpVis button { flex:1; }

@@ -5,7 +5,7 @@
 // ・文字のチャットは T キー（スマホは「チャット」ボタン）
 const MP = {
   active: false, myId: '', name: '', roomId: '', isPublic: true, isHost: false, hostId: '',
-  mesh: null, peers: new Map(), unsub: [], hb: null, sendT: 0, started: false,
+  mesh: null, peers: new Map(), unsub: [], hb: null, sendT: 0, started: false, roomName: '', back: null, keepT: 0,
   cur: { key: '', seed: 0, at: 0 }, cellLog: {}, l2: null,
   mic: null, micOn: false, micLevel: 0, analyser: null, joinWait: null,
 };
@@ -197,7 +197,7 @@ function mpGo(m, fromName) {
   mpCatchUp();
   if (fromName) setTimeout(() => toast(`${fromName} が ${MP_LABEL[m.key]} へ進んだ。……全員、一緒に移っていた。`, 4.5), 2600);
 }
-const MP_LABEL = { level20n: 'LEVEL 20η', level22n: 'LEVEL ??? η', level382: 'LEVEL -382η', level256: 'LEVEL 256η', level37: 'LEVEL 37', level28: 'LEVEL 28', level0: 'LEVEL 0', manila: 'THE MANILA ROOM', level1: 'LEVEL 1', hub: 'THE HUB', level2: 'LEVEL 2', level3: 'LEVEL 3', level4: 'LEVEL 4', level5: 'LEVEL 5', level02: 'LEVEL 0.2', level03: 'LEVEL 0.3', level6: 'LEVEL 6', level61: 'LEVEL 6.1', level7: 'LEVEL 7', level8: 'LEVEL 8', level9: 'LEVEL 9', level10: 'LEVEL 10', level11: 'LEVEL 11', void: 'THE VOID', level1005: 'LEVEL 1005η', level111: 'LEVEL 11.111η', level53: 'LEVEL 53η', level110: 'LEVEL 110η' };
+const MP_LABEL = { level12: 'LEVEL 12', level13: 'LEVEL 13', level14: 'LEVEL 14', level14old: 'LEVEL 14 (OLD)', level338: 'LEVEL ZH 338', level20n: 'LEVEL 20η', level22n: 'LEVEL ??? η', level382: 'LEVEL -382η', level256: 'LEVEL 256η', level37: 'LEVEL 37', level28: 'LEVEL 28', level0: 'LEVEL 0', manila: 'THE MANILA ROOM', level1: 'LEVEL 1', hub: 'THE HUB', level2: 'LEVEL 2', level3: 'LEVEL 3', level4: 'LEVEL 4', level5: 'LEVEL 5', level02: 'LEVEL 0.2', level03: 'LEVEL 0.3', level6: 'LEVEL 6', level61: 'LEVEL 6.1', level7: 'LEVEL 7', level8: 'LEVEL 8', level9: 'LEVEL 9', level10: 'LEVEL 10', level11: 'LEVEL 11', void: 'THE VOID', level1005: 'LEVEL 1005η', level111: 'LEVEL 11.111η', level53: 'LEVEL 53η', level110: 'LEVEL 110η' };
 
 // 高さのちがう所に立てる階層（空島・観覧車の上・駅のホームと電車の床）では、相手の高さも送る
 const mpHigh = () => scene === 'level256' || scene === 'level22n' || scene === 'level20n';
@@ -217,6 +217,95 @@ async function mpCreateRoom(name, roomName, isPublic) {
   mpCloseLobby();
   startGame();
   setTimeout(() => toast(`部屋 ID：${room.$id}　${isPublic ? '（部屋一覧に出ています）' : '（ID を教えた人だけが入れます）'}`, 8), 9000);
+}
+
+// ---------- 部屋の記録（途中でやめても、ロビーの「続きから」で戻れる） ----------
+// ・一人用の記録（REWIND）とは別に、部屋ごとに localStorage へ残す。新しい順に 3 部屋まで
+// ・全員がそれぞれ同じ内容を残すので、だれが最初に戻っても、同じ部屋 ID・同じ地形から始められる
+// ・階層の作りは更新で変わることがあるので、バージョンが違うときは、開けた扉や立っていた場所は使わない
+const MP_KEEP = 'brrec-mp', MP_BACK = ['level0', 'level1', 'level2', 'level3', 'level4', 'level6'];   // 後ろは、立っていた場所まで戻す階層（ほかは入口から）
+function mpKept() {
+  try { return JSON.parse(localStorage.getItem(MP_KEEP)).filter(r => r && r.id && MP_LABEL[r.key]).slice(0, 3); } catch (e) { return []; }
+}
+function mpForget(id) { try { localStorage.setItem(MP_KEEP, JSON.stringify(mpKept().filter(r => r.id !== id))); } catch (e) { /* 残せなくても遊べる */ } }
+function mpKeep() {
+  const { key, seed } = MP.cur;
+  if (!MP.active || !MP.started || !MP_LABEL[key]) return;
+  const all = mpKept(), old = all.find(r => r.id === MP.roomId) || {}, same = old.key === key && old.seed === seed && old.v === VERSION;
+  const l0 = level0 ? level0.seed : 0, cells = {};
+  for (const k of [mpKey(), 'level0:' + l0]) if (MP.cellLog[k]) cells[k] = MP.cellLog[k];
+  const here = scene === key && (state === 'game' || state === 'pause' || state === 'chat') && !MP.back;
+  const rec = { id: MP.roomId, name: MP.roomName, pub: MP.isPublic, me: MP.myId, v: VERSION, t: Date.now(), key, seed, l0, cells, l2: MP.l2,
+    who: [...new Set([...(old.who || []), ...[...MP.peers.values()].map(p => p.name).filter(n => n !== '……')])].slice(-3),
+    pos: here ? [+cam.x.toFixed(2), +cam.y.toFixed(2), +cam.a.toFixed(2)] : same ? old.pos : null };
+  try { localStorage.setItem(MP_KEEP, JSON.stringify([rec, ...all.filter(r => r.id !== MP.roomId)].slice(0, 3))); } catch (e) { /* 残せなくても遊べる */ }
+}
+// 立っていた場所へ戻す。入口から歩いて行ける所だけ（閉じた扉の向こうなどに出て、動けなくならないように）
+function mpStepBack() {
+  const r = MP.back; MP.back = null;
+  if (r.v !== VERSION || !r.pos || r.key !== MP.cur.key || r.seed !== MP.cur.seed || scene !== r.key || !MP_BACK.includes(r.key)) return;
+  const [x, y, a] = r.pos, { map, MW, MH } = world, goal = (y | 0) * MW + (x | 0), q = [(cam.y | 0) * MW + (cam.x | 0)], seen = new Uint8Array(MW * MH);
+  seen[q[0]] = 1;
+  for (let h = 0; h < q.length && !seen[goal]; h++) {
+    const i = q[h], cx = i % MW;
+    for (const j of [cx > 0 ? i - 1 : -1, cx < MW - 1 ? i + 1 : -1, i - MW, i + MW]) if (j >= 0 && j < seen.length && !seen[j] && !map[j]) { seen[j] = 1; q.push(j); }
+  }
+  if (!seen[goal] || blockedAt(x, y)) return;
+  doGlitch(.4); cam.x = x; cam.y = y; cam.a = cam.ta = a;
+}
+// 記録・部屋の主からの知らせのとおりに、今の階層へ入る
+function mpEnterAt(m, how) {
+  MP.started = true; clearTimeout(MP.joinWait);
+  MP.cellLog = m.cells || {}; MP.l2 = m.l2 || null;
+  mpCloseLobby();
+  $('title').classList.remove('show');
+  resetVideoLight();
+  lockMouse();
+  mpGo({ key: m.key, seed: m.seed, l0: m.l0, how }, null);
+}
+const mpState = () => ({ t: 'state', f: 1, key: MP.cur.key, seed: MP.cur.seed, l0: level0 ? level0.seed : 0, cells: MP.cellLog, l2: MP.l2 });
+// 続きから：部屋にまだ人がいれば合流する。だれもいなければ、自分が部屋の主になって記録から始める
+async function mpResume(name, id) {
+  const r = mpKept().find(k => k.id === id);
+  if (!r) throw new Error('その部屋の記録が見つかりません');
+  await mpBackend.init();
+  let room = null;
+  try { room = await mpBackend.getRoom(id); } catch (e) { /* 1 日たつと部屋は片付けられる。同じ ID で作り直す */ }
+  const live = async () => (await mpBackend.listMembers(id)).filter(m => m.peerId !== r.me && m.peerId !== MP.myId);
+  const beat = m => m.peerId + (m.seenAt || m.seen);
+  const there = room ? await live() : [];
+  if (there.length >= MP_CONF.maxMembers) throw new Error('満員です（最大 4 人）');
+  MP.myId = mpNewId(); MP.name = name;
+  const start = () => {
+    MP.isHost = true; MP.hostId = MP.myId;
+    mpBackend.updateRoom(id, { hostId: MP.myId, level: r.key });
+    const ok = r.v === VERSION;
+    mpEnterAt({ ...r, cells: ok ? r.cells : {}, l2: ok ? r.l2 : null }, 'rewind');
+    mpSend(mpState());                                       // 先につながって待っている人へ
+    setTimeout(() => toast(`部屋 ${id} の続きから再開した。ほかの人も「続きから」か、この ID で入れる。`, 7), 2600);
+  };
+  if (!there.length) {
+    if (!room) {
+      try { room = await mpBackend.createRoom({ id, name: r.name, isPublic: r.pub, hostId: MP.myId, level: r.key }); }
+      catch (e) { if (e.code !== 409) throw e; room = await mpBackend.getRoom(id); }   // 同時に戻ってきた人が、先に作った
+    }
+    await mpJoin({ ...room, hostId: MP.myId }, true);
+    if (MP.active && !MP.started) start();
+    return;
+  }
+  await mpJoin(room, false);
+  if (MP.started) return;
+  mpLobbyStatus('部屋にいる人とつないでいます……');
+  const before = new Set(there.map(beat));
+  MP.joinWait = setTimeout(async () => {
+    if (MP.started) return;
+    // 生存確認が止まっている＝急に落ちた人の名前が残っているだけなので、自分が始める
+    let now = null; try { now = await live(); } catch (e) { /* 下で案内を出す */ }
+    if (MP.started || !MP.active) return;
+    if (now && now.every(m => before.has(beat(m)))) return start();
+    mpLeave();
+    mpLobbyStatus('つながりませんでした。回線の都合で直接つながらないことがあります。', true);
+  }, 20000);
 }
 
 async function mpJoinById(name, code) {
@@ -241,6 +330,8 @@ async function mpJoin(room, asHost) {
   MP.active = true; MP.started = false;
   MP.roomId = room.$id; MP.isPublic = room.isPublic; MP.hostId = room.hostId; MP.isHost = asHost;
   MP.cellLog = {}; MP.l2 = null; MP.cur = { key: '', seed: 0, at: 0 };
+  MP.roomName = room.name; MP.keepT = 3;
+  MP.back = mpKept().find(r => r.id === room.$id) || null;   // 前にいた部屋なら、同じ階層にいるときだけ立っていた場所へ戻る
   MP.mesh = new MpMesh({
     myId: MP.myId,
     send: (to, payload) => mpBackend.sendSignal(MP.roomId, MP.myId, to, payload),
@@ -272,7 +363,8 @@ async function mpJoin(room, asHost) {
 
 function mpLeave() {
   if (!MP.active) return;
-  MP.active = false;
+  mpKeep();
+  MP.active = false; MP.back = null;
   clearInterval(MP.hb); clearTimeout(MP.joinWait);
   for (const u of MP.unsub) { try { u(); } catch (e) { /* 無視 */ } }
   MP.unsub = [];
@@ -283,7 +375,7 @@ function mpLeave() {
   MP.micOn = false;
   mpInfo();
 }
-addEventListener('pagehide', () => { if (MP.active) mpBackend.removeMember(MP.myId); });
+addEventListener('pagehide', () => { if (MP.active) { mpKeep(); mpBackend.removeMember(MP.myId); } });
 
 // タイトルに戻ったら部屋から抜ける
 {
@@ -306,7 +398,7 @@ function mpPeer(id) {
 }
 function mpPeerOpen(id) {
   mpPeer(id);
-  MP.mesh.sendTo(id, { t: 'hello', n: MP.name, need: !MP.started && !MP.isHost });
+  MP.mesh.sendTo(id, { t: 'hello', n: MP.name, need: !MP.started && !MP.isHost, h: MP.isHost ? 1 : 0 });
   mpInfo();
 }
 function mpPeerClose(id) {
@@ -338,17 +430,21 @@ function mpMessage(id, m) {
     if (first && MP.started && m.need) toast(`${p.name} が入ってきた。`, 3.5);
     // 入ってきたばかりの人には、部屋の主が今の様子を教える
     if (m.need && MP.isHost && MP.started) {
-      MP.mesh.sendTo(id, { t: 'state', key: MP.cur.key, seed: MP.cur.seed, l0: level0 ? level0.seed : 0, cells: MP.cellLog, l2: MP.l2 });
+      MP.mesh.sendTo(id, mpState());
+    }
+    // 同時に「続きから」で戻って、部屋の主が 2 人になった：ID が小さい方に合わせる
+    if (m.h && MP.isHost) {
+      if (id < MP.myId) { MP.isHost = false; MP.hostId = id; }
+      else { mpBackend.updateRoom(MP.roomId, { hostId: MP.myId }); if (MP.started && MP.cur.key) MP.mesh.sendTo(id, mpState()); }
     }
   } else if (m.t === 'state') {
-    if (MP.started) return;
-    MP.started = true; clearTimeout(MP.joinWait);
-    MP.cellLog = m.cells || {}; MP.l2 = m.l2 || null;
-    mpCloseLobby();
-    $('title').classList.remove('show');
-    resetVideoLight();
-    lockMouse();
-    mpGo({ key: m.key, seed: m.seed, l0: m.l0, how: 'stairs' }, null);
+    if (MP.started) {
+      if (!m.f || MP.isHost || id !== MP.hostId || (m.key === MP.cur.key && m.seed === MP.cur.seed)) return;
+      MP.cellLog = m.cells || {}; MP.l2 = m.l2 || null; MP.cur.at = -1e9;
+      mpGo({ key: m.key, seed: m.seed, l0: m.l0, how: 'stairs' }, p.name);
+      return;
+    }
+    mpEnterAt(m, 'stairs');
     setTimeout(() => toast(`部屋 ${MP.roomId} に入った。T：チャット　V：マイク`, 6), 2600);
   } else if (m.t === 'p') {
     p.tx = m.x; p.ty = m.y; p.ta = m.a; p.key = m.k; p.seed = m.s; p.light = m.l; p.talk = m.m; p.tz = m.z;
@@ -442,6 +538,8 @@ function mpInfo() {
 // ---------- 毎フレーム ----------
 function mpUpdate(dt) {
   if (!MP.active) return;
+  if (MP.back && MP.started && state === 'game' && !animFn) mpStepBack();
+  if ((MP.keepT -= dt) < 0) { MP.keepT = 3; mpKeep(); }
   // 自分の声の大きさ（話しているか）
   if (MP.analyser && MP.micOn) {
     const a = new Uint8Array(MP.analyser.fftSize); MP.analyser.getByteTimeDomainData(a);

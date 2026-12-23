@@ -5,6 +5,7 @@
   <div class="mpBox">
     <div class="mpHead">MULTIPLAYER <small>最大 ${MP_CONF.maxMembers} 人 · WebRTC</small></div>
     <label class="mpRow">名前 <input id="mpName" maxlength="12" autocomplete="off"></label>
+    <div id="mpKept"></div>
     <div class="mpTabs">
       <button data-tab="list" class="on">部屋一覧</button><button data-tab="create">部屋を作る</button><button data-tab="id">ID で参加</button>
     </div>
@@ -60,6 +61,16 @@
   };
   const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
+  // 続きから：途中でやめた部屋の記録
+  function kept() {
+    const list = mpKept(), two = n => String(n).padStart(2, '0');
+    q('#mpKept').innerHTML = !list.length ? '' : '<div class="mpKeptHd">続きから <small>途中でやめた部屋（同じ部屋 ID で再開）</small></div>' + list.map(r => {
+      const d = new Date(r.t);
+      return `<div class="mpRoom"><span class="nm">${esc(r.name)}<small>${d.getMonth() + 1}/${d.getDate()} ${two(d.getHours())}:${two(d.getMinutes())}　ID ${esc(r.id)}${r.who && r.who.length ? '　一緒にいた人：' + esc(r.who.join('、')) : ''}</small></span>
+        <span class="lv">${esc(MP_LABEL[r.key])}</span><button data-resume="${esc(r.id)}">再開</button><button data-forget="${esc(r.id)}" title="この記録を消す">×</button></div>`;
+    }).join('');
+  }
+
   async function refresh() {
     const box = q('#mpRooms');
     try {
@@ -98,6 +109,8 @@
     blip(1100, .04);
     if (b.dataset.tab) tab(b.dataset.tab);
     else if (b.dataset.vis) { vis = b.dataset.vis === '1'; lobby.querySelectorAll('.mpVis button').forEach(x => x.classList.toggle('on', x === b)); visNote(); }
+    else if (b.dataset.resume) run(() => mpResume(myName(), b.dataset.resume));
+    else if (b.dataset.forget) { if (b.dataset.sure) { mpForget(b.dataset.forget); kept(); } else { b.dataset.sure = 1; b.textContent = '記録を消す？'; } }
     else if (b.dataset.join) run(() => mpJoinById(myName(), b.dataset.join));
     else if (b.id === 'mpRefresh') refresh();
     else if (b.id === 'mpCreate') run(() => mpCreateRoom(myName(), q('#mpRoomName').value.trim().slice(0, 20) || `${myName()} の部屋`, vis));
@@ -121,6 +134,7 @@
     $('title').classList.remove('show');
     lobby.classList.add('show');
     status('');
+    kept();
     tab('list');
   };
   window.mpCloseLobby = () => {
