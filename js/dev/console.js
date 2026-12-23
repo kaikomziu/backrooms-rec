@@ -86,6 +86,8 @@
         'dev.l11ev(名前)': 'Level 11 の出来事を起こす（song / under / outer）',
         'dev.level12()': 'Level 12（Matrix）に直接行く',
         'dev.l12t(秒, 苦痛)': 'Level 12 の時間を進める（165 で終わり）',
+        'dev.level338(場所)': 'Level ZH 338（奇妙なショッピングモール）に直接行く（mall / broken / station / beds）',
+        'dev.zhf(階)': 'Level ZH 338 の売場の階を変える（-2〜2）',
         'dev.level14old()': '以前の Level 14（軍事病院）に直接行く',
         'dev.hsto(名前)': '軍事病院の場所へ（gate / win / heap / staff / 312 / 409 / kit / ghost / op / ward / hall）',
         'dev.level14()': 'Level 14（血に染まった森）に直接行く',
@@ -261,6 +263,8 @@
     blueRoom() { if (scene !== 'level0' || !level0.blueRoom) return log('Level 0 にいるときだけ使えます'); const b = level0.blueRoom; for (let y = b.y0; y <= b.y1; y++) for (let x = b.x0; x <= b.x1; x++) if (!level0.map[y * level0.MW + x] && level0.reach[y * level0.MW + x] >= 0) { placePlayer({ x: x + .5, y: y + .5, a: 0 }); return log('青い部屋へ'); } },
     level12() { quickStart(); setPrompt(''); enterLevel12('dev'); log('Level 12 へ'); },
     l12t(t = 165, pain) { if (scene !== 'level12') return log('Level 12 にいるときだけ使えます'); l12.t = t; if (pain !== undefined) l12.pain = pain; log(t + ' 秒'); },
+    level338(how = 'mall') { quickStart(); animFn = null; setPrompt(''); if (how !== 'mall') enterLevel338('mall'); enterLevel338(how); log('Level ZH 338 へ'); },
+    zhf(f = 0) { if (scene !== 'level338') return log('Level ZH 338 にいるときだけ使えます'); l338.fl = f; enterLevel338('out'); },
     level14old(how = 'dev') { quickStart(); animFn = null; setPrompt(''); enterLevel14old(how); log('以前の Level 14 へ'); },
     hsto(k = 'gate') {
       if (scene !== 'level14old') return log('以前の Level 14 にいるときだけ使えます');

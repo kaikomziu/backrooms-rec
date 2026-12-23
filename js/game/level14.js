@@ -5,7 +5,7 @@
 // ・襲ってくるものはいない。月に吠え続けるもの・土に潜ろうとしたまま動かないものは、こちらに気づきもしない（近くで聞くと、少し心が削れる）
 // ・木の貼り紙には、本当のことと、「安全で快適」と誘う嘘が混ざっている
 // ・入口：Level 13 の床へ外れ落ちる ／ Level -2 の階段（未作成）
-// ・出口（以前の Level 14 のほかは未作成。元の場所へ戻る）：黄色い所の大穴 → Level -25η ／ 炎の剣 → Level -14η ／ 乱れた木を 3 回叩く → 以前の Level 14（軍事病院。level14old.js）／
+// ・出口（以前の Level 14 と Level ZH 338 のほかは未作成。元の場所へ戻る）：黄色い所の大穴 → Level -25η ／ 炎の剣 → Level -14η ／ 乱れた木を 3 回叩く → 以前の Level 14（軍事病院。level14old.js）／
 //   木から落ちて着地 → Level 26 ／ ショッピングモール → Level ZH 338 ／ 矢印の落書きをたどる → Level -2
 let level14 = null, l14 = null;
 
@@ -173,7 +173,11 @@ SPRITE_USE.l14bones = () => { noiseHit(.12, 'bandpass', 1400, 5, .16); toast('�
 SPRITE_LABEL.l14sword = '[E] 炎の剣に触れる';
 SPRITE_USE.l14sword = () => { noiseHit(1.6, 'bandpass', 900, .6, .5, .05); l14NotYet('LEVEL -14η', '熱くない、と思った次の瞬間、炎が腕を駆け上がり、視界のすべてが白く燃えた。<br>この先（Level -14η）は……まだ作られていません。', '……炎が消えると、手には火傷ひとつ無かった。', '#ffb36a'); };
 SPRITE_LABEL.l14mall = '[E] ショッピングモールに入る';
-SPRITE_USE.l14mall = () => { noiseHit(.9, 'bandpass', 500, 2, .16, .2); blip(1320, .4, 'sine', .04); setTimeout(() => blip(1050, .6, 'sine', .04), 300); l14NotYet('LEVEL ZH 338', '自動ドアが、音もなく開いた。明るい床と、止まったエスカレーターが、奥へ続いている。<br>この先（Level ZH 338）は……まだ作られていません。', '……気がつくと、建物の外に立っていた。', '#fff'); };
+SPRITE_USE.l14mall = () => {
+  const L = l14; if (L.busy) return; noiseHit(.9, 'bandpass', 500, 2, .16, .2); blip(1320, .4, 'sine', .04); setTimeout(() => blip(1050, .6, 'sine', .04), 300);
+  L.busy = true; state = 'transition'; setPrompt(''); toast('自動ドアが、音もなく開いた。……中から、冷たい風が吹いてくる。', 3); fadeTo(1, 1.4, '#fff');
+  setTimeout(() => { if (scene !== 'level14' || l14 !== L) return; fxFilter = ''; moveMul = 1; enterLevel338('forest'); }, 1900);
+};
 SPRITE_LABEL.l14glitch = '[E] 乱れている木を叩く';
 SPRITE_USE.l14glitch = s => {
   s.hits++; thump(0); staticBurst(.25, .22); doGlitch(.25 + s.hits * .15); if (s.hits < 3) return toast(s.hits === 1 ? '叩いた所から、映像がひび割れるように乱れた。' : '一瞬、森が消えて、青いタイルの壁が見えた。', 3.5);

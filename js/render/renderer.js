@@ -105,9 +105,9 @@ function render(hh) {
   const useD = !!(w.cave || w.suburb || w.field || w.city || w.isVoid || w.white || w.apart || w.forest || w.hosp || (w.boxes && w.boxes.length)), cmask = w.ceilMask;
   // water：床はすべて水面。sky：天井の無い所は空の色（[r,g,b] 0〜1023 の明るさ）。floorDark：水の下を通る大きな影
   const water = !!w.water, sky = w.sky, fdk = w.floorDark;
-  const wet = w.hosp && !LDM ? w.wet : null;   // 水たまり（軍事病院）：深さの地図。水の濃さを wmask に残し、あとで映り込みを重ねる
-  if (water || wet) wmask.fill(0);
-  if (wet) w.mirrorOn = false;
+  const wet = w.hosp && !LDM ? w.wet : null, gloss = w.hosp && !LDM && w.gloss ? w.gloss * 255 | 0 : 0;   // wet：水たまりの深さの地図（軍事病院） / gloss：床全体のつや（Level ZH 338）。濃さを wmask に残し、あとで映り込みを重ねる
+  if (water || wet || gloss) wmask.fill(0);
+  if (wet || gloss) w.mirrorOn = !!gloss;
   const nm = neighborMask(w);
   seen.manila = false;
 
@@ -159,7 +159,7 @@ function render(hh) {
           // 床に開いた穴：縁はめくれたカーペット、中は底の見えない闇
           const u = fx - cx, v = fy - cy, e = Math.min(u, v, 1 - u, 1 - v);
           if (e > .1) { const d = Math.max(0, 14 - (e - .1) * 120); buf[row + x] = 0xff000000 | ((d * .6) << 16) | ((d * .8) << 8) | d; }
-          else { const t = (w.name === 'level6' ? tex.floor : floorTex)[lvl]; buf[row + x] = shade(t.r[ti], t.g[ti], t.b[ti], sampleL(w, w.fmap, fx, fy) * LL * (.3 + e * 4), f); }
+          else { const t = (w.name === 'level6' || w.hosp ? tex.floor : floorTex)[lvl]; buf[row + x] = shade(t.r[ti], t.g[ti], t.b[ti], sampleL(w, w.fmap, fx, fy) * LL * (.3 + e * 4), f); }
         } else {
           const fv = inside ? w.floorVar[ci] : 0;
           const t = (tex.floors && inside ? tex.floors[fv] : tex.floor)[lvl];
@@ -176,6 +176,7 @@ function render(hh) {
           if (fdk) { const ddx = fx - fdk.x, ddy = fy - fdk.y, q = (ddx * ddx * fdk.sx + ddy * ddy * fdk.sy) / (fdk.r * fdk.r); if (q < 1) dk = 1 - fdk.k * Math.min(1, (1 - q) * 1.6); }
           if (water) wmask[row + x] = 1 + ((1 - dk) * 254 | 0);   // 1 以上：水面（大きいほど、水の下の影で暗い）
           if (wet && inside && dist < 22) { const q = (sampleL(w, wet, fx, fy) + hsWetN[ti] - .5) * 5; if (q > 0) { wmask[row + x] = q > 1 ? 255 : q * 255; w.mirrorOn = true; dk = 1 - .35 * Math.min(1, q); } }
+          if (gloss && dist < 24) wmask[row + x] = gloss;
           let c = shade(t.r[ti], t.g[ti], t.b[ti], (sampleL(w, w.fmap, fx, fy) * LL * .95 * (.42 + .58 * ao) + lamp) * dk, ff);
           // 水たまり：床で跳ね返った視線の先（天井）に点いた灯りがあれば、映り込ませる
           if (!LDM && fv === w.wetVar && puddleMask[ti]) {

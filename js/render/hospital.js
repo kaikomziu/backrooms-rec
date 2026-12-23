@@ -4,13 +4,13 @@ const hsEnv = { dirX: 0, dirY: 0, F: 0, horizon: 0, eye: 0, VL: 0 };
 function renderHospital(w, dirX, dirY, F, horizon, eye, LL, VL, fogK) {
   for (let i = 0; i < 1024; i++) sbExp[i] = Math.exp(-i / 16 * fogK);
   Object.assign(hsEnv, { dirX, dirY, F, horizon, eye, VL });
-  const cx = cam.x, cy = cam.y, pl = W / 2 / F, half = Math.hypot(1, pl), far = LDM ? 13 : 18, vis = [], t = performance.now() / 1000;
+  const cx = cam.x, cy = cam.y, pl = W / 2 / F, half = Math.hypot(1, pl), far = w.far ? (LDM ? w.far * .75 : w.far) : LDM ? 13 : 18, near = LDM ? 3.5 : 6, vis = [], t = performance.now() / 1000;
   for (const o of w.items) {
     const dx = o.x - cx, dy = o.y - cy, z = dx * dirX + dy * dirY; if (dx * dx + dy * dy > (far + o.r) ** 2 || z < -o.r || Math.abs(dy * dirX - dx * dirY) > Math.max(0, z) * pl + o.r * half) continue;
     if (!hsSee(w, cx, cy, o)) continue; vis.push([z, o]);
   }
   vis.sort((a, b) => a[0] - b[0]);
-  for (const [, o] of vis) { if (o.tube) { const on = Math.sin(t * 2.3 + o.x) + Math.sin(t * 17 + o.y) * .6 > -.7 ? 1 : .25; for (const q of o.tube) q.cr = q.cg = q.cb = on; } sbQuads(o.q, hsEnv); }
+  for (const [, o] of vis) { if (o.tube) { const on = Math.sin(t * 2.3 + o.x) + Math.sin(t * 17 + o.y) * .6 > -.7 ? 1 : .25; for (const q of o.tube) q.cr = q.cg = q.cb = on; } sbQuads(o.far && (o.x - cx) ** 2 + (o.y - cy) ** 2 > near * near ? o.far : o.q, hsEnv); }
   for (const p of w.planks) hsPlank(w, p);
   if (w.mirrorOn && !LDM) hsMirror(w, F, horizon, eye, t);
   for (const g of w.ghosts) if (g.al > .01) hsGhost(g, dirX, dirY, F, horizon, eye);
@@ -47,16 +47,18 @@ function hsGhost(g, dirX, dirY, F, horizon, eye) {
     }
   }
 }
+const hsNF = new Int16Array(PH);
 // 水たまりの映り込み：床の画素から画面を上へたどり、鏡に映るとその位置に来る物を探す（奥行き dbuf から計算）
 function hsMirror(w, F, horizon, eye, t) {
-  const y0 = Math.max(0, Math.ceil(horizon + 2)), E = 2 * F * eye, H2 = 2 * horizon, S = 2;
+  const y0 = Math.max(0, Math.ceil(horizon + 2)), E = 2 * F * eye, H2 = 2 * horizon, S = w.gloss ? 3 : 2;
   tmp.set(buf);
   for (let x = 0; x < W; x++) {
-    let sy = -1;
+    // hsNF[y]：y より上で、床ではない最初の画素（床は床に映らないので、そこまで一気に飛ばす）
+    let nf = Math.max(0, y0 - 1); for (let y = y0; y < H; y++) { hsNF[y] = nf; if (H2 + E / dbuf[y * W + x] - y > y + 1.5) nf = y; }
     for (let y = H - 1; y >= y0; y--) {
       const i = y * W + x, m = wmask[i]; if (!m) continue;
       // 映る位置 H2 + E / 奥行き - 画面の高さ が y に届く、最初の画素
-      let j = y - 1, lim = 0; for (; j > lim; j -= S) { if (H2 + E / dbuf[j * W + x] - j >= y) break; }
+      let j = hsNF[y], lim = 0; for (; j > lim; j -= S) { if (H2 + E / dbuf[j * W + x] - j >= y) break; }
       if (j < 0) j = 0;
       const rip = Math.sin(y * .7 + t * 1.6 + x * .02) * (y - horizon) * .006, xx = Math.max(0, Math.min(W - 1, x + rip | 0)), a = buf[i], b = tmp[j * W + xx], fr = Math.min(1, .5 + 12 / (y - horizon + 14)), k = m / 255 * .78 * fr, q = 1 - m / 255 * .62;
       buf[i] = 0xff000000 | (Math.min(255, (a >> 16 & 255) * q + (b >> 16 & 255) * k) << 16) | (Math.min(255, (a >> 8 & 255) * q + (b >> 8 & 255) * k) << 8) | Math.min(255, (a & 255) * q + (b & 255) * k);
