@@ -125,6 +125,7 @@
         'dev.train20("old")': '二月駅に、その種別の電車をすぐ呼ぶ（liner / rapid / tlk / old / mel など。行き先が無い種別は来ない）',
         'dev.level53()': 'Level 53η（後悔）に直接行く',
         'dev.level382()': 'Level -382η（チーズプリンのホテル）に直接行く',
+        'dev.level17("bridge")': 'Level 17（廃貨物船）に直接行く。upper 上階 / bridge 船橋 / hold 船倉 / engine 機関室 / flood 水につかった廊下 / russ ロシア語の扉 / cabin 客室（省くと、ふつうの着き方）',
         'dev.level245("flat")': 'Level 245（ソビエトの倦怠）に直接行く。flat 団地の中 / shop 薬局 / pit 穴 / village 村 / lone 町外れ / bench 眠る人（省くと、ふつうの着き方）',
         'dev.snow245()': 'Level 245 に雪を降らせる（もう一度でやむ）。dev.sleep245() で眠気を起こす',
         'dev.level254("sky")': 'Level 254η（虚空回廊）に直接行く。sky 空の見える扉の前 / room ロッカー室 / window 窓の前 / stair 階段（省くと、ふつうの着き方）',
@@ -337,6 +338,9 @@
     l13t(t = 170) { l13C.t = t; log(t + ' 秒'); },
     level111() { quickStart(); animFn = null; setPrompt(''); enterLevel111('dev'); log('Level 11.111η へ'); },
     level382(how = 'dev') { quickStart(); animFn = null; setPrompt(''); enterLevel382(how); log('Level -382η へ'); },
+    level17(z) {
+      quickStart(); animFn = null; setPrompt(''); enterLevel17('dev'); const w = level17, r = w.rooms[0]; if (z === 'cabin') l17Open(r); const p = z === 'cabin' ? r.wake : w.spots[z]; if (p) { placePlayer(p); l17.px = cam.x; l17.py = cam.y; l17Zone(true); } log('Level 17 へ');
+    },
     level245(z) {
       quickStart(); animFn = null; setPrompt(''); enterLevel245('dev'); const w = level245, put = (x, y, a) => { const M = L420.M; cam.x = l420B(x - M) + M; cam.y = l420B(y - M) + M; cam.a = cam.ta = a; l245.px = cam.x; l245.py = cam.y; l420Near(w); };
       if (z === 'flat' || z === 'shop') { const b = w.zones[z][0], [x, y] = b.w(b.open.X, -b.D / 2 - 1.1); put(x, y, Math.atan2(b.c, -b.s)); }

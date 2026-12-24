@@ -183,6 +183,11 @@ const MAPS = [
     const near = v => [v - P, v, v + P]; for (const b of w.all) { if (!b.solid || b.z0 > .9) continue; const [x, y] = c(b.x0, b.y0); m.rect(x, y, x + b.x1 - b.x0, y + b.y1 - b.y0, 'rgba(70,50,34,.9)'); } for (const d of w.decks) for (const ox of near(-N14.M)) for (const oy of near(-N14.M)) m.rect(d[0] + ox, d[1] + oy, d[2] + ox, d[3] + oy, '#a88458');
     for (const q of w.camps) m.text({ main: '最初の野営地', store: '倉庫の野営地', old: '古い野営地', med: '手当ての野営地' }[q.k], q.x, q.y - 6.5, 15); m.mark('spawn', '着く場所', ...c(w.spawn.x, w.spawn.y));
     const T = { sun: ['exit', '古い壁（炭で太陽を描く）→ Level 420η'], door: wmTry('Level 420.1η', '小屋の扉'), gen: ['key', '発電機'], fuel: ['key', '燃料缶'], medkit: ['key', '救急箱'], well: ['key', '井戸'], map: ['key', '壁の地図'], fruit: ['key', '果物'], trap: ['danger', 'つぼ形の花'] }; for (const s of w.props) { const q = T[s.o && (s.o.k || s.o)]; if (q) m.mark(q[0], q[1], ...c(s.x, s.y)); } for (const s of w.snakes) m.mark('danger', '毒蛇', ...c(s.x, s.y)); m.mark('danger', '川のワニ', ...c(w.croc.x, w.croc.y)); if (WM_MADE('Level 16η')) m.mark('exit', '赤い葉の道 → Level 16η', WM.mod(w.maple.x, P), WM.mod(w.maple.y, P)); } },
+  { id: 'level17', lv: 'level17', seed: 441, go: () => dev.level17(), t: '客室の廊下', fix: '廊下・階段・出口の扉の場所は同じ。客室の並びと、開く扉は毎回変わる。', draw(w, m) { WM.ship(m, w, [0, 0, 59, 28]); } },
+  { id: 'level17u', lv: 'level17', seed: 441, go: () => dev.level17(), t: '上階', fix: '造りはいつも同じ。', draw(w, m) { WM.ship(m, w, [0, 28, 59, 50]); } },
+  { id: 'level17b', lv: 'level17', seed: 441, go: () => dev.level17(), t: '船橋', fix: '造りはいつも同じ。', draw(w, m) { WM.ship(m, w, [61, 29, 81, 39]); } },
+  { id: 'level17h', lv: 'level17', seed: 441, go: () => dev.level17(), t: '船倉', fix: 'コンテナと積み荷の置き方は、毎回変わる。扉と階段は同じ。', draw(w, m) { WM.ship(m, w, [59, 0, 95, 28]); } },
+  { id: 'level17e', lv: 'level17', seed: 441, go: () => dev.level17(), t: '機関室', fix: '機械の並びは同じ。落ちている工具の場所は変わる。', draw(w, m) { WM.ship(m, w, [59, 42, 95, 72]); } },
   { id: 'level245', lv: 'level245', seed: 245, go: () => dev.level245(), t: 'Soviet Languor（くり返しの一区画）', fix: '200 マスごとにくり返す。道・遊び場・小屋の集まり・穴のおおよその場所は同じ。車の中身と、建物の細かい位置は毎回変わる。', draw(w, m) {
     m.view(0, 0, 200, 200, 1100); const C = [[132, 122, 74], [150, 134, 104], [84, 84, 86], [138, 138, 134], [86, 124, 150], [124, 110, 86], [10, 10, 12], [16, 15, 16]]; m.paint((x, y) => C[l420Kind(w, x, y)] || C[0], 2);
     const T = { flat: '#d8d4c8', shop: '#4f9a78' }; for (const b of w.blds) for (const dx of [-200, 0, 200]) for (const dy of [-200, 0, 200]) m.box({ x: b.x + dx, y: b.y + dy, c: b.c, s: b.s }, T[b.type] || '#8d877a', b.L / 2, b.D / 2);
@@ -272,6 +277,16 @@ const MAPS = [
     const H = w.MW / 2; m.view(0, 0, H, w.MH * 2 + 2, 1100); [0, H].forEach((a, i) => { const oy = i * (w.MH + 2), s = new WM.Sheet().view(a, 0, a + H, w.MH, m.w); WM.grid(s, w, { floor: [214, 218, 218], wall: [98, 104, 108], gain: 1.4 }); m.g.drawImage(s.c, 0, m.Y(oy)); const at = (k, t, x, y) => { if (x >= a && x < a + H) m.mark(k, t, x - a, y + oy); }; at('spawn', '着く場所（例）', w.spawn.x, w.spawn.y); at('exit', '暗いほうへ歩き続ける → Level ZH 336', Math.max(3, w.spawn.x - ZH.END), w.spawn.y); w.map.forEach((v, j) => { const q = { 80: '下りの階段 → 緑のベッドの部屋', 81: '上りの階段', 78: '白い扉' }[v]; if (q) at('key', q, j % w.MW + .5, (j / w.MW | 0) + .5); }); }); } },
 ];
 
+// Level 17：1 枚の地図に 5 つの場所が並んでいるので、範囲を決めて切り出す
+WM.ship = (m, w, r) => {
+  m.view(...r); const F = [[150, 176, 200], [120, 158, 140], [166, 168, 166], [150, 146, 140], [158, 150, 128]][{ 0: r[1] ? 1 : 0, 61: 2, 59: r[1] ? 4 : 3 }[r[0]]]; WM.grid(m, w, { floor: F, wall: [88, 92, 92], gain: 1.6 }); if (r[1] === 0 && r[0] === 0) m.rect(42, 18, 58, 19, 'rgba(40,96,130,.5)');
+  // 置いてある物は、上を向いた面だけを真上から塗る（天井近くの管と、床の模様は除く）
+  for (const p of w.parts) for (const q of p.q) { const P = q.P, z = P[2]; if (z < .1 || (z > .85 && r[0] !== 59) || [5, 8, 11].some(i => Math.abs(P[i] - z) > .01)) continue; m.g.fillStyle = 'rgba(58,56,50,.5)'; m.g.beginPath(); for (let i = 0; i < 12; i += 3) m.g[i ? 'lineTo' : 'moveTo'](m.X(P[i]), m.Y(P[i + 1])); m.g.fill(); }
+  WM.spawn(m, w); const S = { upper: '階段 → 上階', main: '階段 → 客室の廊下', hold: '階段 → 船倉', mainB: '階段 → 客室の廊下', bridge: '階段 → 船橋', upperB: '階段 → 上階', engine: '階段 → 機関室', holdB: '階段 → 船倉' };
+  for (const s of w.sprites) if (s.use === 'l17stair') m.mark('key', S[s.to], s.x, s.y); const E = { russ: 'ロシア語の扉 → Level 245', sea: '外への扉 → Level 7' }; for (const [i, k] of w.ex) if (E[k]) m.mark('exit', E[k], i % w.MW + .5, (i / w.MW | 0) + .5);
+  m.mark('exit', '水につかった廊下（30 秒ほど）→ Level 7', 50, 18.5); for (const q of w.rooms) m.mark('key', '開く客室（水・モスゼリー・ベッド）', q.r.dx + .5, q.r.dy + .5); for (const l of w.lights) m.mark('danger', '白い光（浴び続けない）', l.x, l.y);
+  WM.uses(m, w, { l17pipe: ['exit', '揺らいで見える管 → Level 2'], l17win: ['key', '窓に似たもの（害はない）'], l17wheel: ['key', '舵'], l17ecdis: ['key', '電子海図'], l17chair: ['key', '船長の椅子'], l17radio: ['key', '無線機'], l17bottle: ['key', 'アーモンドウォーター'], l17srv: ['key', '黒い箱'], l17map: ['key', '壁の地図'], l17cargo: ['key', '積み荷'], l17water: ['key', '浄水器（飲める）'], l17mach: ['danger', '機械（さわらない）'] });
+};
 // Level ZH 336 の農地と山：調べられる物に名前を付ける
 WM.auto336 = (m, w) => { const T = { z6back: ['key', '町へ戻る道'], z6down: ['key', '山を下りる道'], z6item: ['key', '落ちている物'], z6vend: ['key', '自動販売機'], z6shack: ['key', '鉄板の小屋（缶詰）'], z6tractor: ['key', 'トラクター'], z6scare: ['key', 'かかし'], z6snow: ['danger', '雪（おなかを壊す）'], z6sun: ['exit', '後日星（歩いていく）→ The Void'], z6fall: ['exit', '透けて見える岩 → Level 0'], z6bed: wmTry('Level ZH 337', '床星') }; WM.left = [...new Set(w.sprites.filter(s => s.use && !T[s.use]).map(s => s.use))]; WM.uses(m, w, T); };
 

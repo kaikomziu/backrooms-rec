@@ -102,10 +102,11 @@ function render(hh) {
   const LL = lightLevel * 1.25;
   // absorb：光を吸う空気（Level 6）。ビデオライトが近くしか照らさない
   const absorb = w.lightAbsorb || 0, noCeil = !!w.noCeil;
-  const useD = !!(w.corr || w.tube || w.neon || w.cave || w.suburb || w.field || w.city || w.isVoid || w.white || w.apart || w.forest || w.keep || w.pool || w.sky256 || w.park22 || w.hosp || (w.tun8n && w.tun8n.on) || (w.boxes && w.boxes.length) || (w.objs && w.objs.length)), cmask = w.ceilMask;
+  const useD = !!(w.corr || w.tube || w.neon || w.cave || w.suburb || w.field || w.city || w.isVoid || w.white || w.apart || w.forest || w.keep || w.pool || w.sky256 || w.park22 || w.hosp || w.ship || (w.tun8n && w.tun8n.on) || (w.boxes && w.boxes.length) || (w.objs && w.objs.length)), cmask = w.ceilMask;
   // water：床はすべて水面。sky：天井の無い所は空の色（[r,g,b] 0〜1023 の明るさ）。floorDark：水の下を通る大きな影
   const water = !!w.water, sky = w.sky, fdk = w.floorDark;
-  const wet = w.hosp && !LDM ? w.wet : null, gloss = w.hosp && !LDM && w.gloss ? w.gloss * 255 | 0 : 0;   // wet：水たまりの深さの地図（軍事病院） / gloss：床全体のつや（Level ZH 338）。濃さを wmask に残し、あとで映り込みを重ねる
+  const wet = (w.hosp || w.ship) && !LDM ? w.wet : null, gloss = (w.hosp || w.ship) && !LDM && w.gloss ? w.gloss * 255 | 0 : 0;   // wet：水たまりの深さの地図（軍事病院） / gloss：床全体のつや（Level ZH 338）。濃さを wmask に残し、あとで映り込みを重ねる
+  const pit = w.pit;
   if (water || wet || gloss) wmask.fill(0);
   if (wet || gloss) w.mirrorOn = !!gloss;
   const nm = neighborMask(w);
@@ -171,7 +172,8 @@ function render(hh) {
       const ti = (((fy - cy) * TS) & TM) * TS + (((fx - cx) * TS) & TM);
       const ao = inside && dist < 14 ? cornerAO(nm[ci], fx - cx, fy - cy) : 1;
       if (floor) {
-        if (inside && w.floor[ci] === F_CRACK && l0Crack(w.crack.get(ci), fx - cx, fy - cy)) {
+        if (pit && inside && pit[ci]) { buf[row + x] = 0xff000000; dbuf[row + x] = 1e9; }          // 下へ続く階段の穴（Level 17）。段は部品として描く
+        else if (inside && w.floor[ci] === F_CRACK && l0Crack(w.crack.get(ci), fx - cx, fy - cy)) {
           // 踏み割った床
           const c = l0CrackC; buf[row + x] = c[0] ? shade(c[0], c[1], c[2], sampleL(w, w.fmap, fx, fy) * LL * .95 + lamp, f) : 0xff000000;
         } else if (inside && w.floor[ci] === F_HOLE) {
@@ -195,7 +197,7 @@ function render(hh) {
           if (fdk) { const ddx = fx - fdk.x, ddy = fy - fdk.y, q = (ddx * ddx * fdk.sx + ddy * ddy * fdk.sy) / (fdk.r * fdk.r); if (q < 1) dk = 1 - fdk.k * Math.min(1, (1 - q) * 1.6); }
           if (water) wmask[row + x] = 1 + ((1 - dk) * 254 | 0);   // 1 以上：水面（大きいほど、水の下の影で暗い）
           if (wet && inside && dist < 22) { const q = (sampleL(w, wet, fx, fy) + hsWetN[ti] - .5) * 5; if (q > 0) { wmask[row + x] = q > 1 ? 255 : q * 255; w.mirrorOn = true; dk = 1 - .35 * Math.min(1, q); } }
-          if (gloss && dist < 24) wmask[row + x] = gloss;
+          if (gloss && dist < 24 && wmask[row + x] < gloss) wmask[row + x] = gloss;
           let c = shade(t.r[ti], t.g[ti], t.b[ti], (sampleL(w, w.fmap, fx, fy) * LL * .95 * (.42 + .58 * ao) + lamp) * dk, ff);
           // 水たまり：床で跳ね返った視線の先（天井）に点いた灯りがあれば、映り込ませる
           if (!LDM && fv === w.wetVar && puddleMask[ti]) {
@@ -338,6 +340,8 @@ function render(hh) {
   if (w.vale && !w.valeOff) renderVale(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   // 家具・幽霊・水たまり（軍事病院）
   if (w.hosp) renderHospital(w, dirX, dirY, F, horizon, eye, LL, VL, fogK);
+  // 部品で組み立てた階層（Level 17）
+  if (w.parts) renderParts(w, dirX, dirY, plX, plY, F, horizon, eye, VL, fogK);
   // 水面に、壁・窓・空を映す（列ごとに壁の下端で折り返す）
   if (water) waterReflect(w, horizon, tNow);
 

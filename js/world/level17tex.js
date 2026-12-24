@@ -1,0 +1,76 @@
+// ---------- Level 17（廃貨物船）の絵 ----------
+// G：マス目の壁・床・天井に貼る絵　T：部品（sbQuads）に貼る絵。どちらも { near, far }
+let S17 = null;
+function l17Tex() {
+  if (S17) return S17;
+  const G = {}, T = {}, R = mulberry32(17017), fa = makeFbm(7), fb = makeFbm(5), nz = k => (R() - .5) * k, cl = v => Math.max(0, Math.min(255, v)), rr = (a, b) => a + R() * (b - a);
+  const glow = (t, fn) => { for (const m of [t.near, t.far]) { m.emit = new Uint8Array(TS * TS); for (let i = 0; i < TS * TS; i++) m.emit[i] = cl(fn(m.r[i], m.g[i], m.b[i], i % TS, i / TS | 0)); } return t; };
+  const un = f => g => { g.translate(TS, 0); g.scale(-1, 1); f(g); };
+  const gw = (n, base, f, em) => { G[n] = withMip(canvasTex(base, f)); if (em) glow(G[n], em); return G[n]; }, tw = (n, base, f) => T[n] = withMip(canvasTex(base, un(f)));
+  const flat = (c, n = 7, m = 4) => makeTex((x, y) => { const v = fa(x, y) * m + nz(n); return c.map(q => q + v); });
+  const box = (g, x, y, w, h, c) => { g.fillStyle = c; g.fillRect(x, y, w, h); }, rrect = (g, x, y, w, h, r) => { g.beginPath(); g.roundRect(x, y, w, h, r); };
+  const rust = (g, n, a = .35) => { for (let k = 0; k < n; k++) { const x = R() * 128, y = R() * 100, l = rr(8, 40), q = g.createLinearGradient(0, y, 0, y + l); q.addColorStop(0, `rgba(134,74,34,${a})`); q.addColorStop(1, 'rgba(134,74,34,0)'); g.fillStyle = q; g.fillRect(x, y, rr(1, 3.5), l); } };
+  const rivets = (g, pts, c = 'rgba(0,0,0,.35)', h = 'rgba(255,255,255,.35)') => { for (const [x, y] of pts) { g.fillStyle = c; g.beginPath(); g.arc(x + .6, y + .8, 2, 0, 7); g.fill(); g.fillStyle = h; g.beginPath(); g.arc(x, y, 1.4, 0, 7); g.fill(); } };
+  const row = (y, n = 8) => Array.from({ length: n }, (_, i) => [8 + i * 112 / (n - 1), y]), txt = (g, s, x, y, px, c, max = 118, sx = 1) => l20Text(g, [[s, x, y, px, c, max, sx, 'monospace']]);
+
+  // ================= 客室のある層：青い床・白い壁 =================
+  const cream = flat([214, 211, 192], 6, 5), cove = g => { box(g, 0, 118, 128, 10, '#1c2026'); box(g, 0, 116, 128, 2, 'rgba(255,255,255,.35)'); }, seam = g => { box(g, 0, 0, 2, 128, 'rgba(70,66,54,.5)'); box(g, 2, 0, 1.5, 128, 'rgba(255,255,255,.4)'); };
+  gw('white', cream, g => { seam(g); rust(g, 3, .22); cove(g); });
+  gw('whiteB', cream, g => { seam(g); box(g, 20, 40, 60, 66, 'rgba(90,86,72,.45)'); box(g, 22, 42, 57, 63, '#cfccb8'); box(g, 26, 72, 48, 1.5, 'rgba(90,86,72,.4)'); rivets(g, [[25, 45], [76, 45], [25, 101], [76, 101]]); box(g, 90, 34, 26, 34, '#e9e6d6'); for (let k = 0; k < 8; k++) box(g, 93, 38 + k * 3.6, rr(10, 20), 1.2, '#777'); rust(g, 5, .3); cove(g); });
+  gw('whiteC', cream, g => { seam(g); for (let k = 0; k < 9; k++) box(g, 30, 74 + k * 4, 62, 1.8, 'rgba(60,58,50,.6)'); g.strokeStyle = 'rgba(80,76,64,.6)'; g.lineWidth = 2; g.strokeRect(27, 70, 68, 41); box(g, 40, 18, 48, 34, '#d8d5c2'); g.strokeRect(40, 18, 48, 34); box(g, 82, 32, 3, 7, '#8a8674'); rust(g, 6, .32); cove(g); });
+  const door = (g, c, sh, win) => { box(g, 14, 12, 100, 116, '#8c8a7c'); box(g, 17, 15, 94, 113, 'rgba(0,0,0,.5)'); g.fillStyle = c; rrect(g, 21, 18, 86, 106, 9); g.fill(); g.strokeStyle = sh; g.lineWidth = 2; g.stroke(); g.strokeStyle = 'rgba(255,255,255,.35)'; rrect(g, 27, 24, 74, 94, 7); g.stroke(); box(g, 90, 72, 12, 4, '#c8b46a'); box(g, 98, 68, 5, 12, '#8d7a3e'); if (win) { g.fillStyle = win; g.beginPath(); g.arc(64, 44, 11, 0, 7); g.fill(); g.strokeStyle = '#8d8a7a'; g.lineWidth = 3; g.stroke(); } box(g, 21, 119, 86, 5, 'rgba(30,30,34,.5)'); };
+  gw('cabin', cream, g => { door(g, '#a9aa9c', 'rgba(40,40,36,.7)'); rust(g, 3, .3); });
+  gw('cabinW', cream, g => { door(g, '#d9d6c6', 'rgba(60,58,50,.7)'); rust(g, 4, .3); });
+  gw('store', cream, g => { door(g, '#8f9a86', 'rgba(30,36,28,.8)'); box(g, 34, 40, 60, 24, '#f0ecd8'); txt(g, '備品庫', 64, 53, 19, '#222', 56); });
+  gw('russ', cream, g => { door(g, '#5f6f62', 'rgba(20,26,20,.9)'); box(g, 26, 36, 76, 34, '#a8281e'); g.strokeStyle = '#f2ead2'; g.lineWidth = 1.5; g.strokeRect(28.5, 38.5, 71, 29); txt(g, 'ВЫХОД', 64, 48, 16, '#f2ead2', 66); txt(g, 'В ГОРОД', 64, 61, 11, '#f2ead2', 66); rust(g, 8, .5); });
+  G.blue = withMip(makeTex((x, y) => { const v = fa(x, y) * 7 + nz(9), s = fb(x + 30, y * .6) > .75 ? -16 : 0, j = x < 1 || y < 1 ? -22 : 0; return [38 + v + s + j, 82 + v + s + j, 118 + v * 1.1 + s + j]; }));
+  G.flood = withMip(makeTex((x, y) => { const v = fb(x, y) * 7 + nz(4); return [20 + v, 54 + v, 70 + v]; }));
+  gw('ceilW', flat([150, 148, 134], 8, 6), g => { for (const y of [0, 64]) { box(g, 0, y, 128, 7, 'rgba(60,58,50,.55)'); box(g, 0, y + 7, 128, 2, 'rgba(255,255,255,.22)'); } rust(g, 5, .3); });
+  // ================= 上階：つやのある深緑 =================
+  const grn = makeTex((x, y) => { const v = fa(x, y) * 6 + nz(7) + (fb(x * 1.0, y) > .5 ? 6 : 0); return [60 + v, 94 + v, 82 + v]; }), gseam = g => { box(g, 0, 0, 3, 128, 'rgba(10,20,16,.6)'); rivets(g, Array.from({ length: 9 }, (_, i) => [7, 8 + i * 14]), 'rgba(0,10,6,.6)', 'rgba(170,205,190,.5)'); box(g, 0, 121, 128, 7, 'rgba(8,16,14,.7)'); };
+  gw('green', grn, g => { gseam(g); rust(g, 2, .25); });
+  gw('greenB', grn, g => { gseam(g); box(g, 14, 56, 114, 5, 'rgba(12,24,20,.55)'); box(g, 14, 54, 114, 2, 'rgba(170,205,190,.35)'); g.strokeStyle = 'rgba(12,24,20,.6)'; g.lineWidth = 2; g.strokeRect(70, 20, 34, 26); rust(g, 3, .3); });
+  const oval = (g, c) => { g.fillStyle = 'rgba(8,18,14,.75)'; rrect(g, 27, 10, 74, 116, 26); g.fill(); g.fillStyle = c; rrect(g, 31, 14, 66, 108, 23); g.fill(); g.strokeStyle = 'rgba(180,214,198,.4)'; g.lineWidth = 2; rrect(g, 35, 18, 58, 100, 20); g.stroke(); for (const y of [34, 96]) box(g, 24, y, 14, 6, '#22332c'); box(g, 82, 58, 5, 24, '#1a2822'); box(g, 80, 66, 14, 5, '#1a2822'); };
+  gw('greenD', grn, g => { gseam(g); oval(g, '#456b5d'); rust(g, 3, .3); });
+  const white = (r, g, b) => Math.min(r, g, b) > 150 ? 255 : r > 200 ? 190 : 0;
+  gw('lightD', grn, g => { gseam(g); oval(g, '#4b7263'); g.fillStyle = '#0c1512'; rrect(g, 43, 26, 42, 76, 14); g.fill(); g.fillStyle = '#ffffff'; rrect(g, 46, 29, 36, 70, 12); g.fill(); }, white);
+  gw('lightP', grn, g => { gseam(g); for (const [x, c] of [[40, '#fff2d6'], [92, '#ffffff']]) { g.fillStyle = '#101c18'; g.beginPath(); g.arc(x, 54, 21, 0, 7); g.fill(); g.strokeStyle = '#b6a26a'; g.lineWidth = 4; g.beginPath(); g.arc(x, 54, 18, 0, 7); g.stroke(); g.fillStyle = c; g.beginPath(); g.arc(x, 54, 15, 0, 7); g.fill(); } }, white);
+  G.gfloor = withMip(makeTex((x, y) => { const v = fa(x, y) * 8 + nz(8), j = x < 2 || y < 2 ? -18 : 0; return [44 + v + j, 78 + v + j, 68 + v + j]; }));
+  gw('gceil', makeTex((x, y) => { const v = fa(x, y) * 5 + nz(6); return [62 + v, 90 + v, 80 + v]; }), g => { box(g, 0, 0, 128, 5, 'rgba(10,20,16,.5)'); box(g, 60, 0, 6, 128, 'rgba(10,20,16,.25)'); });
+  // ================= 船橋 =================
+  gw('bwall', flat([206, 204, 190], 5, 4), g => { seam(g); box(g, 0, 122, 128, 6, '#3a3c3e'); });
+  G.bfloor = withMip(makeTex((x, y) => { const v = fa(x, y) * 5 + nz(8), j = x % 64 < 1 || y % 64 < 1 ? -12 : 0; return [112 + v + j, 118 + v + j, 124 + v + j]; }));
+  G.bceil = withMip(makeTex((x, y) => { const v = fa(x, y) * 3 + nz(4), j = x % 64 < 2 ? -20 : x % 64 < 4 ? 10 : 0; return [44 + v + j, 92 + v + j, 90 + v + j]; }));
+  // ================= 客室の中 =================
+  gw('wood', makeTex((x, y) => { const v = Math.sin(y * .35 + fa(x, y) * 4) * 5 + nz(7) - (x % 43 < 2 ? 26 : 0); return [142 + v, 100 + v, 64 + v]; }), g => { box(g, 0, 0, 128, 5, '#caa45a'); box(g, 0, 88, 128, 4, '#6a4526'); box(g, 0, 92, 128, 36, 'rgba(50,26,12,.28)'); box(g, 0, 120, 128, 8, '#3a2414'); });
+  G.carpet = withMip(makeTex((x, y) => { const u = Math.abs(x % 32 - 16) + Math.abs(y % 32 - 16), v = nz(12), e = Math.abs(u - 12) < 1.5; return e ? [150 + v, 118 + v, 66 + v] : [92 + v, 28 + v, 38 + v]; }));
+  G.cceil = withMip(flat([224, 216, 196], 5, 3));
+  // ================= 船倉・機関室 =================
+  gw('hull', makeTex((x, y) => { const v = fa(x, y) * 10 + nz(12), s = fb(x, y * .4) > .35 ? 1 : 0; return s ? [112 + v, 66 + v, 46 + v] : [92 + v, 88 + v, 84 + v]; }), g => { for (const x of [0, 64]) { box(g, x, 0, 10, 128, 'rgba(20,16,14,.55)'); box(g, x + 10, 0, 3, 128, 'rgba(190,170,150,.25)'); } box(g, 0, 0, 128, 3, 'rgba(10,8,8,.5)'); });
+  gw('hullD', G.hull.near, g => { g.fillStyle = 'rgba(14,12,12,.8)'; rrect(g, 20, 12, 88, 114, 14); g.fill(); g.fillStyle = '#7d8488'; rrect(g, 25, 17, 78, 104, 11); g.fill(); g.strokeStyle = 'rgba(20,20,22,.6)'; g.lineWidth = 2; rrect(g, 31, 23, 66, 92, 9); g.stroke(); g.lineWidth = 5; g.strokeStyle = '#2c3034'; g.beginPath(); g.arc(64, 74, 15, 0, 7); g.stroke(); for (let k = 0; k < 4; k++) { g.beginPath(); g.moveTo(64, 74); g.lineTo(64 + Math.cos(k * 1.57 + .5) * 15, 74 + Math.sin(k * 1.57 + .5) * 15); g.stroke(); } box(g, 34, 32, 60, 17, '#e0b020'); txt(g, '開 放 厳 禁', 64, 41, 13, '#1a1a1a', 54); rust(g, 10, .5); });
+  G.plate = withMip(makeTex((x, y) => { const v = fa(x, y) * 9 + nz(9), a = ((x + y) >> 3) & 1, u = x % 16, w = y % 16, d = a ? Math.abs(u - w) < 2.4 && u > 3 && u < 13 : Math.abs(15 - u - w) < 2.4 && u > 3 && u < 13; return [84 + v + (d ? 26 : 0), 86 + v + (d ? 26 : 0), 88 + v + (d ? 26 : 0)]; }));
+  gw('eng', flat([150, 164, 150], 8, 7), g => { seam(g); box(g, 0, 84, 128, 44, 'rgba(60,86,74,.55)'); box(g, 0, 82, 128, 3, '#2c3a34'); rust(g, 8, .4); });
+  G.black = withMip(flat([10, 10, 12], 3, 1));
+  gw('plank', makeTex((x, y) => { const v = Math.sin(x * .3 + fa(x, y) * 5) * 7 + nz(9) - (x % 32 < 2 ? 40 : 0); return [120 + v, 82 + v, 50 + v]; }), () => {});
+
+  // ================= 部品に貼る絵 =================
+  for (const [k, c, n] of [['paint', [200, 200, 200], 6], ['metal', [168, 170, 172], 14], ['dark', [44, 46, 50], 7], ['cloth', [200, 200, 200], 16], ['rub', [30, 30, 32], 5]]) T[k] = withMip(flat(c, n, k === 'metal' ? 9 : 3));
+  T.dkwood = withMip(makeTex((x, y) => { const v = Math.sin(y * .5 + fa(x, y) * 5) * 7 + nz(8); return [96 + v, 60 + v, 36 + v]; }));
+  T.crate = withMip(makeTex((x, y) => { const e = Math.min(x, 127 - x, y, 127 - y), d = Math.abs(x - y) < 9, v = Math.sin(y * .4 + fa(x, y) * 4) * 6 + nz(10); return e < 12 ? [150 + v, 112 + v, 68 + v] : d ? [160 + v, 120 + v, 74 + v] : [y % 24 < 2 ? 80 : 128 + v, y % 24 < 2 ? 56 : 92 + v, y % 24 < 2 ? 30 : 54 + v]; }));
+  T.cable = withMip(makeTex((x, y) => { const k = (y / 9) | 0, u = (y % 9) / 9, c = [[206, 202, 184], [70, 70, 72], [188, 186, 170], [126, 124, 112], [214, 210, 194], [52, 54, 58], [176, 172, 152]][k * 5 % 7], s = Math.sin(u * 3.14), v = nz(8); return u < .12 ? [18, 18, 18] : x % 64 < 4 ? [90, 90, 88] : c.map(q => q * (.45 + .6 * s) + v); }));
+  T.corr = withMip(makeTex((x, y) => { const u = x % 16, v = nz(9) + fa(x, y) * 5, k = u < 6 ? 1 : u < 8 ? .72 : u < 14 ? .86 : 1.12; return [200 * k + v, 200 * k + v, 200 * k + v]; }));
+  tw('cdoor', flat([200, 200, 200], 9, 6), g => { box(g, 62, 0, 4, 128, '#444'); for (const x of [22, 48, 78, 104]) { box(g, x, 2, 4, 124, '#8a8a8a'); box(g, x - 4, 62, 12, 5, '#555'); } g.fillStyle = 'rgba(0,0,0,.6)'; g.font = 'bold 12px monospace'; g.fillText('CARGO', 82, 22); g.fillText('17-' + (200 + (R() * 700 | 0)), 80, 36); rust(g, 12, .5); });
+  tw('hose', flat([150, 92, 54], 14, 6), g => { g.save(); g.translate(64, 64); g.rotate(-Math.PI / 2); txt(g, '250PSI  STATION', 0, 0, 30, 'rgba(26,16,10,.85)', 120, .55); g.restore(); box(g, 0, 0, 6, 128, 'rgba(60,30,16,.6)'); box(g, 122, 0, 6, 128, 'rgba(60,30,16,.6)'); });
+  tw('gauge', flat([176, 180, 176], 6, 3), g => { for (const [x, y, r] of [[32, 32, 20], [92, 32, 20], [32, 92, 20], [92, 92, 20]]) { g.fillStyle = '#23262a'; g.beginPath(); g.arc(x, y, r + 4, 0, 7); g.fill(); g.fillStyle = '#efece0'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.strokeStyle = '#222'; g.lineWidth = 1.5; for (let k = 0; k < 9; k++) { const a = 2.4 + k * .56; g.beginPath(); g.moveTo(x + Math.cos(a) * r * .75, y + Math.sin(a) * r * .75); g.lineTo(x + Math.cos(a) * r * .95, y + Math.sin(a) * r * .95); g.stroke(); } const a = rr(2.6, 6.6); g.strokeStyle = '#b02018'; g.lineWidth = 2.5; g.beginPath(); g.moveTo(x, y); g.lineTo(x + Math.cos(a) * r * .8, y + Math.sin(a) * r * .8); g.stroke(); } });
+  const cons = (n, red) => tw(n, flat([54, 58, 62], 5, 2), g => { g.fillStyle = '#0a0e12'; rrect(g, 8, 8, 58, 48, 4); g.fill(); g.strokeStyle = '#7c8288'; g.lineWidth = 2; g.stroke(); box(g, 14, 14, 46, 3, 'rgba(120,150,160,.18)'); for (let j = 0; j < 4; j++) for (let i = 0; i < 5; i++) { box(g, 74 + i * 10, 10 + j * 11, 7, 7, red && (i + j) % 3 === 0 ? '#b02a20' : ['#8d9296', '#3f8f56', '#c9c4ac', '#646a70'][(R() * 4) | 0]); } for (let i = 0; i < 3; i++) { box(g, 12 + i * 20, 66, 14, 22, '#26292c'); box(g, 15 + i * 20, 72, 8, 5, '#a8acb0'); } box(g, 76, 64, 44, 26, red ? '#a32219' : '#1a1e22'); for (let i = 0; i < 11; i++) box(g, 8 + i * 10.5, 100, 7, 7, R() < .2 ? '#b8a23a' : '#9aa0a4'); box(g, 8, 112, 112, 8, '#33373b'); });
+  cons('consA', false); cons('consB', true);
+  tw('consF', flat([214, 214, 206], 5, 3), g => { for (const x of [4, 66]) { g.strokeStyle = 'rgba(70,72,74,.6)'; g.lineWidth = 2; g.strokeRect(x, 12, 58, 100); g.fillStyle = '#4a4e52'; g.beginPath(); g.arc(x + 48, 24, 2.6, 0, 7); g.fill(); g.beginPath(); g.arc(x + 48, 98, 2.6, 0, 7); g.fill(); for (let k = 0; k < 5; k++) box(g, x + 14, 80 + k * 4, 24, 1.6, 'rgba(60,62,64,.5)'); } box(g, 0, 120, 128, 8, '#1c1e20'); });
+  tw('chart', flat([12, 40, 66], 4, 2), g => { g.strokeStyle = 'rgba(110,170,200,.5)'; g.lineWidth = 1; for (let k = 1; k < 8; k++) { box(g, k * 16, 0, 1, 128, 'rgba(110,170,200,.28)'); box(g, 0, k * 16, 128, 1, 'rgba(110,170,200,.28)'); } for (const r of [16, 32, 48]) { g.beginPath(); g.arc(64, 64, r, 0, 7); g.stroke(); } g.fillStyle = '#ffd45a'; g.beginPath(); g.moveTo(64, 55); g.lineTo(69, 71); g.lineTo(59, 71); g.fill(); txt(g, '17', 104, 14, 13, '#9fe0ff', 40); });
+  tw('map', flat([226, 214, 178], 6, 3), g => { g.strokeStyle = '#7a5a36'; g.lineWidth = 2; g.strokeRect(6, 6, 116, 116); g.fillStyle = 'rgba(96,130,84,.75)'; for (let k = 0; k < 6; k++) { g.beginPath(); const x = rr(24, 104), y = rr(26, 100); for (let i = 0; i < 9; i++) { const a = i / 9 * 6.28, r = rr(8, 20); g.lineTo(x + Math.cos(a) * r, y + Math.sin(a) * r * .7); } g.fill(); } txt(g, 'THE FRONTROOMS', 64, 115, 11, '#4a321a', 108); });
+  tw('paint1', flat([120, 84, 50], 5, 2), g => { box(g, 0, 0, 128, 128, '#c49a48'); box(g, 8, 8, 112, 112, '#7aa0b4'); box(g, 8, 70, 112, 50, '#2f5a72'); g.fillStyle = '#eee6d0'; g.beginPath(); g.moveTo(52, 34); g.lineTo(52, 72); g.lineTo(84, 72); g.fill(); g.fillStyle = '#5a3420'; g.beginPath(); g.moveTo(34, 76); g.lineTo(94, 76); g.lineTo(84, 90); g.lineTo(44, 90); g.fill(); });
+  tw('num', flat([28, 34, 44], 2, 1), g => { for (let k = 0; k < 10; k++) l20Text(g, [[String(k), 13 + (k % 5) * 25.5, k < 5 ? 34 : 98, 44, '#f4efdc', 24]]); });
+  tw('window', flat([228, 226, 216], 4, 2), g => { box(g, 8, 8, 112, 112, '#07080c'); box(g, 61, 0, 6, 128, '#e4e2d8'); box(g, 0, 61, 128, 6, '#e4e2d8'); });
+  tw('sign', flat([30, 74, 58], 4, 2), g => { txt(g, '↑ 上階・船橋', 64, 36, 24, '#f2f0e0', 118, .62); txt(g, '↓ 船倉・機関', 64, 90, 24, '#f2f0e0', 118, .62); });
+  tw('jam', flat([206, 214, 190], 4, 2), g => { box(g, 0, 40, 128, 60, '#3f7a4a'); txt(g, 'MOSS JELLY', 64, 70, 24, '#f2f6e0', 120, .7); });
+  return S17 = { G, T };
+}

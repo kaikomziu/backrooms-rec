@@ -35,38 +35,6 @@
 - 理由：入口の無い **Level 394η へ、ふつうに行けるようになる**
 - 設定：Level 394η へ（入り方は、設定に階層名があるだけ）
 
-#### Level 17
-
-- 理由：入口の無い **Level 245 へ、ふつうに行けるようになる**
-- **Level ZH 338** から：売場の、水につかった通気口を上る
-  - 見え方：水から顔を出すと、鉄の匂いのする空気がある
-- 設定：ロシア語の案内が書かれた扉から Level 245 へ
-
-#### Level 40
-
-- 理由：入口の無い **Level 245 へ、ふつうに行けるようになる**
-- 設定：テトリスのゲームカセットを遊ぶと Level 245 へ
-
-#### Level 293
-
-- 理由：入口の無い **Level 245 へ、ふつうに行けるようになる**
-- 設定：「見つめる地下室」の扉から Level 245 へ
-
-#### Level 560
-
-- 理由：入口の無い **Level 245 へ、ふつうに行けるようになる**
-- 設定：「The Red Scare」から Level 245 へ
-
-#### Level 877
-
-- 理由：入口の無い **Level 245 へ、ふつうに行けるようになる**
-- 設定：茶色の扉から Level 245 へ
-
-#### Level 912
-
-- 理由：入口の無い **Level 245 へ、ふつうに行けるようになる**
-- 設定：この階層の警官のような存在（PAP）に捕まると Level 245 へ
-
 ### 中
 
 #### Level 178η
@@ -324,6 +292,14 @@
 - **Level 11** から：京風の屋敷の戸を開ける
   - 見え方：磨かれた廊下が奥へ続き、水の音がする
 - 設定：Level 178 の小さな山のトンネルから Level 11 へ
+
+#### Level 20
+
+- **Level 3008η** から：倉庫に長くいる（今は、かならず Level 1 に着く）
+  - 見え方：コンクリートの柱だけが残った
+- **Level 17** から：備品庫の扉を開ける
+  - 見え方：備品庫の中は、奥の壁が見えないほど広い
+- ほかに出てくる所：Level 20η の電車
 
 #### Level 20.2η
 
@@ -659,6 +635,7 @@
 
 - **以前の Level 14** から：廊下を歩き続ける
   - 見え方：壁のタイルも、床の矢印も、いつの間にか消えている
+- 設定：Level 17 へ
 
 #### Level 409
 
@@ -814,11 +791,25 @@
 - 設定：Level 3008η へ
 - ほかに出てくる所：設定では Level 8η への入口
 
-#### Level 20
+#### Level 18
 
-- **Level 3008η** から：倉庫に長くいる（今は、かならず Level 1 に着く）
-  - 見え方：コンクリートの柱だけが残った
-- ほかに出てくる所：Level 20η の電車
+- **Level 17** から：客室のベッドで眠る（今は、目を覚ますだけ）
+- 設定：Level 18 から Level ??? η へ
+
+#### Level 27
+
+- **Level 17** から：板張りの細い廊下へ入る
+  - 見え方：細い廊下は、どこまでも板張りのまま続いている
+
+#### Level 54
+
+- **Level 17** から：らせん階段の扉を開ける
+  - 見え方：らせん階段を上り続けても、上の階がいつまでも来ない
+- 設定：Level 17 へ
+
+#### Level 400
+
+- **Level 17** から：船倉の、外への扉を開けて流される（今は、かならず Level 7 に着く。作ると半々になる）
 
 #### 名前が分かっていない行き先
 
@@ -855,6 +846,34 @@
   - 見え方：体が、すっと吸いこまれる
 
 ### 低（設定に名前があるだけ）
+
+#### Level 40
+
+- 設定：テトリスのゲームカセットを遊ぶと Level 245 へ
+
+#### Level 41
+
+- 設定：Level 17 へ
+
+#### Level 293
+
+- 設定：「見つめる地下室」の扉から Level 245 へ
+
+#### Level 515
+
+- 設定：Level 17 へ
+
+#### Level 560
+
+- 設定：「The Red Scare」から Level 245 へ
+
+#### Level 877
+
+- 設定：茶色の扉から Level 245 へ
+
+#### Level 912
+
+- 設定：この階層の警官のような存在（PAP）に捕まると Level 245 へ
 
 #### Level 3666η
 
@@ -933,10 +952,6 @@
 #### Level 9223372036854775807
 
 - 設定：Level 9223372036854775807 から Level ??? η へ
-
-#### Level 18
-
-- 設定：Level 18 から Level ??? η へ
 
 #### Level Fog η
 
@@ -1041,7 +1056,7 @@
 
 ## 作った階層の出口
 
-コードから数えたもの（v0.42.0 の処理を確認。v0.45.0 の Level 3645η、v0.46.0 の Level 958 も足した。v0.48.0 の拡張都市 η、v0.50.0 の Level 254η、v0.51.0 の Level 245 も足した。v0.43.1 で直した Level 0 への 2 つの出口も入れた）。行き先が作成済みで、ふつうに遊んでたどり着けるものだけを、行き先の階層の数で数えます。The Void へ落ちる道は、先へ進む出口とは言いにくいので、数に入れません。
+コードから数えたもの（v0.42.0 の処理を確認。v0.45.0 の Level 3645η、v0.46.0 の Level 958 も足した。v0.48.0 の拡張都市 η、v0.50.0 の Level 254η、v0.51.0 の Level 245、v0.53.0 の Level 17 も足した。v0.43.1 で直した Level 0 への 2 つの出口も入れた）。行き先が作成済みで、ふつうに遊んでたどり着けるものだけを、行き先の階層の数で数えます。The Void へ落ちる道は、先へ進む出口とは言いにくいので、数に入れません。
 
 | 階層 | 数 | 行き先 | 来た所へ戻るだけか | 行き方・メモ |
 |---|---|---|---|---|
@@ -1066,10 +1081,11 @@
 | Level 13 | 7 | Level 0・Level 1・Level 2・Level 3・Level 4・Level 5・Level 14 | いいえ | エレベーター → 0〜5 のどれか ／ パイプ → 3 ／ 床へ外れ落ちる → 14 |
 | Level 14 | 3 | Level 28・Level ZH 338・以前の Level 14 | いいえ | 遠くまで歩く → 28 ／ ショッピングモール → ZH 338 ／ 乱れている木を叩く → 以前の Level 14 |
 | 以前の Level 14 | 2 | Level 2・Level ZH 336 | いいえ | 正面玄関 → 2 ／ 「336」の包帯に水をかける（水が要る） → ZH 336 |
+| Level 17 | 3 | Level 245・Level 2・Level 7 | いいえ | ロシア語の扉 → 245 ／ 揺らいで見える管 → 2 ／ 水につかった廊下に約 30 秒いる・船倉の外への扉 → 7 |
 | Level 28 | **1** | Level ZH 338 | ZH 338 の通気口から来たときだけ、はい | 物語を進めて騎士と約束し、カビの生えたパンを食べる。**条件が長い** |
 | Level 37 | 3 | Level 4・Level 7・Level -206 | いいえ | 長い廊下 → 4 ／ 底の無い穴に潜る → 7 ／ 「-206」の扉 → -206 |
 | Level ZH 336 | 3 | Level ZH 338・Level 13・Level 0 | いいえ | 「258258」の扉 → ZH 338 か 13 ／ 閉まった売店 → ZH 338。山の透けた岩肌 → 0。後日星へ歩くと The Void |
-| Level ZH 338 | 2 | Level 28・Level ZH 336 | いいえ | 通気口 → 28 ／ 「11111」の扉・白い駅の果て → ZH 336 |
+| Level ZH 338 | 3 | Level 28・Level ZH 336・Level 17 | いいえ | 通気口 → 28 ／ 水につかった通気口 → 17 ／ 「11111」の扉・白い駅の果て → ZH 336 |
 | The Void | **1** | Level 254η | いいえ | 眠って目を覚ましたとき、約 30% で 254η の廊下にいる。自分で選べる出口は無い |
 | Level 1005η | 2 | Level 11.111η・Level 0 | いいえ | 一部の絵本 → 11.111η ／ 積み木で転ぶ → 0。黒い壁は The Void |
 | Level 4η | 3 | Level 4・Level 5η・Level 8η | いいえ | ものおきのはしご → 4 ／ 二礼二拍一礼 → 5η ／ 暗い通路 → 8η |
@@ -1078,7 +1094,7 @@
 | Level 11.111η | 2 | Level 901η・来た階層 | いいえ | 壁を壊す → 901η ／ 扉 → 来た階層（分からないときは Level 0） |
 | Level 14η | **1** | Level 420η | いいえ | 野営地の壁に、炭で太陽を描いて手を当てる |
 | Level 20η | 11 | Level 4・Level 9・Level 11・Level 8η・Level 14η・Level 53η・Level 420η・Level 3008η・Level ??? η・Level 20.1η・The Backrooms Expansion City η | いいえ | 電車（時間帯で変わる） ／ 階段 → 20.1η。駅舎の外は約 36% で The Void |
-| Level 20.1η | 24 | Level 0・Level 1・Level 4・Level 6.1・Level 10・Level 11・Level 13・Level 37・Level 958・Level -206・Level 2・Level 7・Level 9・Level 12・Level 14・Level 28・Level ZH 336・Level 3・Level 5・Level 6・Level 8・以前の Level 14・Level ZH 338・Level 20η | いいえ | 12〜14 番線の電車 ／ 階段 → 20η |
+| Level 20.1η | 25 | Level 0・Level 1・Level 4・Level 6.1・Level 10・Level 11・Level 13・Level 37・Level 958・Level -206・Level 2・Level 7・Level 9・Level 12・Level 14・Level 17・Level 28・Level ZH 336・Level 3・Level 5・Level 6・Level 8・以前の Level 14・Level ZH 338・Level 20η | いいえ | 12〜14 番線の電車 ／ 階段 → 20η |
 | Level 53η | 3 | Level 8η・Level 20η・Level 6 | いいえ | たまに現れる地下への階段 → 8η ／ 電車で最後まで耐える（1/4） → 20η ／ 過ちのある人が特別な電車に乗る → 6 |
 | Level 110η | 4 | Level 0・Level 4・Level 11・Level 8η | いいえ | 1 階 → 0 ／ 2 階・そのまま降りる → 4 ／ 3 階 → 11 ／ 非常用ボタン（階を押す前だけ） → 8η。壁を壊すと The Void |
 | Level 245 | 10 | Level 6・Level 1・Level 4・Level 9・Level 10・Level 11・Level 13・Level 37・Level 3645η・Level 420η | いいえ | 底の見えない穴 → 6 ／ 階層の鍵で、団地の閉じた入口を開ける → 残りの 9 つのどれか ／ 眠って目を覚ましたとき、約 12% で、同じ 9 つのどれか（マルチプレイでは起きない） |
@@ -1104,11 +1120,10 @@
 | 作った階層 | 入口になるはずの階層（すべて未作成） | 今の行き方 |
 |---|---|---|
 | Level 394η | Level 393η ／ Level 438η ／ Level 1941η ／ Level -699η | CheatMenu、`dev.level394()` |
-| Level 245 | Level 17 ／ Level 40 ／ Level 293 ／ Level 560 ／ Level 877 ／ Level 912 | CheatMenu、`dev.level245()` |
 
 ### 作った階層の一覧
 
-Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 28 ・ Level 37 ・ Level ZH 336 ・ Level ZH 338 ・ The Void ・ Level 1005η ・ Level 4η ・ Level 5η ・ Level 8η ・ Level 11.111η ・ Level 14η ・ Level 20η ・ Level 20.1η ・ Level 53η ・ Level 110η ・ Level 245（入口なし） ・ Level 254η ・ Level 256η ・ Level 394η（入口なし） ・ Level 420η ・ Level 901η ・ Level 3008η ・ Level 3645η ・ Level 958 ・ Level -206 ・ Level -382η ・ Level ??? η ・ The Backrooms Expansion City η
+Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 17 ・ Level 28 ・ Level 37 ・ Level ZH 336 ・ Level ZH 338 ・ The Void ・ Level 1005η ・ Level 4η ・ Level 5η ・ Level 8η ・ Level 11.111η ・ Level 14η ・ Level 20η ・ Level 20.1η ・ Level 53η ・ Level 110η ・ Level 245 ・ Level 254η ・ Level 256η ・ Level 394η（入口なし） ・ Level 420η ・ Level 901η ・ Level 3008η ・ Level 3645η ・ Level 958 ・ Level -206 ・ Level -382η ・ Level ??? η ・ The Backrooms Expansion City η
 
 ## 電車の行き先と地下通路の入口
 
@@ -1132,7 +1147,7 @@ Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub 
 
 地上と同じ仕組みです。下の階層を作って登録すると、その列車が自動で走り始めます（運行表は `js/world/level201table.js`）。
 
-- 走っている列車：12 番線 Train-Z（Level 1・4・6.1・10・11・13・37・958・-206）、13 番線 Train-K（Level 0・2・7・9・12・14・28・ZH 336）、14 番線 番号だけの電車（Level 3・5・6・8・以前の Level 14・ZH 338）。この 3 つは設定に種別しか書かれていないので、新しい階層を作ったら `L21_Z`・`L21_K`・`L21_N` のどれかに足す
+- 走っている列車：12 番線 Train-Z（Level 1・4・6.1・10・11・13・37・958・-206）、13 番線 Train-K（Level 0・2・7・9・12・14・17・28・ZH 336）、14 番線 番号だけの電車（Level 3・5・6・8・以前の Level 14・ZH 338）。この 3 つは設定に種別しか書かれていないので、新しい階層を作ったら `L21_Z`・`L21_K`・`L21_N` のどれかに足す
 - 1 番線（PL 階層）：Level PL-0・PL-1・PL-3・PL-5・PL-9・PL-11・PL-14・PL-15・PL-21・PL-🌍、途中駅 Level 77η・177η・300.1η・300.2η・519η・519.1η・519.13η・966η・966.11η・966.15η
 - 2 番線（WPL 階層）：Level WPL-2・WPL-5・WPL-8・WPL-14・WPL-18
 - 3・4 番線（A 階層。封鎖中なので、作っても `closed` を外すまで走らない）：Level A-1・A-1.1・A-3・A-7・A-10・A-11・A-28・A-51・A-60

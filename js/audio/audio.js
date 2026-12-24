@@ -102,6 +102,8 @@ function footstep() {
     l0TunStep();                                                     // Level 0 の、白いパネルの通路
   } else if (scene === 'expcity') {
     cnStep();
+  } else if (scene === 'level17') {
+    l17Step();                                                       // 鉄の床・客室の絨毯・水
   } else if (scene === 'level245') {
     l245Step();                                                      // 枯れ草・土・車道・雪・団地の床
   } else if (scene === 'level254') {

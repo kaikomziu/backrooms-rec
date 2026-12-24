@@ -18,13 +18,14 @@ function enterLevel7(how) {
   const cv = how === 'dive' && level7.caves[0];
   if (cv) { l7.zone = 2; l7.caveMsg = true; }
   // Level 37 から外れ落ちたときは、家も洞窟も無い海の上へ
-  let sky = null; if (how === 'sky') for (let k = 0; k < 400 && !sky; k++) { const x = 24 + Math.random() * 80, y = 24 + Math.random() * 80; let ok = true; for (let j = -3; j <= 3 && ok; j++) for (let i = -3; i <= 3; i++) { const q = ((y | 0) + j) * level7.MW + (x | 0) + i; if (level7.map[q] || level7.zone[q]) { ok = false; break; } } if (ok) sky = { x, y, a: Math.random() * 6.28 }; }
+  let sky = null; if (how === 'sky' || how === 'sea') for (let k = 0; k < 400 && !sky; k++) { const x = 24 + Math.random() * 80, y = 24 + Math.random() * 80; let ok = true; for (let j = -3; j <= 3 && ok; j++) for (let i = -3; i <= 3; i++) { const q = ((y | 0) + j) * level7.MW + (x | 0) + i; if (level7.map[q] || level7.zone[q]) { ok = false; break; } } if (ok) sky = { x, y, a: Math.random() * 6.28 }; }
   placePlayer(sky || (cv ? { x: Math.floor(cv.cx) + .5, y: Math.floor(cv.cy) + .5, a: Math.random() * 6.28 } : level7.spawn));
   lightLevel = 1;
   if (humGain) humGain.gain.setTargetAtTime(0, actx.currentTime, .4);
   state = 'transition';
   doGlitch(.4);
-  if (sky) {                                                          // 白い霧の中を落ちて、海へ
+  if (sky && how === 'sea') { l7.zone = 0; l7.seaMsg = true; }
+  if (sky && how === 'sky') {                                                          // 白い霧の中を落ちて、海へ
     const L = l7; let t = 0, hit = false; l7.zone = 0; l7.seaMsg = true; cam.h = .97; cam.pitch = -70; fadeTo(1, .01, '#dfe8ea');
     animFn = dt => { t += dt; if (t < 1.8) { cam.h = .97; cam.a += dt * .5; } else { cam.h = Math.max(.12, .97 - (t - 1.8) ** 2 * 1.6); cam.pitch = -70 + Math.min(70, (t - 1.8) * 60); if (!hit && cam.h < .3) { hit = true; noiseHit(1.3, 'lowpass', 700, 1, .8, .01); noiseHit(.8, 'bandpass', 2200, .8, .3, .02); } if (t > 3.6) { cam.h += (level7.eye - cam.h) * .2; } } if (t > 4.2) { animFn = null; cam.pitch = 0; if (state === 'transition' && l7 === L) state = 'game'; } };
     noiseHit(2, 'bandpass', 900, .5, .3, .4); setTimeout(() => { if (scene === 'level7' && l7 === L) fadeTo(0, 1.6, '#dfe8ea'); }, 300);
@@ -33,6 +34,8 @@ function enterLevel7(how) {
     setTimeout(() => { if (state === 'transition') state = 'game'; }, 1000);
   }
   const msg = how === 'rewind' ? '……テープはここから続いている。水の音がする。'
+    : how === 'l17' ? '水の中で、体が裏返った。……顔を出すと、もう船の廊下ではなかった。浸水した、知らない家の部屋だ。'
+    : how === 'sea' ? '波にもまれて、どちらが上かも分からなくなった。……やっと顔を出すと、船は、どこにも無い。海だけだ。'
     : how === 'dive' ? '息が切れる寸前で、水面に顔を出した。……青緑に光る鍾乳洞の中だ。潜ってきた穴は、もう見えない。'
     : how === 'sky' ? '水の底の、その下は、空だった。……白い霧の中を落ちて、海に叩きつけられた。息は、できる。'
     : '扉の向こうに、足場は無かった。冷たい水に落ちた。……浸水した部屋の中だ。振り返っても、扉はもう無い。';
