@@ -122,6 +122,7 @@ function render(hh) {
   // 霧の麦畑（Level 10）
   // 赤いチューリップ畑（Level 394η）・密林（Level 14η）
   else if (w.corr) renderCorridor(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL);   // 虚空回廊（Level 254η）
+  else if (w.soviet) renderSoviet(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL);   // ソビエトの倦怠（Level 245）
   else if (w.steppe) renderSteppe(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 古代の草原（Level 420η）
   else if (w.tulip) renderTulip(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   else if (w.grove) renderGrove(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 安らぎの森（Level 3645η）

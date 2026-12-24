@@ -31,10 +31,10 @@ function l10Kit(o, light = l10Light) {
     for (const [n, i0, j0, i1, j1] of [[u, 1, -1, 1, 1], [u.map(k => -k), -1, 1, -1, -1], [v, 1, 1, -1, 1], [v.map(k => -k), -1, -1, 1, -1]]) B.quad([at(p, i0, j0), at(q, i0, j0), at(q, i1, j1), at(p, i1, j1)], [0, 0, L, 0, L, r * 2, 0, r * 2], n, tex, opt);
   };
   // 円柱。axis 'y'：車輪（左右が面）/ 'z'：石臼（上が面）
-  B.cyl = (x, y, z, axis, r, h, side, cap, seg = 14) => {
+  B.cyl = (x, y, z, axis, r, h, side, cap, seg = 14, opt) => {
     const pt = (a, s) => axis === 'y' ? [x + Math.cos(a) * r, y + s * h, z + Math.sin(a) * r] : [x + Math.cos(a) * r, y + Math.sin(a) * r, z + s * h], uv = a => [.5 + Math.cos(a) * .49, .5 + Math.sin(a) * .49];
-    for (let i = 0; i < seg; i++) { const a = i / seg * 6.2832, b = (i + 1) / seg * 6.2832, m = (a + b) / 2; B.quad([pt(a, -1), pt(b, -1), pt(b, 1), pt(a, 1)], [a * r, 0, b * r, 0, b * r, h * 2, a * r, h * 2], axis === 'y' ? [Math.cos(m), 0, Math.sin(m)] : [Math.cos(m), Math.sin(m), 0], side); }
-    for (const s of [-1, 1]) for (let i = 0; i < seg; i += 2) { const A = [i, i + 1, i + 2].map(k => k / seg * 6.2832), c = axis === 'y' ? [x, y + s * h, z] : [x, y, z + s * h]; B.quad([c, ...A.map(a => pt(a, s))], [.5, .5, ...A.flatMap(uv)], axis === 'y' ? [0, s, 0] : [0, 0, s], cap); }
+    for (let i = 0; i < seg; i++) { const a = i / seg * 6.2832, b = (i + 1) / seg * 6.2832, m = (a + b) / 2; B.quad([pt(a, -1), pt(b, -1), pt(b, 1), pt(a, 1)], [a * r, 0, b * r, 0, b * r, h * 2, a * r, h * 2], axis === 'y' ? [Math.cos(m), 0, Math.sin(m)] : [Math.cos(m), Math.sin(m), 0], side, opt); }
+    for (const s of [-1, 1]) for (let i = 0; i < seg; i += 2) { const A = [i, i + 1, i + 2].map(k => k / seg * 6.2832), c = axis === 'y' ? [x, y + s * h, z] : [x, y, z + s * h]; B.quad([c, ...A.map(a => pt(a, s))], [.5, .5, ...A.flatMap(uv)], axis === 'y' ? [0, s, 0] : [0, 0, s], cap, opt); }
   };
   // 4 点から、外（中心 c から離れる側）を向いた面を作る
   B.face = (p, uv, c, tex, opt) => { let n = unit(cross(sub(p[1], p[0]), sub(p[2], p[0]))); const m = sub([0, 1, 2].map(k => (p[0][k] + p[2][k]) / 2), c); if (n[0] * m[0] + n[1] * m[1] + n[2] * m[2] < 0) n = n.map(v => -v); B.quad(p, uv, n, tex, opt); };

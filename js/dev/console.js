@@ -125,6 +125,8 @@
         'dev.train20("old")': '二月駅に、その種別の電車をすぐ呼ぶ（liner / rapid / tlk / old / mel など。行き先が無い種別は来ない）',
         'dev.level53()': 'Level 53η（後悔）に直接行く',
         'dev.level382()': 'Level -382η（チーズプリンのホテル）に直接行く',
+        'dev.level245("flat")': 'Level 245（ソビエトの倦怠）に直接行く。flat 団地の中 / shop 薬局 / pit 穴 / village 村 / lone 町外れ / bench 眠る人（省くと、ふつうの着き方）',
+        'dev.snow245()': 'Level 245 に雪を降らせる（もう一度でやむ）。dev.sleep245() で眠気を起こす',
         'dev.level254("sky")': 'Level 254η（虚空回廊）に直接行く。sky 空の見える扉の前 / room ロッカー室 / window 窓の前 / stair 階段（省くと、ふつうの着き方）',
         'dev.hal254("hotel")': 'Level 254η の幻覚を起こす。hotel / plant / err / void / odd / home',
         'dev.level256()': 'Level 256η（無限空島）に直接行く',
@@ -335,6 +337,14 @@
     l13t(t = 170) { l13C.t = t; log(t + ' 秒'); },
     level111() { quickStart(); animFn = null; setPrompt(''); enterLevel111('dev'); log('Level 11.111η へ'); },
     level382(how = 'dev') { quickStart(); animFn = null; setPrompt(''); enterLevel382(how); log('Level -382η へ'); },
+    level245(z) {
+      quickStart(); animFn = null; setPrompt(''); enterLevel245('dev'); const w = level245, put = (x, y, a) => { const M = L420.M; cam.x = l420B(x - M) + M; cam.y = l420B(y - M) + M; cam.a = cam.ta = a; l245.px = cam.x; l245.py = cam.y; l420Near(w); };
+      if (z === 'flat' || z === 'shop') { const b = w.zones[z][0], [x, y] = b.w(b.open.X, -b.D / 2 - 1.1); put(x, y, Math.atan2(b.c, -b.s)); }
+      if (z === 'pit') put(w.zones.hole.x - 4.6, w.zones.hole.y + 1, -.2); if (z === 'village') put(w.zones.village.x - 6, w.zones.village.y, 0); if (z === 'lone') put(w.zones.lone.x - 7, w.zones.lone.y - 4, .5); if (z === 'bench') put(w.sleeper.x - .6, w.sleeper.y + 1.7, -1.2);
+      log('Level 245 へ');
+    },
+    snow245() { if (scene !== 'level245') return log('Level 245 にいるときだけ使えます'); l245.snowT = 0; },
+    sleep245() { if (scene !== 'level245') return log('Level 245 にいるときだけ使えます'); l245.somn = 0; l245.sick = 0; },
     level254(z) {
       quickStart(); animFn = null; setPrompt(''); enterLevel254('dev'); const w = level254, put = (x, y, dx, dy) => { cam.x = x; cam.y = y; cam.a = cam.ta = Math.atan2(dy, dx); l254.px = x; l254.py = y; l254.z = l254Z(w, x, y); cam.h = l254.z + w.eye; };
       if (z === 'sky') { const d = w.doors.find(d => d.t === F254.sky), [a, b] = D254[d.d]; put(d.x + w.M - a * .7, d.y + w.M - b * .7, a, b); for (let k = 1.2; k < 5 && !blockedAt(d.x + w.M - a * k, d.y + w.M - b * k); k += .2) put(d.x + w.M - a * k, d.y + w.M - b * k, a, b); }
