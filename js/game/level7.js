@@ -179,11 +179,10 @@ SPRITE_USE.l7bed = () => {
   toast('濡れたベッドに体を横たえた。波の音を聞いているうちに、まぶたが重くなっていく……', 4);
   fadeTo(1, 3);
   setTimeout(() => {
-    unlockMouse();
-    showMsg('<div>LEVEL 178</div><div class="jp">眠りの底で、どこか別の場所へ流されていく。<br>この先（Level 178）は……まだ作られていません。</div><div class="k">PRESS ENTER</div>', () => {
+    l20Gate('Level 178', '眠りの底で、どこか別の場所へ流されていく。', () => {
       placePlayer(back); state = 'game'; fadeTo(0, 1.2);
       toast('……目が覚めた。まだ水の中の部屋にいる。', 4);
-    });
+    }, 'l7');
   }, 3200);
 };
 // 洞窟の奥の入口：Level 37

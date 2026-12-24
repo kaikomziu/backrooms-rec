@@ -62,12 +62,12 @@ function updateLevel14old(dt) {
   const c = Math.floor(cam.y) * w.MW + Math.floor(cam.x);
   if (w.hall[c]) { if (moved < 1) L.hallWalk += moved; } else L.hallWalk = 0;
   if (L.hallWalk > HS.WALK * .45) l14oSay('long', '廊下が、さっきより長い気がする。……歩いても歩いても、同じ青い壁だ。', 5);
-  if (L.hallWalk > HS.WALK) { L.hallWalk = 0; return l14oNotYet('LEVEL 16', 'どれだけ歩いただろう。気がつくと、壁のタイルも、床の矢印も、消えていた。<br>この先（Level 16）は……まだ作られていません。', '……振り返ると、もとの病院の廊下だった。'); }
+  if (L.hallWalk > HS.WALK) { L.hallWalk = 0; return l14oNotYet('Level 16', 'どれだけ歩いただろう。気がつくと、壁のタイルも、床の矢印も、消えていた。', '……振り返ると、もとの病院の廊下だった。'); }
   // ---- 409 番：押し続けると、体が沈む ----
   const f = facingCell(.6), fwd = keys.KeyW || keys.ArrowUp || touchMove.y > .3;
   if (f && f.t === T_HS409 && fwd) {
     L.push += dt; if (L.push > .7 && !L.msg.push) l14oSay('push', '……開かない。それなのに、押している肩が、少しずつ扉に沈んでいく。', 3.5);
-    if (L.push > 2.8) { L.push = 0; doGlitch(.9); return l14oNotYet('LEVEL 409', '扉は開かないまま、体だけが、向こう側へ抜け落ちた。<br>この先（Level 409）は……まだ作られていません。', '……409 番の扉の前に、立っていた。'); }
+    if (L.push > 2.8) { L.push = 0; doGlitch(.9); return l14oNotYet('Level 409', '扉は開かないまま、体だけが、向こう側へ抜け落ちた。', '……409 番の扉の前に、立っていた。'); }
   } else L.push = 0;
   // ---- 気づき ----
   for (const g of w.ghosts) if (g.al > .4) { const d = Math.hypot(g.x - cam.x, g.y - cam.y); if (d < 7 && inView(g.x, g.y, 7) && hsClear(w, g.x, g.y)) l14oSay('ghost', '……誰かがいる。向こうが、透けて見える。こちらには、まるで気づいていない。', 5.5); if (d < .7) l14oSay('cold', '体の中を、冷たい空気が通り抜けた。……その人は、何も無かったように歩いていく。', 4.5); }
@@ -131,7 +131,7 @@ CELL_USE[T_HSWIN] = {
 };
 CELL_USE[T_HSSTUCK] = { label: () => '[E] 扉を調べる', use: () => { noiseHit(.12, 'lowpass', 300, 1, .5); toast('板が打ちつけられていて、開かない。', 3); } };
 CELL_USE[T_HS409] = { label: () => '[E] 409 番の扉を調べる', use: () => { noiseHit(.12, 'lowpass', 300, 1, .5); toast('鍵がかかっている。……触れた指先が、扉の表面に、ほんの少し沈んだ。体ごと押しつければ、あるいは。', 5); } };
-CELL_USE[T_HS312] = { label: () => '[E] 312 番の扉を開ける', use: () => { noiseHit(.6, 'bandpass', 380, 9, .35, .1); l14oNotYet('LEVEL 312', 'スタッフルームの奥の扉は、軽い音を立てて開いた。その先は、もう病院ではなかった。<br>この先（Level 312）は……まだ作られていません。', '……扉は、ひとりでに閉まっていた。'); } };
+CELL_USE[T_HS312] = { label: () => '[E] 312 番の扉を開ける', use: () => { noiseHit(.6, 'bandpass', 380, 9, .35, .1); l14oNotYet('Level 312', 'スタッフルームの奥の扉は、軽い音を立てて開いた。その先は、もう病院ではなかった。', '……扉は、ひとりでに閉まっていた。'); } };
 CELL_USE[T_HSGATE] = {
   label: () => '[E] 正面玄関から出る',
   use: () => { const L = l14o; if (L.busy) return; L.busy = true; state = 'transition'; setPrompt(''); noiseHit(1.4, 'bandpass', 240, 7, .5, .2); thump(0); toast('錆びた両開きの扉を、体で押し開けた。', 2); fadeTo(1, 1.2, '#fff6dc'); setTimeout(() => { if (scene === 'level14old' && l14o === L) { fxFilter = ''; moveMul = 1; enterLevel2('gate'); } }, 1700); },
@@ -154,7 +154,7 @@ SPRITE_LABEL.hsheap = '[E] 瓦礫を登って、天井の穴へ手を伸ばす';
 SPRITE_USE.hsheap = s => {
   const L = l14o; if (L.busy) return; L.busy = true; state = 'transition'; setPrompt(''); const x0 = cam.x, y0 = cam.y, h0 = cam.h; let t = 0, n = 0;
   animFn = dt => { t += dt; const k = Math.min(1, t / 2.8); cam.x = x0 + (s.x - x0) * k; cam.y = y0 + (s.y - y0) * k; cam.h = h0 + (.96 - h0) * k * k + Math.sin(k * 22) * .015; cam.pitch += (PH * .4 - cam.pitch) * dt * 2; if (t > n * .5) { n++; noiseHit(.14, 'lowpass', 500, 1, .4); }
-    if (k >= 1) { animFn = null; doGlitch(.9); l14oNotYet('LEVEL 359', '梁に手をかけた瞬間、霧が、体を上へ吸い込んだ。落ちているのか、昇っているのか、分からない。<br>この先（Level 359）は……まだ作られていません。', '……瓦礫の横に、倒れていた。', '#dfe4e2', .6, () => { cam.x = x0; cam.y = y0; }); } };
+    if (k >= 1) { animFn = null; doGlitch(.9); l14oNotYet('Level 359', '梁に手をかけた瞬間、霧が、体を上へ吸い込んだ。落ちているのか、昇っているのか、分からない。', '……瓦礫の横に、倒れていた。', '#dfe4e2', .6, () => { cam.x = x0; cam.y = y0; }); } };
 };
 SPRITE_LABEL.hsnote = '[E] 机の上の書類を読む';
 SPRITE_USE.hsnote = () => { rustle(); openReader(['<h3>当直への申し送り</h3><p>一、出口は正面玄関のみ。床の矢印に従うこと。矢印のない廊下を、いつまでも歩き続けてはならない。</p><p>一、天井が傷んでいる。きしむ音がしたら、すぐにその場を離れること。</p><p>一、救急箱の薬は、<b>もう使ってはならない</b>。飲んだ者は、みな自分が誰か分からなくなった。</p><p>一、409 番の扉には、寄りかからないこと。</p><p>一、奥の 312 番は、病院の部屋ではない。いつから有るのか、誰も知らない。</p><p>一、夜中に廊下を歩いている者がいても、声をかけなくてよい。本人は、まだ勤務中のつもりだ。</p>'], 0); };
@@ -162,8 +162,8 @@ SPRITE_USE.hsnote = () => { rustle(); openReader(['<h3>当直への申し送り<
 function l14oNotYet(name, text, back, col = '#000', sec = 1.2, after) {
   const L = l14o; L.busy = true; state = 'transition'; setPrompt(''); fadeTo(1, sec, col);
   setTimeout(() => {
-    if (scene !== 'level14old' || l14o !== L) return; unlockMouse(); if (after) after();
-    showMsg(`<div>${name}</div><div class="jp">${text}</div><div class="k">PRESS ENTER</div>`, () => { if (scene !== 'level14old' || l14o !== L) return; L.busy = false; cam.h = level14old.eye; cam.pitch = 0; L.px = cam.x; L.py = cam.y; state = 'game'; fadeTo(0, 1.5, col); toast(back, 4.5); });
+    if (scene !== 'level14old' || l14o !== L) return; if (after) after();
+    l20Gate(name, text, () => { if (scene !== 'level14old' || l14o !== L) return; L.busy = false; cam.h = level14old.eye; cam.pitch = 0; L.px = cam.x; L.py = cam.y; state = 'game'; fadeTo(0, 1.5, col); toast(back, 4.5); }, 'l14o');
   }, sec * 1000 + 150);
 }
 function l14oDead(text) {

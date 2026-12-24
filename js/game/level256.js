@@ -121,21 +121,21 @@ function l256Die() {
   const w = level256, L = l256; if (L.busy) return; L.busy = true; state = 'transition'; setPrompt(''); doGlitch(1.2); staticBurst(1.2, .3); fadeTo(1, .5); l256Quiet();
   const day = () => { l256FoeOff(); L.ph = 'day'; L.pt = 0; w.nt = 0; w.nn = (w.nn | 0) + 1; L.len = l256Len(w.nn); L.busy = false; l256Put(w.home); state = 'game'; fadeTo(0, 2); if (l256Num) l256Num.style.display = ''; };
   setTimeout(() => {
-    if (!l256Go(L)) return; unlockMouse();
-    if (Math.random() < 1 / 3) return showMsg('<div>THE EXPRESS η</div><div class="jp">……線路の、規則正しい音で目が覚めた。列車の座席に、座っている。<br>この先（The Express η）は……まだ作られていません。</div><div class="k">PRESS ENTER</div>', () => { if (!l256Go(L)) return; day(); toast('気がつくと、朝の島に立っていた。', 5); });
-    showMsg('<div>SIGNAL LOST</div><div class="jp">「夜に堕ちる」あいだに、灯りの外にいた。<br>撮影者を見つけた者は、いない。</div><div class="k">PRESS ENTER</div>', () => { if (!MP.active) return backToTitle(); if (l256Go(L)) { day(); toast('気がつくと、朝の島に立っていた。', 5); } });
+    if (!l256Go(L)) return;
+    if (Math.random() < 1 / 3) return l20Gate('The Express η', '……線路の、規則正しい音で目が覚めた。列車の座席に、座っている。', () => { if (!l256Go(L)) return; day(); toast('気がつくと、朝の島に立っていた。', 5); }, 'l256');
+    unlockMouse(); showMsg('<div>SIGNAL LOST</div><div class="jp">「夜に堕ちる」あいだに、灯りの外にいた。<br>撮影者を見つけた者は、いない。</div><div class="k">PRESS ENTER</div>', () => { if (!MP.active) return backToTitle(); if (l256Go(L)) { day(); toast('気がつくと、朝の島に立っていた。', 5); } });
   }, 1300);
 }
 
 // ---------- まだ無い階層への出口 ----------
 function l256NotYet(name, text, back, put) {
   const L = l256; if (L.busy) return; L.busy = true; state = 'transition'; setPrompt(''); fadeTo(1, 1.4);
-  setTimeout(() => { if (!l256Go(L)) return; unlockMouse(); showMsg(`<div>${name}</div><div class="jp">${text}<br>この先（${name.replace('LEVEL', 'Level')}）は……まだ作られていません。</div><div class="k">PRESS ENTER</div>`, () => { if (!l256Go(L)) return; if (put) put(); cam.pitch = 0; L.busy = false; state = 'game'; fadeTo(0, 1.6); toast(back, 5); }); }, 1600);
+  setTimeout(() => { if (!l256Go(L)) return; l20Gate(name, text, () => { if (!l256Go(L)) return; if (put) put(); cam.pitch = 0; L.busy = false; state = 'game'; fadeTo(0, 1.6); toast(back, 5); }, 'l256'); }, 1600);
 }
 SPRITE_LABEL.u256soft = () => l256 && !l256.busy ? '[E] 透けている地面に、足を沈める' : '';
 SPRITE_USE.u256soft = () => {
   const L = l256; if (L.busy) return; if (voidSlip()) { L.busy = true; state = 'transition'; setPrompt(''); fadeTo(1, 1.2); return setTimeout(() => { if (l256Go(L)) { moveMul = 1; enterVoid('noclip'); } }, 1300); }
-  if (level256.nt > .5) l256NotYet('THE ηROOMS', '暗い地面が、水のように足をのみこんだ。……黄色い光が、下から差してくる。', '力いっぱい足を引き抜くと、元の草の上だった。'); else l256NotYet('LEVEL 9η', '足が、草をすり抜けた。土も岩も通りぬけて、外れ落ちていく。', '力いっぱい足を引き抜くと、元の草の上だった。');
+  if (level256.nt > .5) l256NotYet('The ηrooms', '暗い地面が、水のように足をのみこんだ。……黄色い光が、下から差してくる。', '力いっぱい足を引き抜くと、元の草の上だった。'); else l256NotYet('Level 9η', '足が、草をすり抜けた。土も岩も通りぬけて、外れ落ちていく。', '力いっぱい足を引き抜くと、元の草の上だった。');
 };
 SPRITE_LABEL.u256hatch = () => l256 && !l256.busy ? '[E] 地下シェルターのハッチを開ける' : '';
 SPRITE_USE.u256hatch = () => { noiseHit(.8, 'bandpass', 420, 6, .3, .1); const L = l256; if (L.busy) return; L.busy = true; state = 'transition'; setPrompt(''); fadeTo(1, 1.4); toast('長いはしごの下から、街のざわめきが聞こえてくる。', 3); setTimeout(() => { if (l256Go(L)) { animFn = null; moveMul = 1; enterExpcity('l256'); } }, 1900); };

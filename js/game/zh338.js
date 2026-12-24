@@ -85,7 +85,7 @@ function updateLevel338(dt) {
   }
   // ---- 暗い所の壁に、体を押しつけ続けると外れ落ちる ----
   const F = facingCell(.55), fwd = keys.KeyW || keys.ArrowUp || touchMove.y > .3;
-  if (F && F.t === T_WALL && fwd && moved < .004 && sampleL(w, w.lmap, cam.x, cam.y) < .17) { L.push += dt; if (L.push > .8) zhSay('push', '暗い壁に、肩が沈んでいく。……向こう側が、ある。', 3); if (L.push > 2.8) { L.push = 0; doGlitch(.9); return zhNotYet('LEVEL ZH -337', '暗闇の中へ、音もなく抜け落ちた。どちらが上なのか、もう分からない。<br>この先（Level ZH -337）は……まだ作られていません。', '……暗い壁の前に、立っていた。'); } } else L.push = 0;
+  if (F && F.t === T_WALL && fwd && moved < .004 && sampleL(w, w.lmap, cam.x, cam.y) < .17) { L.push += dt; if (L.push > .8) zhSay('push', '暗い壁に、肩が沈んでいく。……向こう側が、ある。', 3); if (L.push > 2.8) { L.push = 0; doGlitch(.9); return zhNotYet('Level ZH -337', '暗闇の中へ、音もなく抜け落ちた。どちらが上なのか、もう分からない。', '……暗い壁の前に、立っていた。'); } } else L.push = 0;
   setPrompt(useLabel());
 }
 
@@ -112,8 +112,8 @@ function zhTo336(sec) {
 function zhNotYet(name, text, back, col = '#000', sec = 1.2, after) {
   const L = l338, coat = L.coat; L.busy = true; state = 'transition'; setPrompt(''); fadeTo(1, sec, col);
   setTimeout(() => {
-    if (scene !== 'level338' || l338 !== L) return; unlockMouse(); if (after) after();
-    showMsg(`<div>${name}</div><div class="jp">${text}</div><div class="k">PRESS ENTER</div>`, () => { if (scene !== 'level338' || l338 !== L) return; L.busy = false; L.coat = false; L.warm = Math.max(L.warm, .5); cam.h = level338.eye; cam.pitch = 0; L.px = cam.x; L.py = cam.y; state = 'game'; fadeTo(0, 1.5, col); toast(back + (coat ? '　着ていた防寒着は、消えていた。' : ''), 5); });
+    if (scene !== 'level338' || l338 !== L) return; if (after) after();
+    l20Gate(name, text, () => { if (scene !== 'level338' || l338 !== L) return; L.busy = false; L.coat = false; L.warm = Math.max(L.warm, .5); cam.h = level338.eye; cam.pitch = 0; L.px = cam.x; L.py = cam.y; state = 'game'; fadeTo(0, 1.5, col); toast(back + (coat ? '　着ていた防寒着は、消えていた。' : ''), 5); }, 'zh338');
   }, sec * 1000 + 150);
 }
 function zhDead(kind) {
@@ -129,7 +129,7 @@ CELL_USE[T_ZVENT] = { label: () => '[E] 通気口に入る', use: () => {
   const L = l338; if (L.busy) return; L.busy = true; noiseHit(.8, 'bandpass', 500, 5, .3, .1); state = 'transition'; setPrompt(''); toast('金属の管の中を、腹ばいで進む。風が、だんだん、草と、油の匂いに変わっていく。', 4); fadeTo(1, 1.4);
   setTimeout(() => { if (scene !== 'level338' || l338 !== L) return; fxFilter = ''; moveMul = 1; enterLevel28('vent'); }, 2600);
 } };
-CELL_USE[T_ZWET] = { label: () => '[E] 水につかった通気口を上る', use: () => { noiseHit(1.2, 'lowpass', 600, 1, .45, .05); zhNotYet('LEVEL 17', '冷たい水が、胸まで来た。水の中を、上へ、上へと這い上がる。やがて、鉄の匂いのする空気に顔が出た。<br>この先（Level 17）は……まだ作られていません。', '……ずぶ濡れで、通気口の前に立っていた。', '#0a2a30'); } };
+CELL_USE[T_ZWET] = { label: () => '[E] 水につかった通気口を上る', use: () => { noiseHit(1.2, 'lowpass', 600, 1, .45, .05); zhNotYet('Level 17', '冷たい水が、胸まで来た。水の中を、上へ、上へと這い上がる。やがて、鉄の匂いのする空気に顔が出た。', '……ずぶ濡れで、通気口の前に立っていた。', '#0a2a30'); } };
 CELL_USE[T_ZHALF] = { label: () => '[E] 埋まったカートを押し込む', use: () => { noiseHit(.6, 'lowpass', 220, 1, .5, .05); toast('カートごと、体が壁の中へ滑り込んだ。', 2); zhMove('broken', .5); } };
 CELL_USE[T_ZDOOR] = { label: () => '[E] 白い扉を開ける', use: () => { noiseHit(.4, 'bandpass', 420, 4, .3, .05); zhMove('station'); } };
 CELL_USE[T_Z11111] = { label: () => '[E] 「11111」と書かれた扉を開ける', use: () => { noiseHit(.5, 'bandpass', 380, 7, .3, .08); zhTo336(1); } };

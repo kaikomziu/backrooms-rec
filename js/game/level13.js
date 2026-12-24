@@ -91,7 +91,7 @@ function updateLevel13(dt) {
   if (L && L.f && L.f.k === 'red' && k === K13.hall && L.d < 1.2) l13Say('red', 'ここだけ、壁が赤くなっている。……触れると、かすかに沈む。', 5);
   if (F && moved < .004 && L && L.f && L.f.k === 'red' && k === K13.hall && L.d < .45) {
     l13.push += dt; if (l13.push > 1.4) l13Say('push', '体が、壁に沈んでいく。……まだ、引き返せる。', 3);
-    if (l13.push > 3.8) { l13.push = 0; l13.msg.push = false; return l13NotYet('LEVEL -1', '赤い壁を抜けると、足もとが固くなった。湿った、コンクリートの匂いがする。<br>この先（Level -1）は……まだ作られていません。', '……気がつくと、赤い壁の前に立っていた。', '#400a08'); }
+    if (l13.push > 3.8) { l13.push = 0; l13.msg.push = false; return l13NotYet('Level -1', '赤い壁を抜けると、足もとが固くなった。湿った、コンクリートの匂いがする。', '……気がつくと、赤い壁の前に立っていた。', '#400a08'); }
   } else if (moved > .004) { l13.push = 0; l13.msg.push = false; }
   if (moved > .02) l13.dig = 0;
   setPrompt(useLabel());
@@ -155,7 +155,7 @@ FLOOR_USE.push({
       if (w.map[f.i] && apBlockedBy(f)) return; w.map[f.i] ^= 1; mpCells([[f.i, w.map[f.i]]]); noiseHit(.06, 'bandpass', 1700, 4, .2, .004); noiseHit(.6, 'bandpass', 380, 5, .08, .15); return;
     }
     if (L.e === E13.elev) { blip(1180, .5, 'sine', .05); setTimeout(() => blip(940, .7, 'sine', .05), 260); w.map[f.i] = 1; mpCells([[f.i, 1]]); return toast('扉が開いた。階数のボタンは、どれも数字が削られている。……乗れば、このマンションではない所へ着くかもしれない。', 6); }
-    if (L.e === E13.exit) { noiseHit(.2, 'bandpass', 700, 3, .3, .01); return l13NotYet('LEVEL !', '重いドアを押し開けた瞬間、赤い光と、けたたましい警報が廊下にあふれた。<br>この先（Level !）は……まだ作られていません。', '……ドアは、閉まっている。警報も、聞こえない。', '#a00808'); }
+    if (L.e === E13.exit) { noiseHit(.2, 'bandpass', 700, 3, .3, .01); return l13NotYet('Level !', '重いドアを押し開けた瞬間、赤い光と、けたたましい警報が廊下にあふれた。', '……ドアは、閉まっている。警報も、聞こえない。', '#a00808'); }
     if (f.k === 'pipe') { noiseHit(.3, 'bandpass', 2100, 6, .16, .01); rustle(); toast('ざらついた錆が、手のひらに食い込む。……離せない。パイプが熱くなり、唸りが近づいてくる。', 4.5); return l13Leave(() => enterLevel3('door'), 2.2); }
     if (f.k === 'ext') return toast('消火器だ。点検の札は、1984 年で止まっている。', 4); if (f.k === 'panel') return toast('黒い板。……何かの画面のようにも見えるが、映っているのは自分とカメラだけだ。', 4.5);
     const q = l13Home(); if (q) { q.on = !q.on; blip(q.on ? 1500 : 1100, .02, 'square', .05); noiseHit(.03, 'highpass', 2500, 1, .1); }
@@ -199,7 +199,7 @@ function l13Dig() {
 function l13NotYet(name, text, back, col = '#000', after) {
   l13.busy = true; state = 'transition'; setPrompt(''); fadeTo(1, 1.2, col);
   setTimeout(() => {
-    if (scene !== 'level13') return; unlockMouse();
-    showMsg(`<div>${name}</div><div class="jp">${text}</div><div class="k">PRESS ENTER</div>`, () => { if (scene !== 'level13') return; l13.busy = false; if (after) return after(); cam.h = level13.eye; l13.px = cam.x; l13.py = cam.y; state = 'game'; fadeTo(0, 1.5, col); toast(back, 4.5); });
+    if (scene !== 'level13') return;
+    l20Gate(name, text, () => { if (scene !== 'level13') return; l13.busy = false; if (after) return after(); cam.h = level13.eye; l13.px = cam.x; l13.py = cam.y; state = 'game'; fadeTo(0, 1.5, col); toast(back, 4.5); }, 'l13');
   }, 1300);
 }

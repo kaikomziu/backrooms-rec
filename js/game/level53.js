@@ -221,11 +221,10 @@ function l53NotYet(name, text, wait = 1300) {
   fadeTo(1, wait / 1300);
   setTimeout(() => {
     if (scene !== 'level53') return;
-    unlockMouse();
-    showMsg(`<div>${name}</div><div class="jp">${text}</div><div class="k">PRESS ENTER</div>`, () => {
+    l20Gate(name, text, () => {
       l53Leave(); state = 'game'; fadeTo(0, 1.5);
       toast('……気がつくと、またホームのベンチに座っていた。', 4);
-    });
+    }, 'l53');
   }, wait);
 }
 // 車内・森・線路から、ホームに戻す
@@ -248,7 +247,7 @@ function l53Board() {
   const special = l53.train.special;
   state = 'transition'; setPrompt(''); l53.sit = null;
   noiseHit(.2, 'lowpass', 200, 1, .4); setTimeout(() => noiseHit(.7, 'highpass', 2400, 1, .12, .02), 700);
-  if (special && !sins.length) return l53NotYet('LEVEL 178η', '座席は柔らかく、車内は暖かかった。声は、ひとつも聞こえない。いつの間にか、眠っていた。<br>この先（Level 178η）は……まだ作られていません。', 2200);
+  if (special && !sins.length) return l53NotYet('Level 178η', '座席は柔らかく、車内は暖かかった。声は、ひとつも聞こえない。いつの間にか、眠っていた。', 2200);
   fadeTo(1, 1);
   setTimeout(() => {
     if (scene !== 'level53') return;
@@ -300,7 +299,7 @@ function l53UpdateRide(dt) {
     noiseHit(2.5, 'bandpass', 3000, 14, .14, .5);
     const d = [3, 6, 9, 20][(Math.random() * 4) | 0];
     toast(n ? '声が、ぴたりと止んだ。電車が速度を落としていく。' : '電車が速度を落としていく。', 3);
-    setTimeout(() => { if (scene !== 'level53' || l53.ride !== r) return; if (d === 20) { state = 'transition'; setPrompt(''); fadeTo(1, 1.2); return setTimeout(() => { if (scene === 'level53') { fxFilter = ''; enterLevel20n('l53'); } }, 1400); } l53NotYet(`LEVEL ${d}η`, `最後まで、耐えきった。扉が開き、見知らぬ場所の空気が流れ込んでくる。<br>この先（Level ${d}η）は……まだ作られていません。`); }, 2600);
+    setTimeout(() => { if (scene !== 'level53' || l53.ride !== r) return; if (d === 20) { state = 'transition'; setPrompt(''); fadeTo(1, 1.2); return setTimeout(() => { if (scene === 'level53') { fxFilter = ''; enterLevel20n('l53'); } }, 1400); } l53NotYet(`Level ${d}η`, `最後まで、耐えきった。扉が開き、見知らぬ場所の空気が流れ込んでくる。`); }, 2600);
   }
 }
 function l53Dead() {
@@ -355,7 +354,7 @@ function updateLevel53(dt) {
       cam.h = w.eye;
       doGlitch(.5); staticBurst(.3, .12);
       toast('足がすくんだ。……目の前に、ホームの灯りがある。ずいぶん歩いたはずなのに。', 5);
-    } else if (l53.woods > 42) return l53NotYet('LEVEL 17η', '暗闇が、ふいに途切れた。足もとの感触が変わっている。<br>この先（Level 17η）は……まだ作られていません。');
+    } else if (l53.woods > 42) return l53NotYet('Level 17η', '暗闇が、ふいに途切れた。足もとの感触が変わっている。');
   } else if (l53.woods) { l53.woods = 0; l53.woodMsg = 0; }
 
   // ---- 線路：右（ホームから線路に向かって右）へ走り続けると Level → η ----
@@ -365,7 +364,7 @@ function updateLevel53(dt) {
     if (step < 0 || walkAmt > 1.15) l53.run = Math.max(0, l53.run + step);
     const lines = [[14, 'ホームの灯りが、後ろで小さくなっていく。'], [45, '走っても走っても、同じ枕木が続いている。……それでも、足を止めない。'], [80, '線路の先が、ほんの少しだけ明るい。']];
     if (l53.runMsg < 3 && l53.run > lines[l53.runMsg][0]) toast(lines[l53.runMsg++][1], 4.5);
-    if (l53.run > 105) return l53NotYet('LEVEL → η', 'どこを過ぎたのか、分からない。気づくと線路は途切れ、矢印だけが先を指していた。<br>この先（Level → η）は……まだ作られていません。');
+    if (l53.run > 105) return l53NotYet('Level → η', 'どこを過ぎたのか、分からない。気づくと線路は途切れ、矢印だけが先を指していた。');
   } else if (cam.x > L53.X0) { l53.run = 0; l53.runMsg = 0; }
   if (onRail && cam.x > L53.X1 + 22 && !l53.msg.left) { l53.msg.left = true; toast('こちらの線路は、どこまで行っても何も変わらない。', 4.5); }
 

@@ -73,11 +73,11 @@ FLOOR_USE.push({ label: () => l37CanDive() ? '[E] 深いところへ潜る' : ''
 // ---------- まだ無い階層への出口 ----------
 function l37NotYet(name, text, back, sp) {
   const L = l37; L.busy = true; state = 'transition'; setPrompt(''); fadeTo(1, 1.4); l37Splash(.2);
-  setTimeout(() => { if (scene !== 'level37' || l37 !== L) return; const done = () => { if (scene !== 'level37' || l37 !== L) return; L.busy = false; cam.a = Math.atan2(sp.ny, sp.nx); cam.ta = cam.a; cam.pitch = 0; state = 'game'; fadeTo(0, 1.5); toast(back, 5); }; if (!name) return done(); unlockMouse(); showMsg(`<div>${name}</div><div class="jp">${text}<br>この先（${name.replace('LEVEL', 'Level')}）は……まだ作られていません。</div><div class="k">PRESS ENTER</div>`, done); }, 1600);
+  setTimeout(() => { if (scene !== 'level37' || l37 !== L) return; const done = () => { if (scene !== 'level37' || l37 !== L) return; L.busy = false; cam.a = Math.atan2(sp.ny, sp.nx); cam.ta = cam.a; cam.pitch = 0; state = 'game'; fadeTo(0, 1.5); toast(back, 5); }; if (!name) return done(); l20Gate(name, text, done, 'l37'); }, 1600);
 }
 SPRITE_LABEL.l37tunnel = () => l37 && !l37.busy ? '[E] 小さなトンネルを進む' : '';
-SPRITE_USE.l37tunnel = s => { if (Math.random() < .35) l37NotYet('', '', '腹ばいで進んだはずなのに、同じ部屋へ戻っていた。', s); else l37NotYet('LEVEL 43', '腹ばいで、暗いトンネルを進む。タイルの継ぎ目が、だんだん数えられなくなる。', '後ろ向きに這って、元の部屋へ戻った。', s); };
+SPRITE_USE.l37tunnel = s => { if (Math.random() < .35) l37NotYet('', '', '腹ばいで進んだはずなのに、同じ部屋へ戻っていた。', s); else l37NotYet('Level 43', '腹ばいで、暗いトンネルを進む。タイルの継ぎ目が、だんだん数えられなくなる。', '後ろ向きに這って、元の部屋へ戻った。', s); };
 SPRITE_LABEL.l37neon = () => l37 && !l37.busy ? '[E] 「-206」と表示された扉を開ける' : '';
 SPRITE_USE.l37neon = () => { noiseHit(.5, 'bandpass', 420, 5, .2, .08); toast('下水網への扉らしい。……なのに、隙間から漏れてくるのは、きれいな色の光だ。', 4); l37Go('#000', 1.8, () => enterLevel206('l37')); };
 SPRITE_LABEL.l37door = () => l37 && !l37.busy ? '[E] 暗い出口へ入る' : '';
-SPRITE_USE.l37door = s => l37NotYet('LEVEL 330', '出口の奥で、水の色が少しずつ変わっていく。', '引き返すと、同じプールの部屋だった。', s);
+SPRITE_USE.l37door = s => l37NotYet('Level 330', '出口の奥で、水の色が少しずつ変わっていく。', '引き返すと、同じプールの部屋だった。', s);

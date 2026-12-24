@@ -75,6 +75,13 @@ function l20Key(name) {
 }
 // 実装済みの階層へ入る。how は相手の階層が知らなければ、ふつうの着き方になる
 function l20Go(name, how) { const k = l20Key(name); if (!k) return false; if (k === 'level0') arriveLevel0(); else window[l20EnterName(k)](how); return true; }   // enterLevel0 は位置決めと暗転の解除をしない
+// 新しい出口は、ここを通すだけでよい。行き先（name）が登録されていれば、そのまま入る。無ければ「まだ作られていません」と出して、閉じたら back を呼ぶ
+// 画面が暗くなってから呼ぶ。how：相手の階層に渡す着き方 / leave：入る前に、いまの階層を片づける処理
+function l20Gate(name, text, back, how, leave) {
+  if (l20Key(name)) { if (leave) leave(); animFn = null; moveMul = 1; fxFilter = ''; lightLevel = 1; return l20Go(name, how); }
+  const n = name.replace(/ η$/, 'η'); unlockMouse();
+  showMsg(`<div>${n.toUpperCase().replace(/Η/g, 'η')}</div><div class="jp">${text}<br>この先（${n}）は……まだ作られていません。</div><div class="k">PRESS ENTER</div>`, back); return false;
+}
 // その種別の停車駅（表の順）。live：実装済みだけ
 function l20Stops(kind) {
   const c = L20N_KINDS[kind].col;

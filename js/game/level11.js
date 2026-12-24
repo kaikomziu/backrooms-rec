@@ -132,7 +132,7 @@ function l11Ways(dt, moved) {
   }
   // 日本風の民家の敷地
   const c = w.lays.get(l11Key(Math.floor(cam.x / L11.S), Math.floor(cam.y / L11.S)));
-  if (c && c.yards) for (const y of c.yards) if (Math.abs(cam.x - y.x) < y.hw && cam.y - y.y > y.y0 + .5 && cam.y - y.y < 3.6) { l11NotYet('LEVEL 478η', '門をくぐると、風鈴の音がした。同じ家、同じ庭。……けれど塀の外に、もう街は無い。<br>この先（Level 478η）は……まだ作られていません。', '……門を出ると、元の街だった。', { x: y.x, y: y.y + y.y0 - .8, a: -Math.PI / 2 }); return true; }
+  if (c && c.yards) for (const y of c.yards) if (Math.abs(cam.x - y.x) < y.hw && cam.y - y.y > y.y0 + .5 && cam.y - y.y < 3.6) { l11NotYet('Level 478η', '門をくぐると、風鈴の音がした。同じ家、同じ庭。……けれど塀の外に、もう街は無い。', '……門を出ると、元の街だった。', { x: y.x, y: y.y + y.y0 - .8, a: -Math.PI / 2 }); return true; }
   // 壁に体を押し付け続けると、外れ落ちる
   if (F && moved < .002) {
     const x = cam.x + Math.cos(cam.a) * .4, y = cam.y + Math.sin(cam.a) * .4;
@@ -149,12 +149,11 @@ function l11NotYet(name, text, back, to, col = '#fff') {
   state = 'transition'; setPrompt(''); fadeTo(1, 1.4, col);
   setTimeout(() => {
     if (scene !== 'level11') return;
-    unlockMouse();
-    showMsg(`<div>${name}</div><div class="jp">${text}</div><div class="k">PRESS ENTER</div>`, () => {
+    l20Gate(name, text, () => {
       if (scene !== 'level11') return;
       if (to) placePlayer(to); l11.px = cam.x; l11.py = cam.y; level11.inB = null; l11.h = 0;
       state = 'game'; fadeTo(0, 1.6, col); toast(back, 4.5);
-    });
+    }, 'l11');
   }, 1500);
 }
 // お囃子：まれに、どこからか聞こえてくる
@@ -165,7 +164,7 @@ function l11Song(dt) {
   l11.songT += dt; l11.noteT -= dt;
   if (l11.noteT < 0) { const v = Math.min(.05, .008 + l11.songT * .0022), n = l11.note++; l11.noteT = .23; if (n % 4 === 0 || n % 8 === 6) noiseHit(.22, 'lowpass', 130, 2, v * 9, .005); if (n % 8 === 3) blip(2300, .05, 'triangle', v * .6); const m = [880, 0, 988, 1175, 988, 880, 784, 0, 880, 988, 1175, 1319, 1175, 0, 988, 0][n % 16]; if (m) blip(m, .24, 'sine', v); }
   if (l11.songT > 11) l11Say('song', 'お囃子が、近づいてくる。……角の向こうに、提灯の明かりが揺れた。', 5);
-  if (l11.songT > 19) { l11.songT = 0; l11.song = 1e9; l11NotYet('LEVEL 1660', '角を曲がると、大きな山車がゆっくりと目の前を横切っていった。囃子の音が、体じゅうに響く。知らない町の、祭りの夜だ。<br>この先（Level 1660）は……まだ作られていません。', '……囃子は、もう聞こえない。いつもの昼の街だ。', null, '#000'); return true; }
+  if (l11.songT > 19) { l11.songT = 0; l11.song = 1e9; l11NotYet('Level 1660', '角を曲がると、大きな山車がゆっくりと目の前を横切っていった。囃子の音が、体じゅうに響く。知らない町の、祭りの夜だ。', '……囃子は、もう聞こえない。いつもの昼の街だ。', null, '#000'); return true; }
   return false;
 }
 
@@ -250,16 +249,16 @@ SPRITE_USE.l11fox = () => { rustle(); let t = 0; const h = cam.h; animFn = dt =>
 SPRITE_LABEL.l11booth = '[E] 個室ブースに入る';
 SPRITE_USE.l11booth = () => l11Go('狭い個室に体を滑り込ませ、机の上の本を開いた。', () => { cam.a += Math.PI; enterLevel111('book'); });
 SPRITE_LABEL.l11sand = '[E] 砂の上で眠る';
-SPRITE_USE.l11sand = () => { rustle(); l11NotYet('LEVEL 48', '温かい砂に体を埋めて、目を閉じた。眠りの底で、乾いた風の音がする。まぶたの裏が、ひどく明るい。<br>この先（Level 48）は……まだ作られていません。', '……目が覚めた。砂の部屋に、入口からの光が細く伸びている。', null, '#e8c890'); };
+SPRITE_USE.l11sand = () => { rustle(); l11NotYet('Level 48', '温かい砂に体を埋めて、目を閉じた。眠りの底で、乾いた風の音がする。まぶたの裏が、ひどく明るい。', '……目が覚めた。砂の部屋に、入口からの光が細く伸びている。', null, '#e8c890'); };
 SPRITE_LABEL.l11bush = '[E] 低木の間を潜り抜ける';
 SPRITE_USE.l11bush = s => {
   rustle(); noiseHit(.9, 'bandpass', 2200, .7, .16, .15);
   const y = cam.y < s.y ? s.y + .8 : s.y - .8, to = { x: s.x, y, a: cam.y < s.y ? Math.PI / 2 : -Math.PI / 2 };
-  if (Math.random() < .35) return l11NotYet('LEVEL 63', '枝をかき分けて進む。低木は、いつまでも途切れない。葉の匂いが濃くなり、振り返っても、もう街は見えない。<br>この先（Level 63）は……まだ作られていません。', '……枝の間から這い出すと、元の公園だった。', to, '#1c2a14');
+  if (Math.random() < .35) return l11NotYet('Level 63', '枝をかき分けて進む。低木は、いつまでも途切れない。葉の匂いが濃くなり、振り返っても、もう街は見えない。', '……枝の間から這い出すと、元の公園だった。', to, '#1c2a14');
   state = 'transition'; setPrompt(''); fadeTo(1, .5);
   setTimeout(() => { if (scene !== 'level11') return; if (!blockedAt(to.x, to.y)) placePlayer(to); l11.px = cam.x; l11.py = cam.y; state = 'game'; fadeTo(0, .7); toast('枝を抜けると、反対側に出た。……ほんの一瞬、ちがう匂いがした。', 4); }, 700);
 };
 SPRITE_LABEL.l11kyoto = '[E] 屋敷の戸を開ける';
-SPRITE_USE.l11kyoto = () => { noiseHit(.5, 'bandpass', 900, 2, .16, .08); l11NotYet('LEVEL 178', '格子戸を引くと、磨かれた廊下が、奥へ奥へと続いていた。水の音がする。戸を閉めると、街の音が消えた。<br>この先（Level 178）は……まだ作られていません。', '……戸の外に出ると、元の街だった。', { x: cam.x, y: cam.y - .3, a: -Math.PI / 2 }, '#000'); };
+SPRITE_USE.l11kyoto = () => { noiseHit(.5, 'bandpass', 900, 2, .16, .08); l11NotYet('Level 178', '格子戸を引くと、磨かれた廊下が、奥へ奥へと続いていた。水の音がする。戸を閉めると、街の音が消えた。', '……戸の外に出ると、元の街だった。', { x: cam.x, y: cam.y - .3, a: -Math.PI / 2 }, '#000'); };
 SPRITE_LABEL.l11yuen = '[E] 遊園地の門をくぐる';
 SPRITE_USE.l11yuen = () => { noiseHit(.5, 'bandpass', 700, 5, .16, .06); l11Go('門の向こうから、オルゴールの音がする。……この門を、知っている。', () => enterLevel22n('city'), '#cfe6ea', 1.8); };

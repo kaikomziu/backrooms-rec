@@ -169,7 +169,7 @@ function l9Ways(dt, rd, moved) {
       const ok = d === old.sign.d;
       l9.follow = ok ? Math.max(0, l9.follow) + 1 : Math.min(0, l9.follow) - 1;
       const n = Math.abs(l9.follow);
-      if (n >= L9_SIGN_N) { l9.follow = 0; ok ? l9ToCity() : l9NotYet('LEVEL 69η', '矢印に逆らって歩き続けた。いつのまにか道が消え、足もとは柔らかい土になっている。小さなテントがひとつ、ぼんやり灯っている。<br>この先（Level 69η）は……まだ作られていません。', '……気がつくと、もとの夜道だった。'); return true; }
+      if (n >= L9_SIGN_N) { l9.follow = 0; ok ? l9ToCity() : l9NotYet('Level 69η', '矢印に逆らって歩き続けた。いつのまにか道が消え、足もとは柔らかい土になっている。小さなテントがひとつ、ぼんやり灯っている。', '……気がつくと、もとの夜道だった。'); return true; }
       if (n === 1) toast(ok ? '矢印の指すほうへ進んだ。' : '矢印の指すのとは、ちがうほうへ進んだ。', 3.5);
       else if (n === 3) toast(ok ? '矢印に従って、ずいぶん歩いた。……道の先が、わずかに明るい気がする。' : '矢印に逆らって、ずいぶん歩いた。……家の並びが、まばらになってきた気がする。', 5);
     }
@@ -181,7 +181,7 @@ function l9Ways(dt, rd, moved) {
     const a = c.alley, dx = cam.x - a.x, dy = cam.y - a.y, u = dx * a.nx + dy * a.ny, v = -dx * a.ny + dy * a.nx;
     if (Math.abs(v) > .55 || u < -.5 || u > a.len + 1) continue;
     if (u > .5) l9Say('alley', '板塀にはさまれた、細い道。奥は真っ暗で、街灯の光も届かない。', 4.5);
-    if (u > a.len - .6) { l9NotYet('LEVEL 364η', '塀のあいだを進むほど、道は細くなっていった。……背中のほうの街灯が、ふっと見えなくなった。<br>この先（Level 364η）は……まだ作られていません。', '……後ずさりすると、道の入口まで戻っていた。', { x: a.x - a.nx * .6, y: a.y - a.ny * .6, a: Math.atan2(-a.ny, -a.nx) }); return true; }
+    if (u > a.len - .6) { l9NotYet('Level 364η', '塀のあいだを進むほど、道は細くなっていった。……背中のほうの街灯が、ふっと見えなくなった。', '……後ずさりすると、道の入口まで戻っていた。', { x: a.x - a.nx * .6, y: a.y - a.ny * .6, a: Math.atan2(-a.ny, -a.nx) }); return true; }
   }
   // 踏切：線路をたどると、二月駅（Level 20η）へ
   for (const c of l9Near(w, cam.x, cam.y)) if (c.rails) {
@@ -222,13 +222,12 @@ function l9NotYet(name, text, back, to, color = '#000') {
   fadeTo(1, 1.4, color);
   setTimeout(() => {
     if (scene !== 'level9') return;
-    unlockMouse();
-    showMsg(`<div>${name}</div><div class="jp">${text}</div><div class="k">PRESS ENTER</div>`, () => {
+    l20Gate(name, text, () => {
       if (scene !== 'level9') return;
       const p = to || { x: cam.x, y: cam.y, a: cam.a };
       placePlayer(p); l9.px = p.x; l9.py = p.y; l9.field = 0; l9.cx = Math.floor(p.x / L9.S); l9.cy = Math.floor(p.y / L9.S); l9.came = undefined;
       state = 'game'; fadeTo(0, 1.4); toast(back, 4.5);
-    });
+    }, 'l9');
   }, 1500);
 }
 

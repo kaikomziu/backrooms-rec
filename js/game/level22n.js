@@ -119,7 +119,7 @@ function pkRiding(dt) {
   if (!r.on && k === 1) { r.on = true; r.t = 1.3; noiseHit(.12, 'bandpass', 1500, 5, .14, .004); toast('扉が閉まり、ゴンドラが、ゆっくり上がっていく。', 3.5); }
   if (!r.on || L.busy) return; r.turn += o.sp * dt; if ((r.cr = (r.cr || 3) - dt) < 0) { r.cr = 3 + Math.random() * 5; noiseHit(.5, 'bandpass', 420 + Math.random() * 300, 14, .1, .15); }
   if (!r.fx && r.turn > .75) { r.fx = true; L22N_FX[o.kind](L); }
-  if (o.kind === 'yellow' && r.turn > 2.1) return l22nNotYet('LEVEL FUN', 'てっぺんに近づくと、空に色とりどりの風船が見えた。だれかが、うれしそうに手招きしている。=)', '……目を開けると、黄色の観覧車の前に立っていた。', () => l22nLeaveRide(), '#f2d24a');
+  if (o.kind === 'yellow' && r.turn > 2.1) return l22nNotYet('Level Fun', 'てっぺんに近づくと、空に色とりどりの風船が見えた。だれかが、うれしそうに手招きしている。=)', '……目を開けると、黄色の観覧車の前に立っていた。', () => l22nLeaveRide(), '#f2d24a');
   if (r.turn > 2.6 && r.turn < 3.6) l22nSay('top-' + o.kind, o.big ? 'てっぺんだ。園内が、ぜんぶ見える。……その外側にも、同じ遊園地が並んでいる。' : 'いちばん高い所まで来た。遊園地の向こうに、また、同じ観覧車が見える。', 6);
 }
 const pkCanOff = () => { const r = level22n && level22n.ride; if (!r || !r.on || l22n.busy) return false; return r.kind === 'wheel' ? Math.abs(pkDown(r.o, r.i)) < .36 && (r.turn > 5.6 || r.turn < .3) : level22n.train.v < .25 && r.t > 2; };
@@ -153,7 +153,7 @@ function pkCoasting(dt) {
   if (L.busy) return; if (t.lift && (L.clack -= dt) < 0) { L.clack = .2; noiseHit(.05, 'bandpass', 1900, 6, .16, .002); noiseHit(.07, 'lowpass', 300, 2, .2); } else if (!t.lift && t.v > 2 && (L.clack -= dt) < 0) { L.clack = 1.3 / t.v; noiseHit(.05, 'lowpass', 420, 2, .22 * sh); }
   if (!t.go && r.was) { r.laps++; if (r.laps === 1) toast('駅に、戻ってきた。……線路は、まだ先へ続いている。降りるなら、今だ。', 5.5); } r.was = t.go;
   if (r.t > 16) l22nSay('head', '頭が、痛い。こめかみの奥で、何かが脈を打っている。', 5); if (r.t > 46) l22nSay('head2', '同じ観覧車が、何度も通りすぎていく。……どこまで行っても、終わりが無い。', 5.5); if (r.t > 62) l22nSay('head3', '意識が、遠のいていく。……指に、力が入らない。', 5);
-  if (r.t > L22N.OUT) l22nNotYet('LEVEL 200 η', '最後に覚えているのは、レールの音だけだった。……座席の感触が、いつの間にか消えている。', '気がつくと、駅のホームに座っていた。', () => { l22nLeaveRide(); for (const m of ['head', 'head2', 'head3']) L.msg[m] = false; });
+  if (r.t > L22N.OUT) l22nNotYet('Level 200 η', '最後に覚えているのは、レールの音だけだった。……座席の感触が、いつの間にか消えている。', '気がつくと、駅のホームに座っていた。', () => { l22nLeaveRide(); for (const m of ['head', 'head2', 'head3']) L.msg[m] = false; });
 }
 
 // ---------- 出口 ----------
@@ -164,10 +164,10 @@ function l22nSink(u) {
 }
 function l22nNotYet(name, text, back, put, col = '#000') {
   const L = l22n; if (L.busy) return; L.busy = true; state = 'transition'; setPrompt(''); fadeTo(1, 1.5, col);
-  setTimeout(() => { if (!l22nOn(L)) return; unlockMouse(); showMsg(`<div>${name}</div><div class="jp">${text}<br>この先（${name.replace('LEVEL FUN', 'Level Fun').replace('LEVEL', 'Level')}）は……まだ作られていません。</div><div class="k">PRESS ENTER</div>`, () => { if (!l22nOn(L)) return; if (put) put(); L.busy = false; state = 'game'; fadeTo(0, 1.6, col); toast(back, 5); }); }, 1700);
+  setTimeout(() => { if (!l22nOn(L)) return; l20Gate(name, text, () => { if (!l22nOn(L)) return; if (put) put(); L.busy = false; state = 'game'; fadeTo(0, 1.6, col); toast(back, 5); }, 'l22n', l22nClear); }, 1700);
 }
 function l22nBloom() { if (scene !== 'level22n' || !l22n || !l22n.purple || !l22nFree()) return null; let r = null, b = 1.1; const fx = Math.cos(cam.a), fy = Math.sin(cam.a); pkFlowers(level22n, (x, y, g, h, key) => { const dx = x - cam.x, dy = y - cam.y, d = Math.hypot(dx, dy); if (d < b && (dx * fx + dy * fy) / (d || 1) > .1) { b = d; r = key; } }); return r; }
-FLOOR_USE.push({ label: () => l22nBloom() ? '[E] 紫色の花を摘む' : '', use: () => { const k = l22nBloom(); if (!k) return; level22n.picked.add(k); rustle(); l22nNotYet('LEVEL 512063 η', '茎を折ると、甘い匂いがした。……花びらが一枚ずつほどけて、視界を紫で埋めていく。', '花は、手の中から消えていた。元の遊園地に立っている。', () => { l22n.purple = false; }, '#5a2f86'); } });
+FLOOR_USE.push({ label: () => l22nBloom() ? '[E] 紫色の花を摘む' : '', use: () => { const k = l22nBloom(); if (!k) return; level22n.picked.add(k); rustle(); l22nNotYet('Level 512063 η', '茎を折ると、甘い匂いがした。……花びらが一枚ずつほどけて、視界を紫で埋めていく。', '花は、手の中から消えていた。元の遊園地に立っている。', () => { l22n.purple = false; }, '#5a2f86'); } });
 
 // ---------- 調べられる物 ----------
 SPRITE_LABEL.pkclock = () => l22n && l22n.green > 0 ? '[E] 時計を見上げる' : '[E] 時計塔を見る';

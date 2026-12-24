@@ -126,7 +126,7 @@ function l14Places(w) {
     const i = c.arrows.findIndex(t => l14Near(t.x, t.y) < 1.5); if (i < 0) continue;
     if (L.arC !== c.cx + ',' + c.cy) { L.arC = c.cx + ',' + c.cy; L.arrow = 0; }
     if (i === L.arrow) { L.arrow++; if (i === 0) toast('木の幹に、白い矢印の落書きがある。まだ、塗料が乾いていない。', 4); else if (i === 3) toast('次の木にも、矢印。……誰かが、道を残している。', 3.5); }
-    if (i === c.arrows.length - 1) { if (L.arrow === c.arrows.length) { L.arrow = 0; l14NotYet('LEVEL -2', '最後の矢印は、下を指していた。落ち葉を払うと、コンクリートの階段が、地面の下へ続いていた。<br>この先（Level -2）は……まだ作られていません。', '……階段は、落ち葉に埋もれて見えなくなっていた。'); return true; } l14Say('arrowLast', '矢印が、下を指している。……何も無い。最初の矢印から、順番にたどらないといけないのかもしれない。', 5.5); }
+    if (i === c.arrows.length - 1) { if (L.arrow === c.arrows.length) { L.arrow = 0; l14NotYet('Level -2', '最後の矢印は、下を指していた。落ち葉を払うと、コンクリートの階段が、地面の下へ続いていた。', '……階段は、落ち葉に埋もれて見えなくなっていた。'); return true; } l14Say('arrowLast', '矢印が、下を指している。……何も無い。最初の矢印から、順番にたどらないといけないのかもしれない。', 5.5); }
   }
   return false;
 }
@@ -176,7 +176,7 @@ SPRITE_USE.l14buried = () => toast('自分で掘った土の中へ、頭から�
 SPRITE_LABEL.l14bones = '[E] 骨を見る';
 SPRITE_USE.l14bones = () => { noiseHit(.12, 'bandpass', 1400, 5, .16); toast('落ち葉の中に、白い骨が並んでいる。逃げようとした様子は、無い。', 5); };
 SPRITE_LABEL.l14sword = '[E] 炎の剣に触れる';
-SPRITE_USE.l14sword = () => { noiseHit(1.6, 'bandpass', 900, .6, .5, .05); l14NotYet('LEVEL -14η', '熱くない、と思った次の瞬間、炎が腕を駆け上がり、視界のすべてが白く燃えた。<br>この先（Level -14η）は……まだ作られていません。', '……炎が消えると、手には火傷ひとつ無かった。', '#ffb36a'); };
+SPRITE_USE.l14sword = () => { noiseHit(1.6, 'bandpass', 900, .6, .5, .05); l14NotYet('Level -14η', '熱くない、と思った次の瞬間、炎が腕を駆け上がり、視界のすべてが白く燃えた。', '……炎が消えると、手には火傷ひとつ無かった。', '#ffb36a'); };
 SPRITE_LABEL.l14mall = '[E] ショッピングモールに入る';
 SPRITE_USE.l14mall = () => {
   const L = l14; if (L.busy) return; noiseHit(.9, 'bandpass', 500, 2, .16, .2); blip(1320, .4, 'sine', .04); setTimeout(() => blip(1050, .6, 'sine', .04), 300);
@@ -199,19 +199,19 @@ SPRITE_USE.l14climb = s => {
 function l14Jump() {
   const s = l14.up; if (!s || l14.busy) return; l14.busy = true; state = 'transition'; setPrompt(''); let v = 0, a = Math.atan2(cam.y - s.y, cam.x - s.x); toast('枝から、足を離した。', 2);
   animFn = dt => { v += dt * 7; cam.h -= v * dt; cam.x += Math.cos(a) * dt * .5; cam.y += Math.sin(a) * dt * .5; if (cam.h > .3) return; cam.h = .3; animFn = null; l14.up = null; l14.h = level14.eye; thump(0); doGlitch(.8);
-    l14NotYet('LEVEL 26', '足が落ち葉に触れた瞬間、森の音がすべて消えた。まぶしい。まわりに、もう木は無い。<br>この先（Level 26）は……まだ作られていません。', '……瞬きをすると、木の根もとに立っていた。', '#fff', .25); };
+    l14NotYet('Level 26', '足が落ち葉に触れた瞬間、森の音がすべて消えた。まぶしい。まわりに、もう木は無い。', '……瞬きをすると、木の根もとに立っていた。', '#fff', .25); };
 }
 // 大穴に落ちる
 function l14Hole(p) {
   l14.busy = true; state = 'transition'; setPrompt(''); noiseHit(1.8, 'bandpass', 500, .7, .4, .4); toast('足もとの地面が、終わっていた。', 2);
   let v = 0; animFn = dt => { v += dt * 3; cam.h -= v * dt; cam.x += (p.x - cam.x) * dt * 3; cam.y += (p.y - cam.y) * dt * 3; if (cam.h < .05) cam.h = .05; };
-  setTimeout(() => { if (scene !== 'level14') return; const a = Math.random() * 6.28; l14NotYet('LEVEL -25η', '落ちるほど、まわりが黄色く、明るくなっていく。<br>この先（Level -25η）は……まだ作られていません。', '……黄色い落ち葉の上に、仰向けに倒れていた。', '#d8b02a', .5, () => { animFn = null; cam.x = p.x + Math.cos(a) * 2.6; cam.y = p.y + Math.sin(a) * 2.6; }); }, 500);
+  setTimeout(() => { if (scene !== 'level14') return; const a = Math.random() * 6.28; l14NotYet('Level -25η', '落ちるほど、まわりが黄色く、明るくなっていく。', '……黄色い落ち葉の上に、仰向けに倒れていた。', '#d8b02a', .5, () => { animFn = null; cam.x = p.x + Math.cos(a) * 2.6; cam.y = p.y + Math.sin(a) * 2.6; }); }, 500);
 }
 function l14NotYet(name, text, back, col = '#000', sec = 1.3, after) {
   l14.busy = true; state = 'transition'; setPrompt(''); fadeTo(1, sec, col);
   setTimeout(() => {
-    if (scene !== 'level14') return; unlockMouse(); if (after) after(); const L = l14;
-    showMsg(`<div>${name}</div><div class="jp">${text}</div><div class="k">PRESS ENTER</div>`, () => { if (scene !== 'level14' || l14 !== L) return; L.busy = false; L.mind = Math.max(L.mind, .6); cam.h = L.h; cam.pitch = 0; L.px = cam.x; L.py = cam.y; state = 'game'; fadeTo(0, 1.6, col); toast(back, 4.5); });
+    if (scene !== 'level14') return; if (after) after(); const L = l14;
+    l20Gate(name, text, () => { if (scene !== 'level14' || l14 !== L) return; L.busy = false; L.mind = Math.max(L.mind, .6); cam.h = L.h; cam.pitch = 0; L.px = cam.x; L.py = cam.y; state = 'game'; fadeTo(0, 1.6, col); toast(back, 4.5); }, 'l14');
   }, sec * 1000 + 150);
 }
 

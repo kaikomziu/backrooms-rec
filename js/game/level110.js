@@ -20,9 +20,9 @@ const L110_FLOOR = {
   2: { sec: 120, at: 'level4' },
   3: { sec: 3 * 3600, at: 'level11',
     log: ['1 時間。空調の音だけが、ずっと続いている。', '2 時間。鏡の中の自分も、同じように座り込んでいる。', '3 時間。……速度が、落ちていく。'] },
-  4: { sec: 4 * 86400, at: 'theend', need: 2, name: 'THE END', text: '扉の隙間から、古い紙と埃の匂いがする。<br>この先（The End）は……まだ作られていません。',
+  4: { sec: 4 * 86400, at: 'theend', need: 2, name: 'The End', text: '扉の隙間から、古い紙と埃の匂いがする。',
     log: ['1 日目。階数の表示は「▲4」のまま、変わらない。', '2 日目。眠って、起きて、少しだけ食べた。', '3 日目。止まっているのか動いているのか、もう分からない。', '4 日目。……速度が、落ちていく。'] },
-  5: { sec: 150 * 86400, at: 'level525', need: 5, name: 'LEVEL 525η', text: '五か月ぶりに、足もとの揺れが止まった。扉の隙間から、知らない空気が入ってくる。<br>この先（Level 525η）は……まだ作られていません。',
+  5: { sec: 150 * 86400, at: 'level525', need: 5, name: 'Level 525η', text: '五か月ぶりに、足もとの揺れが止まった。扉の隙間から、知らない空気が入ってくる。',
     log: ['1 か月。壁に、日付の印をつけるのをやめた。', '2 か月。鏡に向かって、話しかけるようになった。', '3 か月。食べ物は、なぜか少しずつしか減らない。', '4 か月。外の音を、もう思い出せない。', '5 か月。……速度が、落ちていく。'] },
 };
 const L110_DISP = { level0: '1', level4: '2', level11: '3', theend: '4', level525: '5' };
@@ -35,7 +35,7 @@ function enterLevel110(how, local) {
   setLevelName('LEVEL 110η');
   saveProgress('level110');
   if (how === 'walk') l110s.at = 'level4';
-  if (!['level0', 'level4', 'level11'].includes(l110s.at)) { l110s.at = 'level4'; l110s.max = Math.min(l110s.max, 2); }   // 未作成の階に着いたまま終えていた
+  if (!['level0', 'level4', 'level11'].includes(l110s.at) && !(L110_FLOOR_BY[l110s.at] && l20Key(L110_FLOOR_BY[l110s.at].name))) { l110s.at = 'level4'; l110s.max = Math.min(l110s.max, 2); }   // 未作成の階に着いたまま終えていた
   l110 = { open: how === 'walk' ? 1 : 0, want: how === 'walk' ? 1 : 0, ride: null, hold: 0, aim: null, keys: {}, hits: 0, humT: 0, airT: 0, t: 0, stuff: [], armed: false, lines: 0, lineT: 20 };
   level110.blockFn = (x, y) => l110Blocked(x - 4, y - 3, l110.open > .9);
   level110.cabin.setDoor(l110.open);
@@ -214,15 +214,14 @@ function l110NotYet(name, text, back, fix) {
   fadeTo(1, .9);
   setTimeout(() => {
     if (scene !== 'level110') return;
-    unlockMouse();
-    showMsg(`<div>${name}</div><div class="jp">${text}</div><div class="k">PRESS ENTER</div>`, () => {
+    l20Gate(name, text, () => {
       if (fix) fix();
       l110.ride = null; l110.hold = 0; l110.open = l110.want = 0;
       level110.cabin.setDoor(0);
       l110Outside(level110, l110s.at); l110Disp(); l110Save();
       placePlayer(level110.spawn); state = 'game'; fadeTo(0, 1.2);
       toast(back, 4.5);
-    });
+    }, 'l110');
   }, 1000);
 }
 // 非常用ボタン：女性の声で「ご利用ありがとうございました」
