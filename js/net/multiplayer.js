@@ -83,7 +83,7 @@ function mpCatchUp() {
 
 // ---------- 階層の出入りを見張る ----------
 // 自分が別の階層に入ったら、全員に知らせる（受け取って移ったときは MP.cur が先に合っているので送らない）
-const MP_WORLDS = { level20n: () => level20n, level201n: () => level201n, level901n: () => level901n, level4n: () => level4n, level5n: () => level5n, level14n: () => level14n, level3645: () => level3645, level958: () => level958, level394: () => level394, level420: () => level420, level8n: () => level8n, level3008n: () => level3008n, level206: () => level206, level336: () => level336, level22n: () => level22n, level382: () => level382, level256: () => level256, level37: () => level37, level0: () => level0, level1: () => level1, hub: () => hub, level2: () => level2, level3: () => level3, level4: () => level4, level5: () => level5, level02: () => level02, level03: () => level03, level6: () => level6, level61: () => level61, level7: () => level7, level8: () => level8, level9: () => level9, level10: () => level10, level11: () => level11, level12: () => level12, level13: () => level13, level14: () => level14, level14old: () => level14old, level338: () => level338, level28: () => level28, void: () => theVoid, level1005: () => level1005, level111: () => level111, level53: () => level53, level110: () => level110, manila: () => null };
+const MP_WORLDS = { level20n: () => level20n, level201n: () => level201n, level901n: () => level901n, level4n: () => level4n, level5n: () => level5n, level14n: () => level14n, level3645: () => level3645, level958: () => level958, expcity: () => expcity, level394: () => level394, level420: () => level420, level8n: () => level8n, level3008n: () => level3008n, level206: () => level206, level336: () => level336, level22n: () => level22n, level382: () => level382, level256: () => level256, level37: () => level37, level0: () => level0, level1: () => level1, hub: () => hub, level2: () => level2, level3: () => level3, level4: () => level4, level5: () => level5, level02: () => level02, level03: () => level03, level6: () => level6, level61: () => level61, level7: () => level7, level8: () => level8, level9: () => level9, level10: () => level10, level11: () => level11, level12: () => level12, level13: () => level13, level14: () => level14, level14old: () => level14old, level338: () => level338, level28: () => level28, void: () => theVoid, level1005: () => level1005, level111: () => level111, level53: () => level53, level110: () => level110, manila: () => null };
 function mpWrap(name, key) {
   const orig = window[name];
   window[name] = function (...args) {
@@ -104,7 +104,7 @@ function mpEntered(key, how) {
   if (MP.isHost) mpBackend.updateRoom(MP.roomId, { level: key });
 }
 // 入る関数の名前から、階層のキーを作る（enterLevel206 → level206、enterHub → hub）。表を 2 つ並べると、書き忘れで全部ずれるため
-['enterLevel20n', 'enterLevel201n', 'enterLevel901n', 'enterLevel4n', 'enterLevel5n', 'enterLevel14n', 'enterLevel3645', 'enterLevel958', 'enterLevel394', 'enterLevel420', 'enterLevel8n', 'enterLevel3008n', 'enterLevel206', 'enterLevel336', 'enterLevel22n', 'enterLevel382', 'enterLevel256', 'enterLevel37', 'enterLevel0', 'enterLevel1', 'enterHub', 'enterLevel2', 'enterLevel3', 'enterLevel4', 'enterLevel5', 'enterLevel02', 'enterLevel03', 'enterLevel6', 'enterLevel61', 'enterLevel7', 'enterLevel8', 'enterLevel9', 'enterLevel10', 'enterLevel11', 'enterLevel12', 'enterLevel13', 'enterLevel14', 'enterLevel14old', 'enterLevel338', 'enterLevel28', 'enterVoid', 'enterLevel1005', 'enterLevel111', 'enterLevel53', 'enterLevel110', 'enterManila'].forEach(n => mpWrap(n, n[5].toLowerCase() + n.slice(6)));
+['enterLevel20n', 'enterLevel201n', 'enterLevel901n', 'enterLevel4n', 'enterLevel5n', 'enterLevel14n', 'enterLevel3645', 'enterLevel958', 'enterExpcity', 'enterLevel394', 'enterLevel420', 'enterLevel8n', 'enterLevel3008n', 'enterLevel206', 'enterLevel336', 'enterLevel22n', 'enterLevel382', 'enterLevel256', 'enterLevel37', 'enterLevel0', 'enterLevel1', 'enterHub', 'enterLevel2', 'enterLevel3', 'enterLevel4', 'enterLevel5', 'enterLevel02', 'enterLevel03', 'enterLevel6', 'enterLevel61', 'enterLevel7', 'enterLevel8', 'enterLevel9', 'enterLevel10', 'enterLevel11', 'enterLevel12', 'enterLevel13', 'enterLevel14', 'enterLevel14old', 'enterLevel338', 'enterLevel28', 'enterVoid', 'enterLevel1005', 'enterLevel111', 'enterLevel53', 'enterLevel110', 'enterManila'].forEach(n => mpWrap(n, n[5].toLowerCase() + n.slice(6)));
 
 // 誰かが別の階層へ移った → 一緒に移る
 function mpGo(m, fromName) {
@@ -152,7 +152,7 @@ function mpGo(m, fromName) {
   } else if (m.key === 'level10') {
     forcedSeed = m.seed; enterLevel10(m.how === 'field' ? 'field' : 'cave');
   } else if (m.key === 'level11') {
-    forcedSeed = m.seed; enterLevel11(['back', 'arrow', 'wheat', 'elev'].includes(m.how) ? m.how : 'dev');
+    forcedSeed = m.seed; enterLevel11(['back', 'arrow', 'wheat', 'elev', 'expcity'].includes(m.how) ? m.how : 'dev');
   } else if (m.key === 'level12') {
     forcedSeed = m.seed; enterLevel12('city');
   } else if (m.key === 'level13') {
@@ -197,6 +197,8 @@ function mpGo(m, fromName) {
     forcedSeed = m.seed; enterLevel394('dev');
   } else if (m.key === 'level3645') {
     forcedSeed = m.seed; enterLevel3645('dev');
+  } else if (m.key === 'expcity') {
+    forcedSeed = m.seed; enterExpcity(m.how === 'rewind' ? 'dev:deck' : m.how);
   } else if (m.key === 'level958') {
     forcedSeed = m.seed; enterLevel958('dev');
   } else if (m.key === 'level14n') {
@@ -224,9 +226,11 @@ function mpGo(m, fromName) {
   mpCatchUp();
   if (fromName) setTimeout(() => toast(`${fromName} が ${MP_LABEL[m.key]} へ進んだ。……全員、一緒に移っていた。`, 4.5), 2600);
 }
-const MP_LABEL = { level12: 'LEVEL 12', level13: 'LEVEL 13', level14: 'LEVEL 14', level14old: 'LEVEL 14 (OLD)', level338: 'LEVEL ZH 338', level20n: 'LEVEL 20η', level201n: 'LEVEL 20.1η', level901n: 'LEVEL 901η', level4n: 'LEVEL 4η', level5n: 'LEVEL 5η', level14n: 'LEVEL 14η', level3645: 'LEVEL 3645η', level958: 'LEVEL 958', level394: 'LEVEL 394η', level420: 'LEVEL 420η', level8n: 'LEVEL 8η', level3008n: 'LEVEL 3008η', level206: 'LEVEL -206', level336: 'LEVEL ZH 336', level22n: 'LEVEL ??? η', level382: 'LEVEL -382η', level256: 'LEVEL 256η', level37: 'LEVEL 37', level28: 'LEVEL 28', level0: 'LEVEL 0', manila: 'THE MANILA ROOM', level1: 'LEVEL 1', hub: 'THE HUB', level2: 'LEVEL 2', level3: 'LEVEL 3', level4: 'LEVEL 4', level5: 'LEVEL 5', level02: 'LEVEL 0.2', level03: 'LEVEL 0.3', level6: 'LEVEL 6', level61: 'LEVEL 6.1', level7: 'LEVEL 7', level8: 'LEVEL 8', level9: 'LEVEL 9', level10: 'LEVEL 10', level11: 'LEVEL 11', void: 'THE VOID', level1005: 'LEVEL 1005η', level111: 'LEVEL 11.111η', level53: 'LEVEL 53η', level110: 'LEVEL 110η' };
+const MP_LABEL = { level12: 'LEVEL 12', level13: 'LEVEL 13', level14: 'LEVEL 14', level14old: 'LEVEL 14 (OLD)', level338: 'LEVEL ZH 338', level20n: 'LEVEL 20η', level201n: 'LEVEL 20.1η', level901n: 'LEVEL 901η', level4n: 'LEVEL 4η', level5n: 'LEVEL 5η', level14n: 'LEVEL 14η', level3645: 'LEVEL 3645η', level958: 'LEVEL 958', expcity: 'THE BACKROOMS EXPANSION CITY η', level394: 'LEVEL 394η', level420: 'LEVEL 420η', level8n: 'LEVEL 8η', level3008n: 'LEVEL 3008η', level206: 'LEVEL -206', level336: 'LEVEL ZH 336', level22n: 'LEVEL ??? η', level382: 'LEVEL -382η', level256: 'LEVEL 256η', level37: 'LEVEL 37', level28: 'LEVEL 28', level0: 'LEVEL 0', manila: 'THE MANILA ROOM', level1: 'LEVEL 1', hub: 'THE HUB', level2: 'LEVEL 2', level3: 'LEVEL 3', level4: 'LEVEL 4', level5: 'LEVEL 5', level02: 'LEVEL 0.2', level03: 'LEVEL 0.3', level6: 'LEVEL 6', level61: 'LEVEL 6.1', level7: 'LEVEL 7', level8: 'LEVEL 8', level9: 'LEVEL 9', level10: 'LEVEL 10', level11: 'LEVEL 11', void: 'THE VOID', level1005: 'LEVEL 1005η', level111: 'LEVEL 11.111η', level53: 'LEVEL 53η', level110: 'LEVEL 110η' };
 
 // 高さのちがう所に立てる階層（空島・観覧車の上・駅のホームと電車の床）では、相手の高さも送る
+// 1 つの階層の中が、いくつかの場所に分かれているとき、いまいる場所の名前（同じ場所の人だけが見える）
+const mpZone = () => scene === 'expcity' && cnL ? (cnDeck() ? 'deck' : cnL.zone) : undefined;
 const mpHigh = () => scene === 'level256' || scene === 'level22n' || scene === 'level20n' || scene === 'level201n';
 // 二月駅の電車で走っているあいだは別の場所にいるので、駅に残った人とは互いに見えない（-99 は「ここにはいない」の印）
 const mpRiding = () => scene === 'level901n' || (scene === 'level201n' && !!(l21n && l21n.riding)) || scene === 'level20n' && !!(l20n && l20n.ride && l20n.ride.away);
@@ -477,7 +481,7 @@ function mpMessage(id, m) {
     mpEnterAt(m, 'stairs');
     setTimeout(() => toast(`部屋 ${MP.roomId} に入った。T：チャット　V：マイク`, 6), 2600);
   } else if (m.t === 'p') {
-    p.tx = m.x; p.ty = m.y; p.ta = m.a; p.key = m.k; p.seed = m.s; p.light = m.l; p.talk = m.m; p.tz = m.z;
+    p.tx = m.x; p.ty = m.y; p.ta = m.a; p.key = m.k; p.seed = m.s; p.light = m.l; p.talk = m.m; p.tz = m.z; p.zn = m.zn;
     if (!p.seen) { p.x = m.x; p.y = m.y; p.a = m.a; p.seen = true; }
   } else if (m.t === 'go') {
     if (MP.started) mpGo(m, p.name);
@@ -580,7 +584,7 @@ function mpUpdate(dt) {
   MP.sendT -= dt;
   if (MP.sendT < 0 && MP.started && MP.cur.key) {
     MP.sendT = .1;
-    mpSend({ t: 'p', x: mpRiding() ? -99 : +cam.x.toFixed(2), y: mpRiding() ? -99 : +cam.y.toFixed(2), a: +cam.a.toFixed(2), k: MP.cur.key, s: MP.cur.seed, l: vlight.on ? 1 : 0, m: MP.micLevel > 6 ? 1 : 0, z: mpHigh() ? +(cam.h - world.eye).toFixed(2) : undefined });
+    mpSend({ t: 'p', x: mpRiding() ? -99 : +cam.x.toFixed(2), y: mpRiding() ? -99 : +cam.y.toFixed(2), a: +cam.a.toFixed(2), k: MP.cur.key, s: MP.cur.seed, l: vlight.on ? 1 : 0, m: MP.micLevel > 6 ? 1 : 0, z: mpHigh() ? +(cam.h - world.eye).toFixed(2) : undefined, zn: mpZone() });
   }
   // 他のプレイヤーを動かして描く
   const rect = $('view').getBoundingClientRect(), sx = rect.width / W, sy = rect.height / H;
@@ -588,7 +592,7 @@ function mpUpdate(dt) {
   const plX = -dirY * fov, plY = dirX * fov, det = dirX * plY - plX * dirY;
   for (const p of MP.peers.values()) {
     // Level 110η は一人ずつ別々の空間なので、ほかの人は見えない（声も届かない）
-    const here = scene !== 'level110' && p.seen && p.key === MP.cur.key && p.seed === MP.cur.seed && scene !== 'title' && !mpRiding() && !(p.tx < -90);
+    const here = scene !== 'level110' && p.seen && p.key === MP.cur.key && p.seed === MP.cur.seed && scene !== 'title' && !mpRiding() && !(p.tx < -90) && p.zn === mpZone();
     const s = p.sprite;
     if (here && p.spriteWorld !== world) {
       if (p.spriteWorld) { const i = p.spriteWorld.sprites.indexOf(s); if (i >= 0) p.spriteWorld.sprites.splice(i, 1); }
@@ -604,6 +608,7 @@ function mpUpdate(dt) {
     p.x += (gx - p.x) * k; p.y += (gy - p.y) * k;
     s.x = p.x; s.y = p.y; s.lit = p.light ? .5 : 0;
     if (mpHigh()) { s.z = here && p.tz !== undefined ? (s.z || p.tz) + (p.tz - (s.z || p.tz)) * k : 0; s.noShadow = true; } else if (s.noShadow) { s.z = 0; s.noShadow = false; }   // 空島は高さがばらばらなので、相手の高さも送る
+    if (scene === 'expcity') s.z = cnDeck() ? CN.DECK : 0;   // 展望台の床は高い所にある
     // 声：同じ階層にいて、近いほど大きい。左右にも振り分ける
     const dx = p.x - cam.x, dy = p.y - cam.y, d = Math.hypot(dx, dy, mpHigh() ? (s.z || 0) - (cam.h - world.eye) : 0);
     if (p.audio) {

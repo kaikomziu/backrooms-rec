@@ -20,6 +20,7 @@ function enterLevel11(how) {
   l11 = { msg: {}, px: 0, py: 0, walk: 0, h: 0, push: 0, sigT: 9, side: 0, last: null, taken: 0, song: 150 + Math.random() * 120, songT: 0, beep: 0, busy: false };
   placePlayer(how === 'back' || how === 'front' ? l11SpotAt(w, 'snack', 0) : w.spawn);
   l11Stream(w, 121, 6);
+  if (how === 'expcity') { w.under = true; l11Gather(w); placePlayer({ x: w.ug.x + 18.4, y: w.ug.y + 1.7, a: -Math.PI / 2 }); }   // 拡張都市 η の地下街から、歩いて来た
   l11.px = cam.x; l11.py = cam.y;
   l11Audio();
   if (humGain) humGain.gain.setTargetAtTime(0, actx.currentTime, .4);
@@ -31,6 +32,7 @@ function enterLevel11(how) {
     : how === 'back' ? '裏口を出ると、昼の街だった。……スナックの看板。店の中は、さっきとは別の、小さな店に見える。'
     : how === 'front' ? '店の扉を出ると、昼の街だった。……振り返ると、スナックの看板。すりガラスの向こうは、もう別の店に見える。'
     : how === 'ladder' ? '重い蓋を押し上げると、昼の街だった。……すぐそばで、マンホールだけが、まだ桃色に光っている。'
+    : how === 'expcity' ? '人の声が、ふっと途切れた。……よく似た地下街だけれど、ここには、だれもいない。'
     : how === 'arrow' ? '角を曲がると、急に昼になった。……人のいない、大きな街だ。'
     : how === 'wheat' ? '麦が途切れ、足の裏が舗装を踏んだ。……振り返っても、麦畑は無い。ビルが並んでいるだけだ。'
     : how === 'train' ? '改札の無い出口を抜けると、昼の街だった。……人のいない、大きな街だ。振り返っても、駅は無い。'
@@ -236,6 +238,8 @@ SPRITE_LABEL.l11vend = '[E] 自動販売機のボタンを押す';
 SPRITE_USE.l11vend = () => { blip(1500, .05, 'square', .04); setTimeout(() => noiseHit(.25, 'lowpass', 320, 1, .5), 350); l110s.bagW++; l110Save(); toast(`お金を入れなくても、アーモンドウォーターが落ちてきた。鞄に入れた。（水 ${l110s.bagW}・食べ物 ${l110s.bagF}）`, 4.5); };
 l11Look('l11shop', '[E] 店をのぞく', s => ['', '光南飯店。厨房から、湯気が上がっている。……鍋の前には、誰もいない。', '', '', '冷えた飲み物が並んでいる。どれも、日付の所だけが空白だ。', '', '小さな店の棚に、品物がぎっしり並んでいる。値札はすべて「0」だ。'][s.k]);
 l11Look('l11book', '[E] 本棚を見る', '知らない国の地図帳、読めない文字の辞書、この街の電話帳。電話帳の名前の欄は、すべて空白だった。', () => noiseHit(.2, 'bandpass', 2600, 2, .08));
+SPRITE_LABEL.l11city = '[E] にぎやかな声のするほうへ進む（拡張都市 η）';
+SPRITE_USE.l11city = () => l11Go('奥のほうから、人の声が聞こえてくる。……大勢だ。', () => { moveMul = 1; enterExpcity('l11'); }, '#000', 1.2);
 SPRITE_LABEL.l11up = '[E] 地上へ上がる'; SPRITE_USE.l11up = () => l11Up();
 SPRITE_LABEL.l11back = '[E] 裏口を開ける';
 SPRITE_USE.l11back = () => { noiseHit(.12, 'bandpass', 1800, 4, .15, .005); l11Go('裏口の向こうから、古い音楽が聞こえてくる。', () => enterLevel61('back')); };

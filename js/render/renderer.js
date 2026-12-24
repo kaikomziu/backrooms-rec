@@ -128,6 +128,7 @@ function render(hh) {
   else if (w.jungle) renderJungle(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   else if (w.field) renderField(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   // 晴れた街（Level 11）
+  else if (w.city === 'cn') renderCityN(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL);   // 拡張都市 η
   else if (w.city === true) renderCity(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   // 白い部屋（Level 12）
   else if (w.white) renderWhite(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);

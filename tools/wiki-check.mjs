@@ -27,7 +27,7 @@ for (const l of L) {
 for (const [id, m] of Object.entries(M)) { if (!existsSync(new URL(`../wiki/maps/${id}.webp`, import.meta.url))) ng(id, '画像が無い'); if (!by.has(m.lv)) ng(id, '階層が無い'); if (!m.items.length || !m.fix) ng(id, '凡例か説明が無い'); for (const q of m.items) for (const p of q.p) if (p[0] < 0 || p[0] > 100 || p[1] < 0 || p[1] > 100) ng(id, '枠の外の印', q.t, p.join()); }
 for (const f of readdirSync(new URL('../wiki/maps/', import.meta.url))) if (f.endsWith('.webp') && !M[f.slice(0, -5)]) ng(f, 'は使われていない');
 // CheatMenu の一覧と比べる
-const cheat = read('js/dev/cheat.js'), g = cheat.slice(cheat.indexOf('GROUPS')), ids = new Set([...g.slice(0, g.indexOf('];')).matchAll(/'(level\w+|hub|manila|void)'/g)].map(m => m[1]));
+const cheat = read('js/dev/cheat.js'), g = cheat.slice(cheat.indexOf('GROUPS')), ids = new Set([...g.slice(0, g.indexOf('];')).matchAll(/'(level\w+|hub|manila|void|expcity)'/g)].map(m => m[1]));
 for (const i of ids) if (!by.has(i)) ng('Wiki に無い階層', i); for (const i of by.keys()) if (!ids.has(i)) ng('一覧に無い階層', i);
 // 出口の表と比べる（The Void 行きは表の数に入っていない。「来た階層」へ戻る扉は level0 と書いている）
 const no = new Map(L.map(l => [l.no.replace('Level 14 (OLD)', '以前の Level 14'), l])); let rows = 0;

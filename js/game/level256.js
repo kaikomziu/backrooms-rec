@@ -3,7 +3,7 @@
 // ・映像の左上に「256」の数字が現れる。字の形・大きさ・色は、そのたびにちがう
 // ・ときどき「夜に堕ちる」（設定では約 5 週間に 1 度。ここでは数分に 1 度）。拠点の灯りのそばにいれば安全
 // ・入口：無し（Level 254η・-140.5η・6698η・UP η はどれも未作成。CheatMenu か dev.level256() だけ）
-// ・出口：落ち続ける → Level -382η ／（以下は未作成）透けた地面 → Level 9η（夜は The ηrooms） ／ 地下シェルター → The Backrooms Expansion City η ／ 夜に死ぬと約 1/3 で The Express η
+// ・出口：落ち続ける → Level -382η ／ 地下シェルター → The Backrooms Expansion City η（拡張都市 η） ／（以下は未作成）透けた地面 → Level 9η（夜は The ηrooms） ／ 夜に死ぬと約 1/3 で The Express η
 let level256 = null, l256 = null;
 const L256 = { DAY: [270, 390], WARN: 40, DARK: [70, 135], DAWN: 12, DROP: 50, G: 3.8, VT: 21 };
 
@@ -138,7 +138,7 @@ SPRITE_USE.u256soft = () => {
   if (level256.nt > .5) l256NotYet('THE ηROOMS', '暗い地面が、水のように足をのみこんだ。……黄色い光が、下から差してくる。', '力いっぱい足を引き抜くと、元の草の上だった。'); else l256NotYet('LEVEL 9η', '足が、草をすり抜けた。土も岩も通りぬけて、外れ落ちていく。', '力いっぱい足を引き抜くと、元の草の上だった。');
 };
 SPRITE_LABEL.u256hatch = () => l256 && !l256.busy ? '[E] 地下シェルターのハッチを開ける' : '';
-SPRITE_USE.u256hatch = () => { noiseHit(.8, 'bandpass', 420, 6, .3, .1); l256NotYet('THE BACKROOMS EXPANSION CITY η', '長いはしごの下から、街のざわめきが聞こえてくる。', 'はしごを上りなおして、島の上へ戻った。'); };
+SPRITE_USE.u256hatch = () => { noiseHit(.8, 'bandpass', 420, 6, .3, .1); const L = l256; if (L.busy) return; L.busy = true; state = 'transition'; setPrompt(''); fadeTo(1, 1.4); toast('長いはしごの下から、街のざわめきが聞こえてくる。', 3); setTimeout(() => { if (l256Go(L)) { animFn = null; moveMul = 1; enterExpcity('l256'); } }, 1900); };
 
 // ---------- 拠点で ----------
 SPRITE_LABEL.u256box = s => l256.took[s.isl.key + s.id] ? '' : '[E] 木箱を開ける';

@@ -112,6 +112,7 @@
         'dev.level5n("night")': 'Level 5η（遠い昔の思い出）に直接行く。night で夜から',
         'dev.level14n("night")': 'Level 14η（潰えた闘争）に直接行く。night で夜から',
         'dev.level3645("night")': 'Level 3645η（安らぎの森）に直接行く。night で夜、dusk で夕方から',
+        'dev.expcity("mall")': 'The Backrooms Expansion City η（拡張都市 η）に直接行く。deck 展望台 / top 地上 / mall 地下街 / food 食料品 / civic 第三層 / ura 裏都市 / lab 亜階層 1 / airport 空港',
         'dev.level958("river")': 'Level 958（天体観測）に直接行く。pasture 牧草地 / wheat 小麦畑 / grass 草原 / mount 山地 / river 川岸（省くと、どれか）',
         'dev.level394("l438")': 'Level 394η（赤いチューリップ畑）に直接行く。l438 で寝転んだ所から',
         'dev.level420("town")': 'Level 420η（古代の草原）に直接行く。town で町から',
@@ -342,6 +343,7 @@
     level14n(z) { quickStart(); animFn = null; setPrompt(''); enterLevel14n(z === 'night' ? 'devnight' : 'dev'); log('Level 14η へ'); },
     level394(how) { quickStart(); animFn = null; setPrompt(''); enterLevel394(how || 'dev'); log('Level 394η へ'); },
     level3645(z) { quickStart(); animFn = null; setPrompt(''); enterLevel3645(z === 'night' ? 'devnight' : z === 'dusk' ? 'devdusk' : 'dev'); log('Level 3645η へ'); },
+    expcity(z) { quickStart(); animFn = null; setPrompt(''); enterExpcity('dev:' + (z || 'deck')); log('拡張都市 η へ'); },
     level958(z) { quickStart(); animFn = null; setPrompt(''); const i = S9.forms.indexOf(z); if (i >= 0) { let s = Math.random() * 1e9 | 0; while (s9Form(s) !== i) s++; forcedSeed = s; } enterLevel958('dev'); log('Level 958 へ'); },
     level420(z) { quickStart(); animFn = null; setPrompt(''); enterLevel420(z === 'town' ? 'town' : 'dev'); log('Level 420η へ'); },
     // OBJ のモデルを、目の前の床に置く。files を渡すと、選んだファイルから読む

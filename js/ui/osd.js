@@ -21,7 +21,7 @@ function updateOSD(dt) {
   zoomShow -= dt;
   const z = document.getElementById('zoom');
   z.classList.toggle('show', zoomShow > 0);
-  const lv = Math.round((cam.zoom - 1) * 10);
+  const lv = Math.max(0, Math.min(10, Math.round((cam.zoom - 1) * 10)));   // 望遠鏡は目盛りより大きい倍率になる
   z.innerHTML = 'W ' + '&#9646;'.repeat(lv + 1) + '&#9647;'.repeat(10 - lv) + ' T';
 }
 
