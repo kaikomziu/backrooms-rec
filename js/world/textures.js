@@ -645,24 +645,6 @@ const l3FloorTex = [
   }), 1)),
 ];
 
-// 非常口の扉（locked：表示灯が赤・上の非常口灯は消えている / open：緑に点く）
-function l3ExitDoor(open) {
-  const base = paintOver(l3Brick(29), (x, y) => {
-    if (x < 22 || x > 105 || y < 30) return null;
-    if (x < 25 || x > 102 || y < 33) return [46, 50, 48];
-    if (Math.abs(x - 64) < 1) return [30, 32, 30];
-    if (y >= 74 && y <= 78 && x > 30 && x < 98) return [150, 150, 146];          // 押し棒
-    const v = (rnd() - .5) * 8; return [70 + v, 88 + v, 78 + v];
-  });
-  return withMip(canvasTex(base, c => {
-    c.fillStyle = open ? '#29d65a' : '#1a2a1e'; c.fillRect(34, 6, 60, 20);
-    c.fillStyle = open ? '#f4fff4' : '#3a4a3e'; c.font = 'bold 14px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    c.fillText('非常口', 64, 17);
-    c.fillStyle = open ? '#4dff7a' : '#c0261c'; c.beginPath(); c.arc(112, 60, 4, 0, 7); c.fill();
-  }));
-}
-const l3ExitOpenTex = l3ExitDoor(true);          // Level 4 の、戻れない非常口で使う
-
 // ============ Level 4（The Abandoned Office：白い光が差し込む、がらんとしたオフィス） ============
 // 白い塗り壁（下に幅木）
 function l4Wall(kind) {
@@ -699,7 +681,7 @@ function l4Window(shadow) {
     return [252, 254, 255];
   }));
 }
-const l4WinTex = l4Window(false), l4WinShadowTex = l4Window(true);
+const l4WinTex = l4Window(false);
 // 天井：吸音板（格子）。灯具は管が抜かれて空っぽ
 function l4CeilBase() {
   return makeTex((x, y) => {
@@ -729,93 +711,6 @@ const l4FloorTex = [
     return [92 + v, 98 + v, 108 + v];
   }), 1)),
 ];
-// 木の扉（細長い縦のガラス窓つき）
-function l4DoorDraw(label) {
-  const base = paintOver(l4Wall(0), (x, y) => {
-    if (x < 30 || x > 97 || y < 10) return null;
-    if (x < 33 || x > 94 || y < 13) return [210, 210, 206];
-    if (x > 44 && x < 52 && y > 24 && y < 70) return [40, 46, 52];                  // 縦長のガラス
-    if (x >= 82 && x <= 89 && y >= 64 && y <= 68) return [190, 190, 186];           // 取っ手
-    const v = (rnd() - .5) * 8 + Math.sin(y * .7 + x * .05) * 6;                    // 木目
-    return [178 + v, 136 + v, 84 + v];
-  });
-  return withMip(label ? canvasTex(base, c => {
-    c.fillStyle = '#e8e8e2'; c.fillRect(58, 26, 28, 14);
-    c.fillStyle = '#333'; c.font = 'bold 10px sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(label, 72, 33);
-  }) : base);
-}
-const l4DoorTex = l4DoorDraw(''), l4DoorWcTex = l4DoorDraw('WC'), l4DoorLockerTex = l4DoorDraw('更衣室');
-// 自動販売機
-const l4VendTex = withMip(paintOver(l4Wall(0), (x, y) => {
-  if (x < 20 || x > 107 || y < 6) return null;
-  if (x < 23 || x > 104 || y < 9) return [60, 64, 70];
-  if (y > 14 && y < 70 && x > 28 && x < 82) {                                     // 商品の窓
-    const row = ((y - 14) / 14) | 0, slot = ((x - 28) / 9) | 0;
-    if ((y - 14) % 14 < 2) return [180, 184, 190];
-    const h = Math.abs(Math.sin(row * 17 + slot * 5)) * 3 | 0;
-    return (x - 28) % 9 < 6 ? [[90, 180, 220], [230, 220, 200], [200, 80, 60]][h] : [30, 34, 40];
-  }
-  if (x > 86 && x < 100 && y > 20 && y < 60) return (y % 6 < 3) ? [40, 40, 44] : [200, 60, 50];   // ボタン
-  if (y > 84 && y < 100 && x > 32 && x < 96) return [24, 24, 26];                // 取り出し口
-  const v = (rnd() - .5) * 6; return [200 + v, 46 + v, 40 + v];
-}));
-// ロッカー
-const l4LockerTex = withMip(paintOver(l4Wall(0), (x, y) => {
-  if (x < 4 || x > 123 || y < 8) return null;
-  const lx = (x - 4) % 40;
-  if (lx < 2) return [70, 78, 84];
-  if (lx > 14 && lx < 26 && ((y > 20 && y < 24) || (y > 28 && y < 32) || (y > 36 && y < 40))) return [50, 56, 60];   // 通気の切れ目
-  if (lx > 30 && lx < 34 && y > 60 && y < 72) return [170, 172, 170];            // 取っ手
-  const v = (rnd() - .5) * 6; return [112 + v, 132 + v, 140 + v];
-}));
-// トイレの個室の扉
-const l4WcTex = withMip(paintOver(l4Wall(0), (x, y) => {
-  if (x < 16 || x > 111 || y < 12) return null;
-  if (x < 19 || x > 108) return [160, 162, 166];
-  if (x > 92 && x < 100 && y > 60 && y < 66) return [60, 200, 90];                // 空き（緑）
-  const v = (rnd() - .5) * 5; return [214 + v, 218 + v, 222 + v];
-}));
-// 壁の上の Wi-Fi ルーター（ランプが光っている）と、下のコンセント
-const l4WifiTex = withMip(paintOver(l4Wall(0), (x, y) => {
-  if (y > 12 && y < 26 && x > 40 && x < 88) {
-    if (y < 15) return [236, 236, 236];
-    if (y > 20 && y < 23 && x > 48 && x < 80 && x % 6 < 2) return [60, 220, 120];
-    return [232, 232, 230];
-  }
-  if (y >= 2 && y <= 12 && (Math.abs(x - 46) < 2 || Math.abs(x - 82) < 2)) return [40, 40, 40];   // アンテナ
-  return null;
-}));
-const l4OutletTex = withMip(paintOver(l4Wall(0), (x, y) => {
-  if (x > 54 && x < 74 && y > 96 && y < 114) {
-    if (((Math.abs(x - 60) < 1 || Math.abs(x - 68) < 1) && (Math.abs(y - 101) < 3 || Math.abs(y - 109) < 3))) return [40, 40, 40];
-    return [236, 234, 228];
-  }
-  return null;
-}));
-// 置物：ウォータークーラー
-const l4CoolerSprite = makeSprite((x, y) => {
-  const dx = x - 32;
-  if (y >= 6 && y < 24 && Math.abs(dx) < 9 - (y < 9 ? 3 : 0)) return [120, 180, 230];   // 水のボトル
-  if (y >= 24 && y < 62 && Math.abs(dx) < 11) {
-    if (y > 30 && y < 34 && Math.abs(dx) < 6) return dx < 0 ? [40, 90, 220] : [220, 50, 40];   // 冷水・温水の栓
-    if (y > 38 && y < 42 && Math.abs(dx) < 8) return [70, 70, 72];
-    return [228, 228, 224];
-  }
-  return null;
-});
-// 置物：壁際の机（手回し計算機・トランシーバー・電圧計・充電コード）
-const l4DeskSprite = makeSprite((x, y) => {
-  const dx = x - 32;
-  if (y >= 38 && y < 42 && Math.abs(dx) < 30) return [150, 120, 84];             // 天板
-  if (y >= 42 && y < 64 && (Math.abs(dx + 27) < 2 || Math.abs(dx - 27) < 2)) return [80, 80, 82];   // 脚
-  if (y >= 28 && y < 38 && dx > -24 && dx < -10) return y < 31 ? [60, 60, 60] : [96, 90, 80];        // 手回し計算機
-  if (y >= 20 && y < 38 && Math.abs(dx + 2) < 3) return y < 24 ? [30, 30, 30] : [50, 54, 50];         // トランシーバー
-  if (y >= 30 && y < 38 && dx > 8 && dx < 20) return (y > 31 && y < 35 && dx > 10 && dx < 18) ? [220, 214, 190] : [40, 40, 40];   // 電圧計
-  if (y >= 37 && y < 38 && dx > 20 && dx < 28) return [20, 20, 20];              // 充電コード
-  if (y > 41 && y < 52 && dx > 22 && Math.abs(dx - 24 - (y - 42) * .3) < 1) return [20, 20, 20];
-  return null;
-});
-
 // ============ Level 5（The Hotel：鮮やかな装飾の、果てしないホテル） ============
 // クリーム色のダマスク柄の壁紙と、下半分は黒クルミ材の腰板（kind 1：真鍮の壁掛け灯 2：小さな額）
 function l5Wall(kind) {
