@@ -188,6 +188,13 @@ const MAPS = [
   { id: 'level17b', lv: 'level17', seed: 441, go: () => dev.level17(), t: '船橋', fix: '造りはいつも同じ。', draw(w, m) { WM.ship(m, w, [61, 29, 81, 39]); } },
   { id: 'level17h', lv: 'level17', seed: 441, go: () => dev.level17(), t: '船倉', fix: 'コンテナと積み荷の置き方は、毎回変わる。扉と階段は同じ。', draw(w, m) { WM.ship(m, w, [59, 0, 95, 28]); } },
   { id: 'level17e', lv: 'level17', seed: 441, go: () => dev.level17(), t: '機関室', fix: '機械の並びは同じ。落ちている工具の場所は変わる。', draw(w, m) { WM.ship(m, w, [59, 42, 95, 72]); } },
+  { id: 'level18', lv: 'level18', seed: 1000, go: () => dev.level18(), t: '虚空に浮く思い出（上から）', fix: '幼稚園から始まるのは同じ。ほかの 10 か所の並びは毎回変わる。灰色の線は、跳んで渡れるつながり。', draw(w, m) {
+    const I = w.isl, x0 = Math.min(...I.map(o => o.x)) - 2.5, x1 = Math.max(...I.map(o => o.x + o.a)) + 2.5, y0 = Math.min(...I.map(o => o.y)) - 2.5, y1 = Math.max(...I.map(o => o.y + o.b)) + 2.5; m.view(x0, y0, x1, y1); m.rect(x0, y0, x1, y1, '#0d0e18');
+    for (const [a, b] of w.links) { const p = w.by[a], q = w.by[b]; m.line([[p.cx, p.cy], [q.cx, q.cy]], 'rgba(150,156,176,.45)', .16); } const C = { park: '#7d9a52', road: '#6c6c72', pool: '#cfcabc', fair: '#77747a', dinner: '#b9b074', school: '#dcdcd2', clinic: '#a5b5a4', living: '#8a5f3c', candy: '#8a5f3c', room: '#8a5f3c' };
+    for (const o of I) { if (o.e) m.rect(o.x - o.e, o.y - o.e, o.x + o.a + o.e, o.y + o.b + o.e, '#4a453e'); m.rect(o.x, o.y, o.x + o.a, o.y + o.b, C[o.id] || '#c69e6a'); if (o.pit) m.rect(o.pit.x0, o.pit.y0, o.pit.x1, o.pit.y1, '#66b4d2'); }
+    for (const s of w.solids) if (!s.lid) m.rect(s.x0, s.y0, s.x1, s.y1, 'rgba(48,40,32,.62)');
+    for (const o of I) { m.text(L18_MEM[o.id][0], o.cx, o.y - o.e - .55, 15); if (o.id === 'fair') m.mark('exit', '切符売り場と門 → Level ??? η', o.x + 1.8, o.y + .9); if (o.id === 'dinner') m.mark('key', '食卓（正気が少し戻る）', o.x + 1.3, o.y + 1.35); }
+    WM.spawn(m, w); for (const b of w.bots) m.mark('key', '漂うアーモンドウォーター', b.x, b.y); for (const s of w.sprites) if (s.use === 'l18photo') m.mark('key', '写真', s.x, s.y); m.mark('exit', '虚空へ落ちる（どこからでも）→ Level 17', x0 + 1, y0 + 1); } },
   { id: 'level245', lv: 'level245', seed: 245, go: () => dev.level245(), t: 'Soviet Languor（くり返しの一区画）', fix: '200 マスごとにくり返す。道・遊び場・小屋の集まり・穴のおおよその場所は同じ。車の中身と、建物の細かい位置は毎回変わる。', draw(w, m) {
     m.view(0, 0, 200, 200, 1100); const C = [[132, 122, 74], [150, 134, 104], [84, 84, 86], [138, 138, 134], [86, 124, 150], [124, 110, 86], [10, 10, 12], [16, 15, 16]]; m.paint((x, y) => C[l420Kind(w, x, y)] || C[0], 2);
     const T = { flat: '#d8d4c8', shop: '#4f9a78' }; for (const b of w.blds) for (const dx of [-200, 0, 200]) for (const dy of [-200, 0, 200]) m.box({ x: b.x + dx, y: b.y + dy, c: b.c, s: b.s }, T[b.type] || '#8d877a', b.L / 2, b.D / 2);

@@ -791,10 +791,22 @@
 - 設定：Level 3008η へ
 - ほかに出てくる所：設定では Level 8η への入口
 
-#### Level 18
+#### Level 19
 
-- **Level 17** から：客室のベッドで眠る（今は、目を覚ますだけ）
-- 設定：Level 18 から Level ??? η へ
+- **Level 18** から：学校の廊下の、奥の扉を開ける
+  - 見え方：扉の先は、知らない廊下。暗くて、奥が見えない
+
+#### Level 52
+
+- **Level 18** から：学校の廊下で、目を閉じて、高校を思い浮かべる
+
+#### Level 142
+
+- **Level 18** から：にせの床をすり抜けて落ちる（作ると、約 20%。ほかは Level 17 で目が覚める）
+
+#### A Long Forgotten Exclamation
+
+- **Level 18** から：病院の待合室の、ゆらいで見える診察室の扉にさわる
 
 #### Level 27
 
@@ -870,6 +882,10 @@
 #### Level 877
 
 - 設定：茶色の扉から Level 245 へ
+
+#### Level 963
+
+- 設定：子どもの絵に外れ落ちると Level 18 へ
 
 #### Level 912
 
@@ -1056,7 +1072,7 @@
 
 ## 作った階層の出口
 
-コードから数えたもの（v0.42.0 の処理を確認。v0.45.0 の Level 3645η、v0.46.0 の Level 958 も足した。v0.48.0 の拡張都市 η、v0.50.0 の Level 254η、v0.51.0 の Level 245、v0.53.0 の Level 17 も足した。v0.43.1 で直した Level 0 への 2 つの出口も入れた）。行き先が作成済みで、ふつうに遊んでたどり着けるものだけを、行き先の階層の数で数えます。The Void へ落ちる道は、先へ進む出口とは言いにくいので、数に入れません。
+コードから数えたもの（v0.42.0 の処理を確認。v0.45.0 の Level 3645η、v0.46.0 の Level 958 も足した。v0.48.0 の拡張都市 η、v0.50.0 の Level 254η、v0.51.0 の Level 245、v0.53.0 の Level 17、v0.54.0 の Level 18 も足した。v0.43.1 で直した Level 0 への 2 つの出口も入れた）。行き先が作成済みで、ふつうに遊んでたどり着けるものだけを、行き先の階層の数で数えます。The Void へ落ちる道は、先へ進む出口とは言いにくいので、数に入れません。
 
 | 階層 | 数 | 行き先 | 来た所へ戻るだけか | 行き方・メモ |
 |---|---|---|---|---|
@@ -1081,7 +1097,8 @@
 | Level 13 | 7 | Level 0・Level 1・Level 2・Level 3・Level 4・Level 5・Level 14 | いいえ | エレベーター → 0〜5 のどれか ／ パイプ → 3 ／ 床へ外れ落ちる → 14 |
 | Level 14 | 3 | Level 28・Level ZH 338・以前の Level 14 | いいえ | 遠くまで歩く → 28 ／ ショッピングモール → ZH 338 ／ 乱れている木を叩く → 以前の Level 14 |
 | 以前の Level 14 | 2 | Level 2・Level ZH 336 | いいえ | 正面玄関 → 2 ／ 「336」の包帯に水をかける（水が要る） → ZH 336 |
-| Level 17 | 3 | Level 245・Level 2・Level 7 | いいえ | ロシア語の扉 → 245 ／ 揺らいで見える管 → 2 ／ 水につかった廊下に約 30 秒いる・船倉の外への扉 → 7 |
+| Level 17 | 4 | Level 245・Level 2・Level 7・Level 18 | いいえ | ロシア語の扉 → 245 ／ 揺らいで見える管 → 2 ／ 水につかった廊下に約 30 秒いる・船倉の外への扉 → 7 ／ 客室のベッドで眠る → 18 |
+| Level 18 | 2 | Level 17・Level ??? η | いいえ | 虚空へ落ちる → 17 ／ 遊園地の切符売り場 → ??? η |
 | Level 28 | **1** | Level ZH 338 | ZH 338 の通気口から来たときだけ、はい | 物語を進めて騎士と約束し、カビの生えたパンを食べる。**条件が長い** |
 | Level 37 | 3 | Level 4・Level 7・Level -206 | いいえ | 長い廊下 → 4 ／ 底の無い穴に潜る → 7 ／ 「-206」の扉 → -206 |
 | Level ZH 336 | 3 | Level ZH 338・Level 13・Level 0 | いいえ | 「258258」の扉 → ZH 338 か 13 ／ 閉まった売店 → ZH 338。山の透けた岩肌 → 0。後日星へ歩くと The Void |
@@ -1123,7 +1140,7 @@
 
 ### 作った階層の一覧
 
-Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 17 ・ Level 28 ・ Level 37 ・ Level ZH 336 ・ Level ZH 338 ・ The Void ・ Level 1005η ・ Level 4η ・ Level 5η ・ Level 8η ・ Level 11.111η ・ Level 14η ・ Level 20η ・ Level 20.1η ・ Level 53η ・ Level 110η ・ Level 245 ・ Level 254η ・ Level 256η ・ Level 394η（入口なし） ・ Level 420η ・ Level 901η ・ Level 3008η ・ Level 3645η ・ Level 958 ・ Level -206 ・ Level -382η ・ Level ??? η ・ The Backrooms Expansion City η
+Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 17 ・ Level 18 ・ Level 28 ・ Level 37 ・ Level ZH 336 ・ Level ZH 338 ・ The Void ・ Level 1005η ・ Level 4η ・ Level 5η ・ Level 8η ・ Level 11.111η ・ Level 14η ・ Level 20η ・ Level 20.1η ・ Level 53η ・ Level 110η ・ Level 245 ・ Level 254η ・ Level 256η ・ Level 394η（入口なし） ・ Level 420η ・ Level 901η ・ Level 3008η ・ Level 3645η ・ Level 958 ・ Level -206 ・ Level -382η ・ Level ??? η ・ The Backrooms Expansion City η
 
 ## 電車の行き先と地下通路の入口
 
