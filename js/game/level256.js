@@ -78,7 +78,7 @@ function updateLevel256(dt) {
     if (state === 'game') setPrompt(useLabel());
   } else {
     L.airT += dt; const z0 = w.feet; L.vz = Math.max(-L256.VT, L.vz - L256.G * dt * (1 + L.airT * .25)); w.feet += L.vz * dt; w.fall = Math.min(1, L.airT / 1.4); moveMul = Math.min(3.4, 1.2 + L.airT); cam.h = w.feet + w.eye;
-    const sh = w.fall * Math.min(1, -L.vz / L256.VT); cam.h += Math.sin(w.t * 31) * .012 * sh; cam.pitch += Math.sin(w.t * 23) * 9 * dt * sh * 3; if ((L.turn -= dt) < 0) { L.turn = .09 + Math.random() * .16; if (sh > .3) noiseHit(.07, 'bandpass', 700 + Math.random() * 900, 1, .05 * sh, .01); }
+    const sh = w.fall * Math.min(1, -L.vz / L256.VT); cam.h += Math.sin(w.t * 31) * .012 * sh * swayK(); cam.pitch += swayK() * (Math.sin(w.t * 23) * 9 * dt * sh * 3); if ((L.turn -= dt) < 0) { L.turn = .09 + Math.random() * .16; if (sh > .3) noiseHit(.07, 'bandpass', 700 + Math.random() * 900, 1, .05 * sh, .01); }
     for (const o of w.near) { if (Math.abs(o.x - cam.x) > o.E || Math.abs(o.y - cam.y) > o.E || o.z + 9 < w.feet || o.z - 9 > z0) continue; if (!o.m) u256Bake(w, o); if (u256q(o, cam.x, cam.y) >= .995) continue; const t = u256Top(o, cam.x, cam.y); if (z0 >= t - .25 && w.feet <= t) { l256Land(o); return; } }
     if (L.airT > 2.2) l256Say('fall', '落ちている。……でも、下にもまだ、島がある。前へ進めば、落ちる先を選べる。', 5.5);
     if (L.airT > 28) l256Say('fall2', 'どの島にも当たらない。……空の色が、少しずつ変わってきた。', 5);

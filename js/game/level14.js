@@ -91,7 +91,7 @@ function updateLevel14(dt) {
   // 音のするほうへ、体が勝手に向く・歩く。離れようとすると足が重い
   let mul = L.up ? 0 : L.ears ? .6 : 1;
   if (src && s > .1 && !L.ears && !cheat.god && !L.up) {
-    const k = s * (.35 + (1 - L.mind) * .9), d = Math.hypot(src.x - cam.x, src.y - cam.y) || 1; cam.a += Math.sin(da) * k * dt * .42;
+    const k = s * (.35 + (1 - L.mind) * .9), d = Math.hypot(src.x - cam.x, src.y - cam.y) || 1; cam.a += swayK() * (Math.sin(da) * k * dt * .42);
     if (d > 1.5) { const nx = cam.x + (src.x - cam.x) / d * k * dt * .42, ny = cam.y + (src.y - cam.y) / d * k * dt * .42; if (!blockedAt(nx, cam.y)) cam.x = nx; if (!blockedAt(cam.x, ny)) cam.y = ny; }
     if (moved > .002 && ((src.x - cam.x) * vx + (src.y - cam.y) * vy) / (d * moved) < -.2) { mul *= 1 - Math.min(.5, k * .6); l14Say('heavy', '離れようとすると、足が重い。……音が、引き止めている。', 4.5); }
   }

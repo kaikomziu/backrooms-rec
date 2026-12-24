@@ -80,7 +80,7 @@ function loop(t) {
 
   // ときどきテープが傷んでいる箇所を通過する（コマ止まり＋横ずれ）
   nextTear -= dt;
-  if (nextTear < 0 && settings.vhs !== 'OFF' && state !== 'boot') {
+  if (nextTear < 0 && settings.vhs !== 'OFF' && !settings.calm && state !== 'boot') {
     freeze = .08 + rnd() * .15; glitch = Math.max(glitch, .2);
     if (actx) staticBurst(.15, .08);
     nextTear = 15 + rnd() * 25;
@@ -90,6 +90,7 @@ function loop(t) {
   if (freeze > 0) freeze -= dt;
   else { render(hh); present(hh); }
   updateLens(dt);
+  updateComfort(dt);
   if (glitch > 0) glitch -= dt;
   if ((noiseFrame++ & 1) === 0) drawNoise(dt * 2);
   if (state !== 'boot') updateOSD(dt);

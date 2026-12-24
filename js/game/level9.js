@@ -142,7 +142,7 @@ function updateLevel9(dt) {
   if (c > .4 && l9.warned < 1) { l9.warned = 1; toast('冷たい雨が、服の中まで染みてきた。指が、うまく動かない。', 4.5); }
   if (c > .72 && l9.warned < 2) { l9.warned = 2; toast('震えが止まらない。……早く、どこかの家へ。鍵は、かかっていないはずだ。', 5); heartbeat(.3); }
   if (c < .25) l9.warned = 0;
-  if (c > .5) cam.a += Math.sin(performance.now() * .04) * (c - .5) * .003;
+  if (c > .5) cam.a += swayK() * (Math.sin(performance.now() * .04) * (c - .5) * .003);
   moveMul = 1 - Math.max(0, c - .5) * .5;
   fxFilter = c > .05 ? `hue-rotate(${(c * 14).toFixed(0)}deg) saturate(${(1 - c * .35).toFixed(2)}) brightness(${(1 + c * .12).toFixed(2)})` : '';
   if (c >= 1) return l9Faint();

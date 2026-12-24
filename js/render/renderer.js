@@ -92,7 +92,7 @@ function render(hh) {
   const graf = w.graffiti, seenAt = w.seenAt;
   const a = cam.a + hh.yaw;
   const dirX = Math.cos(a), dirY = Math.sin(a);
-  const fov = .95 / cam.zoom;   // 視野を広めに（約 87°）
+  const fov = Math.tan(settings.fov * Math.PI / 360) / cam.zoom;   // 視野の広さ（標準は約 87°）
   const F = (W / 2) / fov; // 焦点距離（正方形ピクセルになるように）
   const plX = -dirY * fov, plY = dirX * fov;
   const bob = settings.bob ? (1 - Math.abs(Math.sin(cam.phase))) * 3.6 * walkAmt : 0;   // 基準の細かさでの画素数
@@ -588,8 +588,8 @@ function present(hh) {
   const s = Math.max(vw / W, vh / H), dw = W * s, dh = H * s;
   vctx.translate(-dw / 2, -dh / 2);
   // ビデオっぽい残像：前のフレームに少し重ねる
-  vctx.globalAlpha = settings.vhs === 'OFF' ? 1 : .62;
-  if (glitch > 0) {
+  vctx.globalAlpha = settings.vhs === 'OFF' || settings.calm ? 1 : .62;
+  if (glitch > 0 && !settings.calm) {
     const strips = 18, sh = H / strips;
     for (let i = 0; i < strips; i++) {
       const off = rnd() < .4 ? (rnd() - .5) * 60 * RK : 0;

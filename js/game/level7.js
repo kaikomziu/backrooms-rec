@@ -85,7 +85,7 @@ function updateLevel7(dt) {
   if (l7.frameT > .22) { l7.frameT = 0; l7.frame = (l7.frame + 1) % 4; w.tex.floors[0] = w.tex.floor = l7WaterTex[l7.frame]; }
   // 浮かんで、上下にゆれる
   l7.bobT += dt;
-  if (state === 'game' && !animFn) cam.h = w.eye + Math.sin(l7.bobT * 1.4) * .012;
+  if (state === 'game' && !animFn) cam.h = w.eye + Math.sin(l7.bobT * 1.4) * .012 * swayK();
   const ci = Math.floor(cam.y) * MW + Math.floor(cam.x), z = w.zone[ci];
   // 霧の色：海の上は白っぽく明るい。家や洞窟の中では暗い色に変わる（中が白くかすまないように）
   const tf = z === 0 ? [170, 184, 190] : z === 2 ? [6, 26, 24] : [14, 15, 15];

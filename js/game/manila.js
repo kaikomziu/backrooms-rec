@@ -73,7 +73,7 @@ function updateManila(dt) {
   const k = mood ? Math.min(1, (s - .93) / .05) : 0;
   if (mood === 'mania') {
     fxFilter = `saturate(${(1 + 1.3 * k).toFixed(2)}) hue-rotate(${(Math.sin(manilaT * 2.3) * 28 * k).toFixed(1)}deg)`;
-    cam.zoom = cam.tzoom = 1 + Math.sin(manilaT * 3.4) * .05 * k;
+    cam.zoom = cam.tzoom = 1 + Math.sin(manilaT * 3.4) * .05 * k * swayK();
   } else if (mood === 'depress') {
     fxFilter = `saturate(${(1 - .85 * k).toFixed(2)}) brightness(${(1 - .3 * k).toFixed(2)})`;
     cam.zoom = cam.tzoom = 1;

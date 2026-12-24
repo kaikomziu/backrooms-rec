@@ -208,7 +208,7 @@ function updateLevel6(dt) {
   if (l6.warned < steps.length && k >= steps[l6.warned][0]) { toast(steps[l6.warned][1], 4.5); l6.warned++; }
   if (l6.warned > 0 && k < steps[l6.warned - 1][0] - .12) l6.warned--;
   if (k > .5) { l6.tick -= dt; if (l6.tick < 0) { heartbeat(.08 + k * .2); l6.tick = 1.6 - k * .8; } }
-  if (k > .6) cam.a += Math.sin(performance.now() * .031) * (k - .6) * .003;     // 手が震える
+  if (k > .6) cam.a += swayK() * (Math.sin(performance.now() * .031) * (k - .6) * .003);     // 手が震える
   moveMul = 1 - .3 * Math.max(0, k - .6) / .4;
   if (k >= 1 && state === 'game') return l6Dead();
 

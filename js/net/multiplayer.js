@@ -592,7 +592,7 @@ function mpUpdate(dt) {
   }
   // 他のプレイヤーを動かして描く
   const rect = $('view').getBoundingClientRect(), sx = rect.width / W, sy = rect.height / H;
-  const dirX = Math.cos(cam.a), dirY = Math.sin(cam.a), fov = .95 / cam.zoom, F = (W / 2) / fov;
+  const dirX = Math.cos(cam.a), dirY = Math.sin(cam.a), fov = Math.tan(settings.fov * Math.PI / 360) / cam.zoom, F = (W / 2) / fov;
   const plX = -dirY * fov, plY = dirX * fov, det = dirX * plY - plX * dirY;
   for (const p of MP.peers.values()) {
     // Level 110η は一人ずつ別々の空間なので、ほかの人は見えない（声も届かない）

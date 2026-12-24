@@ -96,9 +96,9 @@ function l245Cold(w, L, dt) {
 }
 // ---------- ソムヌス現象 ----------
 function l245Somnus(w, L, dt) {
-  if (L.sick > 0) { L.sick -= dt; cam.a += Math.sin(L.t * 1.1) * dt * .1; cam.pitch += Math.sin(L.t * .9) * dt * 14; if ((L.sickT -= dt) < 0) l245Hal(w, L); w.lid = Math.max(0, w.lid - dt * .5); if (L.sick <= 0) { L.sick = 0; setLevelName('LEVEL 245'); toast('……吐き気が、おさまった。そうだ、ここは……Level 245 だ。', 5); } return; }
+  if (L.sick > 0) { L.sick -= dt; cam.a += swayK() * (Math.sin(L.t * 1.1) * dt * .1); cam.pitch += swayK() * (Math.sin(L.t * .9) * dt * 14); if ((L.sickT -= dt) < 0) l245Hal(w, L); w.lid = Math.max(0, w.lid - dt * .5); if (L.sick <= 0) { L.sick = 0; setLevelName('LEVEL 245'); toast('……吐き気が、おさまった。そうだ、ここは……Level 245 だ。', 5); } return; }
   if (!L.drowsy) { if ((L.somn -= dt) > 0) return; L.drowsy = .001; toast(L.slept ? '……まただ。足もとが、ふわふわする。' : '足もとが、ふわふわする。酒に酔ったような……おかしい。急に、眠い。', 6); }
-  const p = L.drowsy; L.drowsy = Math.min(1, L.drowsy + dt / (L.fast ? 14 : 48)); cam.a += Math.sin(L.t * .9) * dt * .16 * L.drowsy; cam.pitch += (Math.sin(L.t * .6) * 9 - 6) * dt * L.drowsy;
+  const p = L.drowsy; L.drowsy = Math.min(1, L.drowsy + dt / (L.fast ? 14 : 48)); cam.a += swayK() * (Math.sin(L.t * .9) * dt * .16 * L.drowsy); cam.pitch += swayK() * ((Math.sin(L.t * .6) * 9 - 6) * dt * L.drowsy);
   // まぶたが、何度も落ちてくる
   const b = Math.max(0, Math.sin(L.t * (.9 + L.drowsy * .5))) ** 4; w.lid = Math.min(.92, L.drowsy * .34 + b * L.drowsy * .75);
   if (p < .4 && L.drowsy >= .4) toast('歩いているのに、夢を見ている。……まぶたが、勝手に落ちてくる。', 5); if (p < .75 && L.drowsy >= .75) toast('だめだ。立って、いられない……', 4); if (L.drowsy >= 1) l245Sleep();

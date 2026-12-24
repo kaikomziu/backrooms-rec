@@ -6,7 +6,8 @@
 document.getElementById('ver').textContent = VERSION;
 let state = 'boot', menuMode = 'main', sel = 0, menuEl = document.getElementById('menu');
 const setMeter = (label, key, min, max, desc) => ({ label, desc, meter: [min, max], val: () => settings[key], set: v => settings[key] = Math.max(min, Math.min(max, v)), step(d) { this.set(settings[key] + d); } });
-const menuBack = () => menuMode === 'log' ? openMenu('settings', 5) : state === 'pause' ? openMenu('pause', menuMode === 'controls' ? 2 : menuMode === 'history' ? 3 : menuMode === 'quit' ? 4 : 1) : openMenu('main', menuMode === 'history' ? 4 : 3);
+const onOff = (label, key, desc) => ({ label, desc, val: () => settings[key] ? 'ON' : 'OFF', step: () => settings[key] = !settings[key] });
+const menuBack = () => menuMode === 'log' ? openMenu('settings', 5) : menuMode === 'comfort' ? openMenu('settings', 2) : state === 'pause' ? openMenu('pause', menuMode === 'controls' ? 2 : menuMode === 'history' ? 3 : menuMode === 'quit' ? 4 : 1) : openMenu('main', menuMode === 'history' ? 4 : 3);
 const menus = {
   main: () => [
     { ic: '&#9654;', label: 'PLAY', note: 'TAPE 01', act: newTape },
@@ -28,10 +29,20 @@ const menus = {
   settings: () => [
     setMeter('音量', 'volume', 0, 10, 'ゲーム全体の音の大きさ'),
     setMeter('視点の速さ', 'sens', 1, 10, IS_TOUCH ? '指でなぞったときに、向きが変わる速さ' : 'マウスを動かしたときに、向きが変わる速さ'),
-    { label: '画面の揺れ', desc: '歩くときに、画面を上下に揺らす。酔いやすい人は OFF', val: () => settings.bob ? 'ON' : 'OFF', step: () => settings.bob = !settings.bob },
+    { label: '酔い対策', note: comfortState(), desc: '画面の揺れ・映像の乱れ・視野の広さなど、酔いにくくする設定', act: () => openMenu('comfort') },
     { label: 'ビデオの効果', desc: '砂嵐・走査線・ぼけの強さ。OFF がいちばん見やすい', val: () => ({ OFF: 'OFF', LOW: '弱', HIGH: '強' })[settings.vhs], step: cycleVhs },
     { label: '低負荷モード', desc: 'LDM：映像を粗くして軽くする。動きが重いときに ON', val: () => settings.ldm ? 'ON' : 'OFF', step: toggleLdm },
     { label: 'ログ', desc: '動きがおかしいときの記録を、見る・書き出す', act: () => openMenu('log') },
+    { ic: '&#8617;', label: '戻る', act: menuBack },
+  ],
+  comfort: () => [
+    { label: 'まとめて切り替え', desc: '下の対策を、全部まとめて ON / OFF（視野の広さは変わらない）', val: comfortState, step: toggleComfort },
+    onOff('画面の揺れ', 'bob', '手ぶれと、歩くときの上下の揺れ。酔いやすい人は OFF'),
+    onOff('映像の乱れを抑える', 'calm', '残像・ぼけ・横ずれ・色の揺らぎを出さない'),
+    onOff('勝手に動く視点を止める', 'steady', 'めまいや手の震えなどで、視点がひとりでに揺れるのを止める'),
+    onOff('視界の端を暗くする', 'tunnel', '歩く・向きを変えるあいだだけ、画面の端を暗くする'),
+    onOff('中央の点', 'dot', '画面の真ん中に、目を休める小さな点を出す'),
+    { ...setMeter('視野の広さ', 'fov', 60, 105, '見える範囲の角度。標準は 87。酔うときは、画面が小さいなら狭く、大きいなら広く'), step(d) { this.set(settings.fov + d * 3); } },
     { ic: '&#8617;', label: '戻る', act: menuBack },
   ],
   log: () => [

@@ -56,7 +56,7 @@ function updateLevel14old(dt) {
   if (state !== 'game') return;
 
   const moved = Math.hypot(cam.x - L.px, cam.y - L.py); L.px = cam.x; L.py = cam.y;
-  if (m > 0) { cam.a += Math.sin(L.t * 1.1) * m * dt * .5; cam.h = w.eye + Math.sin(L.t * 1.6) * .05 * m; if ((L.whisper -= dt) < 0) { L.whisper = 3 + Math.random() * 4; l5Voice(Math.random() * 2 - 1, .07, 1.2); if (Math.random() < .4) toast(['「次の患者を」', '「まだ息がある」', '「包帯が足りない」', '「帰してくれ」'][(Math.random() * 4) | 0], 2.5); } }
+  if (m > 0) { cam.a += swayK() * (Math.sin(L.t * 1.1) * m * dt * .5); cam.h = w.eye + Math.sin(L.t * 1.6) * .05 * m * swayK(); if ((L.whisper -= dt) < 0) { L.whisper = 3 + Math.random() * 4; l5Voice(Math.random() * 2 - 1, .07, 1.2); if (Math.random() < .4) toast(['「次の患者を」', '「まだ息がある」', '「包帯が足りない」', '「帰してくれ」'][(Math.random() * 4) | 0], 2.5); } }
   L.slow = Math.max(0, L.slow - dt); L.hp = Math.min(1, L.hp + dt / 90); moveMul = L.slow > 0 ? .55 : 1;
   // ---- 廊下を歩き続ける → Level 16 ----
   const c = Math.floor(cam.y) * w.MW + Math.floor(cam.x);

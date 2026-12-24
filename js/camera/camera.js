@@ -72,7 +72,9 @@ function updateCam(dt) {
 }
 
 // 手持ちの揺れ（複数のサイン波で不規則に）
+const HAND_STILL = { yaw: 0, pitch: 0, roll: 0, jx: 0, jy: 0 };
 function handheld(t) {
+  if (!settings.bob) return HAND_STILL;   // 画面の揺れ OFF：手ぶれも止める
   const w = .5 + walkAmt;
   return {
     yaw: (Math.sin(t * .71) * .6 + Math.sin(t * 1.93 + 1) * .3 + Math.sin(t * 3.7) * .1) * .012 * w

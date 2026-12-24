@@ -59,7 +59,7 @@ function l254NoFig() { const L = l254, w = level254; if (L.fig) { const i = w.sp
 function l254HalStep(dt) {
   const L = l254, w = level254, h = w.hal, H = L254_HAL[h.k]; h.t += dt; h.vd.t += dt * 1.6;
   if (!h.mid && h.t > H.dur * .45) { h.mid = true; if (h.k !== 'hotel' || L.fig) toast(H.mid, 4.5); }
-  if (h.k === 'void') { moveMul = 0; cam.pitch += (PH * .42 - cam.pitch) * Math.min(1, dt * 1.6); cam.a += Math.sin(h.t * .7) * dt * .12; } else moveMul = h.k === 'err' ? .7 : 1;
+  if (h.k === 'void') { moveMul = 0; cam.pitch += (PH * .42 - cam.pitch) * Math.min(1, dt * 1.6); cam.a += swayK() * (Math.sin(h.t * .7) * dt * .12); } else moveMul = h.k === 'err' ? .7 : 1;
   if (L.fig && (Math.hypot(L.fig.x - cam.x, L.fig.y - cam.y) < 2.4 || h.t > H.dur * .8)) { l254NoFig(); doGlitch(.4); toast('……いなくなった。', 2.5); }
   if (h.t < H.dur) return;
   w.hal = null; l254NoFig(); moveMul = 1; doGlitch(.45); if (h.k === 'void') { cam.pitch = L.pit; thump(0); } if (H.end && !cheat.god) L.mind = Math.max(.02, L.mind - H.end); toast(H.out, 5.5);

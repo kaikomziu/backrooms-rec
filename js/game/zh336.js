@@ -47,7 +47,7 @@ function updateLevel336(dt) {
   const L = l336, w = level336; if (!L || !w) return; L.t += dt; lightLevel = 1; w.blockFn = z6Block; if (state !== 'game') return;
   if (L.sit && Math.hypot(cam.x - L.sit.x, cam.y - L.sit.y) > .05) L.sit = null;
   const moved = Math.hypot(cam.x - L.px, cam.y - L.py); L.walk += moved; L.px = cam.x; L.py = cam.y; if (Math.hypot(cam.x - L.sx, cam.y - L.sy) > 2.5) z6Sort();
-  cam.h += (w.eye + z6Ground() - (L.sit ? .13 : 0) - cam.h) * (1 - Math.exp(-dt * 9)); L.belly = Math.max(0, L.belly - dt); moveMul = L.belly > 0 ? .62 : 1; if (L.belly > 0) cam.a += Math.sin(L.t * 1.4) * dt * .05;
+  cam.h += (w.eye + z6Ground() - (L.sit ? .13 : 0) - cam.h) * (1 - Math.exp(-dt * 9)); L.belly = Math.max(0, L.belly - dt); moveMul = L.belly > 0 ? .62 : 1; if (L.belly > 0) cam.a += swayK() * (Math.sin(L.t * 1.4) * dt * .05);
   // 夜風。山では、強く吹く
   if ((L.amb -= dt) < 0) { L.amb = 3.5 + Math.random() * 3; noiseHit(4.4, 'lowpass', L.zone === 'mount' ? 520 : 340, .6, L.zone === 'mount' ? .12 : .05, 1.6); if (L.zone === 'town' && Math.random() < .5) noiseHit(2.4, 'highpass', 3200, .5, .018, .9); }
   if (L.zone === 'town') z6Town(dt, moved); else if (L.zone === 'farm') z6Farm(moved); else z6Mount();

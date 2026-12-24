@@ -161,7 +161,7 @@ function updateLevel901n(dt) {
     L.hp = Math.min(1, L.hp + dt * (moved < .001 ? .03 : .008)); mul *= .85;
     if (moved > 0 && L.trip <= 0) for (const q of w.hazards) if (Math.hypot(q.x - cam.x, q.y - cam.y) < q.r && (q.used === undefined || L.t - q.used > 8)) { q.used = L.t; if (Math.random() < (sp > 1.5 ? .95 : lit ? .3 : .7)) { l901Trip(q); if (L.busy) return; } break; }
     if (L.evT < 0) { L.evT = 11 + Math.random() * 12; const p = Math.random() * 2 - 1; if (Math.random() < .5) { l14Howl(p, .16); L.mind = Math.max(.3, L.mind - .06); if (!L.msg.howl) { L.msg.howl = true; toast('外で、何かが吠えた。……狼の声では、ない。', 4.5); } } else { l5Voice(p, .12, 1.6, true); L.mind = Math.max(.3, L.mind - .08); toast(`（窓の外から、ささやき声がする）${pick(L901_CURSE)}`, 4); } }
-    const m = 1 - L.mind; cam.a += Math.sin(L.t * .9) * m * dt * .12; fx = `saturate(${(1 - m * .5).toFixed(2)}) contrast(${(1 + m * .2).toFixed(2)})`;
+    const m = 1 - L.mind; cam.a += swayK() * (Math.sin(L.t * .9) * m * dt * .12); fx = `saturate(${(1 - m * .5).toFixed(2)}) contrast(${(1 + m * .2).toFixed(2)})`;
     if (!lit && (L.noLight += dt) > 14) { L.noLight = 0; toast(vlight.battery > 0 ? '暗い。……ライトを点けよう。' : 'ライトの電池が切れている。手さぐりで、本棚を探すしかない。', 4); }
   }
   if (L.ph === 4) {

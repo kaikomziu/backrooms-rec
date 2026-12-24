@@ -65,7 +65,7 @@ function updateLevel338(dt) {
   const W3 = [[.65, '寒い。……指先の感覚が、なくなってきた。暖かい服か、風の来ない場所を探さないと。'], [.38, '震えが止まらない。歴史区なら、風が弱いはずだ。上の階は、もっと暖かい。'], [.15, '……もう、寒くない。眠い。少しだけ、座りたい。']];
   if (L.warned < 3 && L.warm < W3[L.warned][0]) { toast(W3[L.warned][1], 5.5); L.warned++; } while (L.warned > 0 && L.warm > W3[L.warned - 1][0] + .12) L.warned--;
   if (L.warm <= 0) return zhDead('cold');
-  moveMul = 1 - c2 * .35 - sick * .3; if (sick > 0) cam.a += Math.sin(t * 1.2) * sick * dt * .4;
+  moveMul = 1 - c2 * .35 - sick * .3; if (sick > 0) cam.a += swayK() * (Math.sin(t * 1.2) * sick * dt * .4);
   if ((L.evT -= dt) < 0) { L.evT = 9 + Math.random() * 16; const q = Math.random(); if (mall && q < .35) { blip(880, .5, 'sine', .02); setTimeout(() => blip(660, .8, 'sine', .02), 420); } else if (q < .7) noiseHit(.9, 'bandpass', 300, 8, .1, .3); else { noiseHit(.07, 'bandpass', 1900, 6, .16, .003); } }
   if (zhSmile(w, dt, run, moved)) return;
   if (w.long && !w.long.hidden) { const d = Math.hypot(w.long.x - cam.x, w.long.y - cam.y); if (d < 11 && inView(w.long.x, w.long.y, 11, .7)) zhSay('long', '……棚のあいだに、誰か立っている。腕が、膝の下まである。', 4.5); if (d < 5.5) { w.long.hidden = true; staticBurst(.3, .2); doGlitch(.3); } }
