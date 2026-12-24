@@ -40,7 +40,7 @@ LDM（Low Detail Mode：低負荷モード）を ON にすると、映像を粗�
 
 ## まだ作っていない階層
 
-入口・出口として名前が出ているのに、まだ作っていない階層は [UNMADE_LEVELS.md](UNMADE_LEVELS.md) にまとめています。
+入口・出口として名前が出ているのに、まだ作っていない階層は [UNMADE_LEVELS.md](UNMADE_LEVELS.md) に、作る優先度の高い順でまとめています。行き方などのくわしい控えは [UNMADE_LEVELS_DETAIL.md](UNMADE_LEVELS_DETAIL.md) です。
 
 ## Wiki の直し方
 

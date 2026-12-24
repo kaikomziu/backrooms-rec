@@ -2,7 +2,7 @@
 //  Wiki の点検（node tools/wiki-check.mjs）
 //  ・全階層に、地図・入口・出口・特性・解き方・コツがそろっているか
 //  ・CheatMenu の階層一覧（js/dev/cheat.js の GROUPS）と、過不足が無いか
-//  ・出口が UNMADE_LEVELS.md の「今使える出口」の表と合っているか
+//  ・出口が UNMADE_LEVELS_DETAIL.md の「作った階層の出口」の表と合っているか
 //  ・地図の印に書いた行き先が、文章の出口にもあるか
 //  ・載せない言葉が入っていないか
 // ============================================================
@@ -31,7 +31,7 @@ const cheat = read('js/dev/cheat.js'), g = cheat.slice(cheat.indexOf('GROUPS')),
 for (const i of ids) if (!by.has(i)) ng('Wiki に無い階層', i); for (const i of by.keys()) if (!ids.has(i)) ng('一覧に無い階層', i);
 // 出口の表と比べる（The Void 行きは表の数に入っていない。「来た階層」へ戻る扉は level0 と書いている）
 const no = new Map(L.map(l => [l.no.replace('Level 14 (OLD)', '以前の Level 14'), l])); let rows = 0;
-for (const m of read('UNMADE_LEVELS.md').split('## 最優先')[0].matchAll(/^\| ((?:Level|The|以前)[^|]*) \| [*\d]+ \| ([^|]*) \|/gm)) {
+for (const m of read('UNMADE_LEVELS_DETAIL.md').matchAll(/^\| ((?:Level|The|以前)[^|]*) \| [*\d]+ \| ([^|]*) \|/gm)) {
   const l = no.get(m[1].trim()); if (!l) { ng('表の階層が Wiki に無い', m[1]); continue; } rows++;
   const a = new Set(m[2].split('・').map(s => no.get(s.trim())?.id).filter(Boolean)), b = new Set(l.out.map(o => o.to).filter(t => typeof t === 'string' && t !== 'void' && !(l.id === 'level111' && t === 'level0')));
   for (const i of a) if (!b.has(i)) ng(l.id, '表にある出口が Wiki に無い', i); for (const i of b) if (!a.has(i)) ng(l.id, 'Wiki の出口が表に無い', i);
