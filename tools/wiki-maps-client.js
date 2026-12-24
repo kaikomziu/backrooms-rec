@@ -77,7 +77,8 @@ const MAPS = [
     m.view(0, 0, w.MW, w.MH); const r = w.remodel, b = w.blueRoom, S = (q, x, y) => x >= q.x0 && x <= q.x1 && y >= q.y0 && y <= q.y1;
     WM.grid(m, w, { floor: [206, 186, 104], wall: [104, 92, 44], tint: (x, y) => w.floor[y * w.MW + x] === 1 ? [20, 18, 12] : S(r, x, y) ? [206, 206, 200] : S(b, x, y) ? [96, 140, 214] : null });
     WM.spawn(m, w, '始まる場所（いつも中央）'); for (const e of w.exits) m.mark('exit', e.type === 'pit' ? '床の穴 → Level 1' : '下り階段 → Level 1', e.x + .5, e.y + .5);
-    m.mark('exit', '改装された区画の白い扉 → Level 0.2', r.door.x + .5, r.door.y + .5); m.mark('exit', '青い光の区画 → Level 1005η', (b.x0 + b.x1 + 1) / 2, (b.y0 + b.y1 + 1) / 2); m.mark('exit', '駅の入口の階段 → Level 20η', w.station.cx, w.station.cy); } },
+    m.mark('exit', '改装された区画の白い扉 → Level 0.2', r.door.x + .5, r.door.y + .5); m.mark('exit', '青い光の区画 → Level 1005η', (b.x0 + b.x1 + 1) / 2, (b.y0 + b.y1 + 1) / 2); m.mark('exit', '駅の入口の階段 → Level 20η', w.station.cx, w.station.cy);
+    const t = w.tun8n; if (t) m.mark('exit', '白いパネルの通路 → Level 8η', t.x + t.dx * .6, t.y + t.dy * .6); } },
   { id: 'level02', lv: 'level02', seed: 22, go: () => dev.level02(), t: 'Remodeled Mess', fix: '部屋の並びは毎回変わる。見ていない間にも改装が進み、壁や扉が変わる。白い扉（西）と、凍った部屋（北東か南東の隅）が離れて置かれるのは同じ。', draw(w, m) {
     m.view(0, 0, w.MW, w.MH); const q = w.ice; WM.grid(m, w, { floor: [198, 196, 184], wall: [96, 98, 96], tint: (x, y) => x >= q.ax && x <= q.bx && y >= q.ay && y <= q.by ? [150, 200, 226] : null });
     WM.spawn(m, w, '着く場所'); WM.cells(m, w, { 52: ['exit', '白い扉 → Level 0'], 53: ['danger', 'ふさがれた偽の扉（開かない）'] }); WM.uses(m, w, { l02radio: ['exit', '凍った部屋のラジオ → Level 0.3'] }); } },

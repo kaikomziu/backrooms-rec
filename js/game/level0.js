@@ -34,6 +34,7 @@ function updateLevel0(dt) {
     if (Math.min(u, v, 1 - u, 1 - v) > .12) return fallIntoPit(cx, cy);
   }
   if (l0IntoVoid()) return;                                  // 踏み破った穴 → The Void
+  if (l0TunUpdate(dt)) return;                               // 白いパネルの通路 → Level 8η
   updateManilaDoor(dt);
   // 端の改装された区画（白い壁・赤茶のカーペット）
   const z = level0.remodel;

@@ -98,6 +98,8 @@ function footstep() {
     l394Step();                                                      // 花・荒れ地・小屋の床
   } else if (scene === 'level3645') {
     l36Step();                                                       // 落ち葉・小石・浅い水
+  } else if (l0TunIn()) {
+    l0TunStep();                                                     // Level 0 の、白いパネルの通路
   } else if (scene === 'level958') {
     s9Step();                                                        // 草・麦・土・川原の石
   } else if (scene === 'level14n') {

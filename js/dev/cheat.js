@@ -182,7 +182,7 @@
       ['HUB', 'The Hub', () => dev.hub(), 'hub'], ['MANILA', 'マニラルーム', () => dev.enterManila(), 'manila'], ['VOID', '虚空', () => dev.thevoid(), 'void'], ['ZH 336', '暇道', () => dev.level336(), 'level336'], ['ZH 338', '奇妙なモール', () => dev.level338(), 'level338'],
     ]],
     ['場面の途中から', [
-      ['0', '白い扉の前', () => { if (scene !== 'level0') dev.start(); dev.remodel(); }], ['0.2', 'ラジオの前', () => dev.radio()], ['4', '開いたエレベーター', () => dev.elev110()], ['256η', '夜', () => dev.night256()], ['3008η', '閉店', () => dev.level3008n('night')],
+      ['0', '白い扉の前', () => { if (scene !== 'level0') dev.start(); dev.remodel(); }], ['0', '8η への通路の前', () => dev.tunnel0()], ['0.2', 'ラジオの前', () => dev.radio()], ['4', '開いたエレベーター', () => dev.elev110()], ['256η', '夜', () => dev.night256()], ['3008η', '閉店', () => dev.level3008n('night')],
       ['4η', '風船の体育館', () => { dev.level4n(); setTimeout(() => { if (scene === 'level4n') l4nWarp('gym'); }, 1300); }], ['5η', '夜', () => dev.level5n('night')], ['420η', '市の立つ町', () => dev.level420('town')], ['394η', '寝転んで', () => dev.level394('l438')], ['14η', '夜', () => dev.level14n('night')], ['958', '小麦畑', () => dev.level958('wheat')], ['958', '川岸', () => dev.level958('river')], ['958', '山地', () => dev.level958('mount')], ['958', '草原', () => dev.level958('grass')], ['958', '牧草地', () => dev.level958('pasture')], ['3645η', '月の夜', () => dev.level3645('night')], ['14η', 'ポスターの前', () => dev.poster14()],
       ['ZH 336', '町', () => dev.level336('town')], ['ZH 336', '農地', () => dev.level336('farm')], ['ZH 336', '3 号山', () => dev.level336('mount')],
       ['901η', 'フェーズ 2', () => dev.level901n(2)], ['901η', 'フェーズ 3', () => dev.level901n(3)], ['901η', 'フェーズ 4', () => dev.level901n(4)], ['901η', 'フェーズ 5', () => dev.level901n(5)],

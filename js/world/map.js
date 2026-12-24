@@ -266,6 +266,12 @@ function buildLevel0(seed) {
   }
   const inBlue = (x, y) => blue && x >= blue.x0 && x <= blue.x1 && y >= blue.y0 && y <= blue.y1;
 
+  // ---- 白いパネルの通路の口（Level 8η へ。js/world/l0tunnel.js） ----
+  const keep = [[ddx + dnx, ddy + dny], ...exits.map(e => e.type === 'pit' ? [e.x, e.y] : [e.ax, e.ay])], near = (b, x, y, m) => b && x >= b.x0 - m && x <= b.x1 + m && y >= b.y0 - m && y <= b.y1 + m;
+  if (blue) for (let y = blue.y0, k = 0; y <= blue.y1 && !k; y++) for (let x = blue.x0; x <= blue.x1; x++) if (dist[y * MW + x] >= 0) { keep.push([x, y]); k = 1; break; }
+  const tun = l0TunPlace(map, MW, MH, sx, sy, seed, keep, (x, y) => near(zone, x, y, 1) || near(blue, x, y, 1) || exits.some(e => Math.abs(e.x - x) < 3 && Math.abs(e.y - y) < 3));
+  if (tun) { for (const i of tun.walls) if (!cellTex.has(i)) cellTex.set(i, wallTex[0]); for (const i of tun.cells) panel[i] = 2; }
+
   // 最初に向く方向：いちばん開けている方
   let bestA = 0, bestD = 0;
   for (let k = 0; k < 8; k++) {
@@ -282,6 +288,7 @@ function buildLevel0(seed) {
   w.cellTex = cellTex;
   w.remodel = zone;
   w.blueRoom = blue;
+  w.tun8n = tun;
   w.exits = exits;
   w.spawn = { x: sx + .5, y: sy + .5, a: bestA };
   w.reach = bfs(w, sx, sy);

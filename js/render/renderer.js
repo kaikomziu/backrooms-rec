@@ -102,7 +102,7 @@ function render(hh) {
   const LL = lightLevel * 1.25;
   // absorb：光を吸う空気（Level 6）。ビデオライトが近くしか照らさない
   const absorb = w.lightAbsorb || 0, noCeil = !!w.noCeil;
-  const useD = !!(w.tube || w.neon || w.cave || w.suburb || w.field || w.city || w.isVoid || w.white || w.apart || w.forest || w.keep || w.pool || w.sky256 || w.park22 || w.hosp || (w.boxes && w.boxes.length) || (w.objs && w.objs.length)), cmask = w.ceilMask;
+  const useD = !!(w.tube || w.neon || w.cave || w.suburb || w.field || w.city || w.isVoid || w.white || w.apart || w.forest || w.keep || w.pool || w.sky256 || w.park22 || w.hosp || (w.tun8n && w.tun8n.on) || (w.boxes && w.boxes.length) || (w.objs && w.objs.length)), cmask = w.ceilMask;
   // water：床はすべて水面。sky：天井の無い所は空の色（[r,g,b] 0〜1023 の明るさ）。floorDark：水の下を通る大きな影
   const water = !!w.water, sky = w.sky, fdk = w.floorDark;
   const wet = w.hosp && !LDM ? w.wet : null, gloss = w.hosp && !LDM && w.gloss ? w.gloss * 255 | 0 : 0;   // wet：水たまりの深さの地図（軍事病院） / gloss：床全体のつや（Level ZH 338）。濃さを wmask に残し、あとで映り込みを重ねる
@@ -327,6 +327,8 @@ function render(hh) {
 
   // 立体の箱（机・カウンター・椅子・人の体など）
   if (useD && w.boxes) drawBoxes(w, dirX, dirY, F, horizon, eye, LL, VL, fogK, absorb);
+  // Level 0 の、白いパネルの通路（Level 8η へ）
+  if (w.tun8n && w.tun8n.on) l0TunDraw(w, dirX, dirY, F, horizon, eye, VL, fogK);
   // OBJ から読み込んだモデル（js/world/obj.js の objPut で置く）
   if (w.objs && w.objs.length) drawObjs(w, dirX, dirY, F, horizon, eye, LL, VL, fogK, absorb);
   // 昼の谷あいの山肌・木立（Level 20η）。箱のあとに描いて、隠れる所の計算を省く
