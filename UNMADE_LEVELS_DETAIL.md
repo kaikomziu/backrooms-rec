@@ -15,25 +15,7 @@
 
 ### 高
 
-#### Level 393η
-
-- 理由：入口の無い **Level 394η へ、ふつうに行けるようになる**
-- 設定：Level 394η へ（入り方は、設定に階層名があるだけ）
-
-#### Level 438η
-
-- 理由：入口の無い **Level 394η へ、ふつうに行けるようになる**
-- 設定：Level 394η へ（入り方は、設定に階層名があるだけ）
-
-#### Level 1941η
-
-- 理由：入口の無い **Level 394η へ、ふつうに行けるようになる**
-- 設定：Level 394η へ（入り方は、設定に階層名があるだけ）
-
-#### Level -699η
-
-- 理由：入口の無い **Level 394η へ、ふつうに行けるようになる**
-- 設定：Level 394η へ（入り方は、設定に階層名があるだけ）
+今はありません。
 
 ### 中
 
@@ -859,6 +841,18 @@
 
 ### 低（設定に名前があるだけ）
 
+#### Level -699η
+
+- 設定：Level 394η へ（入り方は、設定に階層名があるだけ）
+
+#### Level 438η
+
+- 設定：Level 394η へ（入り方は、設定に階層名があるだけ）
+
+#### Level 1941η
+
+- 設定：Level 394η へ（入り方は、設定に階層名があるだけ）
+
 #### Level 40
 
 - 設定：テトリスのゲームカセットを遊ぶと Level 245 へ
@@ -1072,7 +1066,7 @@
 
 ## 作った階層の出口
 
-コードから数えたもの（v0.42.0 の処理を確認。v0.45.0 の Level 3645η、v0.46.0 の Level 958 も足した。v0.48.0 の拡張都市 η、v0.50.0 の Level 254η、v0.51.0 の Level 245、v0.53.0 の Level 17、v0.54.0 の Level 18 も足した。v0.43.1 で直した Level 0 への 2 つの出口も入れた）。行き先が作成済みで、ふつうに遊んでたどり着けるものだけを、行き先の階層の数で数えます。The Void へ落ちる道は、先へ進む出口とは言いにくいので、数に入れません。
+コードから数えたもの（v0.42.0 の処理を確認。v0.45.0 の Level 3645η、v0.46.0 の Level 958 も足した。v0.48.0 の拡張都市 η、v0.50.0 の Level 254η、v0.51.0 の Level 245、v0.53.0 の Level 17、v0.54.0 の Level 18、v0.59.0 の Level 393η も足した。v0.43.1 で直した Level 0 への 2 つの出口も入れた）。行き先が作成済みで、ふつうに遊んでたどり着けるものだけを、行き先の階層の数で数えます。The Void へ落ちる道は、先へ進む出口とは言いにくいので、数に入れません。
 
 | 階層 | 数 | 行き先 | 来た所へ戻るだけか | 行き方・メモ |
 |---|---|---|---|---|
@@ -1117,11 +1111,12 @@
 | Level 245 | 10 | Level 6・Level 1・Level 4・Level 9・Level 10・Level 11・Level 13・Level 37・Level 3645η・Level 420η | いいえ | 底の見えない穴 → 6 ／ 階層の鍵で、団地の閉じた入口を開ける → 残りの 9 つのどれか ／ 眠って目を覚ましたとき、約 12% で、同じ 9 つのどれか（マルチプレイでは起きない） |
 | Level 254η | **1** | Level 256η | いいえ | 上層の、昼の空が見える自動扉（2 か所） |
 | Level 256η | 2 | Level -382η・The Backrooms Expansion City η | いいえ | 落ち続ける → -382η ／ 大きな島の、地下シェルターのハッチ → 拡張都市 η（地下街）。透けた地面は約 2% で The Void |
+| Level 393η | 3 | Level 3645η・Level 394η・Level 10 | いいえ | 川べりの花びらの渦 → 3645η ／ 田んぼに入って抜け落ちる → 394η か 10（約 15% で The Void） |
 | Level 394η | **1** | Level 420η | いいえ | 風車の隣の小屋に長くいる |
 | Level 420η | 2 | Level 3008η・Level 20η | いいえ | 光る枠 → 3008η ／ 7 分ほどいると、まれに現れる駅 → 20η |
 | Level 901η | 8 | Level 7・Level 37・Level 8・Level 3・Level 5・Level 6・以前の Level 14・Level ZH 338 | いいえ | フェーズ 4 で本を水に落とす → 7・37・8 のどれか ／ フェーズ 5 の壁の裂け目 → 読んだ悪魔の本で決まる（読んでいなければ 6） |
 | Level 3008η | 4 | Level 8η・Level 20η・Level 420η・Level 1 | いいえ | 裏口 → 8η ／ 「電車はこちら」 → 20η ／ 光る枠 → 420η ／ 倉庫に長くいる → 1 |
-| Level 3645η | 2 | Level 958・The Backrooms Expansion City η | いいえ | さまよう → 958（まれに。出ると 3645η へ戻る） ／ 場ちがいな人工物 → 拡張都市 η（展望台） |
+| Level 3645η | 3 | Level 958・The Backrooms Expansion City η・Level 393η | いいえ | さまよう → 958（まれに。出ると 3645η へ戻る） ／ 場ちがいな人工物 → 拡張都市 η（展望台） ／ 花びらの浮く小川 → 393η |
 | The Backrooms Expansion City η | 2 | Level 11・Level 3645η | いいえ | 地下街の東の通路 → 11 の地下街 ／ 地下鉄 → 3645η |
 | Level 958 | 3 | Level 10・Level 3645η・Level 20.1η | **はい** | 着いた所から遠くまで歩くと、来る前の階層へ戻る（この 3 つのうち、来た所だけ） |
 | Level -206 | 2 | Level 11・Level 6.1 | いいえ | 地上への梯子 → 11 ／ 上り階段の廊下 → 6.1 |
@@ -1136,11 +1131,11 @@
 
 | 作った階層 | 入口になるはずの階層（すべて未作成） | 今の行き方 |
 |---|---|---|
-| Level 394η | Level 393η ／ Level 438η ／ Level 1941η ／ Level -699η | CheatMenu、`dev.level394()` |
+| （今はなし） | | |
 
 ### 作った階層の一覧
 
-Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 17 ・ Level 18 ・ Level 28 ・ Level 37 ・ Level ZH 336 ・ Level ZH 338 ・ The Void ・ Level 1005η ・ Level 4η ・ Level 5η ・ Level 8η ・ Level 11.111η ・ Level 14η ・ Level 20η ・ Level 20.1η ・ Level 53η ・ Level 110η ・ Level 245 ・ Level 254η ・ Level 256η ・ Level 394η（入口なし） ・ Level 420η ・ Level 901η ・ Level 3008η ・ Level 3645η ・ Level 958 ・ Level -206 ・ Level -382η ・ Level ??? η ・ The Backrooms Expansion City η
+Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 17 ・ Level 18 ・ Level 28 ・ Level 37 ・ Level ZH 336 ・ Level ZH 338 ・ The Void ・ Level 1005η ・ Level 4η ・ Level 5η ・ Level 8η ・ Level 11.111η ・ Level 14η ・ Level 20η ・ Level 20.1η ・ Level 53η ・ Level 110η ・ Level 245 ・ Level 254η ・ Level 256η ・ Level 393η ・ Level 394η ・ Level 420η ・ Level 901η ・ Level 3008η ・ Level 3645η ・ Level 958 ・ Level -206 ・ Level -382η ・ Level ??? η ・ The Backrooms Expansion City η
 
 ## 電車の行き先と地下通路の入口
 

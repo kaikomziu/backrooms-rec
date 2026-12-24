@@ -2,7 +2,7 @@
 // ・果てのない、完全に平らな森。山が無いのに、小川だけが流れつづける。危険度 1/5、敵はいない（虫も出さない）
 // ・昼夜は現実と同じ順に、12 分で 1 日（マルチは時計でそろえる）。星は現実と同じ並び。月だけは、昼も夜も、いつも真上
 // ・真上を見る：見上げたまま少し待つか、空き地・ハンモックで寝転ぶ（w.up。描画は js/render/grove.js）
-// ・入口：Level -382η の白い部屋の扉、Level 8η の蔓の通路
+// ・入口：Level -382η の白い部屋の扉、Level 8η の蔓の通路、Level 393η の川の渦
 // ・出口：js/world/level3645map.js の N36_EXITS（作った階層へは自動でつながる）
 let level3645 = null, l3645 = null;
 const L36_CY = 720, L36_SKY = { top: [0, 0, 0], hor: [0, 0, 0], cl: [0, 0, 0] };
@@ -12,7 +12,7 @@ function enterLevel3645(how) {
   const L = l3645 = { how, t: 0, clock: (how === 'dev' ? 10 : how === 'devdusk' ? 17.6 : 21) / 24 * L36_CY, msg: {}, got: {}, walk: 0, wild: 0, next: 240, busy: false, amb: 1, bird: 5, calm: 0, lie: null, upT: 0, step: -1, talk: {}, rip: 0, wet: 0, n: {} };
   w.blockFn = l36Block; w.sky = L36_SKY; setLevelName('LEVEL 3645η'); saveProgress('level3645'); placePlayer(w.spawn); L.px = cam.x; L.py = cam.y; n14Near(w); l36Time(0, true); if (humGain) humGain.gain.setTargetAtTime(0, actx.currentTime, .5);
   state = 'transition'; doGlitch(.2); fadeTo(0, 2.6); setTimeout(() => { if (scene === 'level3645' && l3645 === L && state === 'transition' && !L.busy) state = 'game'; }, 1000);
-  const m = { l382: '扉をくぐると、足もとは苔だった。振り返っても、扉は無い。……甘い匂いだけが、少し残っている。', l8n: '蔓を抜けると、森の中の空き地に出た。来た道は、もう葉に閉ざされている。', l958: '星空が遠ざかると、木の葉の匂いが戻ってきた。……はじめの空き地だ。', rewind: '……テープはここから続いている。月明かりの、静かな森だ。' };
+  const m = { l382: '扉をくぐると、足もとは苔だった。振り返っても、扉は無い。……甘い匂いだけが、少し残っている。', l8n: '蔓を抜けると、森の中の空き地に出た。来た道は、もう葉に閉ざされている。', l393: '渦を抜けると、くるぶしまでの、浅い小川に立っていた。……花びらが 1 枚、流れていく。', l958: '星空が遠ざかると、木の葉の匂いが戻ってきた。……はじめの空き地だ。', rewind: '……テープはここから続いている。月明かりの、静かな森だ。' };
   setTimeout(() => { if (scene === 'level3645' && l3645 === L) toast(m[how] || '静かな森だ。どこかで、小川の音がする。……空気が、とても澄んでいる。', 5.5); }, 1700);
 }
 const l36Say = (id, s, sec = 5) => { const L = l3645; if (L.msg[id] || (L.quiet || 0) > L.t) return false; L.msg[id] = true; L.quiet = L.t + sec + 2; toast(s, sec); return true; };
@@ -54,6 +54,7 @@ function updateLevel3645(dt) {
   if (near < 1.2 && l36Say('stream', '細い小川だ。地面はどこまでも平らなのに、水は止まらずに流れている。', 5.5)) L.wet = 1; if (k === 4) l36Say('wade', 'くるぶしまでの、冷たい水だ。', 3); if (L.walk > 70) l36Say('flat', 'いくら歩いても、坂も、丘も無い。木の間から、山が見えることも無い。', 5.5);
   if (w.up > .9 && Math.abs(L.night - .5) > .4) { if (L.night > .5) { l36Say('moon', '月が、まっすぐ真上にある。', 4.5); if (L.t > 90 && L.msg.moon) l36Say('moon2', '星は、知っている並びのまま、ゆっくり動いていく。……月だけが、動かない。', 6); } else l36Say('daymoon', '昼の空にも、うすい月が出ている。やはり、真上だ。', 5); }
   if (L.night > .7 && L.walk > 12) l36Say('light', '木の葉のすき間の真下だけ、地面が白く光っている。……影が、足もとに小さく集まる。', 5.5);
+  if (w.petal.some(q => l36D(q) < 6)) l36Say('petal', '小川に、桜の花びらが浮いている。……この森に、桜の木は、一本も無いのに。', 5.5);
   if (l36D(w.town) < 12) l36Say('town', '煙の匂いがする。……丸太の家だ。人が、暮らしている。', 5); if (l36D(w.camp) < 8) l36Say('camp', '川べりに、天幕が二つ。誰かが、のんびり過ごしているようだ。', 5); for (const o of w.odd) if (l36D(o) < 6) l36Say(o.k, { vend: '木の間に、灯りの点いた自動販売機がある。……電線は、どこにもつながっていない。', phone: '森の真ん中に、公衆電話が立っている。受話器の向こうから、街の音が漏れている。', bus: 'バス停だ。道も無いのに。……「市街地方面」と書いてある。' }[o.k], 5.5);
   // ---- 道の無い所を、さまよい続ける ----
   if (w.clear[(n14B(l36Y()) * 2 | 0) * P * 2 + (n14B(l36X()) * 2 | 0)] > .3) { L.wild += moved; if (L.wild > L.next) { L.next += 60; if (Math.random() < .4) return l36Out('far'); } }
@@ -95,13 +96,14 @@ function l36Out(id, back, sec = 1.6) {
 
 // ================= 触れるもの =================
 const l36Bag = () => `（水 ${l110s.bagW}・食べ物 ${l110s.bagF}）`, l36Take = (k, L, fn, empty) => { if (L.got[k] && L.t - L.got[k] < 300) return toast(empty, 3.5); L.got[k] = L.t || .01; rustle(); fn(); l110Save(); };
-const L36_LB = { bed: '寝台に横になる', note: '机の上の日記を読む', shelf: '棚を見る', tool: '壁の道具を見る', fire: 'たき火にあたる', pot: '鍋をのぞく', well: '井戸の水をくむ', veg: '畑を手伝う', wood: '薪を見る', tent: '天幕をのぞく', tripod: '三脚のカメラをのぞく' };
+const L36_LB = { bed: '寝台に横になる', note: '机の上の日記を読む', shelf: '棚を見る', tool: '壁の道具を見る', fire: 'たき火にあたる', pot: '鍋をのぞく', well: '井戸の水をくむ', veg: '畑を手伝う', wood: '薪を見る', tent: '天幕をのぞく', tripod: '三脚のカメラをのぞく', sakura: '花びらの浮く流れに、手を入れる' };
 SPRITE_LABEL.l36obj = s => { const L = l3645; if (!L || L.busy) return ''; if (L.lie) return '[E] 起き上がる'; return '[E] ' + (s.o === 'lie' ? s.hm ? 'ハンモックに寝転ぶ' : '苔の上に寝転ぶ' : s.o === 'odd' ? { vend: '自動販売機に寄りかかる', phone: '公衆電話に入る', bus: 'バス停の椅子に座る' }[s.k] : L36_LB[s.o]); };
 async function l36Rest(text) {
   const L = l3645; if (state === 'talk') return; talkOpen(); L.busy = true; const nt = l36Hour() > 17 || l36Hour() < 5, k = await ask([nt ? '朝まで眠る' : '夜まで休む', 'やめる'], '', text); if (l3645 !== L || scene !== 'level3645') return; if (TALK.on) talkClose(); L.busy = false; if (k) return;
   L.busy = true; state = 'transition'; setPrompt(''); fadeTo(1, 1.4); setTimeout(() => { if (scene !== 'level3645' || l3645 !== L) return; if (!MP.active) L.clock = (nt ? 6.6 : 20.5) / 24 * L36_CY; L.calm += 120; l36Time(0, true); L.busy = false; state = 'game'; fadeTo(0, 2); toast(MP.active ? '少しだけ眠った。……夢は、見なかった。' : nt ? '鳥の声で、目が覚めた。……こんなに深く眠ったのは、いつぶりだろう。' : '目を開けると、窓の外が青くなっていた。月は、同じ所にある。', 5.5); }, 2000);
 }
 const L36_DO = {
+  sakura: s => { noiseHit(.5, 'bandpass', 700, 1, .16, .05); l36Out('sakura', { x: s.x, y: s.y - 1.1, a: -Math.PI / 2 }, 1.5); },
   bed: () => l36Rest('藁の寝床に、織った布が掛けてある。「旅の人は、いつでも使っていい」と札がある。'), tent: () => l36Rest('毛布が一枚、空いている。「どうぞ」と、紙が置いてある。'),
   lie: (s, L) => { L.lie = s; L.upT = 0; cam.x = s.x; cam.y = s.y; L.px = cam.x; L.py = cam.y; cam.pitch = 0; rustle(); l36Say('lie', s.hm ? '布が、ゆっくり揺れる。……頭の上に、葉と空だけがある。' : '苔は、思ったより乾いていて、やわらかい。', 4.5); },
   note: (s, L) => { const a = ['「1 日目。敵がいない。食べられる物がある。水も飲める。……本当に、ここはバックルームなのか。」', '「30 日目。月の高さを測るのをやめた。何度測っても、真上だ。どこから見ても、真上だ。」', '「112 日目。小川を三日、上流へたどった。源は無かった。少しも登っていないのに、水は流れてくる。」', '「200 日目。休みに来た人が、帰りたくないと言って泣いた。私は、薪を割って待った。」', '「340 日目。自動販売機に寄りかかった人が、消えた。ここにあるはずのない物には、寄りかからないこと。急ぐ人は、別だが。」']; toast(a[(L.n.note = (L.n.note || 0) + 1) - 1 - ((L.n.note - 1) / 5 | 0) * 5], 7); },

@@ -126,6 +126,7 @@ function render(hh) {
   else if (w.soviet) renderSoviet(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL);   // ソビエトの倦怠（Level 245）
   else if (w.steppe) renderSteppe(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 古代の草原（Level 420η）
   else if (w.tulip) renderTulip(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
+  else if (w.sakura) renderSakura(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 桜並木（Level 393η）
   else if (w.grove) renderGrove(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 安らぎの森（Level 3645η）
   else if (w.stars958) renderStars(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 天体観測（Level 958）
   else if (w.jungle) renderJungle(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);

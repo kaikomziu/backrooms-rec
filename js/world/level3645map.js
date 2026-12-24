@@ -5,6 +5,7 @@
 // ・区画の座標は 0〜96、世界の座標は +32（一周の計算と、近い物を選ぶ所は、Level 14η の n14B・n14W・n14Near を使う）
 const N36 = { P: 96, M: 32, MW: 160, N: 8 };
 const N36_EXITS = {
+  sakura: { to: 'Level 393 η', x: '花びらの浮く流れに、手を入れた。……浅いはずの底に、指が届かない。水の向こうが、明るい。' },
   far: { to: 'Level 958', x: '小川の音が、いつの間にか聞こえなくなっていた。……木々のあいだの空気が、さっきまでと違う。' },
   city: { to: 'The Backrooms Expansion City η', x: '手をついたはずの所に、何も無かった。……土の下へ、体が沈んでいく。ずっと下に、街の灯りが見える。' },
 };
@@ -88,6 +89,8 @@ function buildLevel3645(seed) {
   const beast = (k, n, s = 1) => { for (let i = 0, t = 0; i < n && t < 400; t++) { const x = R() * P, y = R() * P; if (cl(x, y) < .5 || W2(x, y, town) < 13) continue; beasts.push({ k, x, y, a: R() * 6.28, s: s * rr(.88, 1.1), mode: 'eat', t: R() * 6, ph: 0, v: 0 }); i++; } }; beast('deer', 7); beast('hare', 10); beast('fox', 2);
   w.owls = []; for (const t of trees) if (w.owls.length < 5 && R() < .03) { const c = { x: t.x + .22, y: t.y, z: 2.1, h: .2, w: .167, t: T.owl, k: 1.3, far: 18 }; cards.push(c); w.owls.push(c); }
   w.floats = Array.from({ length: 26 }, (_, k) => { const c = { x: R() * P, y: 0, z: .005, h: .03, w: .08, t: T.float, k: 1.2, far: 12, move: true, s: k & 1 }; cards.push(c); return c; }); w.r2 = r2;
+  // 花びらの浮く流れ（Level 393η へ）。この森に、桜の木は無い
+  w.petal = l20Has(N36_EXITS.sakura.to) ? [{ x: 25, y: r1(25) }, { x: 34, y: r2(34) }] : []; for (const q of w.petal) { const t = l93Raft(); for (let k = 0; k < 30; k++) { const x = q.x + rr(-1.5, 1.5), s = Math.max(.35, 1 - Math.abs(x - q.x) / 2); cards.push({ x, y: (q.y > 60 ? r2(x) : r1(x)) + rr(-.26, .26), z: .004, h: .05 * s, w: .32 * s, t, k: 1.5, f: R() < .5, far: 26 }); } use(q.x, q.y, 'l36obj', { o: 'sakura' }); }
   // 家の床・天幕・たき火のまわりには、草を生やさない（道と同じ扱い）
   for (const b of boxes) if (b.z0 < .06 && (b.x1 - b.x0) * (b.y1 - b.y0) > .04) for (let y = b.y0 - .08; y <= b.y1 + .08; y += .1) for (let x = b.x0 - .08; x <= b.x1 + .08; x += .1) { const i = n36I(x, y); if (kind[i] === 2 || kind[i] === 0) kind[i] = 1; }
   // ================= 灯り =================
