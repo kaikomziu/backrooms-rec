@@ -72,7 +72,9 @@ const CN_SPOTS = [
   ['metro', 'SE', 11, '地下鉄', '#0f7d63', '#ffffff', '地下鉄の駅へ下りる'], ['tokyo', 'SE', 21, '東京メトロ|都営地下鉄', '#f4f4f4', '#24466e', '見慣れた名前の入口に入る'], ['cafe', 'SE', 29, '喫茶 ひだまり', '#6c4327', '#fff0d2', '喫茶店に入る'],
   ['civic', 'SW', -11, '市役所', '#5b6470', '#ffffff', '市役所のエレベーターに乗る'], ['sushi', 'SW', -20, '鮨', '#f2ead8', '#1c1c1c', '「鮨」の標識の先へ進む'], ['bath', 'SW', -29, '銭湯', '#274a86', '#ffffff', '銭湯に入る'],
 ];
-function cnSpots() { return CN_SPOTS.map(([k, f, at, t, bg, fg, label]) => { const N = f[0] === 'N'; return { k, x: CN.C + at, y: CN.C + (N ? -6 : 6), ny: N ? 1 : -1, t, bg, fg, label }; }); }
+// まだ無い階層への入口は、建物の正面に出さない
+const CN_NEED = { tokyo: 'Level 386 η', sushi: 'Level 696 η' };
+function cnSpots() { return CN_SPOTS.filter(([k]) => !CN_NEED[k] || l20Has(CN_NEED[k])).map(([k, f, at, t, bg, fg, label]) => { const N = f[0] === 'N'; return { k, x: CN.C + at, y: CN.C + (N ? -6 : 6), ny: N ? 1 : -1, t, bg, fg, label }; }); }
 
 // ================= 地上 =================
 function cnWorld(o) {

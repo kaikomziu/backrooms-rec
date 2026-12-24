@@ -435,7 +435,7 @@ function* l9Fill(w, c, seed) {
   const spots = [];
   for (const p of c.paths) for (let s = 1; s < p.len; s += .5) for (const sd of [-1, 1]) spots.push([p, s, sd]);
   const first = c.cx === L9.C0 && c.cy === L9.C0;
-  if (spots.length && (first || R() < .42)) for (let t = 0; t < 40 && !out.alley; t++) {
+  if (spots.length && l20Has('Level 364η') && (first || R() < .42)) for (let t = 0; t < 40 && !out.alley; t++) {
     const [p, s, sd] = spots[(R() * spots.length) | 0], q = l9PathAt(p, s), nx = -q.ty * sd, ny = q.tx * sd, x = q.x + nx * (RW + .9), y = q.y + ny * (RW + .9);
     if (first && Math.abs(q.x - c.ox - S / 2) < 5) continue;
     if (c.sign && Math.hypot(c.sign.x - x, c.sign.y - y) < 2) continue;

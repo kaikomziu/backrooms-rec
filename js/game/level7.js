@@ -2,7 +2,7 @@
 // ・Level 6 の潮の匂いがする扉を開けると、浸水した家の部屋の中に出る
 // ・外は、どこまでも続く明るい海。泳いで進む。ときどき家が浮かび、ときどき鍾乳洞がある
 // ・海の上に長くいると、水の下を巨大な影が通る。近づいてきたら、家か洞窟の中へ逃げ込む（追いつかれると引きずり込まれる）
-// ・部屋の「EXIT」の扉 → Level 4 / 部屋のベッドで眠る → Level 178（未作成） / 洞窟の奥の入口 → Level 37（そこから外れ落ちると、この海の上空に出る） / 洞窟の水の無い横穴 → Level 8
+// ・部屋の「EXIT」の扉 → Level 4 / 部屋のベッドで眠る → Level 178（作ると眠れるようになる） / 洞窟の奥の入口 → Level 37（そこから外れ落ちると、この海の上空に出る） / 洞窟の水の無い横穴 → Level 8
 let level7 = null, l7 = null;
 
 function enterLevel7(how) {
@@ -171,7 +171,7 @@ CELL_USE[T_L7EXIT] = {
     setTimeout(() => { moveMul = 1; enterLevel4('door'); }, 1500);
   },
 };
-// ベッドで眠る：Level 178（未作成）
+// ベッドで眠る：Level 178（まだ無いあいだは、ベッドに「眠る」を出さない）
 SPRITE_LABEL.l7bed = '[E] ベッドで眠る';
 SPRITE_USE.l7bed = () => {
   state = 'transition'; setPrompt('');

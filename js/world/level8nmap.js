@@ -12,7 +12,7 @@ const L8N_KIND = {
 const L8N_EXITS = [
   { k: 'path', to: ['Level 20 η'], id: 'small', mat: 3, r: .46, H: .7, x: '身をかがめて、小さなトンネルを進む。……先のほうから、電車の音がした。', end: [250, 240, 210] },
   { k: 'stair', to: ['Level 20 η'], id: 'stair', maybe: true, x: '階段を上る。踊り場の壁に、色あせた時刻表が貼ってある。' },
-  { k: 'lift', to: ['Level -200 η'], x: '' },
+  { k: 'lift', to: Array.from({ length: 101 }, (_, i) => `Level ${-200 - i} η`), x: '' },
   { k: 'door', tex: 'marble', to: ['Level -753 η'], lb: '大理石のドアを開ける', x: '冷たく磨かれた石の廊下が、どこまでもまっすぐ続いている。' },
   { k: 'path', mat: 6, L: .8, to: ['Level -753 η'], x: '大理石の床に、自分の足音だけが返ってくる。通路は、少しずつ狭くなっていく。' },
   { k: 'hole', tex: 'wet', to: ['Level -193 η'], lb: '濡れたマンホールを開ける', x: '蓋の裏から、水が滴り落ちた。はしごの下は、暗い水音で満ちている。' },
@@ -100,6 +100,7 @@ function buildLevel8n(seed) {
   }
   // ---- 出口 ----
   L8N_EXITS.forEach((E, i) => {
+    if (!l20Has(E.to)) return;   // 行き先の階層がまだ無い出口は、横道ごと作らない
     if (E.rare && R() > E.rare) return; const cave = !!E.cave || (E.k === 'hole' ? false : !E.sign && E.k !== 'lift' && E.k !== 'stair' && E.k !== 'path' && R() < .12), door = E.k === 'door' || E.k === 'thin';
     const o = door ? { r: .55, len: 1.05, H: .96, m: cave ? 4 : E.k === 'thin' ? 2 : 2, L: .62 } : E.k === 'path' ? { r: E.r || .72, len: 5.4, H: E.H || .95, m: E.mat, L: E.L || .4, flat: E.id !== 'small' } : E.k === 'hole' ? { r: .75, len: 1.6, H: .95, m: 2, L: .55 } : E.k === 'stair' ? { r: .62, len: 2.3, H: 1.45, m: E.cave ? 4 : E.wood ? 8 : 2, L: E.sun ? .9 : .5 } : { r: .7, len: 1.3, H: .98, m: 1, L: .8 };
     let q = stub({ ...o, cave }); if (!q && cave) q = stub({ ...o, cave: false }); if (!q) return; const { B, U, len } = q, u = (al, z) => { const s = U(al, 0, 'l8nx', { ex: i, back: q.back }); ex.push(s); return s; };

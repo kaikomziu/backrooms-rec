@@ -4,7 +4,7 @@
 // ・定住する人たちは親切で、水や手当を分けてくれる。1 つだけの神社で二礼二拍一礼をすると、心が落ち着く
 // ・夜だけ、全身黒ずくめの人が、ひとり、遠くに立つ。動かない。灯りや人のそばには出ない。すぐ近くまで寄ったときだけ、連れていかれる（l5nDead）
 // ・入口：Level 4η の二礼二拍一礼 ／ Level 8η の苔むした石のドア ／ Level 3η（未作成）
-// ・出口：js/world/level5nmap.js の L5N_EXITS（作った階層へは自動でつながる）
+// ・出口：js/world/level5nmap.js の L5N_EXITS（行き先の階層がまだ無いものは出ない。作ると現れる）
 let level5n = null, l5n = null;
 const L5N_T = { day: 260, dusk: 26, night: 170, dawn: 26 }, L5N_CY = 482;
 
@@ -51,7 +51,7 @@ function updateLevel5n(dt) {
   if (L.walk > 26) l5nSay('heat', '蒸し暑い。木がびっしりと茂って、昼なのに、夕方のように暗い。'); if (L.walk > 60) l5nSay('nat', '初めて来た場所のはずだ。……なのに、この道の先に何があるか、知っている気がする。', 5.5); const J = w.places[2]; if (Math.abs(x - J.x) < 3 && y < w.toriiY[0] + 6) l5nSay('shr', '森の中に、鳥居が立っている。そこだけ、掃き清められたように静かだ。', 5.5);
   if (L.walk > 40 && (L.homeT -= dt) < 0) { L.homeT = 95 + Math.random() * 60; if (L.calm <= 0) l5nHome(); }
   // ---- 道を外れて、長く歩く → 迷子 ----
-  const off = l5nDist(x, y); if (off > 2) L.off += moved; else L.off = Math.max(0, L.off - moved * 4); if (off <= .1) L.last = { x, y, a: cam.a };
+  const off = l5nDist(x, y); if (off > 2 && l20Has(L5N_EXITS.lost.to)) L.off += moved; else L.off = Math.max(0, L.off - moved * 4); if (off <= .1) L.last = { x, y, a: cam.a };
   if (L.off > 45) l5nSay('lost1', '道が、見えなくなった。どちらを向いても、同じ木が立っている。'); if (L.off > 95) l5nSay('lost2', '……さっきの木だ。いや、似ているだけかもしれない。もう、戻る向きが分からない。', 5.5); if (L.off > 140) { const b = L.last || w.spawn; L.off = 0; delete L.msg.lost1; delete L.msg.lost2; return l5nOut('lost', { back: { x: b.x, y: b.y, a: b.a } }); }
   // ---- まわりより鬱蒼とした場所 ----
   const D = w.dn, q = Math.hypot(x - D.x, y - D.y); if (q < 9) l5nSay('dense', 'ここから先は、まわりよりも、ずっと木が濃い。光が、ほとんど届いていない。', 5); if (q < 7) { L.dn += moved; if (L.dn > 5) l5nSay('dense2', '枝が、体を押し返してくる。……それでも、進むことはできる。', 4.5); if (L.dn > 10) { L.dn = 0; delete L.msg.dense2; const dx = [1, 0, -1, 0][D.dir], dy = [0, 1, 0, -1][D.dir]; return l5nOut('dense', { back: { x: D.x - dx * 8.6, y: D.y - dy * 8.6, a: Math.atan2(-dy, -dx) } }, 2.2); } } else L.dn = Math.max(0, L.dn - moved);
@@ -112,7 +112,7 @@ const l5nWait = ms => new Promise(r => setTimeout(r, ms)), l5nClap = () => { noi
 l5nUse('l5npray', '[E] 神社に参拝する', () => l5nTalkWrap(async L => {
   const seq = []; let rev = false, all = true; await say('', '賽銭箱の前に立った。……二礼、二拍手、一礼。');
   for (;;) {
-    const nt = L.night > .6, done = seq.length, list = ['おじぎをする（礼）', '手を打つ（拍手）', ...(nt ? [rev ? '手を、ふつうの向きに戻す' : '手を、逆手にする'] : []), 'やめる'], k = await ask(list, '', done ? `${seq.map(q => q === 'b' ? '礼' : '拍').join('・')}${rev ? '　（逆手）' : ''}` : rev ? '手の甲と、甲を向かい合わせにした。' : 'どうする？'); if (l5n !== L || scene !== 'level5n' || !TALK.on) return;
+    const nt = L.night > .6, done = seq.length, list = ['おじぎをする（礼）', '手を打つ（拍手）', ...(nt && l20Has(L5N_EXITS.gyaku.to) ? [rev ? '手を、ふつうの向きに戻す' : '手を、逆手にする'] : []), 'やめる'], k = await ask(list, '', done ? `${seq.map(q => q === 'b' ? '礼' : '拍').join('・')}${rev ? '　（逆手）' : ''}` : rev ? '手の甲と、甲を向かい合わせにした。' : 'どうする？'); if (l5n !== L || scene !== 'level5n' || !TALK.on) return;
     if (k === list.length - 1) return; if (nt && k === 2) { rev = !rev; continue; } if (!rev) all = false; seq.push(k ? 'c' : 'b'); if (k) l5nClap(); else { L.bow = 1.5; noiseHit(.4, 'lowpass', 300, 1, .06, .1); } await l5nWait(k ? 480 : 1500); if (l5n !== L || scene !== 'level5n' || !TALK.on) return;
     const o = 'bbccb'; if (seq[seq.length - 1] !== o[seq.length - 1]) { await say('', '……作法が、違う気がする。もう一度、最初から。'); return; }
     if (seq.length < 5) continue; L.prayed++; L.sin = 0;
@@ -147,9 +147,9 @@ l5nUse('l5ntalk', '[E] 話しかける', (s, L) => {
   const n = s.role, c = L.talk[n] = (L.talk[n] || 0) + 1, w = level5n, X = w.exits, P = k => w.places.find(p => p.k === k), N = { guide: '集落の人', medic: '手当をする人', elder: '火のそばの人', granny: '縁側の人', waiter: '駅で待つ人', pilgrim: '参拝の人', pilgrim2: '参拝の人', guard: '神社を守る人', priest: '神社を守る人' }[n];
   l5nTalkWrap(async () => {
     if (/guard|priest/.test(n) && L.sin >= 3) return say('', '背を向けたまま、返事をしない。……まず、神社にきちんと参拝をしよう。');
-    if (n === 'guide') { if (c === 1) await say(N, 'おや、新しい人だね。暑かったろう。\nここは、いい所だよ。……帰りたくなるのだけは、困るけれど。'); for (;;) { const k = await ask(['神社はどこ？', '水場はどこ？', 'ここから出たい', '夜のことを聞く', 'もう行く'], N, '何でも聞いて。'); if (k === 4) break; if (k === 0) await say(N, `神社なら、${l5nWay(P('shrine'))}。北の端だ。\n森にひとつだけの、大事な場所だよ。`); if (k === 1) await say(N, `湧き水は、${l5nWay(P('spring'))}。\nここは一年じゅう暑いから、こまめに飲むんだよ。`); if (k === 2) { const e = [['洞窟', X.cave], ['洞穴', X.hole], ['地下への階段', X.stairs], ['朽ちた駅舎', X.station]].sort((a, b) => Math.hypot(a[1].x - cam.x, a[1].y - cam.y) - Math.hypot(b[1].x - cam.x, b[1].y - cam.y))[0]; await say(N, `いちばん近いのは「${e[0]}」だね。${l5nWay(e[1])}。\n洞窟と洞穴と地下への階段は、どれも白い地下通路に出る。駅舎は、山の駅だ。`); await say(N, 'ほかにも、教会や、寺や、錆びたドアがある。\n……道を外れて歩き回るのは、よしなさい。戻ってこられなくなるから。'); } if (k === 3) await say(N, '夜になると、黒ずくめの人が立っていることがある。\n近寄らなければ、何もしない。灯りのそばや、人のそばには出てこないよ。'); } return say(N, '気をつけて。いつでも、戻っておいで。'); }
+    if (n === 'guide') { if (c === 1) await say(N, 'おや、新しい人だね。暑かったろう。\nここは、いい所だよ。……帰りたくなるのだけは、困るけれど。'); for (;;) { const k = await ask(['神社はどこ？', '水場はどこ？', 'ここから出たい', '夜のことを聞く', 'もう行く'], N, '何でも聞いて。'); if (k === 4) break; if (k === 0) await say(N, `神社なら、${l5nWay(P('shrine'))}。北の端だ。\n森にひとつだけの、大事な場所だよ。`); if (k === 1) await say(N, `湧き水は、${l5nWay(P('spring'))}。\nここは一年じゅう暑いから、こまめに飲むんだよ。`); if (k === 2) { const e = [['洞窟', X.cave], ['洞穴', X.hole], ['地下への階段', X.stairs], ['朽ちた駅舎', X.station]].sort((a, b) => Math.hypot(a[1].x - cam.x, a[1].y - cam.y) - Math.hypot(b[1].x - cam.x, b[1].y - cam.y))[0]; await say(N, `いちばん近いのは「${e[0]}」だね。${l5nWay(e[1])}。\n洞窟と洞穴と地下への階段は、どれも白い地下通路に出る。駅舎は、山の駅だ。`); const o = [['教会', X.church], ['寺', X.temple], ['錆びたドア', X.rust]].filter(q => q[1]).map(q => q[0]); await say(N, (o.length ? `ほかにも、${o.join('や、')}がある。\n` : '') + '……道を外れて歩き回るのは、よしなさい。同じ木ばかりで、迷うから。'); } if (k === 3) await say(N, '夜になると、黒ずくめの人が立っていることがある。\n近寄らなければ、何もしない。灯りのそばや、人のそばには出てこないよ。'); } return say(N, '気をつけて。いつでも、戻っておいで。'); }
     if (n === 'medic') { await say(N, c === 1 ? 'まあ、汗びっしょり。座って、座って。\n……はい、お水。遠慮しないで。' : 'また来てくれたのね。さあ、飲んで。'); l5nDrink(L, 1); if (!L.gave.medic) { L.gave.medic = true; l110s.bagW += 2; l110s.bagF++; l110Save(); return say(N, `擦り傷も、見ておいたわ。これ、持っていって。\n（水 ${l110s.bagW}・食べ物 ${l110s.bagF}）`); } return say(N, 'お水は、いくらでもあるからね。'); }
-    if (n === 'elder') { const t = [['この森の物はな、どれも壊れん。椀ひとつ、割れたことがない。\n……思い出というのは、そういうものだろう。'], ['神社の参拝は、二礼、二拍手、一礼だ。\nそれだけで、胸のつかえが取れる。わしは毎日行っておる。'], ['ただし、夜に、逆手で拝んではいかんぞ。\n手の甲で手を打って、そのまま鳥居をくぐった者は……別の鳥居の前に、立っておったそうだ。'], ['夜は、ここで眠っていくといい。そこのござを使いなさい。']]; for (const q of t[Math.min(c - 1, 3)]) await say(N, q); return; }
+    if (n === 'elder') { const t = [['この森の物はな、どれも壊れん。椀ひとつ、割れたことがない。\n……思い出というのは、そういうものだろう。'], ['神社の参拝は、二礼、二拍手、一礼だ。\nそれだけで、胸のつかえが取れる。わしは毎日行っておる。'], ['ただし、夜に、逆手で拝んではいかんぞ。\n手の甲で手を打って、そのまま鳥居をくぐった者は……別の鳥居の前に、立っておったそうだ。'], ['夜は、ここで眠っていくといい。そこのござを使いなさい。']]; if (!l20Has(L5N_EXITS.gyaku.to)) t.splice(2, 1); for (const q of t[Math.min(c, t.length) - 1]) await say(N, q); return; }
     if (n === 'granny') { const t = ['あら。……大きくなったねえ。\nううん、ごめんなさいね。知っている子に、似ていたものだから。', '風鈴が鳴るとね、誰か帰ってきたんじゃないかと、思ってしまうの。', 'お茶でも、と言いたいけれど、お水しかないの。はい、どうぞ。']; await say(N, t[Math.min(c - 1, 2)]); if (c > 2) l5nDrink(L, .6); return; }
     if (n === 'waiter') { await say(N, c === 1 ? '電車を待っているんです。もう、ずいぶん長いこと。\n……でも、急ぐ用も、ないんですよ。' : '中を抜けると、ちゃんとした駅に出ますよ。\n私は、ここから見ているほうが好きで。'); return; }
     if (n === 'pilgrim') return say(N, c === 1 ? 'ここで手を合わせると、不思議と、心が静かになるんです。\n……やり方は、そこの立て札に書いてありますよ。' : '家に帰りたくて、眠れない夜があったんです。今は、もう平気。');

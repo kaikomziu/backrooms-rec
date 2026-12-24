@@ -4,7 +4,7 @@
 // ・「自分のものにする」「従わせる」という考えを押し通すと、笑顔が消え、三度目で、別の階層へ送り出される（戦いにはならない）
 // ・木を集めて運ぶと、食堂・鳥居・弓道場を、みんなで建てられる（l420Build）
 // ・入口：Level 20η の列車 ／ Level 3008η の光る枠 ／ Level 14η から落ちる ／ Level 394η の小屋
-// ・出口：L420_OUT（作った階層へは自動でつながる）／ 光る枠 → Level 3008η ／ 長くとどまると稀に駅が現れて → Level 20η
+// ・出口：L420_OUT（行き先の階層がまだ無いものは出ない。作ると現れる）／ 光る枠 → Level 3008η ／ 長くとどまると稀に駅が現れて → Level 20η
 let level420 = null, l420 = null, l420Snd = null;
 const L420_OUT = {
   force: { to: ['Level 40 η', 'Level 4049 η'], x: 'だれも、怒鳴らなかった。ただ、草原のほうが、静かに遠ざかっていった。' },
@@ -19,6 +19,8 @@ const L420_OUT = {
   honest: { to: ['Level 200 η', 'Level 1216 η'], x: '石の戸が、音もなく開いた。中から、あたたかい風が吹いてくる。' },
   logic: { to: ['Level 28 η'], x: '石の戸が、寸分の狂いもなく開いた。中の石段は、きれいに同じ高さで並んでいる。' },
 };
+// その出口の行き先が、作ってあるか（kofun：塚の戸。どちらかでよい）
+const l420Can = id => id === 'kofun' ? l420Can('honest') || l420Can('logic') : l20Has(L420_OUT[id].to);
 const L420_GOODS = { fruit: '赤い実', wool: '羊の毛', fish: '魚', wheat: '麦の束', peat: '燃える土' };
 
 function enterLevel420(how) {
@@ -83,16 +85,16 @@ function updateLevel420(dt) {
   if (k === 5 && L.forest > 6) l420Say('forest', '木の下は、少し涼しい。切られた薪が、きちんと積んである。'); if (Math.abs(l420B(cam.y) - w.riv(l420B(cam.x))) < 6) l420Say('river', '澄んだ川だ。砂の中に、金属のような粒が、きらきら光っている。……銀色の魚が跳ねた。', 5.5);
   // ---- 長くいると、まれに開く道 ----
   L.forest = k === 5 ? L.forest + dt : Math.max(0, L.forest - dt * .5); L.wheat = k === 4 ? L.wheat + dt : Math.max(0, L.wheat - dt * .5);
-  if (L.forest > 75 && Math.random() < dt * .006) { L.forest = 0; return l420Out('forest'); } if (L.wheat > 60) { l420Say('wheat', '麦の穂が、体のまわりでこすれ合う。……ずっと、ここにいてもいい気がする。'); if (Math.random() < dt * .006) { L.wheat = 0; return l420Out('wheat'); } }
+  if (L.forest > 75 && l420Can('forest') && Math.random() < dt * .006) { L.forest = 0; return l420Out('forest'); } if (L.wheat > 60 && l420Can('wheat')) { l420Say('wheat', '麦の穂が、体のまわりでこすれ合う。……ずっと、ここにいてもいい気がする。'); if (Math.random() < dt * .006) { L.wheat = 0; return l420Out('wheat'); } }
   if (L.t > 420 && !w.stn.on && l420Dist(w.stn.x, w.stn.y) > 26 && Math.random() < dt * .004) l420Station();
   // ---- 白い物：長く歩いたあと、草原にぽつんと立っている ----
-  if (!L.white && L.walk > 230 && k === 0) l420White(); if (L.white) {
+  if (!L.white && L.walk > 230 && k === 0 && l420Can('white')) l420White(); if (L.white) {
     const b = w.whiteB, x = (b.x0 + b.x1) / 2, y = (b.y0 + b.y1) / 2, dx = l420W(x - cam.x), dy = l420W(y - cam.y), d = Math.hypot(dx, dy); if (d > 75) { L.white = false; b.hidden = true; b.solid = false; L.walk = 120; l420Near(w); }
     // 体を押しつけている間だけ、少しずつ沈む
     else { const on = Math.abs(dx) < .5 + .26 && Math.abs(dy) < .22 + .26 && (dx * Math.cos(cam.a) + dy * Math.sin(cam.a)) / d > .5 && (keys.KeyW || keys.ArrowUp || touchMove.y > .3); L.push = on ? L.push + dt : 0; if (d < 4) l420Say('whiteN', '継ぎ目のない、真っ白な板だ。影が、少しだけ薄い。……体を押しつけたら、どうなるだろう。', 5.5); if (L.push > 1.3) { L.white = false; L.walk = 0; b.hidden = true; b.solid = false; return l420Out('white'); } }
   }
   // ---- 鳥居：建てたあと、柱の間を通り抜ける ----
-  const S = w.sites.torii; if (S.done) { const dx = l420W(cam.x - S.x), dy = l420W(cam.y - S.y), sd = dy > 0 ? 1 : -1; if (Math.abs(dy) < 1.2 && S.sd && S.sd !== sd && Math.abs(dx) < .75) { S.sd = 0; return l420Out('torii'); } S.sd = Math.abs(dy) < 1.2 ? sd : 0; }
+  const S = w.sites.torii; if (S.done && l420Can('torii')) { const dx = l420W(cam.x - S.x), dy = l420W(cam.y - S.y), sd = dy > 0 ? 1 : -1; if (Math.abs(dy) < 1.2 && S.sd && S.sd !== sd && Math.abs(dx) < .75) { S.sd = 0; return l420Out('torii'); } S.sd = Math.abs(dy) < 1.2 ? sd : 0; }
   if (scene === 'level420' && l420 === L && !L.busy) setPrompt(useLabel());
 }
 // 馬の群れ：しばらく走っては、立ち止まって草を食べる
@@ -142,10 +144,10 @@ function l420Station() {
 // ================= 出口 =================
 // 作られていれば行き、無ければメッセージのあと、草原へ戻る
 function l420Out(id, back, sec = 1.5) {
-  const L = l420, E = L420_OUT[id], w = level420; if (L.busy) return; L.busy = true; state = 'transition'; setPrompt(''); const name = E.to.find(l20Key) || pick(E.to), B = back || { x: cam.x, y: cam.y, a: cam.a + Math.PI }; fadeTo(1, sec, id === 'white' ? '#fff' : '#000'); toast(E.x, 4.5);
+  const L = l420, E = L420_OUT[id], w = level420, none = id === 'force' && !l420Can(id); if (L.busy) return; L.busy = true; state = 'transition'; setPrompt(''); const name = E.to.find(l20Key) || pick(E.to), B = back || { x: cam.x, y: cam.y, a: cam.a + Math.PI }; fadeTo(1, sec, id === 'white' ? '#fff' : '#000'); toast(E.x, 4.5);
   setTimeout(() => {
-    if (scene !== 'level420' || l420 !== L) return; animFn = null; moveMul = 1; fxFilter = ''; if (l20Go(name, 'l420')) return; unlockMouse();
-    showMsg(`<div>${l20Name(name)}</div><div class="jp">${E.x}<br>この先（${name}）は……まだ作られていません。</div><div class="k">PRESS ENTER</div>`, () => {
+    if (scene !== 'level420' || l420 !== L) return; animFn = null; moveMul = 1; fxFilter = ''; if (l20Go(name, 'l420')) return; if (!none) unlockMouse();
+    const show = none ? (_, f) => f() : showMsg; show(`<div>${l20Name(name)}</div><div class="jp">${E.x}<br>この先（${name}）は……まだ作られていません。</div><div class="k">PRESS ENTER</div>`, () => {
       if (scene !== 'level420' || l420 !== L) return; const q = l420Free(B.x, B.y); placePlayer({ ...q, a: B.a }); L.px = cam.x; L.py = cam.y; L.h = w.eye; L.busy = false; if (id === 'force') { L.dom = 0; l420Grim(false); } l420Near(w); state = 'game'; fadeTo(0, 1.6);
       toast(id === 'force' ? '……気がつくと、草原に戻っていた。風だけが、何ごともなかったように吹いている。' : pick(['……気がつくと、草の上に立っていた。', '……風の音が戻ってきた。もとの草原だ。']), 5);
     });
@@ -180,10 +182,10 @@ function l420Build(id) {
   setTimeout(() => { if (scene !== 'level420' || l420 !== L) return; l420Raise(S); const q = l420Free(S.use.x, S.use.y + .5); placePlayer({ ...q, a: Math.atan2(l420W(S.y - q.y), l420W(S.x - q.x)) }); L.px = cam.x; L.py = cam.y; l420Near(w); L.busy = false; state = 'game'; fadeTo(0, 1.4); toast(L420_SITE[id][2], 5.5); }, 3300);
 }
 function l420Raise(S) { S.done = true; for (const b of S.bs) { if (S.door && S.door.includes(b)) continue; b.hidden = false; if (b.sol) b.solid = true; } for (const b of S.mark) { b.hidden = true; b.solid = false; } S.use.use = null; if (S.table) l420On(S.table); }
-l420Use('l420table', '[E] みんなと食べる', (s, L) => { const id = 'table'; if (L.took[id] && L.t - L.took[id] < 25) return toast('おなかは、いっぱいだ。……また、あとで来よう。', 3.5); L.took[id] = Math.max(.01, L.t); gulp(); if (Math.random() < .14) return l420Out('dine'); toast(pick(['焼いた魚と、平たいパン。……知らない言葉の笑い声が、心地いい。', '麦のかゆに、赤い実の煮たもの。隣の人が、おかわりをよそってくれた。', '豆の煮込みだ。……だれも、だれがいちばん働いたかなんて、聞かない。']), 5); });
+l420Use('l420table', '[E] みんなと食べる', (s, L) => { const id = 'table'; if (L.took[id] && L.t - L.took[id] < 25) return toast('おなかは、いっぱいだ。……また、あとで来よう。', 3.5); L.took[id] = Math.max(.01, L.t); gulp(); if (l420Can('dine') && Math.random() < .14) return l420Out('dine'); toast(pick(['焼いた魚と、平たいパン。……知らない言葉の笑い声が、心地いい。', '麦のかゆに、赤い実の煮たもの。隣の人が、おかわりをよそってくれた。', '豆の煮込みだ。……だれも、だれがいちばん働いたかなんて、聞かない。']), 5); });
 l420Use('l420bow', '[E] 弓を引く', (s, L) => {
   L.busy = true; noiseHit(.5, 'bandpass', 300, 6, .1, .3); toast('息を吸って、弓を引く。……的だけを見る。', 2); setTimeout(() => { if (scene !== 'level420' || l420 !== L) return; L.busy = false; if (state !== 'game') return; blip(190, .18, 'triangle', .12); noiseHit(.12, 'highpass', 2600, 1, .12); const S = level420.sites.archery; setTimeout(() => { if (scene === 'level420') noiseHit(.09, 'bandpass', 480, 4, .22, .002); }, 420);
-    if (S.door[0].hidden && Math.random() < .28) { S.door[0].hidden = false; l420On(S.exit); l420Near(level420); setTimeout(() => { if (scene === 'level420' && l420 === L) toast('矢が的に当たった。……後ろの壁に、さっきまで無かった戸がある。', 5.5); }, 700); } else setTimeout(() => { if (scene === 'level420' && l420 === L) toast(pick(['矢は、的の端に刺さった。だれかが、静かにうなずいた。', '矢は、土の山に消えた。……もう一度。', '真ん中に、近い。……音が、草原に広がっていく。']), 4); }, 700); }, 1900);
+    if (S.door[0].hidden && l420Can('archery') && Math.random() < .28) { S.door[0].hidden = false; l420On(S.exit); l420Near(level420); setTimeout(() => { if (scene === 'level420' && l420 === L) toast('矢が的に当たった。……後ろの壁に、さっきまで無かった戸がある。', 5.5); }, 700); } else setTimeout(() => { if (scene === 'level420' && l420 === L) toast(pick(['矢は、的の端に刺さった。だれかが、静かにうなずいた。', '矢は、土の山に消えた。……もう一度。', '真ん中に、近い。……音が、草原に広がっていく。']), 4); }, 700); }, 1900);
 });
 
 // ================= 見る・休む =================
@@ -193,10 +195,10 @@ l420Use('l420anvil', '[E] 金床を見る', () => { noiseHit(.2, 'bandpass', 260
 async function l420TalkWrap(fn) { const L = l420; if (L.busy || state === 'talk') return; talkOpen(); L.busy = true; await fn(L); if (l420 !== L || scene !== 'level420') return; L.busy = false; if (TALK.on) talkClose(); L.px = cam.x; L.py = cam.y; const e = L.exit; L.exit = null; if (e) l420Out(e[0], e[1]); }
 l420Use('l420home', '[E] 丸太に腰かける', () => l420TalkWrap(async L => {
   await say('', '丸太に座った。湖の水面を、風がなでていく。'); const k = await ask(['故郷のことを思い出す', '何も考えずに、水を見る', '立ち上がる'], '', '……'); if (k === 2) return; if (k === 1) return say('', '水面に、空が映っている。……どちらが上か、わからなくなるくらい、静かだ。');
-  L.home++; await say('', ['帰り道の、いつもの角。夕方の、どこかの家の晩ごはんの匂い。', '玄関の鍵の音。「ただいま」と言ったときの、部屋の空気。', '名前を呼ぶ声。……顔は、もう少しで思い出せそうだ。'][(L.home - 1) % 3]); if (L.home > 1 && Math.random() < .16) { L.exit = ['home', null]; return; } await say('', '目を開けると、草原だった。……少しだけ、胸があたたかい。');
+  L.home++; await say('', ['帰り道の、いつもの角。夕方の、どこかの家の晩ごはんの匂い。', '玄関の鍵の音。「ただいま」と言ったときの、部屋の空気。', '名前を呼ぶ声。……顔は、もう少しで思い出せそうだ。'][(L.home - 1) % 3]); if (l420Can('home') && L.home > 1 && Math.random() < .16) { L.exit = ['home', null]; return; } await say('', '目を開けると、草原だった。……少しだけ、胸があたたかい。');
 }));
 l420Use('l420yu', '[E] 湯に入る', () => l420TalkWrap(async L => {
-  noiseHit(.8, 'bandpass', 800, 1, .16, .05); await say('', '足を入れると、ちょうどいい熱さだ。……肩まで、つかった。'); const k = await ask(['このまま、眠ってしまう', '空を見上げる', '上がる'], '', 'まぶたが、重い。'); if (k === 2) return; if (k === 1) return say('', '湯気の向こうに、うすい水色の空。……体が、軽くなった。'); L.exit = ['yu', { x: level420.zones.springIn.x, y: level420.zones.springIn.y, a: Math.PI / 2 }];
+  noiseHit(.8, 'bandpass', 800, 1, .16, .05); await say('', '足を入れると、ちょうどいい熱さだ。……肩まで、つかった。'); const k = await ask(['このまま、眠ってしまう', '空を見上げる', '上がる'], '', 'まぶたが、重い。'); if (k === 2) return; if (k === 1) return say('', '湯気の向こうに、うすい水色の空。……体が、軽くなった。'); if (!l420Can('yu')) return say('', '……うとうとしていると、そっと肩をたたかれた。「のぼせるよ」。\n体の芯まで、あたたまっている。'); L.exit = ['yu', { x: level420.zones.springIn.x, y: level420.zones.springIn.y, a: Math.PI / 2 }];
 }));
 
 // ================= 話す =================
@@ -216,18 +218,18 @@ const L420_STALL = { water: ['水売りの人', 'アーモンドウォーター'
 // 一言ずつの話。話しかけるたびに、次へ進む
 const L420_LINES = {
   elder2: ['背の高い人も、低い人も、どこから来たかも、みんなばらばらだよ。\n気づいたら、同じ鍋を囲んでいた。', '決めごとは、火のまわりで話して決める。\n長引いたら、とりあえず食べる。だいたい、それで片づくんだ。'], child: ['ねえ、馬、見た？　いっぱい走ってるよ！\nさわれないけど、見てるだけで楽しいんだ。', '狼？　遠くにいるよ。でも、こっちには来ない。\nあっちはあっちで、暮らしてるんだって。'],
-  smith: ['川の砂に、光る粒があっただろう。あれを集めて、溶かすんだ。\n鉄に似ているが、錆びない。……なぜかは、だれも知らない。', '作るのは、鍋と鎌と、針。\nそれ以外は、頼まれたことがないな。'], greet: ['いらっしゃい！　旅の人だね。\n市は、あっちの布の屋根。何か持っていれば、取りかえてくれるよ。', '川のほうへ行くなら、橋を渡るといい。\n鮭が上ってくるよ。網は、好きに使って。', '湯の湧く泉もある。……ただし、中で眠らないこと。\n起きたら別の場所だった、という話を、よく聞くんだ。'],
-  herder: ['草がなくなる前に、次の場所へ行く。\n戻ってくるころには、また伸びている。……急がなくていいのさ。', 'ここは、寒くも暑くもない。雨も、やさしい。\n長くいると、駅の鐘を聞いた、という人もいるよ。'], herder2: ['夜になったら、笛を吹くんだ。\n聞いたことのない曲でも、だれかが必ず、太鼓を合わせてくる。', '森に長くいすぎないようにね。\n木の数を、数えられなくなった人がいるから。'], wool: ['この子たち、撫でられるのは好きなんだけど、知らない人は、ちょっと照れるみたい。\n……毛が欲しければ、かごから持っていって。'], horseman: ['群れの馬には、乗らない。走りたい向きに、走らせておく。\nこっちの二頭は、荷物を運ぶのを手伝ってくれているんだ。'],
-  farmer: ['小麦に大麦に、豆。種は、みんなで分けて持っている。\n刈るのを手伝ってくれたら、ひと束あげるよ。', '麦の中で、ぼうっと立っていてはいけないよ。\n……気持ちがよすぎて、帰ってこなくなるから。'], farmer2: ['背が高いと、遠くの雨雲が、少し早く見える。それだけさ。\n……代わりに、低い所の草取りは、あの人のほうがうまい。'], fisher: ['この川には、鮭と、うなぎがいる。\n食べる分だけ、もらう。そうすれば、来年もいる。', '橋から網を入れてごらん。\n空っぽの日もある。そういう日は、豆を食べる。'],
-  yu: ['いい湯だろう。……眠らないように、ときどき声をかけるのが、私の役目でね。\nそれでも眠ってしまう人は、いるんだ。'], carp: ['「とりい」という門を建てたいんだ。前に来た旅の人が、絵を描いてくれてね。\n木材が四本あれば、建てられる。', '建ったら、くぐってみるといい。\n……どこへ出るのかは、聞かないでくれ。戻ってきた人が、いないんだ。'], archer: ['狩りの弓じゃない。的を射るだけの弓さ。\n木材が六本あれば、ちゃんとした道場が建つ。', '静かに射ていると、後ろに、無かったはずの戸が現れることがあるそうだよ。'],
-  kofun: ['ここに眠っているのは、偉い人じゃない。昔ここにいた、みんなだよ。\n戸の前に立つと、問いかけられる。……飾らずに、答えてごらん。'], kofun2: ['正直に答える人と、よく考えて答える人とで、開く先が違うらしい。\nどちらも、いい答えだと思うよ。……心を閉ざした答えだけは、だめだった。'],
+  smith: ['川の砂に、光る粒があっただろう。あれを集めて、溶かすんだ。\n鉄に似ているが、錆びない。……なぜかは、だれも知らない。', '作るのは、鍋と鎌と、針。\nそれ以外は、頼まれたことがないな。'], greet: ['いらっしゃい！　旅の人だね。\n市は、あっちの布の屋根。何か持っていれば、取りかえてくれるよ。', '川のほうへ行くなら、橋を渡るといい。\n鮭が上ってくるよ。網は、好きに使って。', '湯の湧く泉もある。丘のふもとだよ。\n歩き疲れたら、寄っていくといい。', ['yu', '泉では……眠らないこと。\n起きたら別の場所だった、という話を、よく聞くんだ。']],
+  herder: ['草がなくなる前に、次の場所へ行く。\n戻ってくるころには、また伸びている。……急がなくていいのさ。', 'ここは、寒くも暑くもない。雨も、やさしい。\n長くいると、駅の鐘を聞いた、という人もいるよ。'], herder2: ['夜になったら、笛を吹くんだ。\n聞いたことのない曲でも、だれかが必ず、太鼓を合わせてくる。', ['forest', '森に長くいすぎないようにね。\n木の数を、数えられなくなった人がいるから。']], wool: ['この子たち、撫でられるのは好きなんだけど、知らない人は、ちょっと照れるみたい。\n……毛が欲しければ、かごから持っていって。'], horseman: ['群れの馬には、乗らない。走りたい向きに、走らせておく。\nこっちの二頭は、荷物を運ぶのを手伝ってくれているんだ。'],
+  farmer: ['小麦に大麦に、豆。種は、みんなで分けて持っている。\n刈るのを手伝ってくれたら、ひと束あげるよ。', ['wheat', '麦の中で、ぼうっと立っていてはいけないよ。\n……気持ちがよすぎて、帰ってこなくなるから。']], farmer2: ['背が高いと、遠くの雨雲が、少し早く見える。それだけさ。\n……代わりに、低い所の草取りは、あの人のほうがうまい。'], fisher: ['この川には、鮭と、うなぎがいる。\n食べる分だけ、もらう。そうすれば、来年もいる。', '橋から網を入れてごらん。\n空っぽの日もある。そういう日は、豆を食べる。'],
+  yu: ['いい湯だろう。……のぼせないように、ときどき声をかけるのが、私の役目でね。', ['yu', '眠らないように、気をつけて。\n……それでも眠ってしまう人は、いるんだ。']], carp: ['「とりい」という門を建てたいんだ。前に来た旅の人が、絵を描いてくれてね。\n木材が四本あれば、建てられる。', ['torii', '建ったら、くぐってみるといい。\n……どこへ出るのかは、聞かないでくれ。戻ってきた人が、いないんだ。']], archer: ['狩りの弓じゃない。的を射るだけの弓さ。\n木材が六本あれば、ちゃんとした道場が建つ。', ['archery', '静かに射ていると、後ろに、無かったはずの戸が現れることがあるそうだよ。']],
+  kofun: ['ここに眠っているのは、偉い人じゃない。昔ここにいた、みんなだよ。\n草が伸びたら、だれかが刈る。それだけのことさ。', ['kofun', '戸の前に立つと、問いかけられる。\n……飾らずに、答えてごらん。']], kofun2: ['ここに座っていると、風の音がよく聞こえるんだ。\n……にぎやかな所も好きだけどね。', ['kofun', '正直に答える人と、よく考えて答える人とで、開く先が違うらしい。\nどちらも、いい答えだと思うよ。……心を閉ざした答えだけは、だめだった。']],
 };
 l420Use('l420talk', '[E] 話しかける', (s, L) => l420TalkWrap(async () => {
   const id = s.role === 'stall' ? s.where : s.role, c = L.talk[id] = (L.talk[id] || 0) + 1, N = s.role === 'stall' ? L420_STALL[s.where][0] : L420_NAME[s.role];
   if (level420.grim) { const k = await ask(['さっきの言葉を、取り消す', '従わないなら、力ずくで言うことを聞かせる', '何も言わずに離れる'], N, '……。\n（こちらを見ているが、笑っていない）'); if (k === 0) return l420Sorry(N); if (k === 1) return l420Dom(N); return; }
   if (!L.msg.hello) { L.msg.hello = true; const h = pick(L420_HELLO); await say(N, h[0]); await say('', `……聞いたことのない言葉だ。「${h[1]}」という意味らしい。\nすぐに、わかる言葉に言い直してくれた。`); }
   if (s.role === 'stall') return l420Trade(s, N); if (s.role === 'elder') return l420Elder(N, c); if (s.role === 'words') return l420Words(N, c);
-  const t = L420_LINES[s.role]; await say(N, t[(c - 1) % t.length]);
+  const t = L420_LINES[s.role].filter(q => !Array.isArray(q) || l420Can(q[0])).map(q => Array.isArray(q) ? q[1] : q); await say(N, t[(c - 1) % t.length]);
 }));
 async function l420Trade(s, N) {
   const L = l420, k = s.where, n = L420_STALL[k][1]; await say(N, L.talk[k] === 1 ? `ここはお金じゃなくて、取りかえっこ。\n${n}なら、何かひとつと交換だよ。` : 'また来たね。今日は、何を持ってきた？');
@@ -241,7 +243,7 @@ async function l420Elder(N, c) {
   const L = l420; await say(N, c === 1 ? 'よく来たね。座って、火にあたるといい。\nここは、だれが上ということもない場所だ。' : 'おかえり。火は、まだあたたかいよ。');
   for (;;) { const k = await ask(['ここは、どんな所？', '外へ出る道はある？', 'この土地を、自分のものにしたい', 'みんなを、従わせたい', 'もう行く'], N, '何でも、聞いてごらん。');
     if (k === 4) return say(N, '気をつけて。……風が背中を押すほうへ、行けばいい。'); if (k === 0) await say(N, '草と水と、人と獣。それだけの所さ。\n土地も道具も、みんなで使う。足りなければ、作る。余れば、分ける。');
-    else if (k === 1) await say(N, pick(['草原のどこかに、光る枠が立っている。\nくぐった人は、大きな店の匂いがした、と言っていたよ。', '食堂を建てるのを、手伝ってくれないか。木材が五本あればいい。\nみんなで食べていると、ふっと、いなくなる人もいるがね。', '長く歩いた人だけが、白い板を見るという。\n……触れるなら、覚悟をしてからにしなさい。', '湖のほとりの丸太に座ると、故郷を思い出す。\n思い出しすぎて、帰ってしまった人もいるんだ。'])); else { await l420Dom(N); if (L.dom >= 2) return; } }
+    else if (k === 1) await say(N, pick(['草原のどこかに、光る枠が立っている。\nくぐった人は、大きな店の匂いがした、と言っていたよ。', '長くいると、駅の鐘が聞こえることがある。\n聞こえたら、音のするほうへ行ってごらん。', ...(l420Can('dine') ? ['食堂を建てるのを、手伝ってくれないか。木材が五本あればいい。\nみんなで食べていると、ふっと、いなくなる人もいるがね。'] : []), ...(l420Can('white') ? ['長く歩いた人だけが、白い板を見るという。\n……触れるなら、覚悟をしてからにしなさい。'] : []), ...(l420Can('home') ? ['湖のほとりの丸太に座ると、故郷を思い出す。\n思い出しすぎて、帰ってしまった人もいるんだ。'] : [])])); else { await l420Dom(N); if (L.dom >= 2) return; } }
 }
 async function l420Words(N, c) {
   if (c === 1) await say(N, 'ここの言葉は、いろんな土地の言葉が混ざっているんだ。\n……いちばん底にあるのは、とても、とても古い言葉だよ。');
@@ -249,7 +251,8 @@ async function l420Words(N, c) {
   for (;;) { const k = await ask([...T.map(t => `「${t[1]}」は？`), 'ありがとう'], N, 'どの言葉が、知りたい？'); if (k === T.length) return say(N, 'どういたしまして。……君の言葉も、いつか教えておくれ。'); await say(N, `${T[k][0]}。「${T[k][1]}」のことだ。\n${T[k][2]}`); if (!l420.msg.pie) { l420.msg.pie = true; await say('', '学者たちが、いろいろな言葉をさかのぼって組み立てた、文字の無いころの言葉。……それに、よく似ている。'); } }
 }
 // 塚の戸：三つの問い。h 正直・g 筋道・c 閉ざす
-l420Use('l420kofun', '[E] 石の戸の前に立つ', s => l420TalkWrap(async L => {
+l420Use('l420kofun', () => l420Can('kofun') ? '[E] 石の戸の前に立つ' : '[E] 石の戸を見る', s => l420Can('kofun') ? l420Ask(s) : toast('大きな石で、ふさいである。……取っ手は、どこにも無い。花が、ひと束そなえてあった。', 5));
+const l420Ask = s => l420TalkWrap(async L => {
   await say('', '戸の奥から、声がした。……耳ではなく、胸の中に響く声だ。', ''); const Q = [['ここまで、何を持ってきた。', ['怖さも、さびしさも、そのまま持ってきた', '見たことの記録。順番に並べれば、道がわかる', '教える必要はない']], ['道に迷ったとき、どうする。', ['迷ったと、だれかに打ち明ける', 'わかっていることと、わからないことを分ける', '人のせいにして、歩き続ける']], ['知らない者と会ったら、どうする。', ['わからないと認めて、話を聞く', '違いを比べて、どちらにも合うやり方を探す', '近づかせない']]], n = [0, 0, 0];
-  for (const [q, a] of Q) n[await ask([...a], '塚の声', q)]++; if (n[2]) { await say('塚の声', '……戸は、閉ざした者には開かない。\nまた、心が決まったら来なさい。'); return; } await say('塚の声', n[0] > n[1] ? '飾らない言葉だ。……通りなさい。' : '筋の通った言葉だ。……通りなさい。'); noiseHit(1.6, 'lowpass', 140, 1, .5, .3); L.exit = [n[0] > n[1] ? 'honest' : 'logic', { ...s.back }];
-}));
+  for (const [q, a] of Q) n[await ask([...a], '塚の声', q)]++; if (n[2]) { await say('塚の声', '……戸は、閉ざした者には開かない。\nまた、心が決まったら来なさい。'); return; } await say('塚の声', n[0] > n[1] ? '飾らない言葉だ。……通りなさい。' : '筋の通った言葉だ。……通りなさい。'); noiseHit(1.6, 'lowpass', 140, 1, .5, .3); const h = n[0] > n[1]; L.exit = [l420Can(h ? 'honest' : 'logic') === h ? 'honest' : 'logic', { ...s.back }];   // 片方しか無ければ、あるほうへ
+});

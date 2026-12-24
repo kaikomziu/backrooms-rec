@@ -13,8 +13,8 @@ function buildLevel394(seed) {
   const T = l394Tex(), R = mulberry32(seed + 39400), { P, M, N, HH } = L394, MW = P + M * 2, pk = a => a[(R() * a.length) | 0], sites = [], ponds = [], props = [];
   const far = (x, y, l, r) => l.every(o => Math.hypot(l394D(o.x - x), l394D(o.y - y)) > r), spot = (r1, r2, r3) => { for (let k = 0; k < 4000; k++) { const x = R() * P, y = R() * P, s = 1 - k / 9000; if (far(x, y, sites, r1 * s) && far(x, y, ponds, r2 * s)) return [x, y]; } return [R() * P, R() * P]; };
   const wind = R() * 6.283, second = R() < .3 ? 2 : -1;
-  // 0 番は必ず、止まっている風車。1 番は、全体が白い風車
-  for (let i = 0; i < L394.MILLS; i++) { const [x, y] = spot(36, 0); sites.push({ i, x, y, kind: i === 0 || i === second ? 'still' : i === 1 ? 'white' : 'turn', a: wind + (R() - .5) * 1.5 }); }
+  // 0 番は必ず、止まっている風車。1 番は、全体が白い風車（どちらも出口なので、行き先の階層がまだ無ければ、ふつうの風車）
+  for (let i = 0; i < L394.MILLS; i++) { const [x, y] = spot(36, 0); sites.push({ i, x, y, kind: (i === 0 || i === second) && l20Has('Level 232 η') ? 'still' : i === 1 && l20Has('Level -111 η') ? 'white' : 'turn', a: wind + (R() - .5) * 1.5 }); }
   for (let i = 0; i < L394.PONDS; i++) { const [x, y] = spot(12, 17); ponds.push({ i, x, y, r: 1.05 + R() * .95, ph: R() * 6 }); }
   const w = createWorld({ name: 'level394', MW, MH: MW, map: new Uint8Array(MW * MW), rand: R, LR: 1, lightRadius: 1, ambient: .9, eye: .62, fogK: .006, fog: [186, 206, 226], sky: [90, 140, 210], damp: 0, wallVarRate: [1, 1], ceilStainRate: 0, panelFn: () => 0, tex: { walls: [T.dirt], floor: T.dirt, ceil: [T.dirt], light: T.dirt, deadLight: T.dirt, doors: {} } });
   for (const s of sites) { l394Mill(s, R, T); l394Hut(s, R, T); props.push(...s.uses); }

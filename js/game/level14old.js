@@ -5,7 +5,7 @@
 // ・窓の外は濃い霧。ときどき、別の階層や、表の世界（The Frontrooms）が見える
 // ・入口：Level 14 の乱れた木を 3 回叩く（ほかは、Level -2・39・442・331・0.111＝どれも未作成）
 // ・出口：床の矢印をたどって正面玄関 → Level 2 ／ 廊下を歩き続ける → Level 16 ／ 409 番の扉に体を押しつける → Level 409 ／
-//   「336」と書かれた包帯にアーモンドウォーターをかける → Level ZH 336 ／ 崩れた天井の穴へ登る → Level 359 ／ スタッフルームの 312 番の扉 → Level 312（Level 2 のほかは未作成。元の場所へ戻る）
+//   「336」と書かれた包帯にアーモンドウォーターをかける → Level ZH 336 ／ 崩れた天井の穴へ登る → Level 359 ／ スタッフルームの 312 番の扉 → Level 312（行き先の階層がまだ無いものは出ない。作ると現れる）
 let level14old = null, l14o = null;
 
 function enterLevel14old(how) {
@@ -60,7 +60,7 @@ function updateLevel14old(dt) {
   L.slow = Math.max(0, L.slow - dt); L.hp = Math.min(1, L.hp + dt / 90); moveMul = L.slow > 0 ? .55 : 1;
   // ---- 廊下を歩き続ける → Level 16 ----
   const c = Math.floor(cam.y) * w.MW + Math.floor(cam.x);
-  if (w.hall[c]) { if (moved < 1) L.hallWalk += moved; } else L.hallWalk = 0;
+  if (w.hall[c] && l20Has('Level 16')) { if (moved < 1) L.hallWalk += moved; } else L.hallWalk = 0;
   if (L.hallWalk > HS.WALK * .45) l14oSay('long', '廊下が、さっきより長い気がする。……歩いても歩いても、同じ青い壁だ。', 5);
   if (L.hallWalk > HS.WALK) { L.hallWalk = 0; return l14oNotYet('Level 16', 'どれだけ歩いただろう。気がつくと、壁のタイルも、床の矢印も、消えていた。', '……振り返ると、もとの病院の廊下だった。'); }
   // ---- 409 番：押し続けると、体が沈む ----
@@ -157,7 +157,7 @@ SPRITE_USE.hsheap = s => {
     if (k >= 1) { animFn = null; doGlitch(.9); l14oNotYet('Level 359', '梁に手をかけた瞬間、霧が、体を上へ吸い込んだ。落ちているのか、昇っているのか、分からない。', '……瓦礫の横に、倒れていた。', '#dfe4e2', .6, () => { cam.x = x0; cam.y = y0; }); } };
 };
 SPRITE_LABEL.hsnote = '[E] 机の上の書類を読む';
-SPRITE_USE.hsnote = () => { rustle(); openReader(['<h3>当直への申し送り</h3><p>一、出口は正面玄関のみ。床の矢印に従うこと。矢印のない廊下を、いつまでも歩き続けてはならない。</p><p>一、天井が傷んでいる。きしむ音がしたら、すぐにその場を離れること。</p><p>一、救急箱の薬は、<b>もう使ってはならない</b>。飲んだ者は、みな自分が誰か分からなくなった。</p><p>一、409 番の扉には、寄りかからないこと。</p><p>一、奥の 312 番は、病院の部屋ではない。いつから有るのか、誰も知らない。</p><p>一、夜中に廊下を歩いている者がいても、声をかけなくてよい。本人は、まだ勤務中のつもりだ。</p>'], 0); };
+SPRITE_USE.hsnote = () => { rustle(); openReader(['<h3>当直への申し送り</h3><p>一、出口は正面玄関のみ。床の矢印に従うこと。' + (l20Has('Level 16') ? '矢印のない廊下を、いつまでも歩き続けてはならない。' : '') + '</p><p>一、天井が傷んでいる。きしむ音がしたら、すぐにその場を離れること。</p><p>一、救急箱の薬は、<b>もう使ってはならない</b>。飲んだ者は、みな自分が誰か分からなくなった。</p>' + (l20Has('Level 409') ? '<p>一、409 番の扉には、寄りかからないこと。</p>' : '') + (l20Has('Level 312') ? '<p>一、奥の 312 番は、病院の部屋ではない。いつから有るのか、誰も知らない。</p>' : '') + '<p>一、夜中に廊下を歩いている者がいても、声をかけなくてよい。本人は、まだ勤務中のつもりだ。</p>'], 0); };
 
 function l14oNotYet(name, text, back, col = '#000', sec = 1.2, after) {
   const L = l14o; L.busy = true; state = 'transition'; setPrompt(''); fadeTo(1, sec, col);

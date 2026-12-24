@@ -55,9 +55,9 @@ function updateLevel14n(dt) {
   if (L.mist > .7) l14nSay('mist', '霧が出てきた。木の奥が、白く溶けていく。', 4); if (L.night > .6) { if (l14nSay('night', w.pow ? '日が落ちた。小屋の電球が、ひとりでに点いた。' : '日が落ちた。発電機が止まっていて、灯りは点かない。', 4.5)) L.msg.night = true; } else if (L.night < .1) delete L.msg.night;
   if (L.gen <= 0) { if (l14nSay('gen', '遠くで、発電機の音が途切れた。燃料が切れたらしい。', 4)) noiseHit(.7, 'lowpass', 90, 1, .2, .1); } else delete L.msg.gen;
   // ---- 紅葉をたどる ----
-  const mp = D(w.maple); if (mp < 900) l14nSay('leaf', '足もとに、赤い葉が落ちている。……この森に、紅葉する木なんて、あっただろうか。', 5); if (mp < 1.7) return l14nOut('maple', l14nBack(w.maple, 4.6));
+  const mp = l20Has(N14_EXITS.maple.to) ? D(w.maple) : 1e9; if (mp < 900) l14nSay('leaf', '足もとに、赤い葉が落ちている。……この森に、紅葉する木なんて、あっただろうか。', 5); if (mp < 1.7) return l14nOut('maple', l14nBack(w.maple, 4.6));
   // ---- 道の無い所を歩き続ける ----
-  const wild = w.clear[n14I(bx, by)] > .5; if (wild) { L.wild += moved; L.last = L.last || { x, y }; if (L.wild > 30) l14nSay('wild', '道が、無くなった。どちらを向いても、同じ緑だ。', 4); if (L.wild > L.next) { L.next = L.wild + 45; if (l14nMid() && Math.random() < .3) return l14nOut('mid', l14nBack(w.camps[0], 5.4)); if (Math.random() < .2) return l14nOut('ran', l14nBack(w.camps[0], 5.4)); } }
+  const wild = w.clear[n14I(bx, by)] > .5; if (wild) { L.wild += moved; L.last = L.last || { x, y }; if (L.wild > 30) l14nSay('wild', '道が、無くなった。どちらを向いても、同じ緑だ。', 4); if (L.wild > L.next) { L.next = L.wild + 45; if (l20Has(N14_EXITS.mid.to) && l14nMid() && Math.random() < .3) return l14nOut('mid', l14nBack(w.camps[0], 5.4)); if (l20Has(N14_EXITS.ran.to) && Math.random() < .2) return l14nOut('ran', l14nBack(w.camps[0], 5.4)); } }
   L.px = cam.x; L.py = cam.y; l14nSound(dt); if (scene === 'level14n' && l14n === L && !L.busy) setPrompt(useLabel());
 }
 const l14nBack = (p, r) => { for (let k = 0; k < 40; k++) { const a = Math.PI / 2 + k * .7, q = r + (k >> 3) * .4, x = N14.M + n14B(p.x) + Math.cos(a) * q, y = N14.M + n14B(p.y) + Math.sin(a) * q; if (!l14nBlock(x, y) && !level14n.all.some(b => b.solid && Math.abs(n14W((b.x0 + b.x1) / 2 - x)) < (b.x1 - b.x0) / 2 + .3 && Math.abs(n14W((b.y0 + b.y1) / 2 - y)) < (b.y1 - b.y0) / 2 + .3)) return { x, y, a }; } return { ...level14n.spawn }; };
@@ -84,7 +84,7 @@ function l14nSound(dt) {
 
 // ================= 出口 =================
 function l14nOut(id, back, sec = 1.6) {
-  const L = l14n, E = N14_EXITS[id], to = E.to[(Math.random() * E.to.length) | 0]; if (L.busy) return; L.busy = true; state = 'transition'; setPrompt(''); fadeTo(1, sec); toast(E.x, 4.5);
+  const L = l14n, E = N14_EXITS[id], ok = E.to.filter(n => l20Has(n)), to = pick(ok.length ? ok : E.to); if (L.busy) return; L.busy = true; state = 'transition'; setPrompt(''); fadeTo(1, sec); toast(E.x, 4.5);
   setTimeout(() => {
     if (scene !== 'level14n' || l14n !== L) return; animFn = null; moveMul = 1; fxFilter = ''; lightLevel = 1; if (l20Go(to, 'l14n')) return;
     unlockMouse(); showMsg(`<div>${l20Name(to)}</div><div class="jp">${E.x}<br>この先（${to}）は……まだ作られていません。</div><div class="k">PRESS ENTER</div>`, () => { if (scene !== 'level14n' || l14n !== L) return; placePlayer(back); cam.h = level14n.eye + l14nH(cam.x, cam.y); L.px = cam.x; L.py = cam.y; n14Near(level14n); L.busy = false; L.wild = 0; L.next = 170; l14nTime(0, true); state = 'game'; fadeTo(0, 1.6); toast('……気がつくと、野営地の近くに立っていた。', 4); });
@@ -105,7 +105,7 @@ async function l14nRest(text) {
 }
 const L14N_DO = {
   diary: (s, L) => { const a = ['「三日目。まだ、誰も来ない。無線には、海の音だけが入る。」', '「十九日目。倉庫の箱が、朝になると、また増えている。誰が運んでいるのか、見張ったが、見えなかった。」', '「四十日目。私たちは、何のために、ここへ来たのだったか。」', '「赤い葉を見た者は、それを追っていった。戻らなかったが、悲しそうでは、なかった。」', '「古い野営地の壁に、太陽を描く。あれは、帰り道のしるしだ。手を当てると、落ちる。」', '最後のページには、何も書かれていない。……闘いは、終わったのだろう。']; toast(a[(L.n.diary = (L.n.diary || 0) + 1) - 1 - (((L.n.diary - 1) / a.length) | 0) * a.length], 6.5); },
-  map: (s, L) => { const c = level14n.camps, b = [cam.x - N14.M, cam.y - N14.M], dir = p => { const a = Math.atan2(n14W(p.y - b[1]), n14W(p.x - b[0])); return ['東', '南東', '南', '南西', '西', '北西', '北', '北東'][Math.round(a / (Math.PI / 4) + 8) % 8]; }; toast(`手描きの地図だ。赤い印が四つ。ここと、${dir(c[1])}に「倉庫」、${dir(c[2])}に「古い営地」、${dir(c[3])}に「手当て」。泥の川に、橋が二つ。${dir(level14n.maple)}に、小さく赤い葉の絵。`, 8.5); },
+  map: (s, L) => { const c = level14n.camps, b = [cam.x - N14.M, cam.y - N14.M], dir = p => { const a = Math.atan2(n14W(p.y - b[1]), n14W(p.x - b[0])); return ['東', '南東', '南', '南西', '西', '北西', '北', '北東'][Math.round(a / (Math.PI / 4) + 8) % 8]; }; toast(`手描きの地図だ。赤い印が四つ。ここと、${dir(c[1])}に「倉庫」、${dir(c[2])}に「古い営地」、${dir(c[3])}に「手当て」。泥の川に、橋が二つ。${l20Has(N14_EXITS.maple.to) ? dir(level14n.maple) + 'に、小さく赤い葉の絵。' : ''}`, 8.5); },
   shelf: (s, L) => l14nTake(s, L, () => { l110s.bagW++; l110s.bagF++; toast(`瓶入りのアーモンドウォーターと、干した果物があった。${l14nBag()}`, 4); }), canteen: (s, L) => l14nTake(s, L, () => { l110s.bagW++; toast(`水筒は、冷たい水で満たされていた。${l14nBag()}`, 3.5); }),
   loft: (s, L) => l14nTake(s, L, () => { addBattery(.35); l110s.bagF++; toast(`はしごに足をかけて、のぞいた。毛布と、乾電池と、缶詰が一つ。${l14nBag()}`, 4.5); }), crate: (s, L) => l14nTake(s, L, () => { l110s.bagF++; addBattery(.2); toast(`木箱には、缶詰と、古い電池が入っていた。${l14nBag()}`, 4); }), old: (s, L) => l14nTake(s, L, () => { addBattery(.25); toast('炭のかけらと、電池が一つ。……炭は、ポケットに入れた。', 4); }),
   bed: () => l14nRest('布を渡しただけの寝床だ。思ったより、寝心地がいい。'), cot: () => l14nRest('毛布は、乾いた匂いがする。……誰かが、今朝たたんだようだ。'), street: () => toast('黒い鉄の街灯。どこにも、電線はつながっていない。……ここだけ、街の一部のようだ。', 5),

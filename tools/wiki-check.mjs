@@ -41,7 +41,7 @@ const flat = s => s.replace(/\s/g, ''), alias = { 'ZH338': 'level338', 'TheVoid'
 for (const [id, m] of Object.entries(M)) for (const q of m.items) {
   if (!q.t.includes('→')) continue; const to = q.t.split('→').pop(), l = by.get(m.lv);
   if (q.k === 'exit') for (const x of flat(to).matchAll(/Level14\(OLD\)|Level(?:ZH|\?\?\?)?-?[\d.]*η?|TheVoid|TheHub/g)) { const d = L.find(e => flat(e.no) === x[0])?.id || alias[x[0]]; if (d && !l.out.some(o => o.to === d)) ng(id, '印の行き先が文章に無い', q.t); }
-  if (q.k === 'none') for (const x of flat(to).matchAll(/-?[\d.]+η?/g)) if (!l.out.some(o => o.to.none && flat(o.to.none).includes(x[0]))) ng(id, '未作成の印が文章に無い', q.t);
+  if (q.k === 'none') ng(id, 'まだ無い階層への印がある（ゲームにも出ない）', q.t); if (q.k === 'none') for (const x of flat(to).matchAll(/-?[\d.]+η?/g)) if (!l.out.some(o => o.to.none && flat(o.to.none).includes(x[0]))) ng(id, '未作成の印が文章に無い', q.t);
 }
 // 階層名は英語で書く
 for (const l of L) if (/[ぁ-んァ-ヶ一-龠]/.test(l.no + l.name)) ng(l.id, '名前が英語でない', l.no, l.name);

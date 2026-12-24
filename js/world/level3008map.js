@@ -28,7 +28,7 @@ function buildLevel3008n(seed) {
   const exitU = (x, y, id, back, o) => use(x, y, 'l3x', { ex: id, back, ...o });
   // ================= 倉庫 =================
   paint(0, 0, P, 30, 5); for (const y of PASS) paint(0, Math.floor(y), P, Math.floor(y) + 1, 6);
-  const S = { tex: T.steel, far: 34 }, BM = { tex: T.beam, far: 36 }, tun = { box: ri(3, 9), conc: ri(14, 22) };
+  const S = { tex: T.steel, far: 34 }, BM = { tex: T.beam, far: 36 }, has = id => l20Has(L3N_EXITS[id].to), tun = { box: has('box') ? ri(3, 9) : -1, conc: has('conc') ? ri(14, 22) : -1 };   // 行き先の階層がまだ無い出口は作らない
   for (let i = 0; i < ROWS; i++) {
     const x0 = i * PITCH, x1 = x0 + DEP;
     for (const [z, h] of [[1.35, .09], [2.05, .08], [2.75, .08]]) for (const x of [x0, x1]) for (let k = 0; k < 3; k++) BOX(x - .025, .7 + k * 9.4, x + .025, .7 + (k + 1) * 9.4, z - h, z, BM);
@@ -161,11 +161,11 @@ function buildLevel3008n(seed) {
     paint(X, Y, X + 8, Y + 8, 0); const fc = two ? ['front', 'staff', 'blank', 'train'] : ['marble', 'yellow', 'wood', 'white'];
     for (const [a, b] of [[-3.8, -3.8], [.62, -3.8], [-3.8, .62], [.62, .62]]) BOX(cx + a, cy + b, cx + a + 3.18, cy + b + 3.18, 0, H, { tex: T.wall, solid: true, far: 36 });
     [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(([dx, dy], k) => {
-      const id = fc[k], at = (d, l) => [cx + dx * d - dy * l, cy + dy * d + dx * l], B = (d0, d1, l0, l1, z0, z1, o) => { const [xa, ya] = at(d0, l0), [xb, yb] = at(d1, l1); return BOX(Math.min(xa, xb), Math.min(ya, yb), Math.max(xa, xb), Math.max(ya, yb), z0, z1, { far: 34, ...o }); }, out = Math.atan2(dy, dx), bk = d => { const [x, y] = at(d, 0); return { x, y, a: out }; };
+      const id = L3N_EXITS[fc[k]] && !has(fc[k]) ? '' : fc[k], at = (d, l) => [cx + dx * d - dy * l, cy + dy * d + dx * l], B = (d0, d1, l0, l1, z0, z1, o) => { const [xa, ya] = at(d0, l0), [xb, yb] = at(d1, l1); return BOX(Math.min(xa, xb), Math.min(ya, yb), Math.max(xa, xb), Math.max(ya, yb), z0, z1, { far: 34, ...o }); }, out = Math.atan2(dy, dx), bk = d => { const [x, y] = at(d, 0); return { x, y, a: out }; };
       if (id === 'marble' || id === 'yellow') {
         const t = T[id]; B(.62, 3.8, -.62, .62, 1.08, H, { tex: T.wall }); B(.62, 3.8, -.62, .62, 1.05, 1.08, { tex: t }); for (const l of [-.62, .58]) B(.7, 3.83, l, l + .04, 0, 1.08, { tex: t, solid: true }); B(.62, .72, -.62, .62, 0, 1.08, { col: id === 'yellow' ? [196, 172, 84] : [40, 40, 42], L: .5, solid: true }); B(.7, 3.84, -.6, .6, 0, .006, { tex: T.floors[id === 'yellow' ? 8 : 7].near }); for (const l of [-.68, .62]) B(3.8, 3.86, l, l + .06, 0, 1.12, { tex: id === 'yellow' ? T.wood[1] : T.metal }); const [x, y] = at(1.3, 0), s = exitU(x, y, id, bk(4.6)); s.use = ''; s.path = id; if (id === 'yellow') lamps.push([...at(2, 0), .4, 2.6]);
       } else {
-        B(0, 3.8, -.62, .62, 0, H, { tex: T.wall, solid: true }); if (id === 'blank') { B(3.8, 3.84, -1.2, 1.2, .5, 1.1, { tex: T.map, fit: true }); const [x, y] = at(3.95, 0); use(x, y, 'l3board', {}); return; }
+        B(0, 3.8, -.62, .62, 0, H, { tex: T.wall, solid: true }); if (id === 'blank') { B(3.8, 3.84, -1.2, 1.2, .5, 1.1, { tex: T.map, fit: true }); const [x, y] = at(3.95, 0); use(x, y, 'l3board', {}); return; } if (!id) return;
         const fr = id === 'front', w = fr ? .85 : .36, h = fr ? 1.1 : .92; B(3.8, 3.84, -w - .05, w + .05, 0, h + .05, { tex: T.metal }); const [x, y] = at(3.86, 0); door(x, y, dx, dy, w, h, { front: T.dGlass, staff: T.dStaff, wood: T.dWood, white: T.dWhite, train: T.dWhite }[id]); const [ux, uy] = at(3.95, 0);
         if (id === 'staff') use(ux, uy, 'l3wc', { door: true }); else exitU(ux, uy, id, bk(4.7)); if (id === 'train') { B(3.84, 3.88, -.62, .62, 1.05, 1.36, { tex: T.sign([['電車は', 64, 40, 44, '#fff', 118, .5], ['こちら ↑', 64, 94, 40, '#ffe08a', 118, .5]], { bg: [36, 62, 112], em: 170 }), fit: true, far: 36 }); lamps.push([ux, uy, .5, 3.5]); } if (fr) { B(3.84, 3.88, -.8, .8, 1.25, 1.62, { tex: T.sign([['出 口', 64, 48, 50, '#fff', 118, .42], ['またのご来店をお待ちしております', 64, 98, 18, '#dff', 122]], { bg: [18, 116, 66], em: 190 }), fit: true, far: 40 }); lamps.push([ux, uy, .6, 5]); }
       }

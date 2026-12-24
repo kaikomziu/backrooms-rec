@@ -5,7 +5,7 @@
 // ・襲ってくるものはいない。月に吠え続けるもの・土に潜ろうとしたまま動かないものは、こちらに気づきもしない（近くで聞くと、少し心が削れる）
 // ・木の貼り紙には、本当のことと、「安全で快適」と誘う嘘が混ざっている
 // ・入口：Level 13 の床へ外れ落ちる ／ Level -2 の階段（未作成）
-// ・出口（以前の Level 14・Level ZH 338・Level 28 のほかは未作成。元の場所へ戻る）：黄色い所の大穴 → Level -25η ／ 炎の剣 → Level -14η ／ 乱れた木を 3 回叩く → 以前の Level 14（軍事病院。level14old.js）／
+// ・出口（行き先の階層がまだ無いものは出ない。作ると現れる）：黄色い所の大穴 → Level -25η ／ 炎の剣 → Level -14η ／ 乱れた木を 3 回叩く → 以前の Level 14（軍事病院。level14old.js）／
 //   本当に遠く（190 マス）まで歩く → Level 28 ／ 木から落ちて着地 → Level 26 ／ ショッピングモール → Level ZH 338 ／ 矢印の落書きをたどる → Level -2
 let level14 = null, l14 = null;
 
@@ -162,7 +162,7 @@ const L14_NOTES = [
 ];
 SPRITE_LABEL.l14note = '[E] 貼り紙を読む';
 SPRITE_USE.l14note = s => {
-  const n = L14_NOTES[s.note]; rustle(); openReader([`${n[0] ? `<h3>${n[0]}</h3>` : ''}${n[1]}`], 0);
+  const need = { 1: 'Level -25η', 2: 'Level -2', 4: 'Level 26' }[s.note], n = L14_NOTES[need && !l20Has(need) ? 8 : s.note]; rustle(); openReader([`${n[0] ? `<h3>${n[0]}</h3>` : ''}${n[1]}`], 0);
   if (n[0] && !l14.msg['n' + s.note]) { l14.msg['n' + s.note] = true; if (!cheat.god) l14.mind = Math.max(.05, l14.mind - .1); }   // 嘘の案内：読むだけで、少し引き込まれる
 };
 SPRITE_LABEL.l14pack = '[E] 置き去りの荷物を調べる';
@@ -198,7 +198,7 @@ SPRITE_USE.l14climb = s => {
 };
 function l14Jump() {
   const s = l14.up; if (!s || l14.busy) return; l14.busy = true; state = 'transition'; setPrompt(''); let v = 0, a = Math.atan2(cam.y - s.y, cam.x - s.x); toast('枝から、足を離した。', 2);
-  animFn = dt => { v += dt * 7; cam.h -= v * dt; cam.x += Math.cos(a) * dt * .5; cam.y += Math.sin(a) * dt * .5; if (cam.h > .3) return; cam.h = .3; animFn = null; l14.up = null; l14.h = level14.eye; thump(0); doGlitch(.8);
+  animFn = dt => { v += dt * 7; cam.h -= v * dt; cam.x += Math.cos(a) * dt * .5; cam.y += Math.sin(a) * dt * .5; if (cam.h > .3) return; cam.h = .3; animFn = null; l14.up = null; l14.h = level14.eye; thump(0); if (!l20Has('Level 26')) { l14.busy = false; state = 'game'; rustle(); toast('落ち葉の上に、飛び降りた。……森の音は、変わらない。', 3.5); return; } doGlitch(.8);
     l14NotYet('Level 26', '足が落ち葉に触れた瞬間、森の音がすべて消えた。まぶしい。まわりに、もう木は無い。', '……瞬きをすると、木の根もとに立っていた。', '#fff', .25); };
 }
 // 大穴に落ちる

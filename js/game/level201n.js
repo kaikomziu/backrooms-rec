@@ -115,7 +115,7 @@ SPRITE_USE.u21up = () => { const L = l21n; if (L.busy) return; L.busy = true; st
 SPRITE_LABEL.u21seat = () => l21n.sit ? '[E] 椅子で眠る' : '[E] 椅子に座る';
 SPRITE_USE.u21seat = s => {
   const L = l21n; if (L.busy || L.ride) return; if (!L.sit) { rustle(); placePlayer({ x: s.sx, y: s.sy, a: s.sa }); cam.h = level201n.eye + L20N.H; L.sit = { x: cam.x, y: cam.y }; return toast(pick(['青い椅子に腰を下ろした。蛍光灯の列が、磨かれた床に映っている。', '椅子は、少しも冷たくない。空調の音だけが、低く続いている。', '正面のトンネルから、弱い風が吹いてくる。']), 4.5); }
-  L.busy = true; state = 'transition'; setPrompt(''); toast('椅子にもたれて、目を閉じた。', 3); fadeTo(1, 1.8); const go = Math.random() < .45;
+  L.busy = true; state = 'transition'; setPrompt(''); toast('椅子にもたれて、目を閉じた。', 3); fadeTo(1, 1.8); const go = l20Has('Level 20.2 η') && Math.random() < .45;
   setTimeout(() => {
     if (!l21On(L)) return; const back = text => { L.min += 60 + Math.random() * 90; for (const U of L.lines) if (U.ph === 'none') l21Next(U, 12 + Math.random() * 40); L.busy = false; state = 'game'; fadeTo(0, 2); toast(text, 5.5); };
     if (!go) return back(`少し眠っていたらしい。時計は ${l20Hm(L.min + 75)} を回っている。……眠っているあいだに、何本か電車が出ていったようだ。`);

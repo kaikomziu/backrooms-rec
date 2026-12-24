@@ -6,7 +6,7 @@
 //   最初の交差点の横で輝くマンホール → Level -206
 //   外側の街で壁の中へ外れ落ちる・外側の街にある白い扉の部屋 → The Void
 //   内側の街で壁の中へ外れ落ちる → Level 12 / マンションの奥 → Level 13
-//   未作成：砂の部屋で眠る → 48 / 低木 → 63 / 京風の屋敷 → 178 / 民家の敷地 → 478η / お囃子 → 1660
+//   行き先を作ると現れる：砂の部屋で眠る → 48 / 低木 → 63 / 京風の屋敷 → 178 / 民家の敷地 → 478η / お囃子 → 1660
 // ・外側の街へは、地下鉄で行ける
 let level11 = null, l11 = null;
 
@@ -159,7 +159,7 @@ function l11NotYet(name, text, back, to, col = '#fff') {
 // お囃子：まれに、どこからか聞こえてくる
 function l11Song(dt) {
   l11.song -= dt;
-  if (l11.song > 0) return false;
+  if (l11.song > 0 || !l20Has('Level 1660')) return false;
   if (!l11.songT) { l11.songT = .01; l11.note = 0; l11.noteT = 0; toast('……どこかから、お囃子が聞こえる。笛と、太鼓の音。', 5); }
   l11.songT += dt; l11.noteT -= dt;
   if (l11.noteT < 0) { const v = Math.min(.05, .008 + l11.songT * .0022), n = l11.note++; l11.noteT = .23; if (n % 4 === 0 || n % 8 === 6) noiseHit(.22, 'lowpass', 130, 2, v * 9, .005); if (n % 8 === 3) blip(2300, .05, 'triangle', v * .6); const m = [880, 0, 988, 1175, 988, 880, 784, 0, 880, 988, 1175, 1319, 1175, 0, 988, 0][n % 16]; if (m) blip(m, .24, 'sine', v); }
@@ -254,7 +254,7 @@ SPRITE_LABEL.l11bush = '[E] 低木の間を潜り抜ける';
 SPRITE_USE.l11bush = s => {
   rustle(); noiseHit(.9, 'bandpass', 2200, .7, .16, .15);
   const y = cam.y < s.y ? s.y + .8 : s.y - .8, to = { x: s.x, y, a: cam.y < s.y ? Math.PI / 2 : -Math.PI / 2 };
-  if (Math.random() < .35) return l11NotYet('Level 63', '枝をかき分けて進む。低木は、いつまでも途切れない。葉の匂いが濃くなり、振り返っても、もう街は見えない。', '……枝の間から這い出すと、元の公園だった。', to, '#1c2a14');
+  if (l20Has('Level 63') && Math.random() < .35) return l11NotYet('Level 63', '枝をかき分けて進む。低木は、いつまでも途切れない。葉の匂いが濃くなり、振り返っても、もう街は見えない。', '……枝の間から這い出すと、元の公園だった。', to, '#1c2a14');
   state = 'transition'; setPrompt(''); fadeTo(1, .5);
   setTimeout(() => { if (scene !== 'level11') return; if (!blockedAt(to.x, to.y)) placePlayer(to); l11.px = cam.x; l11.py = cam.y; state = 'game'; fadeTo(0, .7); toast('枝を抜けると、反対側に出た。……ほんの一瞬、ちがう匂いがした。', 4); }, 700);
 };

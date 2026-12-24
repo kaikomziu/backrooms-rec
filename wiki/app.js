@@ -3,7 +3,7 @@
   const L = window.WIKI_LEVELS, MAPS = window.WIKI_MAPS, main = document.getElementById('main'), by = new Map(L.map(l => [l.id, l]));
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const CAT = { num: '番号の階層', eta: 'η の階層', etc: 'そのほか' }, SAFE = { safe: '安全', care: '注意', danger: '終わりの危険あり' };
-  const KIND = { spawn: '着く所', exit: '出口', none: '出口（行き先は未作成）', key: '大事な物・場所', danger: '危険' };
+  const KIND = { spawn: '着く所', exit: '出口', key: '大事な物・場所', danger: '危険' };
   const full = l => l.name === l.no ? l.no : `${l.no} ${l.name}`;   // The Hub などは、番号の欄と名前が同じ
   const mapsOf = id => Object.entries(MAPS).filter(([, m]) => m.lv === id), link = l => `<a href="#${l.id}">${esc(l.no)}</a>`, badge = l => `<span class="safe s-${l.safe}">${SAFE[l.safe]}</span>`;
   // 入口は、ほかの階層の出口から作る（同じ所からの行き方は 1 つにまとめる）
@@ -49,7 +49,7 @@
       <h2>見下ろしマップ</h2><p class="dim">実際のゲームの地図生成から書き出した、例の一枚です。凡例を押すと、その場所だけが目立ちます。</p>${ms.map(([id, m]) => `<section data-map>${mapHtml(id, m)}</section>`).join('')}
       <h2>入口</h2>${l.noIn ? `<p>${esc(l.noIn)}ふつうに遊んでいる間は、まだ行けません。</p>` : ''}${l.id === 'level0' ? '<p>ゲームを始めると、最初に着く階層です。ほかの階層からも来られます。</p>' : ''}${ins.length ? `<ul class="ways">${ins.map(w => `<li><span class="t">${link(w.from)}${rare(w)}</span><span>${esc(w.how)}</span></li>`).join('')}</ul>` : ''}
       <h2>出口</h2>${made.length ? `<ul class="ways">${made.map(o => `<li><span class="t">${link(by.get(o.to))}${rare(o)}</span><span>${esc(o.how)}</span></li>`).join('')}</ul>` : `<p>${l.out.length ? '今のところ、作成済みの階層へ行ける出口はありません。' : 'この階層に、出口はありません。'}</p>`}
-      ${not.length > 8 ? `<details><summary>行き先がまだ作られていない出口（${not.length}）</summary>${notHtml}</details>` : not.length ? `<h3>行き先がまだ作られていない出口</h3>${notHtml}` : ''}
+      ${not.length > 8 ? `<details><summary>行き先の階層ができたら現れる出口（${not.length}）</summary><p class="dim">今はゲームに出てきません。</p>${notHtml}</details>` : not.length ? `<h3>行き先の階層ができたら現れる出口</h3><p class="dim">今はゲームに出てきません。</p>${notHtml}` : ''}
       ${l.trains ? `<h3>電車</h3><div class="scroll"><table><thead><tr><th>列車</th><th>番線と時間</th><th>行き先（作成済みの階層）</th></tr></thead><tbody>${l.trains.map(t => `<tr><td>${esc(t[0])}</td><td>${esc(t[1])}</td><td>${t[2].map(d => link(by.get(d))).join('、')}</td></tr>`).join('')}</tbody></table></div>` : ''}
       <h2>特性</h2><dl>${l.traits.map(t => `<dt>${esc(t[0])}</dt><dd>${esc(t[1])}</dd>`).join('')}</dl>
       <h2>解き方</h2><details data-solve ${store.get('brrecWikiOpen') === '1' ? 'open' : ''}><summary>解き方を見る（ネタバレ）</summary><ol>${l.solve.map(s => `<li>${esc(s)}</li>`).join('')}</ol></details><label class="dim"><input type="checkbox" id="keep" ${store.get('brrecWikiOpen') === '1' ? 'checked' : ''}> どの階層でも、解き方を最初から開いておく</label>
@@ -68,7 +68,7 @@
       <div class="wheel"><svg viewBox="80 80 840 840" role="group" aria-label="階層のつながりの図">${E.map(([a, b]) => { const p = at(ix.get(a)), q = at(ix.get(b)); return `<path data-a="${a}" data-b="${b}" d="M${p[0].toFixed(1)} ${p[1].toFixed(1)}Q${C} ${C} ${q[0].toFixed(1)} ${q[1].toFixed(1)}"/>`; }).join('')}
       ${L.map((l, i) => { const [x, y, t] = at(i), left = Math.cos(t) < -.001, d = t * 180 / Math.PI + (left ? 180 : 0); return `<g role="button" tabindex="0" data-n="${l.id}" aria-label="${esc(full(l))}"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="5"/><text transform="translate(${(C + Math.cos(t) * (R + 13)).toFixed(1)} ${(C + Math.sin(t) * (R + 13)).toFixed(1)}) rotate(${d.toFixed(1)})" text-anchor="${left ? 'end' : 'start'}" dy=".35em">${esc(sh(l))}</text></g>`; }).join('')}</svg></div>
       <div id="sel" aria-live="polite"><p class="dim">階層を選ぶと、ここに行き先が出ます。</p></div>
-      <h2>全階層の行き先</h2><div class="scroll"><table><thead><tr><th>階層</th><th>行ける階層</th><th>未作成の行き先</th></tr></thead><tbody>${L.map(l => `<tr><td>${link(l)}${l.name === l.no ? '' : '<br>' + esc(l.name)}</td><td>${[...new Set(l.out.map(o => o.to).filter(t => by.has(t)))].map(t => link(by.get(t))).join('、') || 'なし'}</td><td>${l.out.filter(o => !by.has(o.to)).length || '―'}</td></tr>`).join('')}</tbody></table></div>`;
+      <h2>全階層の行き先</h2><div class="scroll"><table><thead><tr><th>階層</th><th>行ける階層</th><th>これから現れる出口</th></tr></thead><tbody>${L.map(l => `<tr><td>${link(l)}${l.name === l.no ? '' : '<br>' + esc(l.name)}</td><td>${[...new Set(l.out.map(o => o.to).filter(t => by.has(t)))].map(t => link(by.get(t))).join('、') || 'なし'}</td><td>${l.out.filter(o => !by.has(o.to)).length || '―'}</td></tr>`).join('')}</tbody></table></div>`;
     const W = main.querySelector('.wheel'), sel = main.querySelector('#sel');
     const pick = id => {
       W.classList.add('pick'); const near = new Set(); for (const p of W.querySelectorAll('path')) { const o = p.dataset.a === id, i = p.dataset.b === id; p.classList.toggle('o', o); p.classList.toggle('i', i && !o); if (o) near.add(p.dataset.b); if (i) near.add(p.dataset.a); }

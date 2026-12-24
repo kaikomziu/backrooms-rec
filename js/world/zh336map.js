@@ -80,7 +80,7 @@ function buildZh336(seed) {
   // ---- 東へのびる、きれいなコンクリートの道 → 農地 / 北の登山口 / 西の、町を出る道 ----
   paint(90, Z6.FY - 1, MW - 1, Z6.FY + 1, 3); z6Lamp(K, lamps, 126, Z6.FY - 1.4, true, 1); use(130.4, Z6.FY, 'z6farm'); const post = (x, y, l1, l2) => { BOX(x - .03, y - .03, x + .03, y + .03, 0, .75, { col: [90, 92, 92], solid: true }); return l53Draw(l53Flat(40, 78, 66, 4), c => l20Text(c, [[l1, 64, 46, 48, '#eef2e0', 120, .5], [l2, 64, 96, 34, '#d8e0c8', 120, .5]]), () => 46); };
   BOX(129.6, 50.25, 129.64, 51.15, .5, .8, { tex: post(129.62, 50.3, '農 地', '→ この先'), fit: true }); BOX(65.6, 1.3, 66.8, 1.34, .5, .82, { tex: post(66.2, 1.28, '3 号山 登山口', 'カッツ・ヒマラヤ山脈'), fit: true }); z6Lamp(K, lamps, 68, 1.6, true, 1); use(67.2, 1.2, 'z6mount'); for (let k = 0; k < 3; k++) BOX(66.9, 1 - k * .01, 67.9, 1.3 - k * .1, 0, .05 + k * .05, { tex: T.rock });
-  BOX(1.02, 50, 1.06, 51.2, .5, .82, { tex: post(.98, 50.6, '町の出口', '……どこまでも道'), fit: true }); z6Lamp(K, lamps, 1.8, 49, true, 1); use(1.2, 52, 'z6out');
+  if (l20Has('Level ZH 336.1', 'Level 68')) { BOX(1.02, 50, 1.06, 51.2, .5, .82, { tex: post(.98, 50.6, '町の出口', '……どこまでも道'), fit: true }); use(1.2, 52, 'z6out'); } z6Lamp(K, lamps, 1.8, 49, true, 1);
   // 地図の端は、暗い木立
   for (let k = 0; k < 150; k++) { const q = R() * 4 | 0, a = R(); tree(q < 2 ? 1 + a * (MW - 2) : q === 2 ? -1.2 - R() * 3 : MW + 1 + R() * 3, q === 0 ? -1.2 - R() * 3 : q === 1 ? MH + 1 + R() * 3 : a * MH); }
   const w = z6World({ name: 'level336', MW, MH, map, rand: R, fogK: day ? .012 : .034, floorVarFn: (x, y) => fl[y * MW + x] }, v, K, lamps, day ? .82 : .27, day);
@@ -131,6 +131,6 @@ function buildZh336Mount(seed) {
   const board = (x, y, l1, l2) => { const z = Hh(x, y); BOX(x - .02, y - .02, x + .02, y + .02, z, z + .6, { col: [110, 90, 66] }); BOX(x - .4, y + .02, x + .4, y + .04, z + .34, z + .62, { tex: l53Draw(l53Flat(96, 74, 50, 8), c => l20Text(c, [[l1, 64, 44, 46, '#f0e8d0', 120, .5], [l2, 64, 94, 32, '#e0d8bc', 120, .5]]), () => 60), fit: true }); };
   board(z6Px(107) - .8, 107, 'カッツ・ヒマラヤ', '3 号山　約 30 km'); board(Z6_TOP[0], Z6_TOP[1] - 3.4, '3 号山 頂', '重力が弱いので、足もとに注意');
   const cy = 62, cx = z6Px(cy) - 1.35, cz = Hh(z6Px(cy) - .6, cy); BOX(cx - .5, cy - .5, cx + .08, cy + .5, cz - .1, cz + 1.1, { tex: T.rock, L: .3 }); BOX(cx + .08, cy - .5, cx + .1, cy + .5, cz, cz + .95, { tex: T.thin, fit: true }); at(cx + .1, cy, 'z6fall');   // 透けて見える岩肌の奥は、黄色い
-  at(z6Px(42), 42, 'z6snow'); at(z6Px(30), 30, 'z6snow'); at(Z6_TOP[0] + Math.cos(Z6_SUN[0]) * 3.9, Z6_TOP[1] + Math.sin(Z6_SUN[0]) * 3.9, 'z6sun'); at(Z6_TOP[0] + Math.cos(Z6_BED[0]) * 3.9, Z6_TOP[1] + Math.sin(Z6_BED[0]) * 3.9, 'z6bed'); at(z6Px(112), 112.2, 'z6down');
+  at(z6Px(42), 42, 'z6snow'); at(z6Px(30), 30, 'z6snow'); at(Z6_TOP[0] + Math.cos(Z6_SUN[0]) * 3.9, Z6_TOP[1] + Math.sin(Z6_SUN[0]) * 3.9, 'z6sun'); if (l20Has('Level ZH 337')) at(Z6_TOP[0] + Math.cos(Z6_BED[0]) * 3.9, Z6_TOP[1] + Math.sin(Z6_BED[0]) * 3.9, 'z6bed'); at(z6Px(112), 112.2, 'z6down');
   const w = z6World({ name: 'level336m', MW, MH, map, rand: R, LR: 1, fogK: .014, fog: [10, 13, 22] }, v, K, lamps, .3, false); w.lmap.fill(.3); w.fmap.fill(.2); v.vlSky = z6Sky(true); w.zone = 'mount'; w.at = { mount: { x: z6Px(110), y: 110, a: -Math.PI / 2 } }; w.spawn = w.at.mount; return w;
 }

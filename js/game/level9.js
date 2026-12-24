@@ -4,7 +4,7 @@
 // ・天気が急に変わる。横殴りの冷たい雨に打たれると体が冷え、冷えきると気を失う（知らない家の寝台で目を覚ます）。家の中・寝台で温まる
 // ・※原作の道路には危険な生き物がいるが、作者の希望で、このゲームには敵を一切出さない（姿も声も）
 // ・入口：Level 6 で壁の中へ外れ落ちる / Level 8 のコンクリートの通路
-// ・出口：野原 → Level 10 / 矢印に従い続ける → Level 11 / ここから先は未作成： 矢印に逆らい続ける → Level 69η / 細い道 → Level 364η
+// ・出口：野原 → Level 10 / 矢印に従い続ける → Level 11 / 行き先を作ると現れる： 矢印に逆らい続ける → Level 69η / 細い道 → Level 364η
 let level9 = null, l9 = null;
 const L9_SIGN_N = 4;         // 矢印に続けて従う（逆らう）回数
 
@@ -167,7 +167,7 @@ function l9Ways(dt, rd, moved) {
     // 入ってきた所へ引き返しただけなら数えない
     if (old && old.sign && d >= 0 && rd < L9.RW + 1.5 && l9.seen === old && (d !== came || d === old.sign.d)) {
       const ok = d === old.sign.d;
-      l9.follow = ok ? Math.max(0, l9.follow) + 1 : Math.min(0, l9.follow) - 1;
+      l9.follow = ok ? Math.max(0, l9.follow) + 1 : l20Has('Level 69η') ? Math.min(0, l9.follow) - 1 : 0;
       const n = Math.abs(l9.follow);
       if (n >= L9_SIGN_N) { l9.follow = 0; ok ? l9ToCity() : l9NotYet('Level 69η', '矢印に逆らって歩き続けた。いつのまにか道が消え、足もとは柔らかい土になっている。小さなテントがひとつ、ぼんやり灯っている。', '……気がつくと、もとの夜道だった。'); return true; }
       if (n === 1) toast(ok ? '矢印の指すほうへ進んだ。' : '矢印の指すのとは、ちがうほうへ進んだ。', 3.5);

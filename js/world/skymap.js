@@ -62,7 +62,7 @@ function u256Bake(w, o) {
   const spot = f => { for (let k = 0; k < 60; k++) { const a = R() * 6.2832, r = o.R * f * (.5 + R() * .5), x = Math.cos(a) * r, y = Math.sin(a) * r; if (free(x, y, 2) && !o.trees.some(t => Math.hypot(t.x - o.x - x, t.y - o.y - y) < 2.4)) return { x: o.x + x, y: o.y + y, z: at(x, y, 1) }; } return null; };
   const use = (x, y, id, more) => o.uses.push({ x, y, w: .3, h: .3, tex: l61Smoke[0], hidden: true, r: 0, use: id, isl: o, ...more });
   if (big && (o.key === 'g0,0,0' || R() < .45)) { const s = o.hatch = spot(.75); if (s) { u256Hatch(o, s, R() * 6.28); use(s.x, s.y, 'u256hatch'); } }
-  if (big || R() < .3) { const s = o.soft = spot(.6); if (s) use(s.x, s.y, 'u256soft'); }
+  if (l20Has('Level 9η', 'The ηrooms') && (big || R() < .3)) { const s = o.soft = spot(.6); if (s) use(s.x, s.y, 'u256soft'); }
   if (o.base) u256Base(o, R, use);
 }
 const u256q = (o, x, y) => o.m ? u256At(o, x - o.x, y - o.y, 0) : 9;

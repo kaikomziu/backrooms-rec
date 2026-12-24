@@ -438,10 +438,10 @@ function buildHub(seed) {
   HUB_DOOR_OFFS.forEach((off, num) => {
     for (const s of num ? [1, -1] : [1]) {
       const x = x0 + off * s, i = HUB_N * MW + x;     // y=0 の行
+      brownX.add(x); if (num * s < 0 && !l20Has('Level ' + num * s)) continue;   // まだ無い階層の扉は出さない（場所は空けておく）
       map[i] = T_HUBDOOR;
       doorNum.set(i, num * s);
       cellTex.set(i, HUB_TEX.numbered.get(num * s));
-      brownX.add(x);
     }
   });
   // 黒い扉：近い所はランダム、遠い所は周期パターン

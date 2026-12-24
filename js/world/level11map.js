@@ -22,7 +22,10 @@ function l11Ring(seed) {
   [[1, L11_NEAR], [2, L11_MID], [3, L11_FARSP]].forEach(([k, l]) => { const c = mix(ring(k)); mix(l).forEach((s, i) => m.set(c[i][0] + ',' + c[i][1], s)); if (k === 3) { const v = c[l.length]; m.set(v[0] + ',' + v[1], 'void'); } });   // void：外側の街だけ（l11Kind）
   return m;
 }
-function l11Kind(w, cx, cy) {
+// 出口のある街区の行き先。まだ無い階層のものは、ふつうのビルにする
+const L11_NEED = { kyoto: 'Level 178', sand: 'Level 48', house: 'Level 478η' };
+const l11Kind = (w, cx, cy) => { const k = l11Kind0(w, cx, cy); return L11_NEED[k] && !l20Has(L11_NEED[k]) ? 'tower' : k; };
+function l11Kind0(w, cx, cy) {
   const { C0, OUT } = L11, a = w.ring.get((cx - C0) + ',' + (cy - C0)) || w.ring.get((cx - C0 - OUT) + ',' + (cy - C0)); if (a) return a === 'void' && cx < C0 + OUT / 2 ? 'tower' : a;
   const h = l9Hash(w.seed, cx, cy, 5), q = l9Hash(w.seed, cx, cy, 6);
   return h < .3 ? L11_ANY[(q * L11_ANY.length) | 0] : h < .4 ? 'park' : 'tower';

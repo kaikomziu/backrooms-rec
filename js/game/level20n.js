@@ -5,7 +5,7 @@
 //   終点まで降りなければ、折り返して二月駅に戻ってくる
 // ・"Melancholic" の電車は Level 53η へ
 // ・出口：駅舎の外 → Level 6η・17η・69η・29・The Void ／ 眠る → 低確率で Level 20.2η ／ 「優等列車」の看板 → Level 20.01η ／ 地下ホームの入口 → Level 20.1η
-//   行き先が未作成なら「まだ作られていません」と出て戻る。作られたら、自動でつながる（l20Try）
+//   行き先の階層がまだ無い出口は出ない（l20Has）。作られたら、自動で現れてつながる
 // ・入口：Level 0・1・2・4・9・11 と Level 53η
 let level20n = null, l20n = null;
 const L20_LIGHT = 1, L20_V = 13;                          // 明るさ / 走る速さ（マス/秒）
@@ -224,7 +224,9 @@ function l20Try(name, text, back, put, wait = 1500) {
 const L20_OUT = ['Level 6 η', 'Level 17 η', 'Level 69 η', 'Level 29', 'The Void'];
 const L20_OUT_TEXT = { 'Level 6 η': '霧の奥が、急に暗くなった。伸ばした手の先さえ、もう見えない。', 'Level 17 η': '枝が頬をかすめた。いつの間にか、深い森の中を歩いている。', 'Level 69 η': '遠くに、小さな灯りがひとつ見えた。足もとは、柔らかい草に変わっている。', 'Level 29': '霧が出てきた。舗装の割れた道と、人のいない町の影が見える。' };
 function l20OutThere() {
-  const L = l20n, to = Math.random() < .36 ? 'The Void' : L20_OUT[(Math.random() * 4) | 0];
+  const L = l20n, ok = L20_OUT.slice(0, 4).filter(n => l20Has(n)), to = Math.random() < .36 ? 'The Void' : ok.length ? pick(ok) : '';
+  // 霧の先の階層がまだ無ければ、歩いた分だけ戻ってくる
+  if (!to) { L.busy = true; state = 'transition'; setPrompt(''); fadeTo(1, 1.2); return setTimeout(() => { if (!l20On(L)) return; placePlayer(level20n.at.wait); cam.pitch = 0; cam.h = level20n.eye + (l20Stand(cam.x, cam.y) || 0); L.busy = false; L.outT = 0; state = 'game'; fadeTo(0, 1.5); toast('霧の中を、まっすぐ歩いた。……気がつくと、待合室のベンチに座っていた。', 5); }, 1500); }
   if (to === 'The Void') { L.busy = true; state = 'transition'; setPrompt(''); toast('踏み出した足の下に、地面が無かった。', 3); fadeTo(1, 1.2); return setTimeout(() => { if (l20On(L)) { moveMul = 1; enterVoid('noclip'); } }, 1500); }
   l20Try(to, L20_OUT_TEXT[to], '……気がつくと、待合室のベンチに座っていた。靴に、湿った土がついている。', 'wait');
 }
@@ -236,7 +238,7 @@ SPRITE_USE.u20bed = s => {
   const L = l20n; if (L.busy || L.ride) return;
   if (L.ph !== 'none') return toast('電車が来ている。……眠るなら、行ってしまってからにしよう。', 3.5);
   rustle(); toast('ベンチに横になった。ストーブの火が、ゆっくりと揺れている。', 3);
-  if (Math.random() < .2) return l20Try('Level 20.2 η', '目を閉じると、電車の音が聞こえた。……同じ駅の、少しだけちがう待合室で目を開ける。', '……もう一度、目が覚めた。いつもの待合室だ。', 'wait', 2200);
+  if (l20Has('Level 20.2 η') && Math.random() < .2) return l20Try('Level 20.2 η', '目を閉じると、電車の音が聞こえた。……同じ駅の、少しだけちがう待合室で目を開ける。', '……もう一度、目が覚めた。いつもの待合室だ。', 'wait', 2200);
   L.busy = true; state = 'transition'; setPrompt(''); fadeTo(1, 1.8);
   setTimeout(() => { if (!l20On(L)) return; L.min += 90 + Math.random() * 120; L.q = []; l20Fill(L.min + 12); l20Boards(); placePlayer({ x: s.sx, y: s.sy, a: s.sa }); L.busy = false; state = 'game'; fadeTo(0, 2); toast(`少し眠っていたらしい。時計は ${l20Hm(L.min)} を指している。夢の中でも、電車を待っていた気がする。`, 5.5); }, 3000);
 };
@@ -296,7 +298,7 @@ function updateLevel20n(dt) {
       if (d > 14.5) return l20OutThere();
     } else L.outT = 0;
     if (L.sh && level20n.sprites.includes(L.sh) && (Math.hypot(L.sh.x - cam.x, L.sh.y - cam.y) < 5 || !out)) { level20n.sprites = level20n.sprites.filter(s => s !== L.sh); if (out) { L.shN = (L.shN || 0) + 1; noiseHit(.9, 'lowpass', 300, 1, .2, .3); if (L.shN === 1) toast('……今、誰かが立っていた気がする。', 3.5); } }
-    if (cam.x > 104 && cam.y > 37.7 && !L.msg.exp) { L.msg.exp = true; toast('「優等列車」と書かれた看板が、通路の奥を指している。', 4); }
+    if (cam.x > 104 && cam.y > 37.7 && !L.msg.exp && l20Has('Level 20.01 η')) { L.msg.exp = true; toast('「優等列車」と書かれた看板が、通路の奥を指している。', 4); }
     if (cam.x > 112.9 && cam.y > 37.7) return l20Try('Level 20.01 η', '看板に沿って歩き続けた。床の赤い線が、いつの間にか絨毯に変わっている。', '赤い線を逆にたどって、いつものホームに戻った。', 'exp');
     L.windT -= dt; if (L.windT < 0) { L.windT = 5 + Math.random() * 6; noiseHit(4, 'bandpass', 900, .6, out ? .035 : .022, 1.8); if (Math.random() < .55) l20Bird(); }
   }

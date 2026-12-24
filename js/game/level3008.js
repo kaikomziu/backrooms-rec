@@ -127,7 +127,7 @@ function updateLevel3008n(dt) {
   if (L.walk > 16) l3Say('aisle', '棚をくぐる通り道が、まっすぐ続いている。くぐっても、くぐっても、同じ棚だ。'); if (zone !== 'ware' && L.t > 6) l3Say('show', '売場に出た。組み立てられた部屋が、いくつも並んでいる。……客は、いない。', 5.5); if (zone === 'food' || zone === 'rest') l3Say(zone, zone === 'food' ? 'フードコートだ。焼きたてのピザが並んでいる。……作った人は、どこにもいない。' : 'レストランだ。料理から、湯気が上がっている。……だれが、作ったのだろう。', 5.5);
   if (l3InBase(cam.x, cam.y, -.3)) l3Say('base', '棚と家具で囲った、小さな砦だ。……中の人が、笑って手招きしている。', 5); if (L.walk > 150) l3Say('far', 'もう、どれくらい歩いただろう。壁も、窓も、まだ見ていない。', 5);
   // ---- 長くいると…… ----
-  if (zone === 'food' || zone === 'rest') { L.foodT += dt; if (L.foodT > 45) l3Say('food2', '……まわりの話し声が、少しずつ増えている気がする。だれもいないのに。（ここに、とどまり続けると……）', 6); if (L.foodT > 78) { L.foodT = 0; L.msg.food2 = false; return l3Take('food', null); } } else L.foodT = Math.max(0, L.foodT - dt * 2);
+  if ((zone === 'food' || zone === 'rest') && l20Has(L3N_EXITS.food.to)) { L.foodT += dt; if (L.foodT > 45) l3Say('food2', '……まわりの話し声が、少しずつ増えている気がする。だれもいないのに。（ここに、とどまり続けると……）', 6); if (L.foodT > 78) { L.foodT = 0; L.msg.food2 = false; return l3Take('food', null); } } else L.foodT = Math.max(0, L.foodT - dt * 2);
   if (zone === 'ware') { L.wareT += dt; if (L.wareT > 130) l3Say('ware2', '棚の荷物が、減っている。……さっきまで、いっぱいだったのに。（倉庫に、とどまり続けると……）', 6); if (L.wareT > 190) { L.wareT = 0; L.msg.ware2 = false; return l3Take('ware', null); } } else L.wareT = Math.max(0, L.wareT - dt * 3);
   // ---- 進むだけで出られる通路 ----
   for (const s of w.props) if (s.path) {
@@ -136,7 +136,7 @@ function updateLevel3008n(dt) {
     if (Math.hypot(dx, dy) < .62) return l3Take(s.path, s);
   }
   // ---- 夜、扉に体を押しつけ続ける ----
-  if (night) { const s = w.props.find(q => (q.use === 'l3x' && q.ex !== 'portal' || q.door) && !q.path && Math.hypot(q.x - cam.x, q.y - cam.y) < .75), go = keys.KeyW || keys.ArrowUp || touchMove.y > .5; if (s && go && moved < .004 * 60 * dt) { L.push += dt; if (L.push > .8) l3Say('push', '扉の表面が、少しだけ、やわらかい。……押し続ければ、抜けられそうだ。', 4); if (L.push > 2.8) { L.push = 0; L.msg.push = false; staticBurst(.7, .3); doGlitch(1); return l3Take('noclip', s); } } else L.push = Math.max(0, L.push - dt * 2); }
+  if (night && l20Has(L3N_EXITS.noclip.to)) { const s = w.props.find(q => (q.use === 'l3x' && q.ex !== 'portal' || q.door) && !q.path && Math.hypot(q.x - cam.x, q.y - cam.y) < .75), go = keys.KeyW || keys.ArrowUp || touchMove.y > .5; if (s && go && moved < .004 * 60 * dt) { L.push += dt; if (L.push > .8) l3Say('push', '扉の表面が、少しだけ、やわらかい。……押し続ければ、抜けられそうだ。', 4); if (L.push > 2.8) { L.push = 0; L.msg.push = false; staticBurst(.7, .3); doGlitch(1); return l3Take('noclip', s); } } else L.push = Math.max(0, L.push - dt * 2); }
   // ---- 音：空調と、遠くの物音 ----
   if ((L.amb -= dt) < 0) { L.amb = 3.4 + Math.random() * 2; noiseHit(4.4, 'lowpass', night ? 150 : 300, .6, .07, 1.7); if (Math.random() < .3) setTimeout(() => { if (scene === 'level3008n') { noiseHit(.3, 'lowpass', 300, 1.5, .09, .01); noiseHit(.8, 'bandpass', 500, 1, .02, .05); } }, 1200); }
   lightLevel = light; if (scene === 'level3008n' && l3n === L && !L.busy) setPrompt(useLabel());
@@ -190,8 +190,8 @@ l3Use('l3talk', '[E] 話しかける', (s, L) => {
     if (c === 1) await say(N, night ? 'よく来た！ さあ、中へ。あいつらは、ここまでは入ってこない。' : 'やあ、いらっしゃい。……って、店員みたいだな。\nここは、迷い込んだ人たちで作った砦だ。好きなだけ、いていい。');
     for (;;) { const k = await ask(['この店のこと', '夜のこと', '出口のこと', 'もう行く'], N, '何か、聞きたいことは？'); if (k === 3) break;
       if (k === 0) { await say(N, '棚の物は、何でも使っていい。取っても、気づくと元どおりに並んでる。\nだれが補充しているのかは……見た者がいない。'); await say(N, '小さな機械が、荷物をぶら下げて飛んでいた、って話はあるけどな。'); }
-      if (k === 1) { await say(N, '明かりが点いているあいだ、店員は何もしない。\nでも、明かりが消えたら別だ。「閉店しました」と言いながら、追ってくる。'); await say(N, '歩いていると追いつかれるが、走れば引き離せる。ライトを点けて走ると、遠くからでも見つかるぞ。\nとにかく、灯りのある砦へ逃げ込むんだ。'); await say(N, '……夜に、扉へ体を押しつけて、そのまま消えた奴もいる。まねするなよ。'); }
-      if (k === 2) { const j = await ask(['「出口」と書かれた扉', '裏口', '通路や、変わった扉', 'もどる'], N, 'どれのことだ？'); if (j === 0) await say(N, where('「出口」', ['front']) + '\n本物の外につながっている、と言われてる。……確かめて戻ってきた者は、いない。'); if (j === 1) await say(N, where('従業員用の裏口', ['back']) + '\n倉庫の、いちばん奥の壁だ。地下の通路に出るそうだ。'); if (j === 2) await say(N, where('大きな柱の、木の扉や大理石の通路', ['wood', 'marble', 'white', 'yellow']) + '\n' + where('光る枠', ['portal']) + '\n倉庫の棚の下にも、段ボールの穴が開いていることがある。'); } }
+      if (k === 1) { await say(N, '明かりが点いているあいだ、店員は何もしない。\nでも、明かりが消えたら別だ。「閉店しました」と言いながら、追ってくる。'); await say(N, '歩いていると追いつかれるが、走れば引き離せる。ライトを点けて走ると、遠くからでも見つかるぞ。\nとにかく、灯りのある砦へ逃げ込むんだ。'); if (l20Has(L3N_EXITS.noclip.to)) await say(N, '……夜に、扉へ体を押しつけて、そのまま消えた奴もいる。まねするなよ。'); }
+      if (k === 2) { const has = (...l) => level3008n.props.some(e => l.includes(e.ex)), f = has('front'), j0 = await ask([...(f ? ['「出口」と書かれた扉'] : []), '裏口', 'ほかの、変わった出口', 'もどる'], N, 'どれのことだ？'), j = f ? j0 : j0 + 1; if (j === 0) await say(N, where('「出口」', ['front']) + '\n本物の外につながっている、と言われてる。……確かめて戻ってきた者は、いない。'); if (j === 1) await say(N, where('従業員用の裏口', ['back']) + '\n倉庫の、いちばん奥の壁だ。地下の通路に出るそうだ。'); if (j === 2) await say(N, where('光る枠', ['portal']) + '\n' + where('「電車はこちら」の扉', ['train']) + (has('wood', 'marble', 'white', 'yellow') ? '\n' + where('大きな柱の、変わった扉や通路', ['wood', 'marble', 'white', 'yellow']) : '') + (has('box') ? '\n倉庫の棚の下にも、段ボールの穴が開いていることがある。' : '')); } }
     await say(N, night ? '朝まで、ここにいるといい。寝袋は、奥にある。' : '閉店の放送が聞こえたら、すぐに戻ってこいよ。');
   }); else if (s.role === 'trade') l3Wrap(async () => {
     await say(N, c === 1 ? 'いらっしゃい！ 物々交換なら、何でも受けるよ。' : '今日は、何と換える？'); const k = await ask([`食べ物 1 つ → 電池（食べ物 ${l110s.bagF}）`, `水 1 本 → 食べ物 2 つ（水 ${l110s.bagW}）`, 'ひとつ分けてほしい', 'やめておく'], N, 'どれにする？');

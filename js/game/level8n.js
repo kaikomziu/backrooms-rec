@@ -37,7 +37,7 @@ function updateLevel8n(dt) {
   if (L.walk > 14) l8nSay('tile', '足音が、少し遅れて返ってくる。……どこまで続いているんだろう。'); if (m === 3) l8nSay('sewer', '下水道だ。真ん中を、黒い水が速く流れている。……落ちないように、端を歩こう。', 5.5); if (m === 4) l8nSay('cave', '壁が、途中から岩に変わった。掘った跡は、どこにも無い。'); if (m === 5) l8nSay('sub', '線路だ。レールは錆びていない。……でも、電車が通れる広さでもない。', 5.5);
   if (!L.msg.camp && w.camps.length && g.stub && g.r > 2) l8nSay('camp', '広い部屋に、天幕と灯りが並んでいる。……人がいる。こちらに気づいて、手を上げた。', 5.5); if (L.walk > 70) l8nSay('hub', '扉も横道も、数えきれない。ここを「The Hub η」と呼ぶ人がいるのも、わかる気がする。', 6);
   // さまよっているうちに、さっきまで無かった廊下が開く
-  if (!L.late && L.walk > 170) { const s = w.sprites.filter(s => s.late), near = s.some(q => Math.hypot(q.x - cam.x, q.y - cam.y) < 13); if (!near) { L.late = true; for (const b of w.boxes) if (b.late) { b.hidden = true; b.solid = false; } toast('……どこかで、壁の動く音がした。通ったはずの場所に、別の廊下が開いているかもしれない。', 6); noiseHit(1.6, 'lowpass', 120, 1, .3, .3); } }
+  if (!L.late && L.walk > 170) { const s = w.sprites.filter(s => s.late), near = !s.length || s.some(q => Math.hypot(q.x - cam.x, q.y - cam.y) < 13); if (!near) { L.late = true; for (const b of w.boxes) if (b.late) { b.hidden = true; b.solid = false; } toast('……どこかで、壁の動く音がした。通ったはずの場所に、別の廊下が開いているかもしれない。', 6); noiseHit(1.6, 'lowpass', 120, 1, .3, .3); } }
   // ---- 音：換気・水滴・水の流れ・遠くの電車 ----
   if ((L.amb -= dt) < 0) { L.amb = 3.2 + Math.random() * 2; noiseHit(4.2, 'lowpass', m === 3 ? 520 : 260, .6, m === 3 ? .16 : .06, 1.6); if (m === 3) noiseHit(4, 'bandpass', 900, .7, .06, 1.4); } if ((L.drip -= dt) < 0) { L.drip = (m === 3 || m === 4 ? 1 : 4) + Math.random() * 4; l7Drip(true); }
   if ((L.trainT -= dt) < 0) { L.trainT = 50 + Math.random() * 60; noiseHit(6, 'lowpass', 90, 1, m === 5 ? .5 : .2, 2.4); if (m === 5) l8nSay('rumble', '足もとのレールが、細かく震えている。……来ない。いくら待っても、来ない。', 5.5); }
@@ -76,8 +76,8 @@ SPRITE_USE.l8nx = s => l8nTake(s);
 async function l8nTalkWrap(fn) { const L = l8n; if (L.busy || state === 'talk') return; talkOpen(); L.busy = true; await fn(L); if (l8n !== L || scene !== 'level8n') return; if (TALK.on) { L.busy = false; talkClose(); } L.px = cam.x; L.py = cam.y; }
 // エレベーター：-200η 〜 -300η を選べる
 function l8nLift(s) {
-  blip(880, .3, 'sine', .05); let go = null;
-  l8nTalkWrap(async () => { await say('', '扉が開いた。操作盤には「-200」から「-300」までの、細かいボタンが並んでいる。'); const r = -200 - ((Math.random() * 101) | 0), k = await ask(['-200', '-250', '-300', `目についたボタン（${r}）を押す`, '降りる'], '', 'どの階へ行こう。'); if (k < 4) go = [-200, -250, -300, r][k]; }).then(() => { if (go === null || scene !== 'level8n') return; noiseHit(3, 'lowpass', 140, 1, .3, .6); l8nOut(`Level ${go} η`, `エレベーターが、音も無く下りていく。表示が「${go}」で止まった。`, s, 2.2); });
+  blip(880, .3, 'sine', .05); let go = null; const E = L8N_EXITS[s.ex];
+  l8nTalkWrap(async () => { await say('', '扉が開いた。操作盤には「-200」から「-300」までの、細かいボタンが並んでいる。'); const l = E.to.filter(n => l20Has(n)).sort(() => Math.random() - .5).slice(0, 4).map(n => +n.match(/-\d+/)[0]).sort((a, b) => b - a), k = await ask([...l.map(String), '降りる'], '', '光っているボタンは、これだけだ。どの階へ行こう。'); if (k < l.length) go = l[k]; }).then(() => { if (go === null || scene !== 'level8n') return; noiseHit(3, 'lowpass', 140, 1, .3, .6); l8nOut(`Level ${go} η`, `エレベーターが、音も無く下りていく。表示が「${go}」で止まった。`, s, 2.2); });
 }
 // 下水道の流れ。一度目は、確かめるだけ
 const l8nCanal = () => { if (scene !== 'level8n' || !l8n || l8n.busy) return null; const g = l8nSeg(); if (g.wl === undefined) return null; const dx = Math.cos(cam.a), dy = Math.sin(cam.a); for (let d = .2; d < .95; d += .1) if (l8nFl(cam.x + dx * d, cam.y + dy * d) < -.3) return [cam.x + dx * (d + .3), cam.y + dy * (d + .3), g]; return null; };
@@ -86,7 +86,7 @@ FLOOR_USE.push({ label: () => l8nCanal() ? l8n.sewer ? '[E] 下水の流れに�
   L.busy = true; state = 'transition'; setPrompt(''); noiseHit(1.2, 'lowpass', 700, 1, .6, .02); noiseHit(3.5, 'bandpass', 700, .7, .3, .4); const x0 = cam.x, y0 = cam.y, h0 = cam.h, g = c[2]; let t = 0;
   animFn = dt => { t += dt; const q = Math.min(1, t * 1.6); cam.x = x0 + (c[0] - x0) * q + (g.v ? 0 : t * .9); cam.y = y0 + (c[1] - y0) * q + (g.v ? t * .9 : 0); if (g.v) cam.x += (g.c - cam.x) * q; else cam.y += (g.c - cam.y) * q; cam.h = h0 + (.02 - h0) * q + Math.sin(t * 6) * .03; cam.pitch = Math.sin(t * 4) * 18; };
   toast('水が、体をさらっていく。壁も、明かりも、あっという間に遠ざかる。', 4); fadeTo(1, 2.6);
-  setTimeout(() => { if (scene !== 'level8n' || l8n !== L) return; animFn = null; moveMul = 1; if (Math.random() < .02) { L.busy = false; return l8nOut('The Frontrooms', '……まぶしい。鳥の声がする。車の音も。', null, .1); } enterVoid('black'); }, 3000);
+  setTimeout(() => { if (scene !== 'level8n' || l8n !== L) return; animFn = null; moveMul = 1; if (l20Has('The Frontrooms') && Math.random() < .02) { L.busy = false; return l8nOut('The Frontrooms', '……まぶしい。鳥の声がする。車の音も。', null, .1); } enterVoid('black'); }, 3000);
 } });
 // l8nOut で戻るとき、下水から来た人は最初の通路へ
 const l8nUse = (id, label, use) => { SPRITE_LABEL[id] = label; SPRITE_USE[id] = s => { if (!l8n.busy) use(s, l8n); }; };
@@ -112,7 +112,7 @@ l8nUse('l8ntalk', '[E] 話しかける', (s, L) => {
       if (k === 0) { const q = l8nWay('small'); await say(N, q ? `電車の駅なら、身をかがめて入る、小さなトンネルだ。\n${q}。まっすぐは行けないから、回り道になるよ。` : '駅へ行く小さなトンネルは、今は見つからないんだ。'); } if (k === 1) { const q = l8nWay('stair'); await say(N, `時刻表の貼ってある階段も、駅に出ることがある。${q ? '\n' + q + '。' : ''}\n……ただ、上っても、また同じ通路に出ることもあってね。`); } if (k === 2) await say(N, '下水には、入っちゃいけない。流された人は、誰も戻ってこない。\n「真っ暗で、何も無い所に落ちる」と……それだけ、無線で聞いた。'); }
     await say(N, '気をつけて。声が聞こえたら、立ち止まればいい。向こうからは、来ないから。');
   }); else if (s.role === 'elder') l8nTalkWrap(async () => {
-    const t = [['ときどき、声が聞こえるだろう。獣のような、金属のような。\n……長くここにいるが、姿を見た者は、ひとりもいない。', '見に行った者は、いた。戻ってきた者が、いないだけだ。'], ['水なら、壁から染み出しているのを飲むといい。\nただし、壁がきれいな所だけだ。黒くぬめっている所は、腹を壊す。'], ['ここには、扉がいくつもある。桃色の扉、石の扉、塩の扉。\n金色の扉を見た、と言う者もいる。私は、信じていないがね。'], ['歩き続けていると、無かったはずの廊下が見つかる。\n……壁のほうが、私たちを見ているのかもしれん。'], ['休んでいきなさい。急ぐ旅でも、ないだろう。']]; for (const q of t[Math.min(c - 1, t.length - 1)]) await say(N, q);
+    const t = [['ときどき、声が聞こえるだろう。獣のような、金属のような。\n……長くここにいるが、姿を見た者は、ひとりもいない。', '見に行った者は、いた。戻ってきた者が、いないだけだ。'], ['水なら、壁から染み出しているのを飲むといい。\nただし、壁がきれいな所だけだ。黒くぬめっている所は、腹を壊す。'], ['ここには、扉がいくつもある。桃色の扉、石の扉、' + (l20Has('Level 569 η') ? '塩の扉。' : '鉄の扉。') + '\n金色の扉を見た、と言う者もいる。私は、信じていないがね。'], ['歩き続けていると、無かったはずの廊下が見つかる。\n……壁のほうが、私たちを見ているのかもしれん。'], ['休んでいきなさい。急ぐ旅でも、ないだろう。']]; for (const q of t[Math.min(c - 1, t.length - 1)]) await say(N, q);
   }); else l8nTalkWrap(async () => {
     if (L.gave[n]) { await say(N, '荷物は軽いほうがいい。……でも、水だけは、多めに持って。'); return; } await say(N, 'あなた、鞄が軽そう。\n困ったときは、お互いさま。……どれか、持っていって。'); const k = await ask(['食べ物', '電池', '遠慮する'], N, 'どれにする？'); if (k === 2) return say(N, 'そう。気が変わったら、いつでも。'); L.gave[n] = true; if (k) addBattery(.6); else { l110s.bagF += 2; l110Save(); } rustle(); await say(N, k ? 'ライトは大事。洞窟のほうは、灯りが少ないから。' : '缶詰を二つ。……味は、期待しないで。');
   });

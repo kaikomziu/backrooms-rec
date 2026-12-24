@@ -9,6 +9,8 @@ function l14Light(x, y, z, nx, ny, nz) {                      // 紫の空と、
   l9Out[0] = a * 1.08 + m * .34; l9Out[1] = a * .8 + m * .36; l9Out[2] = a * 1.2 + m * .52;
 }
 const l14Use = (c, x, y, use, more) => { const s = { x, y, w: .3, h: .3, tex: l61Smoke[0], hidden: true, r: 0, use, ...more }; c.uses.push(s); return s; };
+// 出口になる物の行き先。まだ無い階層のものは出さない
+const L14_NEED = { yellow: 'Level -25η', sword: 'Level -14η', arrow: 'Level -2' };
 // その区画に何があるか
 function l14Kind(w, cx, cy) {
   const bx = Math.floor((cx - L14.C0 + 2) / 5), by = Math.floor((cy - L14.C0 + 2) / 5), i = (cy - L14.C0 + 2 - by * 5) * 5 + cx - L14.C0 + 2 - bx * 5;
@@ -20,7 +22,7 @@ function l14Kind(w, cx, cy) {
     if (!bx && !by) { const near = [6, 7, 8, 11, 12, 15, 16, 17], j = near[(R() * 8) | 0], k = a.indexOf('pack'); [a[k], a[j]] = [a[j], a[k]]; }   // 最初の区画の隣には、必ず荷物がある
     w.blocks.set(key, a);
   }
-  return a[i > 12 ? i - 1 : i];
+  const k = a[i > 12 ? i - 1 : i]; return L14_NEED[k] && !l20Has(L14_NEED[k]) ? '' : k;
 }
 function l14Tree(c, x, y, r, R, more) {
   const t = { x, y, r, lx: (R() - .5) * .07, ly: (R() - .5) * .07, b: (R() - .5) * .16, p: R() * 6.28, hz: 9 + R() * 4, cr: (R() * 5) | 0, cz: 1.7 + R() * 1.7, ch: 5.4 + R() * 2.4, u: R(), k: .72 + R() * .5, ...more };

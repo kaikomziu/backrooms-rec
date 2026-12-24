@@ -62,9 +62,9 @@ function buildHospital(seed) {
   const r409 = take(far(14)); r409.kind = 'sealed'; const staff = take(far(12)); staff.kind = 'staff'; const fallen = take(far(12)); fallen.kind = 'fallen';
   for (const [k, c] of [['sealed', 9], ['op', 3], ['store', 6], ['wash', 5], ['fallen2', 4]]) for (let t = 0; t < c; t++) { const r = take(); if (r) r.kind = k; }
   for (const r of rooms) if (!r.kind) r.kind = r.w === 10 ? 'ward' : R() < .7 ? 'ward' : 'store';
-  for (const r of rooms) map[at(r.dx, r.dy)] = r === r409 ? T_HS409 : r.kind === 'sealed' ? T_HSSTUCK : 0;
+  for (const r of rooms) map[at(r.dx, r.dy)] = r === r409 && l20Has('Level 409') ? T_HS409 : r.kind === 'sealed' ? T_HSSTUCK : 0;
   // スタッフルームの奥の壁に 312 番
-  staff.bx = ri(staff.x0 + 1, staff.x1 - 1); staff.by = staff.up ? staff.y1 + 1 : staff.y0 - 1; map[at(staff.bx, staff.by)] = T_HS312;
+  staff.bx = ri(staff.x0 + 1, staff.x1 - 1); staff.by = staff.up ? staff.y1 + 1 : staff.y0 - 1; if (l20Has('Level 312')) map[at(staff.bx, staff.by)] = T_HS312;
   // ---- 正面玄関：手術室から遠い、外側の廊下の突き当たり ----
   const W0 = { map, MW, MH }, dist = bfs(W0, start.dx, start.dy), ends = [];
   for (let j = 0; j <= NY; j++) { ends.push([0, 1 + j * PY, 1, 0], [MW - 1, 1 + j * PY, -1, 0]); } for (let i = 1; i < NX; i++) ends.push([1 + i * PX, 0, 0, 1], [1 + i * PX, MH - 1, 0, -1]);
@@ -141,7 +141,7 @@ function buildHospital(seed) {
     } else if (r.kind === 'store') {
       for (let x = r.x0 + .5, k = 0; x < r.x1 + .8; x += .85, k++) if (R() < .75) { const kit = R() < .1; put(x, back - .15 * iy, r.up ? 0 : Math.PI, HSF.shelf, kit); if (kit) kitAt(x, back - .15 * iy, .432, r.up ? 0 : Math.PI); } put(r.cx, r.cy, R() * 6, HSF.debris, R); if (R() < .5) put(r.x0 + .3, r.cy, H, HSF.cabinet);
     } else if (r.kind === 'wash') { for (let x = r.x0 + .5; x < r.x1 + 1; x += .7) put(x, back - .14 * iy, r.up ? 0 : Math.PI, HSF.sink); put(r.x0 + .5, r.cy - .2, H, HSF.tub); if (R() < .6) put(r.x1 + .5, r.cy - .2, H, HSF.tub); }
-    else if (r.kind === 'fallen') { const cx = Math.floor(r.cx), cy = Math.floor(r.cy) - (r.up ? 0 : 0); put(cx, cy, 0, HSF.heap, R); r.heap = use(cx, cy, 'hsheap'); put(r.x0 + .5, r.cy, H, HSF.bed); }
+    else if (r.kind === 'fallen') { const cx = Math.floor(r.cx), cy = Math.floor(r.cy) - (r.up ? 0 : 0); put(cx, cy, 0, HSF.heap, R); if (l20Has('Level 359')) r.heap = use(cx, cy, 'hsheap'); put(r.x0 + .5, r.cy, H, HSF.bed); }
     else if (r.kind === 'fallen2') { put(r.cx + .4, r.cy, 1, HSF.debris, R); put(r.cx - .6, r.cy + .5, 2, HSF.debris, R); put(r.x0 + .5, r.cy, H + .2, HSF.bed); put(r.x1 + .3, r.cy, 2, HSF.wheelchair); }
   }
   // ---- 廊下の物：車いす・寝台・瓦礫（通り抜けられるように壁へ寄せる） ----

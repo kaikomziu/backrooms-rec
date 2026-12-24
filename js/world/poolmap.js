@@ -78,7 +78,8 @@ function buildLevel37(seed) {
   for (let k = spots.length - 1; k > 0; k--) { const m = (R() * (k + 1)) | 0; [spots[k], spots[m]] = [spots[m], spots[k]]; }
   spots.sort((a, b) => (a[0] === C(1, 1)) - (b[0] === C(1, 1)));
   spots.slice(0, 4).forEach(([c, s], k) => {
-    const small = k < 2, uc = (s < 2 ? c.cy : c.cx) + rr(-1.4, 1.4), g = small ? { t: 'dead', k: 0, uc, zc: .44, R: .3, hw: .3, zt: .74, dep: 3.2 } : { t: 'dead', k: 1, uc, zc: 0, R: 0, hw: .4, zt: 1.08, dep: 3 };
+    const small = k < 2; if (!l20Has(small ? 'Level 43' : 'Level 330')) return;   // まだ無い階層への口は開けない
+    const uc = (s < 2 ? c.cy : c.cx) + rr(-1.4, 1.4), g = small ? { t: 'dead', k: 0, uc, zc: .44, R: .3, hw: .3, zt: .74, dep: 3.2 } : { t: 'dead', k: 1, uc, zc: 0, R: 0, hw: .4, zt: 1.08, dep: 3 };
     c.side[s] = g; sprites.push({ x: s === 0 ? c.x1 - TH : s === 1 ? c.x0 + TH : uc, y: s === 2 ? c.y1 - TH : s === 3 ? c.y0 + TH : uc, w: 0, h: 0, r: 0, hidden: true, use: small ? 'l37tunnel' : 'l37door', nx: -DX[s], ny: -DY[s] });
   });
   // 「-206」と表示された扉：最初の部屋にいちばん近い、空いている壁（暗い出口を置いたあとなので、ほかの置き場所は変わらない）

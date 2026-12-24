@@ -160,7 +160,10 @@ function updateExpcity(dt) {
   if (out && Math.hypot(cam.x - CN.C, cam.y - CN.C) > 860) { L.foot = true; cnSay('foot', '建物が、まばらになってきた。山が、すぐそこに見える。', 4.5); } if (out && Math.hypot(cam.x - CN.C, cam.y - CN.C) > 960) return cnMount();
   if (!L.busy) setPrompt(useLabel());
 }
-function cnMount() { const fan = Math.random() < .3; cnOut(fan ? 'Fantastic Ruins η' : 'Level 695 η', fan ? '山をいくつも越えた先に、見たことのない、幻想的な景色が広がっていた。' : '山へ分け入った。いくつ越えても、次の山が見える。', '気がつくと、ふもとの停留所にいた。通りかかったバスが、都心まで乗せてくれた。', 'expcity', ['top', 'mall']); }
+function cnMount() {
+  const f = l20Has('Fantastic Ruins η'), r = l20Has('Level 695 η'), fan = f && (!r || Math.random() < .3); if (!f && !r) return cnGo('top', 'mall', 'いくつ越えても、次の山が見える。……通りかかったバスが、都心まで乗せてくれた。', 2, cnDoor);
+  cnOut(fan ? 'Fantastic Ruins η' : 'Level 695 η', fan ? '山をいくつも越えた先に、見たことのない、幻想的な景色が広がっていた。' : '山へ分け入った。いくつ越えても、次の山が見える。', '気がつくと、ふもとの停留所にいた。通りかかったバスが、都心まで乗せてくれた。', 'expcity', ['top', 'mall']);
+}
 const cnStep = () => { const z = cnL.zone, m = Math.random, n = noiseHit; if (z === 'top' && !cnL.deck || z === 'ura') { n(.08, 'bandpass', 950 + m() * 400, .9, .11); n(.1, 'lowpass', 230, 1, .2); if (cnL.rain > .3) n(.1, 'highpass', 2600, .7, .05); } else if (z === 'lab') { n(.05, 'bandpass', 1900 + m() * 500, 1.6, .1); n(.08, 'lowpass', 300, 1, .14); } else { n(.06, 'bandpass', 1350 + m() * 400, 1.2, .1); n(.09, 'lowpass', 240, 1, .18); } };
 
 // ---------- 音：街のざわめき・水・機械・雨 ----------
@@ -196,10 +199,10 @@ SPRITE_USE.cnbus = async () => {
 };
 const cnGift = (k, n = 1) => { if (k === 'w') l110s.bagW += n; else l110s.bagF += n; l110Save(); return cnBag(); }, cnOnce = (k, f, no) => { if (cnL.got[k] > cnL.t) return cnNote(no); cnL.got[k] = cnL.t + 90; f(); };
 const cnRest = (text, sec = 2) => { const L = cnL; if (L.busy) return; L.busy = true; state = 'transition'; setPrompt(''); rustle(); fadeTo(1, .8); setTimeout(() => { if (!cnOn(L)) return; if (!MP.active) L.clock = (L.clock + CN_DAY / 24 * sec) % CN_DAY; if (typeof addBattery === 'function') addBattery(.3); L.busy = false; state = 'game'; fadeTo(0, 1.2); cnNote(text, 5); }, 1500); };
-const cnCar = () => { if (Math.random() < .2) return cnOut('Level 545 η', '窓を伝う雨を眺めているうちに、うとうとした。……目を開けると、知らない道だった。', '目を覚ますと、元の車の中だった。持ち主が、毛布をかけてくれていた。'); cnRest(cnL.rain > .4 ? 'ガラスを叩く雨の音を聞いていた。……車のドアには「ご自由にお使いください」と書いてある。' : '座席にもたれて、少し目を閉じた。……車のドアには「ご自由にお使いください」と書いてある。', 1); };
+const cnCar = () => { if (l20Has('Level 545 η') && Math.random() < .2) return cnOut('Level 545 η', '窓を伝う雨を眺めているうちに、うとうとした。……目を開けると、知らない道だった。', '目を覚ますと、元の車の中だった。持ち主が、毛布をかけてくれていた。'); cnRest(cnL.rain > .4 ? 'ガラスを叩く雨の音を聞いていた。……車のドアには「ご自由にお使いください」と書いてある。' : '座席にもたれて、少し目を閉じた。……車のドアには「ご自由にお使いください」と書いてある。', 1); };
 const CN_SPOT = {
   mall: () => cnGo('mall', 'up', '階段を下りると、明るい商店街だった。'), deck: () => cnGo('top', 'deck', '昇降機が、どんどん上っていく。……扉が開くと、街の灯りが広がっていた。', 2, cnBell), net: () => cnNet(), metro: () => cnGo('civic', 'metro', '階段を下りると、地下鉄のホームだった。'), civic: () => cnGo('civic', 'lift', '昇降機で、地下街の第三層へ下りた。', 1, cnBell),
-  mansion: () => { cnDoor(); if (Math.random() < .25) return cnOut('Level 375 η', '階段を上っても上っても、同じ階の表札が並んでいる。', '「迷いやすいでしょう」と、管理人さんが玄関まで送ってくれた。'); cnNote(cnPick(['管理人さんが、顔を上げて会釈した。郵便受けの名札は、全部うまっている。', '廊下に、夕飯の匂いがする。どこかの部屋から、笑い声が聞こえた。', '掲示板に「空き部屋あります。家賃はいりません」と書いてある。']), 5); },
+  mansion: () => { cnDoor(); if (l20Has('Level 375 η') && Math.random() < .25) return cnOut('Level 375 η', '階段を上っても上っても、同じ階の表札が並んでいる。', '「迷いやすいでしょう」と、管理人さんが玄関まで送ってくれた。'); cnNote(cnPick(['管理人さんが、顔を上げて会釈した。郵便受けの名札は、全部うまっている。', '廊下に、夕飯の匂いがする。どこかの部屋から、笑い声が聞こえた。', '掲示板に「空き部屋あります。家賃はいりません」と書いてある。']), 5); },
   tokyo: () => cnOut('Level 386 η', '見慣れた名前の看板だ。階段を下りると、だれもいない改札が、いつまでも続いていた。', '来た階段を、駆け上がった。……振り返ると、入口の灯りは、もう消えていた。'), sushi: () => cnOut('Level 696 η', 'のれんをくぐった先の廊下が、やけに長い。……酢の匂いが、濃くなっていく。', '「お客さん、そっちは違いますよ」。職人さんが、表まで連れ戻してくれた。'),
   cafe: () => cnOnce('cafe', () => { cnDoor(); cnRest('「冷えたでしょう」と、温かいコーヒーを出してくれた。……お代は、受け取ってもらえなかった。', 1); }, '主人が、奥からもう一度手を振ってくれた。'), shop: () => cnOnce('shop', () => { cnDoor(); cnGift('w'); cnNote('「持っていきなさい」と、水とパンを袋に入れてくれた。' + cnGift('f'), 5); }, '「また足りなくなったら、いつでもおいで」'),
   bath: () => cnOnce('bath', () => cnRest('広い湯船に、肩までつかった。……富士山の絵の横に、見たことのない山が、どこまでも続いて描かれている。', 1), 'さっき入ったばかりだ。まだ、体が温かい。'), koban: () => cnKoban(),
@@ -252,7 +255,7 @@ async function cnTell(s) {
   if (r === 'permit') { await say(me, '文書館の見学ですか？　直接入れるのは、街の管理をしている方だけなんです。'); await say(me, 'でも、中の書類は、そこの端末で全部読めますよ。小説も、漫画も。'); return; }
   if (r === 'doctor') { await say(me, 'どこか、痛みますか？　……ふむ。傷が、もうふさがっていますね。'); await say(me, 'この街にいるあいだは、体が健康なほうへ、勝手に戻るんです。私の仕事は、話を聞くことくらいですよ。'); return; }
   if (r === 'mother') { await say(me, L.kind ? '本当に、ありがとうございました。' : 'ありがとうございます。'); return; }
-  if (r === 'tour') { await say(me, '遊覧飛行です。街の上を、ぐるっと回りますよ。音がしないので、鳥と間違えられます。'); const i = await ask(['乗る', 'やめる'], me, '……高く上がりすぎると、別の所へ出てしまうので、2000 m までにしています。たぶん。'); if (i) return; talkClose(); cnOut('Level 3666 η', '街が、地図のように小さくなっていく。高度計が 2000 m を越えたとき、雲の色が変わった。', '「おっと、上がりすぎました」。機体は、静かに滑走路へ戻ってきた。'); return; }
+  if (r === 'tour') { await say(me, '遊覧飛行です。街の上を、ぐるっと回りますよ。音がしないので、鳥と間違えられます。'); const i = await ask(['乗る', 'やめる'], me, l20Has('Level 3666 η') ? '……高く上がりすぎると、別の所へ出てしまうので、2000 m までにしています。たぶん。' : '……2000 m まで上がります。街が、地図みたいに見えますよ。'); if (i) return; talkClose(); if (!l20Has('Level 3666 η')) return cnRest('街の上を、ぐるりと一周した。灯りの帯が、川に沿って、どこまでも続いていた。', 1); cnOut('Level 3666 η', '街が、地図のように小さくなっていく。高度計が 2000 m を越えたとき、雲の色が変わった。', '「おっと、上がりすぎました」。機体は、静かに滑走路へ戻ってきた。'); return; }
   const a = CN_LINE[s.who === '遊んでいる子ども' ? 'kid' : r === 'child' ? 'kid' : r] || CN_LINE.street, h = cnHour(), day = h > 6 && h < 17.5; s.said = s.said === undefined || !s.n0 ? (s.n0 = 1, Math.random() * a.length | 0) : (s.said + 1) % a.length; await say(me, a[s.said].replace('こんばんは', day ? 'こんにちは' : 'こんばんは'));
 }
 // 第三層：いっしょに来た迷子を、遊び場で待つ母親に会わせる

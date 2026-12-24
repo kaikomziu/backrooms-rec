@@ -3,7 +3,7 @@
 // ・映像の左上に「256」の数字が現れる。字の形・大きさ・色は、そのたびにちがう
 // ・ときどき「夜に堕ちる」（設定では約 5 週間に 1 度。ここでは数分に 1 度）。拠点の灯りのそばにいれば安全
 // ・入口：無し（Level 254η・-140.5η・6698η・UP η はどれも未作成。CheatMenu か dev.level256() だけ）
-// ・出口：落ち続ける → Level -382η ／ 地下シェルター → The Backrooms Expansion City η（拡張都市 η） ／（以下は未作成）透けた地面 → Level 9η（夜は The ηrooms） ／ 夜に死ぬと約 1/3 で The Express η
+// ・出口：落ち続ける → Level -382η ／ 地下シェルター → The Backrooms Expansion City η（拡張都市 η） ／（以下は、行き先を作ると現れる）透けた地面 → Level 9η（夜は The ηrooms） ／ 夜に死ぬと約 1/3 で The Express η
 let level256 = null, l256 = null;
 const L256 = { DAY: [270, 390], WARN: 40, DARK: [70, 135], DAWN: 12, DROP: 50, G: 3.8, VT: 21 };
 
@@ -74,7 +74,7 @@ function updateLevel256(dt) {
     if (q > .86) l256Say('edge', '地面が、途切れている。……のぞきこんでも、底は無い。空と、ほかの島があるだけだ。', 6);
     if (L.t > 16) l256Say('cool', '涼しい。カメラの温度計は 12.6°C。……さっきから、少しも動かない。', 5.5);
     if (o.base && Math.hypot(cam.x - o.base.X, cam.y - o.base.Y) < 11) l256Say('base', '小屋が灯台を囲んでいる。だれもいないが、寝床も食べ物も、そのまま残っている。', 5.5);
-    if (o.soft && Math.hypot(cam.x - o.soft.x, cam.y - o.soft.y) < 2.2) l256Say('soft', '地面が、ちらついている。……草が透けて、その下に何も無い。', 5);
+    if (o.soft && l20Has(l256SoftTo()) && Math.hypot(cam.x - o.soft.x, cam.y - o.soft.y) < 2.2) l256Say('soft', '地面が、ちらついている。……草が透けて、その下に何も無い。', 5);
     if (state === 'game') setPrompt(useLabel());
   } else {
     L.airT += dt; const z0 = w.feet; L.vz = Math.max(-L256.VT, L.vz - L256.G * dt * (1 + L.airT * .25)); w.feet += L.vz * dt; w.fall = Math.min(1, L.airT / 1.4); moveMul = Math.min(3.4, 1.2 + L.airT); cam.h = w.feet + w.eye;
@@ -122,7 +122,7 @@ function l256Die() {
   const day = () => { l256FoeOff(); L.ph = 'day'; L.pt = 0; w.nt = 0; w.nn = (w.nn | 0) + 1; L.len = l256Len(w.nn); L.busy = false; l256Put(w.home); state = 'game'; fadeTo(0, 2); if (l256Num) l256Num.style.display = ''; };
   setTimeout(() => {
     if (!l256Go(L)) return;
-    if (Math.random() < 1 / 3) return l20Gate('The Express η', '……線路の、規則正しい音で目が覚めた。列車の座席に、座っている。', () => { if (!l256Go(L)) return; day(); toast('気がつくと、朝の島に立っていた。', 5); }, 'l256');
+    if (l20Has('The Express η') && Math.random() < 1 / 3) return l20Gate('The Express η', '……線路の、規則正しい音で目が覚めた。列車の座席に、座っている。', () => { if (!l256Go(L)) return; day(); toast('気がつくと、朝の島に立っていた。', 5); }, 'l256');
     unlockMouse(); showMsg('<div>SIGNAL LOST</div><div class="jp">「夜に堕ちる」あいだに、灯りの外にいた。<br>撮影者を見つけた者は、いない。</div><div class="k">PRESS ENTER</div>', () => { if (!MP.active) return backToTitle(); if (l256Go(L)) { day(); toast('気がつくと、朝の島に立っていた。', 5); } });
   }, 1300);
 }
@@ -132,9 +132,10 @@ function l256NotYet(name, text, back, put) {
   const L = l256; if (L.busy) return; L.busy = true; state = 'transition'; setPrompt(''); fadeTo(1, 1.4);
   setTimeout(() => { if (!l256Go(L)) return; l20Gate(name, text, () => { if (!l256Go(L)) return; if (put) put(); cam.pitch = 0; L.busy = false; state = 'game'; fadeTo(0, 1.6); toast(back, 5); }, 'l256'); }, 1600);
 }
-SPRITE_LABEL.u256soft = () => l256 && !l256.busy ? '[E] 透けている地面に、足を沈める' : '';
+const l256SoftTo = () => level256.nt > .5 ? 'The ηrooms' : 'Level 9η';
+SPRITE_LABEL.u256soft = () => l256 && !l256.busy && l20Has(l256SoftTo()) ? '[E] 透けている地面に、足を沈める' : '';
 SPRITE_USE.u256soft = () => {
-  const L = l256; if (L.busy) return; if (voidSlip()) { L.busy = true; state = 'transition'; setPrompt(''); fadeTo(1, 1.2); return setTimeout(() => { if (l256Go(L)) { moveMul = 1; enterVoid('noclip'); } }, 1300); }
+  const L = l256; if (L.busy || !l20Has(l256SoftTo())) return; if (voidSlip()) { L.busy = true; state = 'transition'; setPrompt(''); fadeTo(1, 1.2); return setTimeout(() => { if (l256Go(L)) { moveMul = 1; enterVoid('noclip'); } }, 1300); }
   if (level256.nt > .5) l256NotYet('The ηrooms', '暗い地面が、水のように足をのみこんだ。……黄色い光が、下から差してくる。', '力いっぱい足を引き抜くと、元の草の上だった。'); else l256NotYet('Level 9η', '足が、草をすり抜けた。土も岩も通りぬけて、外れ落ちていく。', '力いっぱい足を引き抜くと、元の草の上だった。');
 };
 SPRITE_LABEL.u256hatch = () => l256 && !l256.busy ? '[E] 地下シェルターのハッチを開ける' : '';

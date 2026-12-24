@@ -183,17 +183,17 @@ function buildLevel13(seed) {
       let e = edge(q, fu(0), 0); EV[e] = E13.elev; q.elev = feat({ k: 'elev', o: 0, ...at(0, 0) }, FV, e);
       e = edge(q, fu(1), 0); EV[e] = E13.wide; feat({ k: 'up', o: 1, ...at(1, 0) }, FV, e);
       e = edge(q, fu(2), 0); if (floorNo > 1) { EV[e] = E13.wide; feat({ k: 'dn', o: 1, ...at(2, 0) }, FV, e); } else feat({ k: 'sign', a: '1 階', b: 'これより下はありません', ...at(2, 0) }, FV, e);
-      e = edge(q, fu(3), 0); EV[e] = E13.exit; feat({ k: 'exit', o: 0, ...at(3, 0) }, FV, e); continue;
+      e = edge(q, fu(3), 0); if (l20Has('Level !')) { EV[e] = E13.exit; feat({ k: 'exit', o: 0, ...at(3, 0) }, FV, e); } else feat({ k: '', ...at(3, 0) }, FV, e); continue;
     }
     let e = edge(q, fu(1), 0); EV[e] = E13.door; q.door = feat({ k: 'door', o: 0, no: q.no, ...at(1, 0) }, FV, e);
     for (const u of [1, 2]) EV[edge(q, fu(u), 2)] = E13.way;
     // 部屋の中：絵と鏡
     feat({ k: 'pic', t: q.n % 3, in: true }, FV, edge(q, fu(0), 2)); feat({ k: 'mirror', in: true }, FV, edge(q, fu(2), 4));
     // 廊下側の壁
-    for (const u of [0, 2, 3]) { const r = hf(q.n, u, 7), j = edge(q, fu(u), 0); feat(r < .035 ? { k: 'red', ...at(u, 0) } : r < .08 ? { k: 'pipe', ...at(u, 0) } : r < .15 ? { k: 'panel', ...at(u, 0) } : r < .19 ? { k: 'ext', ...at(u, 0) } : r < .27 ? { k: 'sign', ...at(u, 0) } : { k: '', ...at(u, 0) }, FV, j); }
+    for (const u of [0, 2, 3]) { const r = hf(q.n, u, 7), j = edge(q, fu(u), 0); feat(r < .035 ? { k: l20Has('Level -1') ? 'red' : '', ...at(u, 0) } : r < .08 ? { k: 'pipe', ...at(u, 0) } : r < .15 ? { k: 'panel', ...at(u, 0) } : r < .19 ? { k: 'ext', ...at(u, 0) } : r < .27 ? { k: 'sign', ...at(u, 0) } : { k: '', ...at(u, 0) }, FV, j); }
   }
   const halls = feats.filter(f => f && f.q && !f.q.serv && f.k !== 'door' && !f.in);
-  for (const [k, n] of [['red', 3], ['pipe', 5]]) for (let t = 0; halls.filter(f => f.k === k).length < n; t++) halls[hf(t, 8, n) * halls.length | 0].k = k;
+  for (const [k, n] of [['red', l20Has('Level -1') ? 3 : 0], ['pipe', 5]]) for (let t = 0; halls.filter(f => f.k === k).length < n; t++) halls[hf(t, 8, n) * halls.length | 0].k = k;
   // 階段までの道のり（案内板の矢印に使う）
   const dist = new Int32Array(N).fill(-1), Q = []; for (const q of serv) { const i = I(q.s > 0 ? q.x - 1 : q.x, q.y + 1); if (dist[i] < 0) { dist[i] = 0; Q.push(i); } }
   for (let a = 0; a < Q.length; a++) { const i = Q[a], x = i % NX, y = i / NX | 0; for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const j = I(x + dx, y + dy); if (kind[j] === K13.hall && dist[j] < 0) { dist[j] = dist[i] + 1; Q.push(j); } } }

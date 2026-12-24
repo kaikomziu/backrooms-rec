@@ -1,8 +1,8 @@
 // ---------- Level 7（Thalassophobia：海洋恐怖症）の地形 ----------
 // ・どこまでも続く、明るい海。空は白っぽく曇っていて、遠くは霧にかすむ
 // ・ときどき家が浮かんでいる。中はほとんど浸水していて、家具が半分沈んでいる
-// ・ときどき青緑の鍾乳洞がある。奥の入口の先は Level 37（未作成）、水の無い横穴の先は Level 8
-// ・ある家の部屋には「EXIT」と書かれた扉があり、先は Level 4。部屋のベッドで眠ると Level 178（未作成）
+// ・ときどき青緑の鍾乳洞がある。奥の入口の先は Level 37、水の無い横穴の先は Level 8
+// ・ある家の部屋には「EXIT」と書かれた扉があり、先は Level 4。部屋のベッドで眠ると Level 178（作るまでは、眠れない）
 const T_L7EXIT = 61, T_L7HOLE = 62;
 
 function buildLevel7(seed) {
@@ -106,7 +106,7 @@ function buildLevel7(seed) {
             BOX(x0 + .15, y0 + .12, x0 + 1.05, y0 + .45, .1, .14, { tex: cloth, col: [230, 228, 220], ts: 128 });
             BOX(x0, y0 - .06, x0 + 1.2, y0, -.25, .36, { tex: wood, ts: 64 });
             const s = { x: x0 + .6, y: y0 + 1, w: .3, h: .3, tex: l61Smoke[0], hidden: true, r: 0, use: 'l7bed' };
-            sprites.push(s); house.beds.push(s);
+            if (l20Has('Level 178')) { sprites.push(s); house.beds.push(s); }
           }
         }
         // テーブルと椅子

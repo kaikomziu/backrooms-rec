@@ -75,7 +75,9 @@ function l20Key(name) {
 }
 // 実装済みの階層へ入る。how は相手の階層が知らなければ、ふつうの着き方になる
 function l20Go(name, how) { const k = l20Key(name); if (!k) return false; if (k === 'level0') arriveLevel0(); else window[l20EnterName(k)](how); return true; }   // enterLevel0 は位置決めと暗転の解除をしない
-// 新しい出口は、ここを通すだけでよい。行き先（name）が登録されていれば、そのまま入る。無ければ「まだ作られていません」と出して、閉じたら back を呼ぶ
+// 行き先のどれかが作ってあるか。無ければ、その出口は置かない・起こさない（作って登録すると、次に入ったときから現れる）
+const l20Has = (...names) => names.flat().some(n => l20Norm(n) === 'LEVEL 20η' || !!l20Key(n));
+// 新しい出口は、置くときに l20Has(行き先) を確かめ、使ったときに、ここを通すだけでよい。行き先（name）が登録されていれば、そのまま入る。無ければ「まだ作られていません」と出して、閉じたら back を呼ぶ
 // 画面が暗くなってから呼ぶ。how：相手の階層に渡す着き方 / leave：入る前に、いまの階層を片づける処理
 function l20Gate(name, text, back, how, leave) {
   if (l20Key(name)) { if (leave) leave(); animFn = null; moveMul = 1; fxFilter = ''; lightLevel = 1; return l20Go(name, how); }

@@ -347,12 +347,14 @@ function buildLevel20n(seed) {
   const hang = (x, y0, y1, z0, z1, tex) => { const b = BOX(x - .04, y0, x + .04, y1, z0, z1, { tex, fit: true }); const [ra, rb] = y0 < 36 ? RA : RB, up = x > ra && x < rb; for (const y of [y0 + .04, y1 - .04]) if (up) BOX(x - .01, y - .01, x + .01, y + .01, z1, 1.58, dark); else BOX(x - .02, y - .02, x + .02, y + .02, H, z1 + .02, pipe); return b; };   // 屋根の下は吊り下げ、外は 2 本の柱に付ける
   for (const x of [80, 92]) boards.push(hang(x, 32.5, 33.7, 1.12, 1.44, T.dark)); for (const x of [82, 90]) boards.push(hang(x, 38.3, 39.5, 1.12, 1.44, T.dark));
   hang(84, 33, 33.9, 1.2, 1.44, T.no[0]); hang(86, 38.1, 39, 1.2, 1.44, T.no[1]); hang(67, 33, 33.9, 1.2, 1.44, T.no[0]); hang(67, 38.1, 39, 1.2, 1.44, T.no[1]);
-  for (const x of [94, 101]) hang(x, 38.5, 39.7, 1.16, 1.44, T.exp);
-  // 「優等列車」の看板の先：東の端から続く、屋根のある通路
+  const EXP = l20Has('Level 20.01 η'); if (EXP) for (const x of [94, 101]) hang(x, 38.5, 39.7, 1.16, 1.44, T.exp);
+  // 「優等列車」の看板の先：東の端から続く、屋根のある通路（Level 20.01η がまだ無ければ、ただの壁）
+  if (!EXP) wall(true, X1, BY0, BY1, H, 1.2, { tex: T.tile }); else {
   BOX(X1, 38.4, 114, 40.3, 0, H, pl); wall(false, 38.35, X1, 114, H, 1.36, { tex: T.tile }); wall(false, 40.35, X1, 114, H, 1.36, { tex: T.tile });
   wall(true, X1, BY0, 38.35, H, 1.2, { tex: T.tile }); wall(true, X1, 40.35, BY1, H, 1.2, { tex: T.tile }); BOX(X1 - .02, 38.3, 114, 40.4, 1.36, 1.42, { tex: l53Roof, map: true }); BOX(114, 38.4, 114.05, 40.3, H, 1.36, { tex: T.dark, fit: true, solid: true });
   BOX(X1 - .06, 38.6, X1 - .03, 40.1, 1.1, 1.34, { tex: T.exp, fit: true }); for (const x of [108, 111.5]) { lamp(x, 39.3); BOX(x - .4, 39.3, x + .4, 39.4, 1.33, 1.36, { col: [250, 240, 210], emit: 1.3 }); }
   for (let x = X1; x < 114; x += 1) BOX(x + .1, 39.3, x + .7, 39.4, H, H + .004, { col: [150, 40, 44], map: true });
+  }
 
   // ---- 駅前：街灯が 1 本。その先の道は、白い霧に溶けていく ----
   BOX(78, 19.5, 88, BY - .8, 0, .012, { tex: T.gravel.near, map: true }); BOX(82, 10, 84, 19.5, 0, .012, { tex: T.gravel.near, map: true });

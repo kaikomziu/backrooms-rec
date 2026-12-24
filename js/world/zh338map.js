@@ -77,7 +77,7 @@ function buildZhMall(seed, fl) {
   map[at(30, 59)] = map[at(30, 58)] = T_WALL; map[at(30, 58)] = T_ZENTRY; if (Math.hypot(.5, 58 - C) < RD) { map[at(30, 58)] = T_ZENTRY; }
   const rim = []; for (let y = 1; y < MH - 1; y++) for (let x = 1; x < MW - 1; x++) if (map[at(x, y)] === T_WALL && !(x > 3 && x < 14 && y > 24 && y < 36) && !(x > 46 && y > 22 && y < 38)) { const o = [[1, 0], [-1, 0], [0, 1], [0, -1]].filter(([a, b]) => !map[at(x + a, y + b)]); if (o.length === 1 && Math.abs(x - 30) > 3) rim.push([x, y, o[0][0], o[0][1]]); }
   const spot = f => { const c = rim.filter(q => !q.t && f(q)); const q = c[(R() * c.length) | 0]; q.t = 1; return q; }, vent = spot(q => q[1] > 38), wetV = spot(q => q[1] < 22), half = spot(q => q[1] < 24 || q[1] > 36);
-  map[at(vent[0], vent[1])] = T_ZVENT; map[at(wetV[0], wetV[1])] = T_ZWET; map[at(half[0], half[1])] = T_ZHALF;
+  map[at(vent[0], vent[1])] = T_ZVENT; if (l20Has('Level 17')) map[at(wetV[0], wetV[1])] = T_ZWET; map[at(half[0], half[1])] = T_ZHALF;
   const d111 = spot(q => Math.abs(q[0] - 30) > 6); map[at(d111[0], d111[1])] = T_Z11111;       // 「11111」の扉 → Level ZH 336
   // 明かり：下の階ほど切れている
   const live = [.12, .55, .93, .96, .98][fl + 2], hist = (x, y) => x > 46 && y > 22 && y < 38, chem = (x, y) => x < 14 && y > 24 && y < 36, up = fl < 2 ? [28, 30] : null, ceilMask = new Uint8Array(n).fill(1); if (up) for (const x of [29, 30, 31]) ceilMask[at(x, 28)] = 0;

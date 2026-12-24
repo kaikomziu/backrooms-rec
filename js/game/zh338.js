@@ -8,7 +8,7 @@
 //   ※作者の希望で、虫と、四本足で這うものは出さない
 // ・壊れた部屋へは、売場を歩き回っていると突然迷い込む。壁に半分埋まったカートを押し込んでも入れる
 // ・入口：Level 14 のショッピングモール（ほかは、Level ZH 337・ZH 336＝どれも未作成 ／ Level 28 のカビの生えたパン）
-// ・出口（Level 28 のほかは未作成。元の場所へ戻る）：白い駅を歩き続ける → Level ZH 336 ／ 通気口 → Level 28 ／ 水につかった通気口 → Level 17 ／ 暗い所で外れ落ちる → Level ZH -337
+// ・出口（行き先の階層がまだ無いものは出ない。作ると現れる）：白い駅を歩き続ける → Level ZH 336 ／ 通気口 → Level 28 ／ 水につかった通気口 → Level 17 ／ 暗い所で外れ落ちる → Level ZH -337
 let level338 = null, l338 = null;
 const ZH_ZONE = ['broken', 'station', 'beds', 'out', 'up', 'down', 'stair'];
 
@@ -85,7 +85,7 @@ function updateLevel338(dt) {
   }
   // ---- 暗い所の壁に、体を押しつけ続けると外れ落ちる ----
   const F = facingCell(.55), fwd = keys.KeyW || keys.ArrowUp || touchMove.y > .3;
-  if (F && F.t === T_WALL && fwd && moved < .004 && sampleL(w, w.lmap, cam.x, cam.y) < .17) { L.push += dt; if (L.push > .8) zhSay('push', '暗い壁に、肩が沈んでいく。……向こう側が、ある。', 3); if (L.push > 2.8) { L.push = 0; doGlitch(.9); return zhNotYet('Level ZH -337', '暗闇の中へ、音もなく抜け落ちた。どちらが上なのか、もう分からない。', '……暗い壁の前に、立っていた。'); } } else L.push = 0;
+  if (F && F.t === T_WALL && fwd && l20Has('Level ZH -337') && moved < .004 && sampleL(w, w.lmap, cam.x, cam.y) < .17) { L.push += dt; if (L.push > .8) zhSay('push', '暗い壁に、肩が沈んでいく。……向こう側が、ある。', 3); if (L.push > 2.8) { L.push = 0; doGlitch(.9); return zhNotYet('Level ZH -337', '暗闇の中へ、音もなく抜け落ちた。どちらが上なのか、もう分からない。', '……暗い壁の前に、立っていた。'); } } else L.push = 0;
   setPrompt(useLabel());
 }
 

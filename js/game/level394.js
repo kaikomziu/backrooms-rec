@@ -60,7 +60,7 @@ function l394Trample(w, field) {
 // 窓の外を眺めていると、ごくたまに、遠くに麦色の場所が見える
 function l394Look(w, h, dt) {
   const L = l394, s = usableNear(), q = l394Loc(h, cam.x, cam.y), a = Math.cos(cam.a) * h.c + Math.sin(cam.a) * h.s, at = Math.abs(q[0]) > .3 && Math.abs(a) > .8 && Math.sign(a) === Math.sign(q[0]) || (s && s.use === 'l394win'); if (!at) { L.look = 0; return; }
-  L.look += dt; if (w.wheat && !L.saw && L.look > 1.2) { L.saw = true; l394Say2('wheat', '赤い花の海の、ずっと向こう。一か所だけ、小麦色になっている。……さっきまで、あんな色だったろうか。', 6.5); } if (!w.wheat && L.look > 4) { L.look = 0; if (Math.random() < .14) l394Wheat(w); }
+  L.look += dt; if (w.wheat && !L.saw && L.look > 1.2) { L.saw = true; l394Say2('wheat', '赤い花の海の、ずっと向こう。一か所だけ、小麦色になっている。……さっきまで、あんな色だったろうか。', 6.5); } if (!w.wheat && L.look > 4 && l20Has('Level 601 N')) { L.look = 0; if (Math.random() < .14) l394Wheat(w); }
 }
 function l394Wheat(w) { const d = 15; w.wheat = { x: cam.x + Math.cos(cam.a) * d, y: cam.y + Math.sin(cam.a) * d, r: 6.5 }; }
 // ---- 音：そよ風と、花どうしの擦れ合う音。風車のそばでは、低くきしむ音 ----
