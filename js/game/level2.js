@@ -15,6 +15,7 @@ function enterLevel2(how) {
   saveProgress('level2');
   l2 = { walked: 0, lastX: 0, lastY: 0, restructT: 14, steamT: 3, clankT: 5, densT: 2, warned: 0, tick: 0, clockSeen: false, dead: false };
   placePlayer(level2.spawn);
+  l2Build(level2, 40);                           // 着いた場所のまわりは、先に組み立てておく
   l2.lastX = cam.x; l2.lastY = cam.y;
   lightLevel = 1;
   if (humGain) humGain.gain.setTargetAtTime(.025, actx.currentTime, .3);   // 電球の唸りは小さい。代わりに蒸気の音
@@ -51,20 +52,18 @@ function updateLevel2(dt) {
   if (k >= 1 && state === 'game') return boiled();
   w.temp = temp;
 
-  // パイプの密度：見ていない壁から、少しずつ太く・多くなっていく
+  // パイプの密度：見ていない通路から、少しずつ太く・多くなっていく
   l2.densT -= dt;
   if (l2.densT < 0) {
     l2.densT = 1.5;
-    const now = performance.now() / 1000, base = k * 3.4;
-    // 壁は線ごとにまとめて変える（同じ通路の壁でパイプがずれないように）
-    const lv = w.lineVar;
+    const base = k * 3.4;
     for (let t = 0; t < 24; t++) {
-      const horiz = Math.random() < .5, arr = horiz ? lv.h : lv.v, seen = horiz ? lv.seenH : lv.seenV;
-      const b = (Math.random() * arr.length) | 0;
-      if (now - seen[b] < 2) continue;
-      arr[b] = Math.max(0, Math.min(3, Math.floor(base + Math.random() * 1.2 - .3)));
+      const i = (Math.random() * w.edges.length) | 0, e = w.edges[i], v = Math.max(0, Math.min(3, Math.floor(base + Math.random() * 1.2 - .3)));
+      if (v <= w.dens[i] || !l2Unseen(w, e)) continue;
+      w.dens[i] = v; e.part.ok = false;
     }
   }
+  l2Build(w);
 
   // 構造の組み変わり
   l2.restructT -= dt;
@@ -87,16 +86,17 @@ function steamHiss(vol = .4) {
   noiseHit(1.2 + Math.random(), 'highpass', 2200 + Math.random() * 1500, .7, .05 * vol * 4, .15);
 }
 
+// 通路が、離れていて見えていないか
+function l2Unseen(w, e) {
+  return e.cells.every(c => { const x = c % w.MW + .5, y = ((c / w.MW) | 0) + .5; return Math.hypot(x - cam.x, y - cam.y) > 7 && !inView(x, y, 30, 1.0); });
+}
+
 // ---------- 構造の組み変わり ----------
 // 見えていない、離れた所の通路を 1〜2 本閉じて、別の所を開ける（どこにも行けなくならないように確かめる）
 function restructureLevel2(k) {
   if (MP.active && !MP.isHost) return;          // マルチプレイでは部屋の主だけが組み替え、全員に知らせる
-  const w = level2, MW = w.MW;
-  const far = e => e.cells.every(c => {
-    const x = c % MW + .5, y = ((c / MW) | 0) + .5;
-    return Math.hypot(x - cam.x, y - cam.y) > 7 && !inView(x, y, 30, 1.0);
-  });
-  const movable = w.edges.filter(e => !e.fixed && far(e));
+  const w = level2;
+  const movable = w.edges.filter(e => !e.fixed && l2Unseen(w, e));
   if (!movable.length) return;
   let changed = false;
   // 閉じる（パイプが増えるほど、閉じる方が多くなる＝狭くなる）
@@ -106,7 +106,7 @@ function restructureLevel2(k) {
     for (const c of e.cells) w.map[c] = T_WALL;
     // 着いた場所から全部の節点に行けるか（行けなくなるなら戻す）
     if (!level2Connected()) { for (const c of e.cells) w.map[c] = 0; continue; }
-    e.open = false; changed = true;
+    e.open = false; changed = true; l2Dirty(w, e);
   }
   // 開ける
   const closed = movable.filter(e => !e.open);
@@ -114,7 +114,7 @@ function restructureLevel2(k) {
     const e = closed.splice((Math.random() * closed.length) | 0, 1)[0];
     if (e.cells.some(c => w.map[c] !== T_WALL)) continue;    // 扉や棚になった壁はそのまま
     for (const c of e.cells) w.map[c] = 0;
-    e.open = true; changed = true;
+    e.open = true; changed = true; l2Dirty(w, e);
   }
   if (changed) {
     w.nmask = null; bakeLight(w);
@@ -132,7 +132,6 @@ function updateClocks(dt) {
   const f = Math.floor(performance.now() / 1000 * 2) % 12;   // 0.5 秒ごとに 1 コマ
   for (const s of level2.sprites) {
     if (!s.clock) continue;
-    s.tex = l2ClockFrames[f];
     const d = Math.hypot(s.x - cam.x, s.y - cam.y);
     if (d < 9 && s.lastF !== f) {
       s.lastF = f;
@@ -145,6 +144,8 @@ function updateClocks(dt) {
     }
   }
 }
+SPRITE_LABEL.l2down = '[E] 階段を下りる';
+SPRITE_USE.l2down = () => CELL_USE[T_L2STAIRS].use();
 SPRITE_LABEL.clock = '[E] 機械を調べる';
 SPRITE_USE.clock = () => {
   const lines = ['真鍮の文字盤。数字はない。針だけが、ゆっくり回っている。', '触れると熱い。中で歯車が噛み合う音がする。',

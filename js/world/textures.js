@@ -548,19 +548,6 @@ function l2Ceil(alongX) {
   });
 }
 const l2CeilTex = [withMip(l2Ceil(true)), withMip(l2Ceil(false))];
-// 天井の照明：かごに入った裸電球（周りはパイプの天井）
-function l2Bulb(on) {
-  const base = l2Ceil(true);
-  return withMip(makeTex((x, y) => {
-    const d = Math.hypot(x - 64, y - 64);
-    if (d < 9) return on ? [255, 236, 190] : [70, 64, 52];
-    if (d < 15 && ((x + y) % 6 < 2 || Math.abs(x - 64) < 1 || Math.abs(y - 64) < 1)) return [40, 38, 34];   // かご
-    if (d < 20) return [28, 26, 24];
-    const i = y * TS + x; return [base.r[i], base.g[i], base.b[i]];
-  }));
-}
-const l2LightTex = l2Bulb(true), l2DeadLightTex = l2Bulb(false);
-
 // 床：すり減ったレンガ敷き / コンクリートの通路
 const l2FloorTex = [
   withMip(blurTex(makeTex((x, y) => {
@@ -577,82 +564,6 @@ const l2FloorTex = [
     return [96 + v + wet, 92 + v + wet, 86 + v + wet];
   }), 1)),
 ];
-
-// 鍵のかかった鉄の扉（錆だらけ）
-const l2DoorTex = withMip(paintOver(l2Concrete(), (x, y) => {
-  if (x < 32 || x > 95 || y < 16) return null;
-  if (x < 35 || x > 92 || y < 19) return [50, 44, 38];
-  if (x >= 82 && x <= 88 && y >= 66 && y <= 70) return [120, 110, 96];
-  const rust = Math.max(0, Math.sin(x * .17) * Math.sin(y * .09 + 1) + .2) * 60;
-  const v = (rnd() - .5) * 10;
-  return [88 + v + rust * .8, 80 + v + rust * .3, 72 + v - rust * .2];
-}));
-// 換気ダクトの格子
-const l2VentTex = withMip(paintOver(l2PipeWall([[30, 8, 168, true]], 5), (x, y) => {
-  if (x < 28 || x > 99 || y < 56 || y > 112) return null;
-  if (x < 31 || x > 96 || y < 59 || y > 109) return [90, 92, 94];
-  return (y - 59) % 7 < 3 ? [30, 30, 32] : [112, 114, 116];
-}));
-// 金属の棚（工具や配管の部品が雑に置かれている）
-const l2ShelfTex = withMip(paintOver(l2Concrete(), (x, y) => {
-  if (x < 8 || x > 119 || y < 14) return null;
-  if (x < 12 || x > 115) return [70, 74, 78];
-  if ([30, 64, 98].some(b => y >= b && y < b + 4)) return [92, 96, 100];
-  const slot = (x / 21) | 0, shelf = y < 30 ? 0 : y < 64 ? 1 : 2;
-  const h = Math.abs(Math.sin((slot * 7 + shelf) * 37.7) * 999 % 1);
-  const top = shelf === 0 ? 14 : shelf === 1 ? 34 : 68;
-  if (y > top + 10 + h * 14 && h > .3) { const v = (rnd() - .5) * 10; return h > .7 ? [120 + v, 70 + v, 40] : [96 + v, 98 + v, 96 + v]; }
-  return [20, 19, 18];
-}));
-
-// 円形の部屋の機械：柱時計のような、蒸気で回り続ける機械（コマ送りで回る）
-const l2ClockFrames = (() => {
-  const frames = [];
-  for (let k = 0; k < 12; k++) {
-    const a = k / 12 * Math.PI * 2, sw = Math.sin(k / 12 * Math.PI * 2) * 6;
-    frames.push(makeSprite((x, y) => {
-      const dx = x - 32;
-      // 台座と胴（真鍮）
-      if (y >= 56) return Math.abs(dx) < 16 ? [96, 72, 36] : null;
-      if (y >= 8 && Math.abs(dx) < 12) {
-        // 文字盤
-        const fx = x - 32, fy = y - 20, d = Math.hypot(fx, fy);
-        if (d < 10) {
-          // 回る針
-          const t = fx * Math.cos(a) + fy * Math.sin(a), n = Math.abs(-fx * Math.sin(a) + fy * Math.cos(a));
-          if (n < 1.2 && t > 0 && t < 8) return [30, 24, 18];
-          if (d > 8.6) return [150, 116, 56];
-          return [214, 204, 172];
-        }
-        // 振り子
-        const px = 32 + sw * (y - 32) / 20;
-        if (y > 32 && y < 52 && Math.abs(x - px) < 1.2) return [180, 150, 80];
-        if (y > 48 && y < 54 && Math.abs(x - (32 + sw)) < 3.5) return [200, 168, 90];
-        // 胴の板と縁
-        if (Math.abs(dx) > 10) return [120, 88, 44];
-        return [62, 46, 26];
-      }
-      // 頭の飾りと蒸気の管
-      if (y >= 2 && y < 8 && Math.abs(dx) < 14 - (8 - y)) return [130, 98, 48];
-      if (y < 56 && y > 12 && (Math.abs(dx - 18) < 2 || Math.abs(dx + 18) < 2)) return [110, 110, 112];
-      return null;
-    }));
-  }
-  return frames;
-})();
-
-// ============ Level 2 → Level 3：下りの階段 ============
-const l2DownStairsTex = withMip(paintOver(l2Concrete(), (x, y) => {
-  if (x < 20 || x > 107 || y < 12) return null;
-  if (x < 23 || x > 104 || y < 15) return [64, 58, 50];
-  if (y < 22 && ((x + y) >> 3) % 2) return [190, 160, 40];                       // 黄色と黒の縞（頭上注意）
-  if (y < 22) return [30, 28, 24];
-  // 段：上ほど奥（下へ降りていくので、奥は真っ暗）
-  const step = Math.floor((127 - y) / 11), k = (127 - y) % 11;
-  const dark = Math.max(.06, 1 - step * .17), nose = k < 2 ? 1.3 : 1, v = (rnd() - .5) * 8;
-  if (x > 92 && x < 96 && y > 26) return [58 * dark + 10, 52 * dark + 10, 44 * dark + 10];     // 手すり
-  return [(118 + v) * dark * nose, (110 + v) * dark * nose, (98 + v) * dark * nose];
-}));
 
 // ============ Level 3（Electrical Station：艶のあるレンガの壁、パイプと機械） ============
 // 艶のあるレンガ（濃い赤茶。上の縁に照りが入る）

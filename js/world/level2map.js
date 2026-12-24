@@ -2,6 +2,7 @@
 // ・長くて薄暗いコンクリートの通路が網目のようにつながる。通路はところどころで曲がる
 // ・節点（6 マスおき）を通路でつなぐ。通路の開け閉めで、構造がときどき組み変わる（game/level2.js）
 // ・ときどき円形の広い部屋があり、中央で柱時計のような機械が回っている
+// ・壁・床・天井だけがマス目。配管・灯り・扉・機械・階段は立体の部品（level2pipes.js）
 const T_L2LOCK = 14, T_VENT = 15, T_L2SHELF = 16;
 
 function buildLevel2(seed) {
@@ -58,7 +59,7 @@ function buildLevel2(seed) {
 
   // ---- 円形の部屋（3 つ）----
   const rooms = [];
-  const roomR = 5.6;
+  const roomR = 5.6;                         // 通路を動かさない範囲（部屋の半径は level2pipes.js の L2_RR）
   for (let k = 0; k < 40 && rooms.length < 3; k++) {
     const i = 2 + ((R() * (N - 4)) | 0), j = 2 + ((R() * (N - 4)) | 0);
     if (Math.hypot(i - si, j - sj) < 4) continue;
@@ -81,25 +82,21 @@ function buildLevel2(seed) {
   for (const e of edges) for (const c of e.cells) { edgeCell[c] = 1; if (e.open) map[c] = 0; }
   for (const r of rooms) {
     for (let y = Math.floor(r.y - roomR - 1); y <= r.y + roomR + 1; y++) for (let x = Math.floor(r.x - roomR - 1); x <= r.x + roomR + 1; x++)
-      if (inb(x, y) && Math.hypot(x + .5 - r.x, y + .5 - r.y) < roomR) map[y * MW + x] = 0;
+      if (inb(x, y) && Math.hypot(Math.max(0, Math.abs(x + .5 - r.x) - .5), Math.max(0, Math.abs(y + .5 - r.y) - .5)) < L2_RR) map[y * MW + x] = 0;   // 丸い壁の内側に少しでもかかるマス
   }
   // 着いた場所：背中側（西）に動かないエレベーター
   const spX = nx(si), spY = nx(sj);
   map[spY * MW + spX - 1] = T_ELEVATOR;
 
-  // ---- Level 3 への下りの階段：着いた場所から一番遠い円形の部屋の壁 ----
-  const farRoom = rooms.slice().sort((a, b) => Math.hypot(b.i - si, b.j - sj) - Math.hypot(a.i - si, a.j - sj))[0];
+  // ---- Level 3 への下りの階段：着いた場所から一番遠い円形の部屋の、床に開いた穴（2 マス）----
+  const farRoom = rooms.slice().sort((a, b) => Math.hypot(b.i - si, b.j - sj) - Math.hypot(a.i - si, a.j - sj))[0], pit = new Uint8Array(n);
   let stairs = -1;
-  if (farRoom) for (let k = 0; k < 64 && stairs < 0; k++) {
-    const a = k / 64 * Math.PI * 2 + Math.PI / 4;
-    for (let rr = roomR - .5; rr < roomR + 1.5; rr += .25) {
-      const x = Math.floor(farRoom.x + Math.cos(a) * rr), y = Math.floor(farRoom.y + Math.sin(a) * rr), i = y * MW + x;
-      if (map[i] !== T_WALL) continue;
-      if (edgeCell[i]) break;
-      const open = DIRS.filter(([dx, dy]) => map[(y + dy) * MW + x + dx] === 0).length;
-      if (open === 1) { stairs = i; map[i] = T_L2STAIRS; }
-      break;
-    }
+  {
+    // 部屋の中心から (±1〜2, ±2) のマス。ax：階段の向き（0 東西 / 1 南北）、dir：下りていく向き
+    const ax = R() < .5 ? 1 : 0, sg = R() < .5 ? -1 : 1, dir = R() < .5 ? -1 : 1, cx = Math.floor(farRoom.x), cy = Math.floor(farRoom.y), cs = [1, 2].map(k => ax ? [cx + sg * 2, cy + dir * k] : [cx + dir * k, cy + sg * 2]);
+    for (const [x, y] of cs) pit[y * MW + x] = 1;
+    stairs = cs[0][1] * MW + cs[0][0];
+    farRoom.pit = { ax, dir, x0: Math.min(...cs.map(c => c[0])), y0: Math.min(...cs.map(c => c[1])), x1: Math.max(...cs.map(c => c[0])) + 1, y1: Math.max(...cs.map(c => c[1])) + 1 };
   }
 
   // ---- 壁の飾り：鍵のかかった扉・換気ダクト・金属の棚 ----
@@ -127,21 +124,40 @@ function buildLevel2(seed) {
   }
   panel[spY * MW + spX] = 2;
 
+  const T = l2Tex(), cmask = new Uint8Array(n).fill(1);
+  for (const r of rooms) for (let y = Math.floor(r.y) - 4; y <= r.y + 4; y++) for (let x = Math.floor(r.x) - 4; x <= r.x + 4; x++) cmask[y * MW + x] = 0;   // 円形の部屋は天井が高い（天井も部品で描く）
   const w = createWorld({
-    name: 'level2', MW, MH, map, rand: R, LR: 3, fogK: .12, eye: .5, fog: [30, 23, 15], ambient: .36, damp: 0,
-    wallVarRate: [.7, 1], ceilStainRate: 0,
-    tex: { walls: l2WallTex, floor: l2FloorTex[0], floors: l2FloorTex, ceil: l2CeilTex, light: l2LightTex, deadLight: l2DeadLightTex,
-      doors: { [T_L2LOCK]: l2DoorTex, [T_VENT]: l2VentTex, [T_L2SHELF]: l2ShelfTex, [T_ELEVATOR]: elevatorTex, [T_L2STAIRS]: l2DownStairsTex } },
+    name: 'level2', MW, MH, map, rand: R, LR: 3, fogK: .1, eye: .5, fog: [30, 23, 15], ambient: .36, damp: 0,
+    wallVarRate: [.5, .8], ceilStainRate: 0,
+    tex: { walls: T.wall, floor: l2FloorTex[0], floors: [l2FloorTex[0], T.floor], ceil: T.ceil, light: T.ceil[0], deadLight: T.ceil[0], lights: T.ceil, deadLights: T.ceil,
+      doors: { [T_L2LOCK]: T.wall[0], [T_VENT]: T.wall[0], [T_L2SHELF]: T.wall[0], [T_ELEVATOR]: elevatorTex } },
     floorVarFn: (x, y) => (Math.sin(x * .11 + seed % 13) + Math.sin(y * .09)) > .4 ? 1 : 0,
     panelFn: (cx, cy) => panel[cy * MW + cx],
   });
-  // 天井のパイプは通路の向きに沿わせる
+  // 天井の影は通路の向きに沿わせる
   for (const e of edges) for (const c of e.cells) w.ceilVar[c] = e.horiz ? 0 : 1;
-  w.seenAt = new Float32Array(n);
-  makeLineVar(w, () => R() < .7 ? 0 : 1);   // パイプは通路に沿って途切れずに走る
-  w.edges = edges; w.edgeCell = edgeCell; w.rooms = rooms; w.roomR = roomR;
-  w.spawn = { x: spX + .5, y: spY + .5, a: 0 };                 // エレベーターを背に、東を向く
-  w.stairs = stairs;
-  w.sprites = rooms.map(r => ({ x: r.x, y: r.y, w: 1.1, h: .92, tex: l2ClockFrames[0], r: .7, use: 'clock', clock: true }));
+  // 濡れた床：配管から落ちた水がたまっている
+  w.wet = new Float32Array(w.LW * w.LH); const puds = [];
+  for (const e of edges) if (R() < .3) { const c = e.cells[(R() * 5) | 0]; puds.push([c % MW + .3 + R() * .4, ((c / MW) | 0) + .3 + R() * .4, .5 + R() * .7]); }
+  for (const r of rooms) for (let k = 0; k < 3; k++) { const a = R() * 6.28; puds.push([r.x + Math.cos(a) * 2.6, r.y + Math.sin(a) * 2.6, .6 + R() * .6]); }
+  for (const [px, py, q] of puds) for (let j = Math.max(0, (py - q) * 3 | 0); j <= Math.min(w.LH - 1, (py + q) * 3); j++) for (let i = Math.max(0, (px - q) * 3 | 0); i <= Math.min(w.LW - 1, (px + q) * 3); i++) { const v = 1 - Math.hypot((i + .5) / 3 - px, (j + .5) / 3 - py) / q; if (v > 0) w.wet[j * w.LW + i] = Math.max(w.wet[j * w.LW + i], v * 1.1); }
+  Object.assign(w, { edges, edgeAt, edgeCell, rooms, roomR, N, nx, sp: [si, sj], nodePart: [], ceilMask: cmask, pit, ship: true, far: 40, stairs });
+  // 着いた場所：エレベーターを背に、開いている通路の方を向く
+  const sd = DIRS.findIndex(([dx, dy]) => edgeBetween(si, sj, si + dx, sj + dy).open);
+  w.spawn = { x: spX + .5, y: spY + .5, a: [0, Math.PI, Math.PI / 2, -Math.PI / 2][sd] };
+  w.sprites = rooms.map(r => ({ x: r.x, y: r.y, w: 1.1, h: .92, r: .45, use: 'clock', clock: true, hidden: true }));
+  const p = farRoom.pit, in0 = p.dir > 0 ? .1 : 1.9;
+  w.sprites.push({ x: p.ax ? p.x0 + .5 : p.x0 + in0, y: p.ax ? p.y0 + in0 : p.y0 + .5, w: .1, h: .1, use: 'l2down', hidden: true });
+  l2Parts(w, seed);
+  // 丸い壁・階段の穴・行き止まりの釜にはぶつかる
+  w.blockFn = (x, y, q) => {
+    for (const r of rooms) {
+      const dx = x - r.x, dy = y - r.y, ax = Math.abs(dx), ay = Math.abs(dy); if (ax > 4.7 || ay > 4.7) continue;
+      if (Math.hypot(dx, dy) > L2_RR - .06 - q && Math.min(ax, ay) > .5 - q + .001) return true;
+      const h = r.pit; if (h && x > h.x0 - q * .6 && x < h.x1 + q * .6 && y > h.y0 - q * .6 && y < h.y1 + q * .6) return true;
+    }
+    const i = Math.round((x - O - .5) / S), j = Math.round((y - O - .5) / S); if (i < 0 || j < 0 || i >= N || j >= N || Math.abs(x - nx(i) - .5) > .7 || Math.abs(y - nx(j) - .5) > .7) return false;
+    const b = l2Boiler(w, i, j); return !!b && Math.hypot(x - b.x, y - b.y) < b.r + q * .8;
+  };
   return w;
 }

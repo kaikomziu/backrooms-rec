@@ -1,5 +1,5 @@
 // ---------- 部品（面の集まり）で組み立てる階層の描画 ----------
-// マス目の壁・床・天井（renderer.js）の上に、立体の部品を重ねる。Level 17（船の中）で使う
+// マス目の壁・床・天井（renderer.js）の上に、立体の部品を重ねる。Level 17（船の中）と Level 2（配管）で使う
 // w.parts：{ zone, x, y, r（中心と半径）, q（面の一覧）, far, hidden, ext（窓の外の物）, dyn(t)（毎フレーム面を作り直す） }
 // w.panes：外の海が見える窓 { zone, P（4 点 × 3）, round（丸窓） }
 // w.beams：光の帯 { zone, x, y, P, col, k }　w.wraiths：向こうが透ける人影 { zone, x, y, q, k（濃さ）, tint }
@@ -81,5 +81,6 @@ function renderParts(w, dirX, dirY, plX, plY, F, horizon, eye, VL, fogK) {
   ptVis.sort((a, b) => a[0] - b[0]); for (const [, p] of ptVis) { if (p.dyn) p.q = p.dyn(t, p); sbQuads(p.q, env); }
   if (!LDM) { for (let y = Math.max(0, Math.ceil(horizon + 1)); y < H; y++) { const fd = F * eye / (y - horizon) * .97; for (let x = 0, i = y * W; x < W; x++, i++) if (wmask[i] && dbuf[i] < fd) wmask[i] = 0; } hsMirror(w, F, horizon, eye, t); }   // 床に映す（床の上に乗った物は、映す面から外す）
   for (const g of w.wraiths) if (g.zone === zn && g.k > .01 && see(g.x, g.y, .4, 22) > -90) ptWraith(g, env);
+  if (w.leaks) l2Steam(w, env);   // 配管の蒸気（Level 2）
   for (const b of w.beams) if (b.zone === zn && see(b.x, b.y, 1.4, 22) > -90) ptBeam(b, env);
 }

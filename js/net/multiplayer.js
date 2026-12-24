@@ -70,7 +70,7 @@ function mpApplyL2(e, wn) {
     if (ed.open === open || ed.fixed) return;
     if (ed.cells.some(c => W.map[c] !== 0 && W.map[c] !== T_WALL)) return;
     for (const c of ed.cells) W.map[c] = open ? 0 : T_WALL;
-    ed.open = open;
+    ed.open = open; if (W === level2) l2Dirty(W, ed);
   });
   W.nmask = null; bakeLight(W);
 }
