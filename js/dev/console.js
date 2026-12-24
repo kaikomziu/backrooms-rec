@@ -125,6 +125,8 @@
         'dev.train20("old")': '二月駅に、その種別の電車をすぐ呼ぶ（liner / rapid / tlk / old / mel など。行き先が無い種別は来ない）',
         'dev.level53()': 'Level 53η（後悔）に直接行く',
         'dev.level382()': 'Level -382η（チーズプリンのホテル）に直接行く',
+        'dev.level254("sky")': 'Level 254η（虚空回廊）に直接行く。sky 空の見える扉の前 / room ロッカー室 / window 窓の前 / stair 階段（省くと、ふつうの着き方）',
+        'dev.hal254("hotel")': 'Level 254η の幻覚を起こす。hotel / plant / err / void / odd / home',
         'dev.level256()': 'Level 256η（無限空島）に直接行く',
         'dev.night256()': 'Level 256η で「夜に堕ちる」（鐘の鳴るところから）',
         'dev.level22n()': 'Level ??? η（見覚えのある遊園地）に直接行く',
@@ -333,6 +335,14 @@
     l13t(t = 170) { l13C.t = t; log(t + ' 秒'); },
     level111() { quickStart(); animFn = null; setPrompt(''); enterLevel111('dev'); log('Level 11.111η へ'); },
     level382(how = 'dev') { quickStart(); animFn = null; setPrompt(''); enterLevel382(how); log('Level -382η へ'); },
+    level254(z) {
+      quickStart(); animFn = null; setPrompt(''); enterLevel254('dev'); const w = level254, put = (x, y, dx, dy) => { cam.x = x; cam.y = y; cam.a = cam.ta = Math.atan2(dy, dx); l254.px = x; l254.py = y; l254.z = l254Z(w, x, y); cam.h = l254.z + w.eye; };
+      if (z === 'sky') { const d = w.doors.find(d => d.t === F254.sky), [a, b] = D254[d.d]; put(d.x + w.M - a * .7, d.y + w.M - b * .7, a, b); for (let k = 1.2; k < 5 && !blockedAt(d.x + w.M - a * k, d.y + w.M - b * k); k += .2) put(d.x + w.M - a * k, d.y + w.M - b * k, a, b); }
+      if (z === 'room') { const r = w.rooms[0]; put(r.dx + w.M, (r.s > 0 ? r.y0 + .3 : r.y1 - .3) + w.M, 0, r.s); }
+      if (z === 'window' || z === 'stair') for (let i = 0; i < w.map.length; i++) { const X = i % w.MW, Y = i / w.MW | 0; if (w.map[i] || X < w.M || Y < w.M || X >= w.M + w.N || Y >= w.M + w.N) continue; if (z === 'stair') { if (w.AX[i] > 2) { const v = w.AX[i] === 3, k = w.DZ[i] > 0 ? 1 : -1; put(X + .5, Y + .5, v ? k : 0, v ? 0 : k); break; } continue; } const d = [0, 1, 2, 3].find(d => w.feat[i * 4 + d] === F254.window); if (d !== undefined) { put(X + .5 - D254[d][0] * .2, Y + .5 - D254[d][1] * .2, ...D254[d]); break; } }
+      log('Level 254η へ');
+    },
+    hal254(k = 'hotel') { if (scene !== 'level254') return log('Level 254η にいるときだけ使えます'); l254Hal(k); },
     level256(how = 'dev') { quickStart(); animFn = null; setPrompt(''); enterLevel256(how); log('Level 256η へ'); },
     night256() { if (scene !== 'level256') return log('Level 256η にいるときだけ使えます'); if (l256.ph === 'day') l256.pt = 1e9; log('鐘が鳴りはじめる'); },
     level20n(how = 'dev') { quickStart(); animFn = null; setPrompt(''); enterLevel20n(how); log('Level 20η へ'); },

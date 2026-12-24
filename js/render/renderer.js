@@ -102,7 +102,7 @@ function render(hh) {
   const LL = lightLevel * 1.25;
   // absorb：光を吸う空気（Level 6）。ビデオライトが近くしか照らさない
   const absorb = w.lightAbsorb || 0, noCeil = !!w.noCeil;
-  const useD = !!(w.tube || w.neon || w.cave || w.suburb || w.field || w.city || w.isVoid || w.white || w.apart || w.forest || w.keep || w.pool || w.sky256 || w.park22 || w.hosp || (w.tun8n && w.tun8n.on) || (w.boxes && w.boxes.length) || (w.objs && w.objs.length)), cmask = w.ceilMask;
+  const useD = !!(w.corr || w.tube || w.neon || w.cave || w.suburb || w.field || w.city || w.isVoid || w.white || w.apart || w.forest || w.keep || w.pool || w.sky256 || w.park22 || w.hosp || (w.tun8n && w.tun8n.on) || (w.boxes && w.boxes.length) || (w.objs && w.objs.length)), cmask = w.ceilMask;
   // water：床はすべて水面。sky：天井の無い所は空の色（[r,g,b] 0〜1023 の明るさ）。floorDark：水の下を通る大きな影
   const water = !!w.water, sky = w.sky, fdk = w.floorDark;
   const wet = w.hosp && !LDM ? w.wet : null, gloss = w.hosp && !LDM && w.gloss ? w.gloss * 255 | 0 : 0;   // wet：水たまりの深さの地図（軍事病院） / gloss：床全体のつや（Level ZH 338）。濃さを wmask に残し、あとで映り込みを重ねる
@@ -121,6 +121,7 @@ function render(hh) {
   else if (w.suburb) renderSuburb(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   // 霧の麦畑（Level 10）
   // 赤いチューリップ畑（Level 394η）・密林（Level 14η）
+  else if (w.corr) renderCorridor(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL);   // 虚空回廊（Level 254η）
   else if (w.steppe) renderSteppe(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 古代の草原（Level 420η）
   else if (w.tulip) renderTulip(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   else if (w.grove) renderGrove(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 安らぎの森（Level 3645η）
@@ -241,7 +242,7 @@ function render(hh) {
 
   // 壁（昼の谷あいは、地図の端の壁を描かない。端は山肌が隠す）
   if (w.vale) zbuf.fill(1e9);
-  if (!w.tube && !w.neon && !w.cave && !w.suburb && !w.field && !w.city && !w.isVoid && !w.white && !w.apart && !w.forest && !w.keep && !w.pool && !w.sky256 && !w.park22 && !w.vale) for (let x = 0; x < W; x++) {
+  if (!w.corr && !w.tube && !w.neon && !w.cave && !w.suburb && !w.field && !w.city && !w.isVoid && !w.white && !w.apart && !w.forest && !w.keep && !w.pool && !w.sky256 && !w.park22 && !w.vale) for (let x = 0; x < W; x++) {
     const camX = 2 * x / W - 1;
     const rdx = dirX + plX * camX, rdy = dirY + plY * camX;
     let mx = Math.floor(cam.x), my = Math.floor(cam.y);
@@ -327,7 +328,7 @@ function render(hh) {
   }
 
   // 立体の箱（机・カウンター・椅子・人の体など）
-  if (useD && w.boxes) drawBoxes(w, dirX, dirY, F, horizon, eye, LL, VL, fogK, absorb);
+  if (useD && w.boxes && !w.corr) drawBoxes(w, dirX, dirY, F, horizon, eye, LL, VL, fogK, absorb);
   // Level 0 の、白いパネルの通路（Level 8η へ）
   if (w.tun8n && w.tun8n.on) l0TunDraw(w, dirX, dirY, F, horizon, eye, VL, fogK);
   // OBJ から読み込んだモデル（js/world/obj.js の objPut で置く）

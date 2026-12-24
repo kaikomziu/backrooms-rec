@@ -102,6 +102,8 @@ function footstep() {
     l0TunStep();                                                     // Level 0 の、白いパネルの通路
   } else if (scene === 'expcity') {
     cnStep();
+  } else if (scene === 'level254') {
+    l254Step();                                                      // コンクリートの廊下・階段の反響
   } else if (scene === 'level958') {
     s9Step();                                                        // 草・麦・土・川原の石
   } else if (scene === 'level14n') {

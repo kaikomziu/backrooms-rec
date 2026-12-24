@@ -2,7 +2,7 @@
 // ・青い空に、大小の空島が上下左右どこまでも浮いている。下に終わりは無いので、飛び降りても、いつかどこかの島に着く
 // ・映像の左上に「256」の数字が現れる。字の形・大きさ・色は、そのたびにちがう
 // ・ときどき「夜に堕ちる」（設定では約 5 週間に 1 度。ここでは数分に 1 度）。拠点の灯りのそばにいれば安全
-// ・入口：無し（Level 254η・-140.5η・6698η・UP η はどれも未作成。CheatMenu か dev.level256() だけ）
+// ・入口：Level 254η の上層にある、昼の空が見える自動扉（ほかの入口 Level -140.5η・6698η・UP η は、どれも未作成）
 // ・出口：落ち続ける → Level -382η ／ 地下シェルター → The Backrooms Expansion City η（拡張都市 η） ／（以下は、行き先を作ると現れる）透けた地面 → Level 9η（夜は The ηrooms） ／ 夜に死ぬと約 1/3 で The Express η
 let level256 = null, l256 = null;
 const L256 = { DAY: [270, 390], WARN: 40, DARK: [70, 135], DAWN: 12, DROP: 50, G: 3.8, VT: 21 };
@@ -16,7 +16,7 @@ function enterLevel256(how) {
   l256Audio(); if (humGain) humGain.gain.setTargetAtTime(0, actx.currentTime, .4);
   state = 'transition'; doGlitch(.4); fadeTo(0, 2.4, '#cfe0f2');
   setTimeout(() => { if (scene === 'level256' && l256 === L && state === 'transition' && !L.busy) state = 'game'; }, 1000);
-  setTimeout(() => { if (scene === 'level256' && l256 === L) toast(how === 'rewind' ? '……テープはここから続いている。風の音と、草の匂い。' : '草の上に立っている。……空が、足もとの下にも続いている。', 6); }, 1900);
+  setTimeout(() => { if (scene === 'level256' && l256 === L) toast(how === 'rewind' ? '……テープはここから続いている。風の音と、草の匂い。' : how === 'corridor' ? '草の上に立っている。……灰色の廊下は、もうどこにも無い。\n空が、足もとの下にも続いている。' : '草の上に立っている。……空が、足もとの下にも続いている。', 6); }, 1900);
 }
 const l256Len = n => L256.DAY[0] + l9Hash(level256.seed, n, 91) * (L256.DAY[1] - L256.DAY[0]);
 const l256Say = (id, s, sec = 5) => { if (l256.msg[id]) return false; l256.msg[id] = true; toast(s, sec); return true; };

@@ -64,7 +64,7 @@ LDM（Low Detail Mode：低負荷モード）を ON にすると、映像を粗�
 
 - 制作：かるわか
 - AI（Claude Code）で作成
-- 非公式のファンゲームです。The Backrooms と各階層（Level 0・The Manila Room・Level 0.2・Level 0.3・Level 1・The Hub・Level 2・Level 3・Level 4・Level 5・Level 6・Level 6.1・Level 7・Level 8・Level 9・Level 10・Level 11・Level 12・Level 13・Level 14・以前の Level 14（The Military Hospital）・Level 28・Level 37・Level ZH 336・Level ZH 338・The Void・Level 1005η・Level 4η・Level 5η・Level 8η・Level 11.111η・Level 14η・Level 20η・Level 20.1η・Level 53η・Level 110η・Level 256η・Level 394η・Level 420η・Level 901η・Level 3008 η・Level 3645 η・Level 958・Level -206・Level -382η・Level ??? η・The Backrooms Expansion City η）の設定は、Backrooms Wiki（fandom、CC BY-SA）の記事を元にしています。文章・画像・音はすべてこのゲームのために作ったものです。
+- 非公式のファンゲームです。The Backrooms と各階層（Level 0・The Manila Room・Level 0.2・Level 0.3・Level 1・The Hub・Level 2・Level 3・Level 4・Level 5・Level 6・Level 6.1・Level 7・Level 8・Level 9・Level 10・Level 11・Level 12・Level 13・Level 14・以前の Level 14（The Military Hospital）・Level 28・Level 37・Level ZH 336・Level ZH 338・The Void・Level 1005η・Level 4η・Level 5η・Level 8η・Level 11.111η・Level 14η・Level 20η・Level 20.1η・Level 53η・Level 110η・Level 254η・Level 256η・Level 394η・Level 420η・Level 901η・Level 3008 η・Level 3645 η・Level 958・Level -206・Level -382η・Level ??? η・The Backrooms Expansion City η）の設定は、Backrooms Wiki（fandom、CC BY-SA）の記事を元にしています。文章・画像・音はすべてこのゲームのために作ったものです。
 - 階層どうしのつながり方や見た目の一部は、Roblox のゲーム「Backrooms [REDACTED]」にリスペクトを受けています（このゲームとは関係のない非公式の作品で、素材は使っていません）。
 
 ## 手元で動かす

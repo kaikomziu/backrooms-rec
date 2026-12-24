@@ -1,7 +1,8 @@
 // ---------- The Void（虚空） ----------
 // ・空気で満たされ、重力が一定の向きに働いているだけの、何も無い空間。危険度 6/5。底も、壁も、出口も無い
 // ・入った人は落ち続ける。見えるのは、入ってきた所の光が遠ざかっていく様子だけ。眠るたびに日が過ぎ、鞄の水と食べ物が尽きれば記録は終わる
-// ・行き先が無いので、ここは記録（REWIND）に残さない。巻き戻すと、来る前の階層から続く
+// ・出口は無い。ただ、眠って目を覚ましたとき、まれに Level 254η の廊下に倒れていることがある（どうして移ったのかは、分からない）
+// ・決まった行き先が無いので、ここは記録（REWIND）に残さない。巻き戻すと、来る前の階層から続く
 // ・入口：Level 0 の床を踏み破った穴 / Level 11 の外側の街で壁へ外れ落ちる・白い両開きの扉 / Level 110η の壁を壊す / Level 1005η の黒い壁
 //   どこかで外れ落ちたとき、ごくまれにここへ来る（voidSlip）。Level 999 から落ちる道は未作成
 let theVoid = null, vd = null;
@@ -32,9 +33,9 @@ function enterVoid(how) {
 
 // ---------- 描画：黒。入ってきた所の光だけが、小さくなっていく ----------
 function vdFallen(t) { return 1.1 + (t < 9 ? t * t * 1.1 : 89 + (t - 9) * 20); }
-function renderVoid(w, dirX, dirY, F, horizon) {
+function renderVoid(w, dirX, dirY, F, horizon, vd0 = vd) {   // vd0：Level 254η の幻覚からは、別の記録を渡す
   buf.fill(0xff000000); dbuf.fill(1e9); zbuf.fill(1e9);
-  const h = vd && vd.hole; if (!h || vd.t > 26) return;
+  const vd = vd0, h = vd && vd.hole; if (!h || vd.t > 26) return;
   const y = vdFallen(vd.t), D = y * 1.15, ca = Math.cos(vd.a), sa = Math.sin(vd.a), z = D * (ca * dirX + sa * dirY), lat = D * (sa * dirX - ca * dirY);
   if (z < .1) return;
   const px = W / 2 + F * lat / z, py = horizon - F * y / z, rx = F * h.w / z, ry = F * h.h / z * .75, k = Math.min(1, rx * ry * 2) * Math.min(1, (26 - vd.t) / 8);
@@ -98,6 +99,7 @@ function vdSleep() {
   setTimeout(() => {
     if (scene !== 'void') return;
     vd.day++; counter += 86400 - 3600 * Math.random() * 5;   // テープは回り続けている
+    if (Math.random() < .3) return enterLevel254('void');    // 目を覚ますと、別の場所にいることがある
     if (vd.day >= vd.life) return vdEnd();
     toast(`${vd.day} 日が過ぎた。`, 2.6);
     setTimeout(() => { if (scene !== 'void') return; vd.awake = 0; vd.msg = 0; vd.busy = false; state = 'game'; fadeTo(0, 1.6); }, 2400);

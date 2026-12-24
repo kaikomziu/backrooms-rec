@@ -15,26 +15,6 @@
 
 ### 高
 
-#### Level 254η
-
-- 理由：入口の無い **Level 256η へ、ふつうに行けるようになる**（その先の Level -382η にも行ける）
-- 設定：Level 254η を踏破すると Level 256η へ
-
-#### Level -140.5η
-
-- 理由：入口の無い **Level 256η へ、ふつうに行けるようになる**（その先の Level -382η にも行ける）
-- 設定：Level -140.5η で、驚くほど黄色い建物に入ると Level 256η へ
-
-#### Level 6698η
-
-- 理由：入口の無い **Level 256η へ、ふつうに行けるようになる**（その先の Level -382η にも行ける）
-- 設定：Level 6698η で、出身地が同じ人間を見つけると Level 256η へ
-
-#### Level UP η
-
-- 理由：入口の無い **Level 256η へ、ふつうに行けるようになる**（その先の Level -382η にも行ける）
-- 設定：Level UP η で、空島の絵を見つけると Level 256η へ
-
 #### Level 393η
 
 - 理由：入口の無い **Level 394η へ、ふつうに行けるようになる**
@@ -381,6 +361,33 @@
   - 見え方：足もとの地面が無くなった
 - ほかに出てくる所：Level 20η の電車
 
+#### Level 146η
+
+- 理由：Level 254η は、使える出口が Level 256η の 1 つだけ
+- **Level 254η** から：ロッカー室の、黒いロッカーに入る
+  - 見え方：黒いロッカーには奥の板が無く、暗がりの先に街の灯りが見えてくる
+- ほかに出てくる所：Level 20η の電車
+
+#### Level 379η
+
+- 理由：Level 254η は、使える出口が Level 256η の 1 つだけ
+- **Level 254η** から：中層にある、『虚空寺院』と書かれた紺色の自動扉に入る
+  - 見え方：香の匂いのする、暗い板の間
+- 設定：虚空に浮かぶ寺院らしい（Level 254η の扉の名前から）
+
+#### Level 254.1η
+
+- 理由：Level 254η は、使える出口が Level 256η の 1 つだけ
+- **Level 254η** から：下層にある、艶のない真っ白な自動扉に入る
+  - 見え方：よく似た廊下だが、色が逆さま
+- 設定：Level 254.1η の下層にある、艶のない真っ黒な自動扉から Level 254η へ。Level 459η・1024η・-1η からも、254η か 254.1η のどちらかに着く
+
+#### Level -3η
+
+- 理由：Level 254η は、使える出口が Level 256η の 1 つだけ
+- **Level 254η** から：ロッカー室の、白いロッカーに入る
+  - 見え方：白い暗がりが、どこまでも続いている
+
 ### 低（ゲームに名前が出てくる）
 
 #### Fantastic Ruins η
@@ -687,6 +694,7 @@
 
 - **Level 9** から：板塀にはさまれた細い道を奥まで進む
   - 見え方：進むほど道が細くなり、街灯が見えなくなる
+- 設定：Level 364η から Level 254η か Level !（2）へ（確実かどうかは分からない）
 
 #### Level 20.01η
 
@@ -926,9 +934,57 @@
 
 - 設定：Level 999 から落ちると The Void へ
 
+#### Level -140.5η
+
+- 設定：Level -140.5η で、驚くほど黄色い建物に入ると Level 256η へ
+
+#### Level 6698η
+
+- 設定：Level 6698η で、出身地が同じ人間を見つけると Level 256η へ
+
+#### Level UP η
+
+- 設定：Level UP η で、空島の絵を見つけると Level 256η へ
+
+#### Level 459η
+
+- 設定：Level 459η のコンクリートの扉から Level 254η か 254.1η へ（不確実）
+
+#### Level 1024η
+
+- 設定：Level 1024η の暗い影に外れ落ちると Level 254η か 254.1η へ（不確実）
+
+#### Level -1η
+
+- 設定：Level -1η の地下 1 階のエレベーターで「地上 1 階」を押すと Level 254η か 254.1η へ（不確実）
+
+#### Level Electric Light η
+
+- 設定：11〜20 階の、ゆがんだグリッチの穴に入ると Level 254η へ
+
+#### Level -!η
+
+- 設定：マンションの屋上にある、艶のない真っ黒な自動扉から Level 254η へ
+
+#### Level !（2）
+
+- 設定：Level 364η から行けることがある
+
+#### Level -2η
+
+- 設定：Level 254η の幻覚に出てくる。ホテルのような内装で、異常な存在がいる
+
+#### Level 2.07η
+
+- 設定：Level 254η の幻覚に出てくる。海の上にある、有毒な工業施設
+
+#### The Err0r η
+
+- 設定：Level 254η の幻覚に出てくる。地表は一酸化炭素に満ち、地下は高温
+
 ## 作った階層の出口
 
-コードから数えたもの（v0.42.0 の処理を確認。v0.45.0 の Level 3645η、v0.46.0 の Level 958 も足した。v0.48.0 の拡張都市 η も足した。v0.43.1 で直した Level 0 への 2 つの出口も入れた）。行き先が作成済みで、ふつうに遊んでたどり着けるものだけを、行き先の階層の数で数えます。The Void は出口の無い行き止まりなので、数に入れません。
+コードから数えたもの（v0.42.0 の処理を確認。v0.45.0 の Level 3645η、v0.46.0 の Level 958 も足した。v0.48.0 の拡張都市 η、v0.50.0 の Level 254η も足した。v0.43.1 で直した Level 0 への 2 つの出口も入れた）。行き先が作成済みで、ふつうに遊んでたどり着けるものだけを、行き先の階層の数で数えます。The Void へ落ちる道は、先へ進む出口とは言いにくいので、数に入れません。
 
 | 階層 | 数 | 行き先 | 来た所へ戻るだけか | 行き方・メモ |
 |---|---|---|---|---|
@@ -957,7 +1013,7 @@
 | Level 37 | 3 | Level 4・Level 7・Level -206 | いいえ | 長い廊下 → 4 ／ 底の無い穴に潜る → 7 ／ 「-206」の扉 → -206 |
 | Level ZH 336 | 3 | Level ZH 338・Level 13・Level 0 | いいえ | 「258258」の扉 → ZH 338 か 13 ／ 閉まった売店 → ZH 338。山の透けた岩肌 → 0。後日星へ歩くと The Void |
 | Level ZH 338 | 2 | Level 28・Level ZH 336 | いいえ | 通気口 → 28 ／ 「11111」の扉・白い駅の果て → ZH 336 |
-| The Void | **0** | なし | ―（出口なし） | **出口が無い階層として作ってある**。設定にも、ここから出る先の階層は無い |
+| The Void | **1** | Level 254η | いいえ | 眠って目を覚ましたとき、約 30% で 254η の廊下にいる。自分で選べる出口は無い |
 | Level 1005η | 2 | Level 11.111η・Level 0 | いいえ | 一部の絵本 → 11.111η ／ 積み木で転ぶ → 0。黒い壁は The Void |
 | Level 4η | 3 | Level 4・Level 5η・Level 8η | いいえ | ものおきのはしご → 4 ／ 二礼二拍一礼 → 5η ／ 暗い通路 → 8η |
 | Level 5η | 2 | Level 8η・Level 20η | いいえ | 洞窟・洞穴・地下への階段 → 8η ／ 朽ちた駅舎 → 20η |
@@ -968,6 +1024,7 @@
 | Level 20.1η | 24 | Level 0・Level 1・Level 4・Level 6.1・Level 10・Level 11・Level 13・Level 37・Level 958・Level -206・Level 2・Level 7・Level 9・Level 12・Level 14・Level 28・Level ZH 336・Level 3・Level 5・Level 6・Level 8・以前の Level 14・Level ZH 338・Level 20η | いいえ | 12〜14 番線の電車 ／ 階段 → 20η |
 | Level 53η | 3 | Level 8η・Level 20η・Level 6 | いいえ | たまに現れる地下への階段 → 8η ／ 電車で最後まで耐える（1/4） → 20η ／ 過ちのある人が特別な電車に乗る → 6 |
 | Level 110η | 4 | Level 0・Level 4・Level 11・Level 8η | いいえ | 1 階 → 0 ／ 2 階・そのまま降りる → 4 ／ 3 階 → 11 ／ 非常用ボタン（階を押す前だけ） → 8η。壁を壊すと The Void |
+| Level 254η | **1** | Level 256η | いいえ | 上層の、昼の空が見える自動扉（2 か所） |
 | Level 256η | 2 | Level -382η・The Backrooms Expansion City η | いいえ | 落ち続ける → -382η ／ 大きな島の、地下シェルターのハッチ → 拡張都市 η（地下街）。透けた地面は約 2% で The Void |
 | Level 394η | **1** | Level 420η | いいえ | 風車の隣の小屋に長くいる |
 | Level 420η | 2 | Level 3008η・Level 20η | いいえ | 光る枠 → 3008η ／ 7 分ほどいると、まれに現れる駅 → 20η |
@@ -989,12 +1046,10 @@
 | 作った階層 | 入口になるはずの階層（すべて未作成） | 今の行き方 |
 |---|---|---|
 | Level 394η | Level 393η ／ Level 438η ／ Level 1941η ／ Level -699η | CheatMenu、`dev.level394()` |
-| Level 256η | Level 254η ／ Level -140.5η ／ Level 6698η ／ Level UP η | CheatMenu、`dev.level256()` |
-| Level -382η | 作ってある Level 256η で落ち続けると行けるが、その Level 256η の入口がまだ無い | Level 256η から、または CheatMenu、`dev.level382()` |
 
 ### 作った階層の一覧
 
-Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 28 ・ Level 37 ・ Level ZH 336 ・ Level ZH 338 ・ The Void ・ Level 1005η ・ Level 4η ・ Level 5η ・ Level 8η ・ Level 11.111η ・ Level 14η ・ Level 20η ・ Level 20.1η ・ Level 53η ・ Level 110η ・ Level 256η ・ Level 394η（入口なし） ・ Level 420η ・ Level 901η ・ Level 3008η ・ Level 3645η ・ Level 958 ・ Level -206 ・ Level -382η（入口なし） ・ Level ??? η ・ The Backrooms Expansion City η
+Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 28 ・ Level 37 ・ Level ZH 336 ・ Level ZH 338 ・ The Void ・ Level 1005η ・ Level 4η ・ Level 5η ・ Level 8η ・ Level 11.111η ・ Level 14η ・ Level 20η ・ Level 20.1η ・ Level 53η ・ Level 110η ・ Level 254η ・ Level 256η ・ Level 394η（入口なし） ・ Level 420η ・ Level 901η ・ Level 3008η ・ Level 3645η ・ Level 958 ・ Level -206 ・ Level -382η ・ Level ??? η ・ The Backrooms Expansion City η
 
 ## 電車の行き先と地下通路の入口
 
