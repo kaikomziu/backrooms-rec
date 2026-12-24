@@ -116,22 +116,6 @@ const deadLightTex = withMip(makeTex((x, y) => {
   return [176, 174, 160];
 }));
 
-// 下へ続く階段（壁にぽっかり開いた入口）
-const stairDoorTex = withMip(paintOver(yellowWalls[1], (x, y) => {
-  if (x < 24 || x > 103 || y < 12) return null;
-  if (x < 28 || x > 99 || y < 16) return [118, 114, 104];             // コンクリートの枠
-  if (y > 64) {
-    const k = Math.floor((127 - y) / 7), edge = (127 - y) % 7 < 2;
-    const b = Math.max(0, 1 - k * .11) * (edge ? 1.2 : .82);
-    const side = Math.min(1, Math.min(x - 28, 99 - x) / 10);        // 両脇は暗い
-    const s = b * (.55 + side * .45);
-    return [150 * s, 144 * s, 132 * s];
-  }
-  // 奥は闇。手すりだけかすかに見える
-  const rail = Math.abs((x - 30) * .55 + (y - 64)) < 1.2 && x < 96;
-  return rail ? [70, 68, 62] : [6, 6, 5];
-}));
-
 // Manila Room へ続く入口（Level 0 の壁に現れる）
 const manilaDoorTex = withMip(paintOver(yellowWalls[0], (x, y) => {
   if (x < 30 || x > 97 || y < 18) return null;

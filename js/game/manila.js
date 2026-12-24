@@ -47,7 +47,7 @@ function leaveManila(side) {
       // もう一方から出ると、Level 0 のどこか知らない場所に出る
       for (let tries = 0; tries < 500 && !spot; tries++) {
         const x = 2 + (Math.random() * (MW - 4) | 0), y = 2 + (Math.random() * (w.MH - 4) | 0), i = y * MW + x;
-        if (w.map[i] || w.floor[i] || w.reach[i] < 0) continue;
+        if (w.map[i] || w.floor[i] || w.pit[i] || w.reach[i] < 0) continue;
         if (w.exits.some(e => Math.hypot(e.x - x, e.y - y) < 6)) continue;
         spot = { x: x + .5, y: y + .5, a: Math.random() * Math.PI * 2 };
       }

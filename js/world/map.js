@@ -1,5 +1,5 @@
 // ---------- ワールド（マップ・照明・テクスチャ・置物の組） ----------
-// map の値：0 = 通路 / 1 = 壁 / 2 = 下り階段 / 3 = Manila Room の入口 / 4 = Level 0 への出入口
+// map の値：0 = 通路 / 1 = 壁 / 2 = （使っていない）/ 3 = Manila Room の入口 / 4 = Level 0 への出入口
 //           5 = 倉庫の棚（ただの壁） / 6 = Level 2 への扉
 //           7 = 鉄の扉（開けられる） / 8・9 = 紺色の扉 A・B / 10 = エレベーター / 11 = 上り階段
 //           12 = The Hub の茶色い扉（番号つき） / 13 = The Hub の黒い扉
@@ -80,7 +80,7 @@ const lightPattern = (cx, cy) => ((cx % 3) + 3) % 3 === 1 && ((cy % 2) + 2) % 2 
 const level0Tex = { walls: wallTex, floor: floorTex, floors: [floorTex, l02FloorTex[0], l02FloorTex[1], l0BlueFloorTex],
   ceil: [...ceilTex, l02CeilTex, l0BlueCeilTex], light: lightTex, deadLight: deadLightTex,
   lights: [lightTex, lightTex, l02LightTex, l0BlueLightTex], deadLights: [deadLightTex, deadLightTex, l02DeadLightTex, deadLightTex],
-  doors: { [T_STAIRS]: stairDoorTex, [T_MANILA]: manilaDoorTex, [T_L02DOOR]: l02DoorTex } };
+  doors: { [T_MANILA]: manilaDoorTex, [T_L02DOOR]: l02DoorTex } };
 
 // ---------- タイトル背景用の小さな Level 0 ----------
 function buildTitleWorld() {
@@ -100,201 +100,7 @@ function buildTitleWorld() {
   return createWorld({ name: 'title', MW, MH, map, tex: level0Tex, panelFn: (cx, cy) => lightPattern(cx, cy) ? 2 : 0 });
 }
 
-// ---------- 本編の Level 0（広い。5 分歩けば出口が見つかるかもしれない程度） ----------
-function buildLevel0(seed) {
-  const R = mulberry32(seed);
-  const MW = 72, MH = 72, n = MW * MH, B = 9;
-  const sx = 36, sy = 36;
-  let map, dist;
-  const set = (x, y) => { if (x > 0 && y > 0 && x < MW - 1 && y < MH - 1) map[y * MW + x] = 1; };
-  const clr = (x, y) => { if (x > 0 && y > 0 && x < MW - 1 && y < MH - 1) map[y * MW + x] = 0; };
-  const seg = (x, y, len, horiz) => { for (let k = 0; k < len; k++) horiz ? set(x + k, y) : set(x, y + k); };
-
-  for (let tries = 0; ; tries++) {
-    map = new Uint8Array(n);
-    for (let y = 0; y < MH; y++) for (let x = 0; x < MW; x++)
-      if (x === 0 || y === 0 || x === MW - 1 || y === MH - 1) map[y * MW + x] = 1;
-    // 9x9 の区画ごとに雰囲気を変える
-    for (let by = 0; by < MH / B; by++) for (let bx = 0; bx < MW / B; bx++) {
-      const x0 = bx * B, y0 = by * B, t = R();
-      if (t < .25) {                       // 柱の並ぶ広間
-        for (let y = y0; y < y0 + B; y++) for (let x = x0; x < x0 + B; x++)
-          if (x % 3 === 1 && y % 3 === 1 && R() < .85) set(x, y);
-      } else if (t < .6) {                 // 壁の切れ端が散らばる
-        for (let k = 0; k < 9; k++) seg(x0 + (R() * B | 0), y0 + (R() * B | 0), 2 + (R() * 5 | 0), R() < .5);
-      } else if (t < .85) {                // 入口つきの部屋
-        const ax = x0 + 1, ay = y0 + 1, bx2 = x0 + B - 2, by2 = y0 + B - 2;
-        seg(ax, ay, bx2 - ax + 1, true); seg(ax, by2, bx2 - ax + 1, true);
-        seg(ax, ay, by2 - ay + 1, false); seg(bx2, ay, by2 - ay + 1, false);
-        const doors = 2 + (R() * 2 | 0);
-        for (let k = 0; k < doors; k++) {
-          const side = R() * 4 | 0, p = 2 + (R() * (B - 5) | 0), wide = R() < .4;
-          for (let q = 0; q <= (wide ? 1 : 0); q++) {
-            if (side === 0) clr(ax + p + q, ay); else if (side === 1) clr(ax + p + q, by2);
-            else if (side === 2) clr(ax, ay + p + q); else clr(bx2, ay + p + q);
-          }
-        }
-        if (R() < .5) set(x0 + 4, y0 + 4);
-      } else {                             // 細い通路が入り組む区画
-        for (let y = y0; y < y0 + B; y += 2) for (let x = x0; x < x0 + B; x += 2) {
-          set(x, y);
-          if (R() < .6) R() < .5 ? set(x + 1, y) : set(x, y + 1);
-        }
-      }
-    }
-    for (let k = 0; k < 120; k++) set(1 + (R() * (MW - 2) | 0), 1 + (R() * (MH - 2) | 0));
-    for (let y = sy - 2; y <= sy + 2; y++) for (let x = sx - 2; x <= sx + 2; x++) map[y * MW + x] = 0;
-    dist = bfs({ MW, MH, map }, sx, sy);
-    let reach = 0; for (let i = 0; i < n; i++) if (dist[i] >= 0) reach++;
-    if (reach > n * .5 || tries > 20) break;
-  }
-
-  // ---- 端の区画のひとつが、Level 0.2 のように改装されている（白い壁・赤茶のカーペット）。その奥の白い扉の先が Level 0.2 ----
-  const NB = MW / B, zcands = [];
-  for (let by = 0; by < NB; by++) for (let bx = 0; bx < NB; bx++) {
-    if (bx && by && bx !== NB - 1 && by !== NB - 1) continue;
-    let reach = 0, dsum = 0;
-    for (let y = by * B; y < by * B + B; y++) for (let x = bx * B; x < bx * B + B; x++) { const d = dist[y * MW + x]; if (d >= 0) { reach++; dsum += d; } }
-    if (reach >= 10) zcands.push({ bx, by, score: dsum / reach + R() * 12 });
-  }
-  zcands.sort((a, b) => b.score - a.score);
-  const zc = zcands[0];
-  const zone = { x0: zc.bx * B, y0: zc.by * B, x1: zc.bx * B + B - 1, y1: zc.by * B + B - 1 };
-  const inZone = (x, y) => x >= zone.x0 && x <= zone.x1 && y >= zone.y0 && y <= zone.y1;
-  // 中を片づけて、白い間仕切りを何枚か立てる
-  for (let y = zone.y0; y <= zone.y1; y++) for (let x = zone.x0; x <= zone.x1; x++) clr(x, y);
-  // 扉は外周の壁に（角の区画なら、どちらかの辺）
-  const sides = [];
-  if (zc.bx === 0) sides.push([0, zone.y0 + 4, 1, 0]);
-  if (zc.bx === NB - 1) sides.push([MW - 1, zone.y0 + 4, -1, 0]);
-  if (zc.by === 0) sides.push([zone.x0 + 4, 0, 0, 1]);
-  if (zc.by === NB - 1) sides.push([zone.x0 + 4, MH - 1, 0, -1]);
-  const [ddx, ddy, dnx, dny] = sides[(R() * sides.length) | 0];
-  map[ddy * MW + ddx] = T_L02DOOR;
-  zone.door = { x: ddx, y: ddy, nx: dnx, ny: dny };
-  const parts = [];
-  for (let k = 0; k < 4; k++) {
-    const horiz = R() < .5, len = 2 + (R() * 3 | 0);
-    const x = zone.x0 + 1 + (R() * (B - 3) | 0), y = zone.y0 + 1 + (R() * (B - 3) | 0);
-    for (let q = 0; q < len; q++) {
-      const xx = horiz ? x + q : x, yy = horiz ? y : y + q;
-      if (!inZone(xx, yy) || Math.abs(xx - ddx - dnx) + Math.abs(yy - ddy - dny) < 3) continue;   // 扉の前は空ける
-      if (xx > 0 && yy > 0 && xx < MW - 1 && yy < MH - 1 && !map[yy * MW + xx]) { map[yy * MW + xx] = T_WALL; parts.push(yy * MW + xx); }
-    }
-  }
-  dist = bfs({ MW, MH, map }, sx, sy);
-  if (dist[(ddy + dny) * MW + ddx + dnx] < 0) { for (const i of parts) map[i] = 0; dist = bfs({ MW, MH, map }, sx, sy); }
-  // 区画の壁（となりの区画との境の壁も）は白い塗り壁に。ところどころ剥がしかけで、下から昔の黄色い壁紙が見える
-  const cellTex = new Map();
-  for (let y = zone.y0 - 1; y <= zone.y1 + 1; y++) for (let x = zone.x0 - 1; x <= zone.x1 + 1; x++) {
-    if (x < 0 || y < 0 || x >= MW || y >= MH || map[y * MW + x] !== T_WALL) continue;
-    const edge = !inZone(x, y), r = R();
-    cellTex.set(y * MW + x, l02WallTex[edge ? (r < .5 ? 3 : 0) : r < .55 ? 0 : r < .72 ? 1 : r < .87 ? 3 : 2]);
-  }
-
-  // ---- 出口（下り階段 2 つ・穴 2 つ）を、スタートから遠い所に置く ----
-  const floor = new Uint8Array(n);
-  let maxD = 0; for (let i = 0; i < n; i++) maxD = Math.max(maxD, dist[i]);
-  const far = [];
-  for (let i = 0; i < n; i++) if (dist[i] > maxD * .55 && !inZone(i % MW, (i / MW) | 0)) far.push(i);
-  for (let i = far.length - 1; i > 0; i--) { const j = R() * (i + 1) | 0; [far[i], far[j]] = [far[j], far[i]]; }
-  const exits = [];
-  const farEnough = i => exits.every(e => Math.hypot(e.x - i % MW, e.y - ((i / MW) | 0)) > 18);
-  const N4 = [[1, 0], [-1, 0], [0, 1], [0, -1]];
-  for (const i of far) {
-    if (exits.length >= 4) break;
-    if (!farEnough(i)) continue;
-    const x = i % MW, y = (i / MW) | 0;
-    if (exits.filter(e => e.type === 'pit').length < 2) {
-      floor[i] = F_HOLE;
-      exits.push({ type: 'pit', x, y });
-      continue;
-    }
-    // 階段：入口の手前（1 マス）だけ開け、残りの隣は壁で囲う
-    const ap = N4.map(([dx, dy]) => [x + dx, y + dy]).find(([ax, ay]) => dist[ay * MW + ax] === dist[i] - 1);
-    if (!ap) continue;
-    const changed = [];
-    map[i] = T_STAIRS;
-    for (const [dx, dy] of N4) {
-      const nx = x + dx, ny = y + dy, j = ny * MW + nx;
-      if (nx === ap[0] && ny === ap[1]) continue;
-      if (!map[j]) { map[j] = T_WALL; changed.push(j); }
-    }
-    const d2 = bfs({ MW, MH, map }, sx, sy);
-    const ok = d2[ap[1] * MW + ap[0]] >= 0 && exits.every(e => e.type !== 'pit' || d2[e.y * MW + e.x] >= 0);
-    if (!ok) { map[i] = 0; for (const j of changed) map[j] = 0; continue; }
-    exits.push({ type: 'stairs', x, y, ax: ap[0], ay: ap[1] });
-  }
-
-  // ---- 照明：区画によっては半分以上消えている ----
-  const darkBlock = new Uint8Array((MW / B) * (MH / B)).map(() => R() < .14 ? 1 : 0);
-  const panel = new Uint8Array(n);
-  for (let cy = 0; cy < MH; cy++) for (let cx = 0; cx < MW; cx++) {
-    if (!lightPattern(cx, cy)) continue;
-    const dark = darkBlock[((cy / B) | 0) * (MW / B) + ((cx / B) | 0)];
-    panel[cy * MW + cx] = R() < (dark ? .3 : .93) ? 2 : 1;
-  }
-  for (let cy = zone.y0; cy <= zone.y1; cy++) for (let cx = zone.x0; cx <= zone.x1; cx++)   // 改装区画は明るい
-    panel[cy * MW + cx] = (cx - zone.x0) % 3 === 1 && (cy - zone.y0) % 2 === 1 ? 2 : 0;
-
-  // ---- 青い光に包まれた部屋（区画ひとつ）。ここで目を閉じると Level 1005η へ ----
-  let blue = null;
-  {
-    const NB2 = MW / B, bc = [];
-    for (let by = 1; by < NB2 - 1; by++) for (let bx = 1; bx < NB2 - 1; bx++) {
-      if (bx === zc.bx && by === zc.by) continue;
-      const x0 = bx * B, y0 = by * B;
-      if (exits.some(e => e.x >= x0 - 1 && e.x <= x0 + B && e.y >= y0 - 1 && e.y <= y0 + B)) continue;
-      let reach = 0, dsum = 0;
-      for (let y = y0; y < y0 + B; y++) for (let x = x0; x < x0 + B; x++) { const d = dist[y * MW + x]; if (d >= 0) { reach++; dsum += d; } }
-      if (reach < 18 || Math.abs(bx * B + 4 - sx) + Math.abs(by * B + 4 - sy) < 18) continue;
-      bc.push({ bx, by, score: R() });
-    }
-    bc.sort((a, b) => b.score - a.score);
-    if (bc.length) {
-      const b = bc[0];
-      blue = { x0: b.bx * B, y0: b.by * B, x1: b.bx * B + B - 1, y1: b.by * B + B - 1 };
-      for (let cy = blue.y0; cy <= blue.y1; cy++) for (let cx = blue.x0; cx <= blue.x1; cx++) {
-        if (lightPattern(cx, cy)) panel[cy * MW + cx] = 2;
-      }
-      for (let y = blue.y0 - 1; y <= blue.y1 + 1; y++) for (let x = blue.x0 - 1; x <= blue.x1 + 1; x++) {
-        const i = y * MW + x;
-        if (x < 0 || y < 0 || x >= MW || y >= MH || map[i] !== T_WALL || cellTex.has(i)) continue;
-        cellTex.set(i, l0BlueWallTex[(x + y) % 3]);
-      }
-    }
-  }
-  const inBlue = (x, y) => blue && x >= blue.x0 && x <= blue.x1 && y >= blue.y0 && y <= blue.y1;
-
-  // ---- 白いパネルの通路の口（Level 8η へ。js/world/l0tunnel.js） ----
-  const keep = [[ddx + dnx, ddy + dny], ...exits.map(e => e.type === 'pit' ? [e.x, e.y] : [e.ax, e.ay])], near = (b, x, y, m) => b && x >= b.x0 - m && x <= b.x1 + m && y >= b.y0 - m && y <= b.y1 + m;
-  if (blue) for (let y = blue.y0, k = 0; y <= blue.y1 && !k; y++) for (let x = blue.x0; x <= blue.x1; x++) if (dist[y * MW + x] >= 0) { keep.push([x, y]); k = 1; break; }
-  const tun = l0TunPlace(map, MW, MH, sx, sy, seed, keep, (x, y) => near(zone, x, y, 1) || near(blue, x, y, 1) || exits.some(e => Math.abs(e.x - x) < 3 && Math.abs(e.y - y) < 3));
-  if (tun) { for (const i of tun.walls) if (!cellTex.has(i)) cellTex.set(i, wallTex[0]); for (const i of tun.cells) panel[i] = 2; }
-
-  // 最初に向く方向：いちばん開けている方
-  let bestA = 0, bestD = 0;
-  for (let k = 0; k < 8; k++) {
-    const a = k * Math.PI / 4;
-    let d = 0; while (d < 20 && !map[((sy + .5 + Math.sin(a) * d) | 0) * MW + ((sx + .5 + Math.cos(a) * d) | 0)]) d += .2;
-    if (d > bestD) { bestD = d; bestA = a; }
-  }
-
-  const w = createWorld({ name: 'level0', MW, MH, map, floor, rand: R, tex: level0Tex, LR: 4,
-    floorVarFn: (x, y) => inZone(x, y) ? (Math.sin(x * 2.1 + y * 1.3 + seed % 5) > .93 ? 2 : 1) : inBlue(x, y) ? 3 : 0,
-    panelFn: (cx, cy) => panel[cy * MW + cx] });
-  for (let y = zone.y0; y <= zone.y1; y++) for (let x = zone.x0; x <= zone.x1; x++) w.ceilVar[y * MW + x] = 2;
-  if (blue) for (let y = blue.y0; y <= blue.y1; y++) for (let x = blue.x0; x <= blue.x1; x++) w.ceilVar[y * MW + x] = 3;
-  w.cellTex = cellTex;
-  w.remodel = zone;
-  w.blueRoom = blue;
-  w.tun8n = tun;
-  w.exits = exits;
-  w.spawn = { x: sx + .5, y: sy + .5, a: bestA };
-  w.reach = bfs(w, sx, sy);
-  if (typeof l20PlaceDoor === 'function') l20PlaceDoor(w, T_20DOWN, l20DownTex, seed, 14, 60);   // 駅の入口（Level 20η へ）
-  return w;
-}
+// 本編の Level 0 は js/world/level0map.js
 
 // ---------- The Manila Room（一辺 約10m の正方形の部屋） ----------
 function buildManila() {

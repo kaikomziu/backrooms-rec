@@ -3,7 +3,7 @@
 // ・入った人は落ち続ける。見えるのは、入ってきた所の光が遠ざかっていく様子だけ。眠るたびに日が過ぎ、鞄の水と食べ物が尽きれば記録は終わる
 // ・出口は無い。ただ、眠って目を覚ましたとき、まれに Level 254η の廊下に倒れていることがある（どうして移ったのかは、分からない）
 // ・決まった行き先が無いので、ここは記録（REWIND）に残さない。巻き戻すと、来る前の階層から続く
-// ・入口：Level 0 の床を踏み破った穴 / Level 11 の外側の街で壁へ外れ落ちる・白い両開きの扉 / Level 110η の壁を壊す / Level 1005η の黒い壁
+// ・入口：Level 0 の傷んだ床を踏み破った穴 / Level 11 の外側の街で壁へ外れ落ちる・白い両開きの扉 / Level 110η の壁を壊す / Level 1005η の黒い壁
 //   どこかで外れ落ちたとき、ごくまれにここへ来る（voidSlip）。Level 999 から落ちる道は未作成
 let theVoid = null, vd = null;
 // 入ってきた所の光：色（0〜1023）と、半分の幅・高さ
@@ -115,26 +115,25 @@ function vdEnd() {
 }
 
 // ================= Level 0 の床を踏み破る =================
-// 足もとを見下ろして踏み続けると、カーペットが裂け、下地が割れて、その下の何も無い所へ抜ける
-const L0_STOMPS = 9;
+// 傷んだ床（w.weak。階層に 3 か所だけ）を見下ろして踏み続けると、下地が割れて、その下の何も無い所へ抜ける。ほかの床は踏めない
+const L0_STOMPS = 9, L0_WEAK = 3;                              // 割れるまでの段階と、はじめから傷んでいる段階
 function l0Spot() {                                          // 踏める床（少し前のマス）
-  if (scene !== 'level0' || cam.pitch > -PH * .26) return -1;
+  if (scene !== 'level0' || cam.pitch > -PH * .1) return -1;
   const w = level0, x = Math.floor(cam.x + Math.cos(cam.a) * .75), y = Math.floor(cam.y + Math.sin(cam.a) * .75), i = y * w.MW + x;
-  return x < 1 || y < 1 || x >= w.MW - 1 || y >= w.MH - 1 || w.map[i] || w.floor[i] === F_HOLE || (w.crack && w.crack.get(i) >= 1) ? -1 : i;
+  return x < 1 || y < 1 || x >= w.MW - 1 || y >= w.MH - 1 || !w.crack.has(i) || w.crack.get(i) >= 1 ? -1 : i;
 }
 FLOOR_USE.push({
-  label: () => { const i = l0Spot(); return i < 0 ? '' : level0.crack && level0.crack.has(i) ? '[E] もう一度、踏みつける' : '[E] 床を踏みつける'; },
+  label: () => { const i = l0Spot(); return i < 0 ? '' : level0.crack.get(i) * L0_STOMPS > L0_WEAK + .5 ? '[E] もう一度、踏みつける' : '[E] 傷んだ床を踏みつける'; },
   use: () => {
     const w = level0, i = l0Spot(); if (i < 0) return;
-    if (!w.crack) w.crack = new Map();
-    const n = Math.round((w.crack.get(i) || 0) * L0_STOMPS) + 1; w.crack.set(i, n / L0_STOMPS); w.floor[i] = F_CRACK;
+    const n = Math.round((w.crack.get(i) || 0) * L0_STOMPS) + 1; w.crack.set(i, n / L0_STOMPS);
     thump(0); noiseHit(.12, 'lowpass', 300, 1, .4, .004); if (n > 2) noiseHit(.16, 'bandpass', 1500 + Math.random() * 900, 2, .1 + n * .015, .004); doGlitch(.06);
     if (n === L0_STOMPS) { noiseHit(1.1, 'lowpass', 420, 1, .7, .01); noiseHit(.7, 'bandpass', 1700, 1, .25, .02); doGlitch(.35); toast('床が抜けた。破片は落ちていったのに、いつまでたっても音がしない。\n……穴の中には、何も無い。', 6); }
-    else if ({ 1: 1, 3: 1, 6: 1 }[n]) toast({ 1: '湿ったカーペットが、鈍い音を立てた。', 3: 'カーペットが裂けて、下地のコンクリートがのぞいた。', 6: 'ひびが広がる。……割れ目から、冷たい空気が吹き上げてくる。' }[n], 3.5);
+    else if ({ 4: 1, 7: 1 }[n]) toast({ 4: '湿った下地が、鈍い音を立てた。', 7: 'ひびが広がる。……割れ目から、冷たい空気が吹き上げてくる。' }[n], 3.5);
   },
 });
 function l0IntoVoid() {
-  const w = level0; if (!w.crack) return false;
+  const w = level0;
   const x = Math.floor(cam.x), y = Math.floor(cam.y); if (!(w.crack.get(y * w.MW + x) >= 1)) return false;
   if (Math.hypot(cam.x - x - .5, cam.y - y - .5) > .25) return false;
   state = 'transition'; setPrompt(''); noiseHit(1.2, 'bandpass', 500, .7, .35, .3);

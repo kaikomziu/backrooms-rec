@@ -79,11 +79,11 @@ const wmKind = list => list.some(WM_MADE) ? 'exit' : 'none';
 // 行き先（name）の階層があれば「出口」、無ければ、その物だけの印（key）。key が空なら印を付けない（ゲームにも出ていない）
 const wmTry = (name, label, key = '') => WM_MADE(name) ? ['exit', `${label} → ${name.replace(/ η/, 'η')}`] : key ? ['key', key] : null;
 const MAPS = [
-  { id: 'level0', lv: 'level0', seed: 1207, go: () => dev.start(), t: 'The Lobby', fix: '毎回、部屋の並びと出口の場所が変わる。全体の広さ（72×72 マス）と、中央から始まること、出口の種類と数は同じ。', draw(w, m) {
+  { id: 'level0', lv: 'level0', seed: 1207, go: () => dev.start(), t: 'The Lobby', fix: '毎回、部屋の並びと出口の場所が変わる。全体の広さ（63×63 マス）と、中央から始まること、出口の種類と数は同じ。', draw(w, m) {
     m.view(0, 0, w.MW, w.MH); const r = w.remodel, b = w.blueRoom, S = (q, x, y) => x >= q.x0 && x <= q.x1 && y >= q.y0 && y <= q.y1;
     WM.grid(m, w, { floor: [206, 186, 104], wall: [104, 92, 44], tint: (x, y) => w.floor[y * w.MW + x] === 1 ? [20, 18, 12] : S(r, x, y) ? [206, 206, 200] : S(b, x, y) ? [96, 140, 214] : null });
     WM.spawn(m, w, '始まる場所（いつも中央）'); for (const e of w.exits) m.mark('exit', e.type === 'pit' ? '床の穴 → Level 1' : '下り階段 → Level 1', e.x + .5, e.y + .5);
-    m.mark('exit', '改装された区画の白い扉 → Level 0.2', r.door.x + .5, r.door.y + .5); m.mark('exit', '青い光の区画 → Level 1005η', (b.x0 + b.x1 + 1) / 2, (b.y0 + b.y1 + 1) / 2); m.mark('exit', '駅の入口の階段 → Level 20η', w.station.cx, w.station.cy);
+    for (const s of w.weak) m.mark('exit', '傷んだ床（踏み破る）→ The Void', s.x + .5, s.y + .5); m.mark('exit', '改装された区画の白い扉 → Level 0.2', r.door.x + .5, r.door.y + .5); m.mark('exit', '青い光の区画 → Level 1005η', (b.x0 + b.x1 + 1) / 2, (b.y0 + b.y1 + 1) / 2); m.mark('exit', '駅の入口の階段 → Level 20η', w.station.cx, w.station.cy);
     const t = w.tun8n; if (t) m.mark('exit', '白いパネルの通路 → Level 8η', t.x + t.dx * .6, t.y + t.dy * .6); } },
   { id: 'level02', lv: 'level02', seed: 22, go: () => dev.level02(), t: 'Remodeled Mess', fix: '部屋の並びは毎回変わる。見ていない間にも改装が進み、壁や扉が変わる。白い扉（西）と、凍った部屋（北東か南東の隅）が離れて置かれるのは同じ。', draw(w, m) {
     m.view(0, 0, w.MW, w.MH); const q = w.ice; WM.grid(m, w, { floor: [198, 196, 184], wall: [96, 98, 96], tint: (x, y) => x >= q.ax && x <= q.bx && y >= q.ay && y <= q.by ? [150, 200, 226] : null });

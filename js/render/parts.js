@@ -79,7 +79,7 @@ function renderParts(w, dirX, dirY, plX, plY, F, horizon, eye, VL, fogK) {
   for (const p of w.panes) if (p.zone === zn && see(p.x, p.y, p.r, 60) > -90) ptSea(w, p, env);
   ptVis.length = 0; for (const p of w.parts) { if (p.hidden || (p.zone !== zn && p.zone !== undefined)) continue; const z = see(p.x, p.y, p.r, (p.far || 26) * (p.ext ? 1 : lim), p.ext); if (z > -90) ptVis.push([z, p]); }
   ptVis.sort((a, b) => a[0] - b[0]); for (const [, p] of ptVis) { if (p.dyn) p.q = p.dyn(t, p); sbQuads(p.q, env); }
-  if (!LDM) { for (let y = Math.max(0, Math.ceil(horizon + 1)); y < H; y++) { const fd = F * eye / (y - horizon) * .97; for (let x = 0, i = y * W; x < W; x++, i++) if (wmask[i] && dbuf[i] < fd) wmask[i] = 0; } hsMirror(w, F, horizon, eye, t); }   // 床に映す（床の上に乗った物は、映す面から外す）
+  if (!LDM && w.mirrorOn) { for (let y = Math.max(0, Math.ceil(horizon + 1)); y < H; y++) { const fd = F * eye / (y - horizon) * .97; for (let x = 0, i = y * W; x < W; x++, i++) if (wmask[i] && dbuf[i] < fd) wmask[i] = 0; } hsMirror(w, F, horizon, eye, t); }   // 床に映す（床の上に乗った物は、映す面から外す）
   for (const g of w.wraiths) if (g.zone === zn && g.k > .01 && see(g.x, g.y, .4, 22) > -90) ptWraith(g, env);
   if (w.leaks) l2Steam(w, env);   // 配管の蒸気（Level 2）
   for (const b of w.beams) if (b.zone === zn && see(b.x, b.y, 1.4, 22) > -90) ptBeam(b, env);

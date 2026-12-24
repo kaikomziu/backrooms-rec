@@ -5,15 +5,15 @@ const l2V = { sub: (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]], cross: (a,
 const l2Hash = (a, b = 0, c = 0) => { const h = Math.sin(a * 127.1 + b * 311.7 + c * 74.7) * 43758.5453; return h - Math.floor(h); };
 const L2_RR = 4.45, L2_RH = 1.7;     // 円形の部屋の半径と天井の高さ
 
-// 組み立ての道具。lamps：この部品を照らす灯り [x, y, z]
-function l2Kit(w, lamps) {
+// 組み立ての道具。lamps：この部品を照らす灯り [x, y, z]　litFn(p, n)：明るさの決め方を変えるとき
+function l2Kit(w, lamps, litFn) {
   const Q = [], W3 = [200, 200, 200], { sub, cross, unit } = l2V;
-  const lit = (p, n) => {
+  const lit = litFn || ((p, n) => {
     const x = Math.max(.1, Math.min(w.MW - .1, p[0] + n[0] * .08)), y = Math.max(.1, Math.min(w.MH - .1, p[1] + n[1] * .08));
     const s = sampleL(w, w.lmap, x, y) * 1.25; let k = .52 + .12 * n[2], sp = 0;
     for (const l of lamps) { const dx = l[0] - p[0], dy = l[1] - p[1], dz = l[2] - p[2], d2 = dx * dx + dy * dy + dz * dz; if (d2 > 30) continue; const d = Math.sqrt(d2) + .01, c = (dx * n[0] + dy * n[1] + dz * n[2]) / d; if (c > 0) { k += c * .95 / (1 + d2 * .5); sp += c ** 7 * .4 / (1 + d2 * .3); } }
     const v = s * k + sp * s; return p[2] < 0 ? v * Math.max(.05, 1 + p[2] * .9) : v;
-  };
+  });
   // 四角い面。n：面の向き / N：頂点ごとの向き（丸みを付ける） / emit：自分で光る
   const quad = (p, U, n, tex, col = W3, N, emit) => {
     const P = [], L = []; for (let k = 0; k < 4; k++) { P.push(p[k][0], p[k][1], p[k][2]); if (emit) L.push(emit[0], emit[1], emit[2]); else { const v = lit(p[k], N ? N[k] : n); L.push(v, v * .97, v * .9); } }
@@ -229,6 +229,15 @@ function l2Boiler(w, i, j) {
   return { x: X - d[0] * .24, y: Y - d[1] * .24, r: .2 };
 }
 
+// 床の 2 マスの穴を下りていく階段（Level 0 でも使う）。p：{ ax, dir, x0, y0, x1, y1 }。返り値：q(下りる向きの位置, 横, 高さ) → 座標
+function l2Stairs(B, T, p) {
+  const { x0, y0, x1, y1, ax, dir } = p, n = 10, len = 2, stp = len / n, s0 = dir > 0 ? (ax ? y0 : x0) : (ax ? y1 : x1), q = (s, v, z) => ax ? [v, s0 + dir * s, z] : [s0 + dir * s, v, z], v0 = ax ? x0 : y0, v1 = v0 + 1, back = ax ? [0, -dir, 0] : [-dir, 0, 0], dp = 1.2;
+  for (let k = 0; k < n; k++) { const z = -(k + 1) * dp / n, a = k * stp, b = a + stp; B.quad([q(a, v0, z), q(b, v0, z), q(b, v1, z), q(a, v1, z)], [0, 0, .2, 0, .2, 1, 0, 1], [0, 0, 1], T.conc, [200, 196, 186]); B.quad([q(b, v0, z), q(b, v1, z), q(b, v1, z - dp / n), q(b, v0, z - dp / n)], [0, 0, 1, 0, 1, .1, 0, .1], [-back[0], -back[1], 0], T.conc, [150, 146, 136]); if (k < 6) B.quad([q(a, v0, z + .002), q(a + .03, v0, z + .002), q(a + .03, v1, z + .002), q(a, v1, z + .002)], [0, 0, .06, 0, .06, 2, 0, 2], [0, 0, 1], T.warn, [170, 170, 170]); }
+  for (const [v, m] of [[v0, 1], [v1, -1]]) for (let k = 0; k < 4; k++) B.quad([q(k * .5, v, 0), q(k * .5 + .5, v, 0), q(k * .5 + .5, v, -1.3), q(k * .5, v, -1.3)], [k * .5, 0, k * .5 + .5, 0, k * .5 + .5, 1.3, k * .5, 1.3], ax ? [m, 0, 0] : [0, m, 0], T.conc, [170, 166, 156]);
+  B.quad([q(len, v0, 0), q(len, v1, 0), q(len, v1, -.55), q(len, v0, -.55)], [0, 0, 1, 0, 1, .55, 0, .55], back, T.conc, [170, 166, 156]); B.quad([q(len, v0, -.55), q(len, v1, -.55), q(len, v1, -1.4), q(len, v0, -1.4)], [0, 0, 1, 0, 1, 1, 0, 1], back, T.white, [0, 0, 0], null, [0, 0, 0]);
+  return q;
+}
+
 // ================= 円形の部屋 =================
 function l2Room(w, r) {
   const T = l2Tex(), X = r.x, Y = r.y, lamps = l2LampsNear(w, X, Y, 5).filter(l => Math.hypot(l[0] - X, l[1] - Y) < 4.4), B = l2Kit(w, lamps), F = l2Kit(w, lamps), RR = L2_RR, RH = L2_RH, P2 = Math.PI / 2, leaks = [];
@@ -276,10 +285,7 @@ function l2Room(w, r) {
   leaks.push({ p: [X + .3, Y - .3, .2], n: [.5, -.5, .4], k: .3, big: 1 });
   // ---- Level 3 への下り階段：床に開いた四角い穴 ----
   if (r.pit) {
-    const { x0, y0, x1, y1, ax, dir } = r.pit, n = 10, len = 2, stp = len / n, s0 = dir > 0 ? (ax ? y0 : x0) : (ax ? y1 : x1), q = (s, v, z) => ax ? [v, s0 + dir * s, z] : [s0 + dir * s, v, z], v0 = ax ? x0 : y0, v1 = v0 + 1, back = ax ? [0, -dir, 0] : [-dir, 0, 0], dp = 1.2;
-    for (let k = 0; k < n; k++) { const z = -(k + 1) * dp / n, a = k * stp, b = a + stp; B.quad([q(a, v0, z), q(b, v0, z), q(b, v1, z), q(a, v1, z)], [0, 0, .2, 0, .2, 1, 0, 1], [0, 0, 1], T.conc, [200, 196, 186]); B.quad([q(b, v0, z), q(b, v1, z), q(b, v1, z - dp / n), q(b, v0, z - dp / n)], [0, 0, 1, 0, 1, .1, 0, .1], [-back[0], -back[1], 0], T.conc, [150, 146, 136]); if (k < 6) B.quad([q(a, v0, z + .002), q(a + .03, v0, z + .002), q(a + .03, v1, z + .002), q(a, v1, z + .002)], [0, 0, .06, 0, .06, 2, 0, 2], [0, 0, 1], T.warn, [170, 170, 170]); }
-    for (const [v, m] of [[v0, 1], [v1, -1]]) for (let k = 0; k < 4; k++) B.quad([q(k * .5, v, 0), q(k * .5 + .5, v, 0), q(k * .5 + .5, v, -1.3), q(k * .5, v, -1.3)], [k * .5, 0, k * .5 + .5, 0, k * .5 + .5, 1.3, k * .5, 1.3], ax ? [m, 0, 0] : [0, m, 0], T.conc, [170, 166, 156]);
-    B.quad([q(len, v0, 0), q(len, v1, 0), q(len, v1, -.55), q(len, v0, -.55)], [0, 0, 1, 0, 1, .55, 0, .55], back, T.conc, [170, 166, 156]); B.quad([q(len, v0, -.55), q(len, v1, -.55), q(len, v1, -1.4), q(len, v0, -1.4)], [0, 0, 1, 0, 1, 1, 0, 1], back, T.white, [0, 0, 0], null, [0, 0, 0]);
+    const q = l2Stairs(B, T, r.pit), len = 2, v0 = r.pit.ax ? r.pit.x0 : r.pit.y0, v1 = v0 + 1;
     // 手すり（入口の側だけ開いている）と、縁の注意の縞
     for (const z of [.17, .34]) B.tube([q(0, v0 - .05, z), q(len + .05, v0 - .05, z), q(len + .05, v1 + .05, z), q(0, v1 + .05, z)], .013, T.paint, [190, 150, 44], 6, .04); for (const [s, v] of [[0, v0 - .05], [1, v0 - .05], [len + .05, v0 - .05], [0, v1 + .05], [1, v1 + .05], [len + .05, v1 + .05]]) B.tube([q(s, v, 0), q(s, v, .345)], .013, T.paint, [190, 150, 44], 6);
     B.quad([q(-.1, v0, .004), q(0, v0, .004), q(0, v1, .004), q(-.1, v1, .004)], [0, 0, .2, 0, .2, 2, 0, 2], [0, 0, 1], T.warn);

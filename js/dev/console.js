@@ -80,7 +80,7 @@
         'dev.l10to(名前)': 'Level 10 の名所へ（hut / lump / car / road / fence）',
         'dev.l10ev(名前)': 'Level 10 の出来事を起こす（tornado / angel / gust / city）',
         'dev.thevoid()': 'The Void（虚空）に直接行く',
-        'dev.breakfloor()': 'Level 0 の目の前の床を踏み割る（The Void への穴）',
+        'dev.breakfloor()': 'Level 0 の傷んだ床の前へ行き、踏み割る（The Void への穴）',
         'dev.level11()': 'Level 11（無限の都市）に直接行く',
         'dev.l11to(名前, 中へ)': 'Level 11 の名所へ（store / metro / park / l0〜l5 / snack / apart / fox / lib / kyoto / house / sand / hole / stairs / car）',
         'dev.l11ev(名前)': 'Level 11 の出来事を起こす（song / under / outer）',
@@ -275,7 +275,7 @@
     },
     l10ev(k = 'tornado') { if (scene !== 'level10') return; if (k === 'tornado') l10TorStart(); if (k === 'angel') l10.angT = 0; if (k === 'gust') { l10.gust = 1; l10.gustT = 8; } if (k === 'city') l10Km = 100; log(k); },
     thevoid() { quickStart(); setPrompt(''); enterVoid('dev'); log('The Void へ'); },
-    breakfloor() { ensureLevel0(); cam.pitch = -PH * .35; for (let k = 0; k < L0_STOMPS; k++) FLOOR_USE.find(f => f.label()).use(); log('床を割った'); },
+    breakfloor() { ensureLevel0(); const s = level0.weak[0]; placePlayer({ x: s.x - .1, y: s.y + .5, a: 0 }); cam.pitch = -PH * .35; for (let k = L0_WEAK; k < L0_STOMPS; k++) FLOOR_USE.find(f => f.label()).use(); log('床を割った'); },
     level11() { quickStart(); animFn = null; setPrompt(''); enterLevel11('dev'); log('Level 11 へ'); },
     l11to(k = 'store', inside = false) {
       if (scene !== 'level11') return log('Level 11 にいるときだけ使えます');
