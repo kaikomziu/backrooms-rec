@@ -1,0 +1,40 @@
+# main に push すると、ゲーム本体を itch.io にも上げる
+# 必要な設定（GitHub の Settings → Secrets and variables → Actions）
+#   Secrets   BUTLER_API_KEY … itch.io の API キー
+#   Variables ITCH_TARGET    … itch.io のユーザー名/backrooms-rec:html5
+# ITCH_TARGET が空のあいだは何もしない
+name: itch.io に上げる
+on:
+  push:
+    branches: [main]
+    paths: ['index.html', 'css/**', 'js/**', 'models/**', 'CHANGELOG.md', 'CREDITS.txt', '.github/workflows/itch.yml']
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: itch
+jobs:
+  upload:
+    if: vars.ITCH_TARGET != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: 上げるファイルをまとめる
+        run: |
+          mkdir dist
+          cp -r index.html css js models CHANGELOG.md CREDITS.txt dist/
+      - name: butler を用意する
+        run: |
+          curl -fsSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/15.32.0/archive/default
+          unzip -q butler.zip -d butler
+          chmod +x butler/butler
+      - name: itch.io に上げる
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
+          ITCH_TARGET: ${{ vars.ITCH_TARGET }}
+        run: |
+          version=$(sed -n "s/^const VERSION = '\(.*\)';.*/\1/p" js/core/version.js)
+          ./butler/butler push dist "$ITCH_TARGET" --userversion "$version"

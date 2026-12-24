@@ -1,0 +1,16 @@
+Backrooms:REC
+
+制作：かるわか
+AI（Claude Code）で作成
+非公式のファンゲームです。
+
+The Backrooms と各階層の設定は、Backrooms Wiki（Fandom）の記事を元にしています。
+Based on articles from the Backrooms Wiki (Fandom), licensed under CC BY-SA.
+https://backrooms.fandom.com/
+https://creativecommons.org/licenses/by-sa/3.0/
+
+文章・画像・音は、このゲームのために作ったものです。
+階層のつながり方や見た目の一部は、Roblox のゲーム「Backrooms [REDACTED]」に
+リスペクトを受けています（関係のない非公式の作品で、素材は使っていません）。
+
+くわしい一覧：https://github.com/kaikomziu/backrooms-rec

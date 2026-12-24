@@ -64,6 +64,13 @@ LDM（Low Detail Mode：低負荷モード）を ON にすると、映像を粗�
 - 面は 60000 まで。貼り絵は 256×256 までに縮める
 - 試すだけなら、CheatMenu の「OBJ を置く」で OBJ・MTL・画像をまとめて選ぶ。「置く 1 行をコピー」で、上のコードが手に入る
 
+## itch.io への自動更新
+
+main に push すると、`.github/workflows/itch.yml` がゲーム本体（`index.html`・`css/`・`js/`・`models/`・`CHANGELOG.md`・`CREDITS.txt`）を itch.io にも上げます。GitHub の Settings → Secrets and variables → Actions に、次の 2 つが必要です。
+
+- Secrets の `BUTLER_API_KEY`：itch.io の API キー
+- Variables の `ITCH_TARGET`：`itch.io のユーザー名/backrooms-rec:html5`（空のあいだは何もしない）
+
 ## クレジット
 
 - 制作：かるわか
