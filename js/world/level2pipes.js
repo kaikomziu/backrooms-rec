@@ -98,16 +98,16 @@ function l2Parts(w, seed) {
 // 近くの部品を組み立てて、w.parts に並べる。budget：1 回に組み立てる数
 function l2Build(w, budget = 1) {
   const near = []; w.parts.length = 0; w.leaks.length = 0;
-  for (const p of w.lazy) { const d = Math.hypot(p.x - cam.x, p.y - cam.y) - p.r; if (d > 27 || !p.on()) continue; if (!p.ok) near.push([d, p]); else l2Put(w, p, d); }
+  for (const p of w.lazy) { const d = Math.hypot(p.x - cam.x, p.y - cam.y) - p.r; if (d > 27 || !p.on()) continue; if (!p.ok) near.push([d, p]); else l2Put(w, p, d); }      // 作り直し待ちの間は、前の形を出しておく
   if (!near.length) return 0;
   near.sort((a, b) => a[0] - b[0]); let n = 0;
-  for (const [d, p] of near) { if (n >= budget && d > 2) break; n++; const o = p.make(); p.q = o.q; p.fine.q = o.fine; p.leaks = o.leaks; p.dyn2 = o.dyn; p.ok = true; l2Put(w, p, d); }
+  for (const [d, p] of near) { if (n >= budget && d > 2) { if (p.q.length) l2Put(w, p, d); continue; } n++; const o = p.make(); p.q = o.q; p.fine.q = o.fine; p.leaks = o.leaks; p.dyn2 = o.dyn; p.ok = true; l2Put(w, p, d); }
   return near.length - n;
 }
 function l2Put(w, p, d) { w.parts.push(p); if (d < 12) { if (p.fine.q.length) w.parts.push(p.fine); if (p.dyn2) w.parts.push(p.dyn2); if (p.leaks && d < 9) w.leaks.push(...p.leaks); } }
 function l2Dirty(w, e) { e.part.ok = false; for (const [i, j] of [e.a, e.b]) { const p = w.nodePart[j * w.N + i]; if (p) p.ok = false; } }
 // 灯りの場所（その通路と、両端の節点）
-function l2LampsNear(w, x, y, r) { const a = [], X = x | 0, Y = y | 0; for (let j = Math.max(0, Y - r); j <= Math.min(w.MH - 1, Y + r); j++) for (let i = Math.max(0, X - r); i <= Math.min(w.MW - 1, X + r); i++) if (w.lightGrid[j * w.MW + i] === 2 && !w.map[j * w.MW + i]) a.push([i + .5, j + .5, w.ceilMask[j * w.MW + i] ? .84 : 1.12]); return a; }
+function l2LampsNear(w, x, y, r) { const a = [], X = x | 0, Y = y | 0; for (let j = Math.max(0, Y - r); j <= Math.min(w.MH - 1, Y + r); j++) for (let i = Math.max(0, X - r); i <= Math.min(w.MW - 1, X + r); i++) if (w.lightGrid[j * w.MW + i] === 2 && !w.map[j * w.MW + i]) a.push([i + .5, j + .5, !w.ceilMask || w.ceilMask[j * w.MW + i] ? .84 : 1.12]); return a; }
 
 // ================= 通路 1 本 =================
 // s：通路に沿った位置（マス）/ v：横の位置（-.5〜.5）

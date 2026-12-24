@@ -405,7 +405,7 @@
     power() {
       if (!needWorld('level3')) return;
       for (const r of level3.rooms) r.brk.forEach((i, k) => { level3.map[i] = (r.pattern >> k) & 1 ? T_L3BRK1 : T_L3BRK0; });
-      level3.nmask = null; log('ブレーカーを印字どおりにした');
+      log('ブレーカーを印字どおりにした');
     },
     heat(m = 300) { if (!needWorld('level2')) return; l2.walked = m; log(`歩いた距離 ${m}m（上限 ${L2_DEATH}m）`); },
     restructure() { if (!needWorld('level2')) return; restructureLevel2(0); log('組み変えた'); },
@@ -473,7 +473,7 @@
     map() {
       const w = world, ch = { 0: ' ', [T_WALL]: '#', [T_STAIRS]: 'S', [T_MANILA]: 'M', [T_EXIT]: 'E', [T_SHELF]: '=', [T_L2DOOR]: 'D',
         [T_STEELDOOR]: '|', [T_DOOR_A]: 'A', [T_DOOR_B]: 'B', [T_ELEVATOR]: 'L', [T_STAIRWELL]: '^', [T_HUBDOOR]: 'H', [T_BLACKDOOR]: 'K',
-        [T_L2STAIRS]: 'v', [T_L3UP]: '^', [T_L3BRK0]: 'b', [T_L3BRK1]: 'B', [T_L3PC]: 'C', [T_L3MON]: 'm', [T_L3BARS]: '%', [T_L3SIGN]: '!', [T_L3EXIT0]: 'X', [T_L3EXIT1]: 'O', [T_L3VALVE]: 'v',
+        [T_L2STAIRS]: 'v', [T_L3BRK0]: 'b', [T_L3BRK1]: 'B', [T_L3PC]: 'C', [T_L3MON]: 'm', [T_L3SIGN]: '!', [T_L3EXIT0]: 'X', [T_L3EXIT1]: 'O', [T_L3VALVE]: 'v',
         [T_L4DOOR]: 'D', [T_L4WIN]: 'w', [T_L4VEND]: 'V', [T_L4LOCKER]: 'L', [T_L4WC]: 'T', [T_L4WIFI]: '~', [T_L4OUTLET]: 'o', [T_L4BACK]: 'X', [T_L4ELEV]: 'E',
         [T_L5RDOOR]: 'D', [T_L5PAINT]: 'P', [T_L5ELEV]: 'E', [T_L5PHONE]: 'T', [T_L5LOBBY]: 'L', [T_L5SIGN]: 's', [T_L5STAIRS]: 'S', [T_L5GAP]: 'g', [T_L5PILLAR]: 'I', [T_L5BDOOR]: 'b', [T_L5PIPE]: '=', [T_L02DOOR]: 'W', [T_L02BACK]: 'W', [T_L02FAKE]: 'f', [T_L03VENT]: 'v', [T_L03EXIT]: 'X', [T_L6STAIRS]: 'S', [T_L6SEA]: 'D', [T_L61SHELF]: '=', [T_L61BACK]: 'X', [T_L61SEWER]: 'v', [T_L7EXIT]: 'X', [T_L7HOLE]: 'O', [T_FXBLACK]: '@', [T_L111A]: 'A', [T_L111B]: 'B', [T_L111C]: 'C', [T_L111DOOR]: 'D', [T_L111WALL]: 'W' };
       const px = Math.floor(cam.x), py = Math.floor(cam.y);

@@ -16,6 +16,7 @@ function enterLevel3(how) {
   saveProgress('level3');
   l3 = { restructT: 18, hissT: 4, clankT: 3, crackT: 2, genT: 0, buzzT: 3, open: false, dead: false, roomSeen: false, machineSeen: false, valve: 0, hintT: 9 };
   placePlayer(level3.spawn);
+  l2Build(level3, 40);                           // 着いた場所のまわりは、先に組み立てておく
   lightLevel = 1;
   if (humGain) humGain.gain.setTargetAtTime(.06, actx.currentTime, .3);    // 機械の唸りが止まない
   vlight.on = false;
@@ -32,7 +33,7 @@ function enterLevel3(how) {
 function updateLevel3(dt) {
   if (!l3 || l3.dead) return;
   const w = level3;
-  const now = performance.now() / 1000;
+  l2Build(w);                                    // 近づいた所の部品を組み立てる（level2pipes.js）
 
   // ---- 電気室：ブレーカーが印字どおりなら明かりが点く ----
   let lit = 0, changed = false;
@@ -41,7 +42,8 @@ function updateLevel3(dt) {
     const on = bits === r.pattern;
     if (on !== r.powered) {
       r.powered = on; changed = true;
-      w.lightGrid[r.center] = on ? 2 : 1;
+      for (const i of r.lamps) w.lightGrid[i] = on ? 2 : 1;
+      r.part.ok = false; l2Dirty(w, r.top);
       if (on) {
         noiseHit(.5, 'lowpass', 120, 1, .6, .005); blip(60, .8, 'sawtooth', .05);
         const count = w.rooms.filter(q => q.powered).length;
@@ -55,11 +57,11 @@ function updateLevel3(dt) {
     w.map[w.exit.i] = T_L3EXIT1;
     // 通路の消えていた灯りも点く
     for (let i = 0; i < w.MW * w.MH; i++) if (w.lightGrid[i] === 1) w.lightGrid[i] = 2;
-    w.ambient = .36;
+    w.ambient = .52; for (const p of w.lazy) p.ok = false;
     setTimeout(() => { thump(0); noiseHit(1.2, 'lowpass', 90, 1, .7, .01); }, 600);
-    setTimeout(() => toast('通路の灯りが一斉に点いた。……どこか遠くで、重い錠が外れる音がした。ブザーが鳴っている。', 6), 1400);
+    setTimeout(() => toast('通路の灯りが一斉に点いた。……どこか遠くで、重い錠が外れる音がした。吊り札が、緑の「非常口」に変わっている。', 6), 1400);
   }
-  if (changed) { w.nmask = null; bakeLight(w); }
+  if (changed) { w.nmask = null; bakeLight(w); esGuide(w); }
 
   // 錠が外れたら、非常口のブザーが鳴り続ける（音のする方へ行けば出口）
   if (l3.open) {
@@ -74,21 +76,15 @@ function updateLevel3(dt) {
 
   // ---- 機械 ----
   for (const s of w.sprites) {
-    if (s.gen) {
-      s.tex = l3GenFrames[Math.floor(now * 12) % 4];
-      continue;
-    }
     if (!s.machine || s.wreck) continue;
     const d = Math.hypot(s.x - cam.x, s.y - cam.y);
-    const blink = Math.sin(now * (s.hostile ? 7 : 2.5) + s.ph) > 0;
     if (s.hostile) {
       // 近くにいるほど熱を持つ。走って通り抜ければ間に合うかもしれない
       if (d < 2.2 && state === 'game') s.heat += dt * (2.3 - d) * .55;
       else s.heat = Math.max(0, s.heat - dt * .4);
-      s.tex = s.heat > .2 && Math.sin(now * (10 + s.heat * 30)) > 0 ? l3Machine.hot : blink ? l3Machine.ha : l3Machine.hb;
       if (s.heat > .2) { s.beepT = (s.beepT || 0) - dt; if (s.beepT < 0) { blip(1800 + s.heat * 900, .05, 'square', .05); s.beepT = .45 - s.heat * .35; } }
       if (s.heat >= 1) explodeMachine(s, false);
-    } else s.tex = blink ? l3Machine.a : l3Machine.b;
+    }
     if (!l3.machineSeen && d < 5 && inView(s.x, s.y, 6, .4)) {
       l3.machineSeen = true;
       toast('どこにもつながっていない機械が、唸りを上げて動いている。……赤いランプのものには、近づかない方がいい気がする。', 6);
@@ -97,7 +93,7 @@ function updateLevel3(dt) {
 
   // ---- 電気室に初めて入ったとき ----
   if (!l3.roomSeen) {
-    const r = w.rooms.find(r => cam.x > r.x0 + 2 && cam.x < r.x0 + 5 && cam.y > r.y0 + 2 && cam.y < r.y0 + 5);
+    const r = w.rooms.find(r => cam.x > r.x0 + 1 && cam.x < r.x0 + 6 && cam.y > r.y0 + 2 && cam.y < r.y0 + 6);
     if (r) { l3.roomSeen = true; toast('電気室。真っ暗だ。発電機だけが、どこにもつながらずに回り続けている。奥の壁にブレーカーが並んでいる。', 6); }
   }
 
@@ -120,7 +116,7 @@ function updateLevel3(dt) {
     if (near < 7) noiseHit(.6, 'lowpass', 70 + Math.random() * 10, 2, .25 * (1 - near / 7), .05);
   }
   l3.hintT -= dt;
-  if (l3.hintT < 0 && l3.hintT > -1) { l3.hintT = -9; toast('緑の「非常口」の札が、どこかへ案内している。', 4); }
+  if (l3.hintT < 0 && l3.hintT > -1) { l3.hintT = -9; toast('分かれ道の天井に、青い吊り札がある。矢印が、いちばん近い電気室を指しているらしい。', 5); }
 
   if (state !== 'game') return;
   setPrompt(useLabel());
@@ -137,7 +133,7 @@ function l3Buzz(pan, vol) {
 
 // ---------- 機械の破裂 ----------
 function explodeMachine(s, remote) {
-  s.wreck = true; s.tex = l3Machine.wreck; s.heat = 0;
+  s.wreck = true; s.heat = 0;
   const d = Math.hypot(s.x - cam.x, s.y - cam.y), k = Math.max(0, 1 - d / 14);
   noiseHit(1.4, 'lowpass', 160, 1, .9 * k + .05, .003);
   noiseHit(.5, 'bandpass', 1500, 1, .5 * k, .003);
@@ -183,16 +179,16 @@ function restructureLevel3() {
     const e = opens.splice((Math.random() * opens.length) | 0, 1)[0];
     for (const c of e.cells) w.map[c] = T_WALL;
     if (!level3Connected()) { for (const c of e.cells) w.map[c] = 0; continue; }
-    e.open = false; changed = true;
+    e.open = false; changed = true; l2Dirty(w, e);
   }
   const closed = movable.filter(e => !e.open);
   for (let t = 0; t < 2 && closed.length; t++) {
     const e = closed.splice((Math.random() * closed.length) | 0, 1)[0];
     if (e.cells.some(c => w.map[c] !== T_WALL)) continue;
     for (const c of e.cells) w.map[c] = 0;
-    e.open = true; changed = true;
+    e.open = true; changed = true; l2Dirty(w, e);
   }
-  if (changed) { w.nmask = null; bakeLight(w); mpL2Edges(w); }
+  if (changed) { w.nmask = null; bakeLight(w); esGuide(w); mpL2Edges(w); }
 }
 function level3Connected() {
   const w = level3, d = bfs(w, Math.floor(cam.x), Math.floor(cam.y));
@@ -203,10 +199,10 @@ function level3Connected() {
 // ---------- 調べられるもの ----------
 const l3RoomOf = (key, i) => level3.rooms.find(r => key === 'brk' ? r.brk.includes(i) : r[key] === i);
 const l3BrkUse = {
-  label: c => { const r = l3RoomOf('brk', c.i), k = r.brk.indexOf(c.i); return `[E] ${L3_SIDE[k]}のブレーカーを${c.t === T_L3BRK1 ? '下げる' : '上げる'}`; },
+  label: c => { const r = l3RoomOf('brk', c.i), k = r.brk.indexOf(c.i); return `[E] ${L3_SIDE[k]}のブレーカーを${c.t === T_L3BRK1 ? '下げる' : '上げる'}${r.read ? `（印字は「${(r.pattern >> k) & 1 ? '上' : '下'}」）` : ''}`; },
   use: c => {
     const r = l3RoomOf('brk', c.i), k = r.brk.indexOf(c.i), up = c.t !== T_L3BRK1;
-    level3.map[c.i] = up ? T_L3BRK1 : T_L3BRK0; level3.nmask = null;
+    level3.map[c.i] = up ? T_L3BRK1 : T_L3BRK0;
     mpCells([[c.i, level3.map[c.i]]]);
     noiseHit(.12, 'bandpass', 900, 3, .45, .002); setTimeout(() => noiseHit(.08, 'highpass', 3500, 1, .12), 40);
     toast(`${L3_SIDE[k]}のブレーカーを${up ? '上げた' : '下げた'}。`, 1.6);
@@ -217,7 +213,7 @@ CELL_USE[T_L3BRK1] = l3BrkUse;
 CELL_USE[T_L3PC] = {
   label: () => '[E] 古いコンピューターを調べる',
   use: c => {
-    const r = l3RoomOf('pc', c.i), p = r.pattern, ud = k => (p >> k) & 1 ? '上' : '下';
+    const r = l3RoomOf('pc', c.i), p = r.pattern, ud = k => (p >> k) & 1 ? '上' : '下'; r.read = true;
     for (let k = 0; k < 6; k++) setTimeout(() => noiseHit(.04, 'bandpass', 2400, 4, .12), k * 70);   // 印字の音
     toast(`テープのリールが回っている。垂れた印字の紙：『BREAKER　左：${ud(2)}　中：${ud(1)}　右：${ud(0)}』`, 7);
   },
@@ -228,13 +224,11 @@ CELL_USE[T_L3MON] = {
     ? ['どこかの通路が映っている。……映像の中を、カメラを持った誰かが歩いている。', '四つの画面のうち一つに、この部屋が映っている。']
     : ['どこかの通路が映っている。……今、何かが横切った？', '四つの画面のうち一つに、この部屋が映っている。自分の背中が見える。', '砂嵐。ときどき、レンガの通路が一瞬だけ映る。']), 5),
 };
-CELL_USE[T_L3BARS] = {
-  label: () => '[E] 鉄格子の奥を覗く',
-  use: () => { noiseHit(.2, 'bandpass', 700, 5, .2); toast(pick(['独房だ。誰もいない。壁に、日数を数える線が刻まれている。', '錆びた簡易ベッドと、空のバケツ。鍵は外からしか開かない。', '格子の奥は真っ暗だ。……何かが動いた気がしたが、たぶん気のせいだ。']), 4); },
-};
+SPRITE_LABEL.escell = '[E] 鉄格子の奥を覗く';
+SPRITE_USE.escell = () => { noiseHit(.2, 'bandpass', 700, 5, .2); toast(pick(['独房だ。誰もいない。壁に、日数を数える線が刻まれている。', '錆びた簡易ベッドと、空のバケツ。鍵は外からしか開かない。', '格子の奥は真っ暗だ。……何かが動いた気がしたが、たぶん気のせいだ。']), 4); };
 CELL_USE[T_L3SIGN] = {
   label: () => '[E] 札を読む',
-  use: c => toast(level3.signText.get(c.i) || '文字がかすれて読めない。', 3.5),
+  use: c => toast((level3.signs.get(c.i) || [])[3] || '文字がかすれて読めない。', 3.5),
 };
 CELL_USE[T_L3VALVE] = {
   label: () => '[E] バルブを回す',
@@ -246,10 +240,8 @@ CELL_USE[T_L3VALVE] = {
     toast(l3.valve === 1 ? 'バルブを回した途端、継ぎ目から蒸気が噴き出した。……ここの物は、いじらない方がいい。' : '天井の方で、何かが軋んだ。パラパラと埃が落ちてくる。', 4.5);
   },
 };
-CELL_USE[T_L3UP] = {
-  label: () => '[E] 階段を上る',
-  use: () => { stairStep(0); setTimeout(() => stairStep(1), 380); toast('上りの階段は、途中で崩れたレンガに塞がれていた。', 3.5); },
-};
+SPRITE_LABEL.esup = '[E] 階段を上る';
+SPRITE_USE.esup = () => { stairStep(0); setTimeout(() => stairStep(1), 380); toast('上りの階段は、途中で崩れたレンガに塞がれていた。', 3.5); };
 CELL_USE[T_L3EXIT0] = {
   label: () => '[E] 非常口を開ける',
   use: () => {
@@ -269,13 +261,13 @@ CELL_USE[T_L3EXIT1] = {
     setTimeout(() => { animFn = null; fxFilter = ''; enterLevel4('exit'); }, 1600);
   },
 };
-SPRITE_LABEL.gen = '[E] 発電機を調べる';
-SPRITE_USE.gen = s => {
+SPRITE_LABEL.esgen = '[E] 発電機を調べる';
+SPRITE_USE.esgen = s => {
   const r = level3.rooms[s.room];
   toast(r.powered ? '発電機。この部屋の明かりは、これで点いている。' : '発電機。どこにもつながっていないのに、唸りを上げて回り続けている。触れると熱い。', 4);
 };
-SPRITE_LABEL.machine = s => s.wreck ? '[E] 残骸を調べる' : '[E] 機械を調べる';
-SPRITE_USE.machine = s => {
+SPRITE_LABEL.esmach = s => s.wreck ? '[E] 残骸を調べる' : '[E] 機械を調べる';
+SPRITE_USE.esmach = s => {
   if (s.wreck) { toast('黒焦げの残骸。まだ熱い。', 3); return; }
   toast(s.hostile ? '計器の針が、こちらに合わせるように震えている。……離れた方がいい。' : '計器の針が振り切れたまま、何かを数えている。電源の線は、どこにもつながっていない。', 4);
 };
