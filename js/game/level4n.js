@@ -4,6 +4,7 @@
 // ・本棚には、いろいろな国の言葉の絵本が混ざっている。食べ物や生活用品は見つからない
 // ・天井に風船のたまった体育館で、迷い込んだこどもたちと、帰り道を探す有志の人が暮らしている
 // ・入口：Level 8η のピンク色のドア（ほかの入口は、どれも未作成の階層）
+// ・使っていない壁の 2 か所に、灰色にちらつく所がある。飛び込むと Level 0.6η（g6Put4n）
 // ・出口：ものおきのはしご → Level 4 ／ 二礼二拍一礼 → Level 5η ／ 暗い通路 → Level 8η ／ 騒がしい声の聞こえる扉 → Level 258η（作ると現れる）
 let level4n = null, l4n = null;
 
@@ -33,7 +34,7 @@ function l4nNote(n, dur) {
 
 // ================= 毎フレーム =================
 function updateLevel4n(dt) {
-  const L = l4n, w = level4n; if (!L || !w) return; L.t += dt; const r = w.cur;
+  const L = l4n, w = level4n; if (!L || !w) return; L.t += dt; const r = w.cur; if (w.rifts && w.rifts.some(q => w.mounted.includes(q.r))) g6Shimmer(dt);   // 灰色にちらつく壁（Level 0.6η へ）
   // ---- 動く物：風船・おもちゃの列車・テレビ。止まっている間（会話など）も動く ----
   for (const q of w.mounted) {
     for (const s of q.balloons) { s.x = s.bx + Math.sin(L.t * s.q + s.p) * .09; s.y = s.by + Math.cos(L.t * s.q * .8 + s.p * 2) * .07; }

@@ -96,6 +96,8 @@ function footstep() {
     l420Step();
   } else if (scene === 'level394') {
     l394Step();                                                      // 花・荒れ地・小屋の床
+  } else if (scene === 'level06n') {
+    g6Step();                                                        // 灰の積もったカーペット
   } else if (scene === 'level188') {
     l188Step();                                                      // 石・苔・木の板・建物の床
   } else if (scene === 'level176') {

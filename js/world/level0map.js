@@ -152,6 +152,7 @@ function buildLevel0(seed) {
   if (typeof l20PlaceDoor === 'function') l20PlaceDoor(w, T_20DOWN, l20DownTex, seed, 12, 70);   // 駅の入口（Level 20η へ）
   if (typeof l188Put0 === 'function') l188Put0(w, seed);   // 壁の窓（Level 188 へ）
   l0Furnish(w, R, { lin, cells, clear, free8, sx, sy, region });
+  if (typeof g6Put0 === 'function') g6Put0(w, seed, { cells, clear, free8 });   // 水のたまったバケツ（Level 0.6η へ）
   return w;
 }
 

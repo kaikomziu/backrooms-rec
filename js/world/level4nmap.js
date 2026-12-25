@@ -147,6 +147,7 @@ function buildLevel4n(seed) {
   const noisy = []; for (const r of shuf(placed.filter(r => free(r).length && !['gym', 'dark', 'ladder', 'car'].includes(r.type)))) { if (noisy.length >= 2 || !l20Has('Level 258 η')) break; const s = pk(free(r)), e = { a: r, b: null, open: 0, want: 0, tex: 6, noisy: true }; e.da = { r, side: s, c: r.sides[s], e, to: null }; r.doors.push(e.da); edges.push(e); noisy.push(e.da); }
   // ================= 仕上げ：天井・扉の口・明るさ =================
   const map = new Uint8Array(MW * MW).fill(T_WALL), w = createWorld({ name: 'level4n', MW, MH: MW, map, rand: R, LR, lightRadius: 1, eye: L4N.EYE, damp: 0, fogK: .012, fog: [150, 150, 142], wallVarRate: [1, 1], ceilStainRate: 0, panelFn: () => 0, tex: { walls: T.walls, floor: T.floors[0], floors: T.floors, ceil: [withMip(T.ceil)], light: withMip(T.ceil), deadLight: withMip(T.ceil), doors: {} } });
+  if (typeof g6Put4n === 'function') g6Put4n(w, placed, free, seed);   // 灰色にちらつく壁（Level 0.6η へ）
   for (const r of rooms) {
     const B = r.K.BOX, W2 = r.w + 2, H2 = r.h + 2; r.cb = B(-1, -1, r.w + 1, r.h + 1, r.H, r.H + .02, { tex: r.type === 'gym' ? T.roof : T.ceil, map: true, far: 90, ts: r.type === 'gym' ? 64 : 128, col: [346, 346, 346] });
     for (const d of r.doors) {

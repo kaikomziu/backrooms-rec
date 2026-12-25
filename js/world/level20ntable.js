@@ -41,7 +41,8 @@ const L20N_TABLE = [
   ['Level 6092', 'ooo---'], ['Level Fantasy', 'ooo---'], ['The Backrooms Expansion City η', 'EEE---'],
 ];
 // 表の名前と、ゲームの中の表示名がちがう階層だけを、ここに書く（表の名前 → 階層のキー）
-const L20N_ALIAS = { 'LEVEL -22η': 'level22n', 'THE VOID': 'void' };
+// Level 0η は、Level 0 と同じ階層
+const L20N_ALIAS = { 'LEVEL 0η': 'level0', 'LEVEL -22η': 'level22n', 'THE VOID': 'void' };
 // 普通列車の行き先（運行表とは別に、設定の「出口」にあるもの）
 const L20N_LOCAL = {
   local6: ['Level 8 η', 'Level 26 η', 'Level 62 η', 'Level 64 η'],

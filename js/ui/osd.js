@@ -13,6 +13,7 @@ function updateOSD(dt) {
   const c = Math.floor(counter);
   document.getElementById('counter').textContent = `${Math.floor(c / 3600)}:${p2(Math.floor(c / 60) % 60)}:${p2(c % 60)}`;
   if (pkNoNum) for (const id of ['stamp', 'counter']) { const e = document.getElementById(id); e.innerHTML = e.innerHTML.replace(/\d/g, '&nbsp;'); }   // 青い観覧車（Level ??? η）に乗ると、数字が読めなくなる
+  if (g6Garble()) for (const id of ['stamp', 'counter']) { const e = document.getElementById(id); e.innerHTML = e.innerHTML.replace(/\d/g, d => Math.random() < .4 ? '#&%?8'[Math.random() * 5 | 0].replace('&', '&amp;') : d); }   // 電磁波（Level 0.6η）の間は、表示が乱れる
   const bat = document.getElementById('bat');
   bat.classList.toggle('low', counter > 90);
   bat.classList.toggle('empty', counter > 240);

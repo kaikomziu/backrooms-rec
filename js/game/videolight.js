@@ -8,6 +8,7 @@ const VLIGHT_DRAIN = 1 / 150;   // 点けっぱなしで約 2 分半で切れる
 function toggleVideoLight() {
   if (state !== 'game') return;
   if (!vlight.on && scene === 'level53') { blip(220, .08, 'square', .04); toast('ライトが点かない。……ここでは、機械がまともに動かないらしい。', 3); return; }
+  if (!vlight.on && g6Broke()) { blip(220, .08, 'square', .04); toast('ライトが点かない。……電磁波で、壊れたままだ。', 3); return; }
   if (!vlight.on && vlight.battery <= 0) { blip(220, .08, 'square', .04); toast('ライトの電池が切れている。', 2.5); return; }
   vlight.on = !vlight.on;
   blip(vlight.on ? 1800 : 1200, .03, 'square', .04);      // スイッチの音

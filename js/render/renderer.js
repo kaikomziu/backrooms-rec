@@ -414,6 +414,7 @@ function render(hh) {
   }
 
   if (w.berry) berryPost();   // 画面全体を、青紫の濃淡にそろえる（Level 334η）
+  if (w.grey6) g6Post(w);     // 灰色の一面に、輪郭だけを白と黒で浮かせる（Level 0.6η）
   if (settings.vhs !== 'OFF' && !LDM) tapeDamage();
   lctx.putImageData(img, 0, 0);
 }
