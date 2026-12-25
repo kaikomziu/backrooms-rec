@@ -4,7 +4,7 @@
 
 行き方やゲーム中の文章は [UNMADE_LEVELS_DETAIL.md](UNMADE_LEVELS_DETAIL.md) にあります。
 
-最終更新：v0.72.0（2026-12-25）
+最終更新：v0.73.0（2026-12-25）
 
 | 優先度 | どんな階層か | 数 |
 |---|---|---|
@@ -46,6 +46,7 @@ Level 334η の出口には The T4g G 4M3 η もありますが、今は作ら�
 | **Level 6η** | Level 8η、Level 5η、Level 53η、Level 20η |
 | **Level 17η** | Level 5η、Level 14η、Level 20η、Level 53η |
 | **Level -753η** | Level 8η、Level 3008η、Level 420η、Level 64η |
+| **Level Fun** | Level ??? η、Level 📦η、Level 521、Level 188 |
 
 ### 3 つの階層から行ける
 
@@ -90,7 +91,7 @@ Level 334η の出口には The T4g G 4M3 η もありますが、今は作ら�
 
 | 出口が 1 つの階層 | 作る階層（どれでも） |
 |---|---|
-| Level ??? η | **Level 512063η**、**Level Fun** |
+| Level ??? η | **Level 512063η**（「4 つの階層から行ける」の Level Fun も） |
 | Level 14η | **Level 721η**、**Level 420.1η** |
 | Level 254η | **Level 146η**、**Level 379η**（「高」の Level 254.1η と、「2 つの階層から行ける」の Level -3η も） |
 | Level 263η | **Level 204η**、**Level 612η**、**Level 140η** |
@@ -110,6 +111,7 @@ Level 334η の出口には The T4g G 4M3 η もありますが、今は作ら�
 - **Level 3008η** から：1η、100η
 - **Level 📦η** から：128η、194η、568η、600η、774η、775η、4635η（ほかに、上の Level Fun と 56η）
 - **Level 521** から：（上の Level Fun）
+- **Level 188** から：（上の Level Fun）
 - **以前の Level 14** から：16、312、359、409
 - **Level 11** から：48、63、478η、1660
 - **Level ZH 336** から：68、Level ZH 337、Level ZH 336.1

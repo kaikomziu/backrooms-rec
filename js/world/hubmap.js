@@ -516,6 +516,7 @@ function buildHub(seed) {
   w.doorNum = doorNum;          // マス番号 → 扉の番号
   w.blackDoors = blackDoors;    // 出てくる候補（中心から HUB_NEAR 以内）。y は HUB_N（北）か HUB_S（南）
   w.x0 = x0;
+  if (typeof l188PutHub === 'function') l188PutHub(w, seed);   // 壁の窓（Level 188 へ）
   w.buildMs = performance.now() - t0;
   return w;
 }

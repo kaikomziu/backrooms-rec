@@ -150,6 +150,7 @@ function buildLevel0(seed) {
   Object.assign(w, { cellTex, remodel: zone, blueRoom: blue, tun8n: tun, exits, pit, crack, weak: spots, ship: true, wet: new Float32Array(w.LW * w.LH), parts: [], panes: [], beams: [], wraiths: [], spawn: { x: sx + .5, y: sy + .5, a: bestA } });
   w.reach = bfs(w, sx, sy);
   if (typeof l20PlaceDoor === 'function') l20PlaceDoor(w, T_20DOWN, l20DownTex, seed, 12, 70);   // 駅の入口（Level 20η へ）
+  if (typeof l188Put0 === 'function') l188Put0(w, seed);   // 壁の窓（Level 188 へ）
   l0Furnish(w, R, { lin, cells, clear, free8, sx, sy, region });
   return w;
 }

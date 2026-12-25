@@ -126,6 +126,7 @@ function render(hh) {
   else if (w.soviet) renderSoviet(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL);   // ソビエトの倦怠（Level 245）
   else if (w.steppe) renderSteppe(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 古代の草原（Level 420η）
   else if (w.tulip) renderTulip(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
+  else if (w.court && w.court.on) renderCourt(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 窓々の中庭（Level 188）
   else if (w.yard) renderYard(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 貸しコンテナの街（Level 176η）
   else if (w.ruins) renderRuins(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 肉喰石殿（Level 263η）
   else if (w.fantasy) renderFantasy(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // Level Fantasy と、The Frontrooms
@@ -251,7 +252,7 @@ function render(hh) {
 
   // 壁（昼の谷あいは、地図の端の壁を描かない。端は山肌が隠す）
   if (w.vale) zbuf.fill(1e9);
-  if (!w.corr && !w.tube && !w.neon && !w.cave && !w.suburb && !w.field && !w.city && !w.isVoid && !w.white && !w.apart && !w.forest && !w.keep && !w.pool && !w.sky256 && !w.memory && !w.park22 && !w.vale) for (let x = 0; x < W; x++) {
+  if (!w.corr && !w.tube && !w.neon && !w.cave && !w.suburb && !w.field && !w.city && !w.isVoid && !w.white && !w.apart && !w.forest && !w.keep && !w.pool && !w.sky256 && !w.memory && !w.park22 && !w.vale && !(w.court && w.court.on)) for (let x = 0; x < W; x++) {
     const camX = 2 * x / W - 1;
     const rdx = dirX + plX * camX, rdy = dirY + plY * camX;
     let mx = Math.floor(cam.x), my = Math.floor(cam.y);

@@ -170,7 +170,7 @@
       ['6', '消灯', () => dev.level6(), 'level6'], ['6.1', '古いバー', () => dev.level61(), 'level61'], ['7', '浸水した家', () => dev.level7(), 'level7'], ['8', '洞窟網', () => dev.level8(), 'level8'],
       ['9', '暗闇の郊外', () => dev.level9(), 'level9'], ['10', '小麦畑', () => dev.level10(), 'level10'], ['11', '無限の都市', () => dev.level11(), 'level11'], ['12', '白い部屋', () => dev.level12(), 'level12'],
       ['13', '無限マンション', () => dev.level13(), 'level13'], ['14', '赤い森', () => dev.level14(), 'level14'], ['14 旧', '軍事病院', () => dev.level14old(), 'level14old'], ['28', '嵐が石砦', () => dev.level28(), 'level28'],
-      ['17', '廃貨物船', () => dev.level17(), 'level17'], ['18', '在りし日の思い出', () => dev.level18(), 'level18'], ['37', 'プールの部屋', () => dev.level37(), 'level37'], ['245', 'ソビエトの倦怠', () => dev.level245(), 'level245'], ['958', '天体観測', () => dev.level958(), 'level958'], ['-206', '輝く下水道', () => dev.level206(), 'level206'], ['!', '赤い廊下', () => dev.levelrun(), 'levelrun'],
+      ['17', '廃貨物船', () => dev.level17(), 'level17'], ['18', '在りし日の思い出', () => dev.level18(), 'level18'], ['37', 'プールの部屋', () => dev.level37(), 'level37'], ['188', '窓々の中庭', () => dev.level188(), 'level188'], ['245', 'ソビエトの倦怠', () => dev.level245(), 'level245'], ['958', '天体観測', () => dev.level958(), 'level958'], ['-206', '輝く下水道', () => dev.level206(), 'level206'], ['!', '赤い廊下', () => dev.levelrun(), 'levelrun'],
     ]],
     ['η の階層', [
       ['4η', 'プレイルーム', () => dev.level4n(), 'level4n'], ['5η', '遠い昔の思い出', () => dev.level5n(), 'level5n'], ['14η', '潰えた闘争', () => dev.level14n(), 'level14n'], ['394η', 'チューリップ畑', () => dev.level394(), 'level394'], ['420η', '古代の草原', () => dev.level420(), 'level420'],
