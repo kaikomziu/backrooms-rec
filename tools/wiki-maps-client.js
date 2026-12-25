@@ -85,7 +85,10 @@ const MAPS = [
     WM.spawn(m, w, '始まる場所（いつも中央）'); for (const e of w.exits) m.mark('exit', e.type === 'pit' ? '床の穴 → Level 1' : '下り階段 → Level 1', e.x + .5, e.y + .5);
     for (const s of w.weak) m.mark('exit', '傷んだ床（踏み破る）→ The Void', s.x + .5, s.y + .5); m.mark('exit', '改装された区画の白い扉 → Level 0.2', r.door.x + .5, r.door.y + .5); m.mark('exit', '青い光の区画 → Level 1005η', (b.x0 + b.x1 + 1) / 2, (b.y0 + b.y1 + 1) / 2); m.mark('exit', '駅の入口の階段 → Level 20η', w.station.cx, w.station.cy);
     if (w.pails) m.mark('exit', '水のたまったバケツ（6 回飲む）→ Level 0.6η', w.pails.x, w.pails.y);
+    if (w.vent01) m.mark('exit', '壁の通気口 → Level 0.1', w.vent01.cx, w.vent01.cy);
     const t = w.tun8n; if (t) m.mark('exit', '白いパネルの通路 → Level 8η', t.x + t.dx * .6, t.y + t.dy * .6); } },
+  { id: 'level01', lv: 'level01', seed: 777, go: () => dev.level01(), t: 'The Danger Zone', fix: '部屋の並び、物置と裂け目の場所は毎回変わる。西に着いて東ほど荒れていること、どこからでも 13 マス以内に物置があること、裂け目が東の奥に 2 か所あることは同じ。', draw(w, m) {
+    m.view(0, 3, w.MW, w.MH); WM.grid(m, w, { floor: [214, 120, 92], wall: [104, 34, 28], tint: (x, y) => { const d = z01Dec(x); return [214 - d * 70, 120 - d * 62, 92 - d * 46]; } }); WM.spawn(m, w, '着く場所'); for (const d of w.doors) m.mark('key', '物置の扉（消灯のあいだ隠れる）', d.x + .5, d.y + .5); for (const e of w.exits) if (e.type === 'torn') m.mark('exit', '白い壁が見える裂け目 → Level 0.2', e.x + .5, e.y + .5); } },
   // 出口のある区画は、ふつうは歩いているうちに現れる。地図では、1 つずつ置いて見せる
   { id: 'level06n', lv: 'level06n', seed: 606, go: () => { dev.level06n(); const w = level06n; w.chunks[25 - 7] = g6Chunk(w.R, 'inf'); w.chunks[23 + 7] = g6Chunk(w.R, 'ruin'); g6Compose(w); }, t: 'Glitch Lobby（ある瞬間の一部）', fix: '果てが無く、見ていない所は歩くたびに作り直される。この地図は、ある瞬間のまわりだけを写した例。10×10 マスの区画が並ぶことと、出口の種類は同じ。', draw(w, m) {
     m.view(10, 10, 60, 60); WM.grid(m, w, { floor: [186, 186, 186], wall: [84, 84, 84], gain: 1.3, tint: (x, y) => w.floorVar[y * w.MW + x] === 1 ? [226, 120, 96] : null }); WM.spawn(m, w, '着く場所（例）');

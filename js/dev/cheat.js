@@ -165,7 +165,7 @@
   // 移動先の表：[番号, 呼び名, 実行, scene の名前（今いる階層を光らせるため）]。階層を足したら、ここに 1 行足す
   const GROUPS = [
     ['番号の階層', [
-      ['0', 'ロビー', () => dev.start(), 'level0'], ['0.2', '改装された階', () => dev.level02(), 'level02'], ['0.3', '凍った階', () => dev.level03(), 'level03'], ['1', '倉庫', () => dev.level1(), 'level1'],
+      ['0', 'ロビー', () => dev.start(), 'level0'], ['0.1', '危険地帯', () => dev.level01(), 'level01'], ['0.2', '改装された階', () => dev.level02(), 'level02'], ['0.3', '凍った階', () => dev.level03(), 'level03'], ['1', '倉庫', () => dev.level1(), 'level1'],
       ['2', '配管の通路', () => dev.level2(), 'level2'], ['3', '電気室', () => dev.level3(), 'level3'], ['4', '廃オフィス', () => dev.level4(), 'level4'], ['5', 'ホテル', () => dev.level5(), 'level5'],
       ['6', '消灯', () => dev.level6(), 'level6'], ['6.1', '古いバー', () => dev.level61(), 'level61'], ['7', '浸水した家', () => dev.level7(), 'level7'], ['8', '洞窟網', () => dev.level8(), 'level8'],
       ['9', '暗闇の郊外', () => dev.level9(), 'level9'], ['10', '小麦畑', () => dev.level10(), 'level10'], ['11', '無限の都市', () => dev.level11(), 'level11'], ['12', '白い部屋', () => dev.level12(), 'level12'],

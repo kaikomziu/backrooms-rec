@@ -498,6 +498,19 @@
   - 見え方：炎が、視界いっぱいに広がった
 - ほかに出てくる所：Level 20η の電車
 
+#### Level 0.7
+
+- 理由：Level 0.1 の出口が、今は 1 つ（Level 0.2 への裂け目）しか無い
+- **Level 0.1** から：灯りのない廊下を進む（奥の荒れた所の壁に 2 か所。作ると現れる）
+  - 見え方：灯りのない廊下が、口を開けている。……赤い光も、中までは届いていない
+- Level 0.7 か Level 1.1 を作ると、もとの設定に無い Level 0.2 への裂け目は、自動で消える
+
+#### Level 1.1
+
+- 理由：Level 0.1 の出口が、今は 1 つ（Level 0.2 への裂け目）しか無い
+- **Level 0.1** から：ガラスの扉を開ける（奥の荒れた所の壁に 1 か所。作ると現れる）
+  - 見え方：ガラスの扉だ。……向こうは、この赤い場所ではない
+
 ### 低（ゲームに名前が出てくる）
 
 #### Fantastic Ruins η
@@ -1274,8 +1287,9 @@
 
 | 階層 | 数 | 行き先 | 来た所へ戻るだけか | 行き方・メモ |
 |---|---|---|---|---|
-| Level 0 | 9 | Level 1・The Manila Room・Level 0.2・Level 0.6η・Level 20η・Level 8η・Level 1005η・Level 188・Level 14η | いいえ | 階段・床の穴 → 1 ／ 時々現れる入口 → Manila ／ 白い扉 → 0.2 ／ 駅の入口の階段 → 20η ／ 白いパネルの通路 → 8η ／ 青い部屋で目を閉じる → 1005η ／ 壁の窓 → 188 ／ バケツの水を 6 回続けて飲む → 0.6η ／ ポスター → 14η（まれ）。床を踏み破ると The Void |
+| Level 0 | 10 | Level 1・The Manila Room・Level 0.1・Level 0.2・Level 0.6η・Level 20η・Level 8η・Level 1005η・Level 188・Level 14η | いいえ | 階段・床の穴 → 1 ／ 時々現れる入口 → Manila ／ 白い扉 → 0.2 ／ 駅の入口の階段 → 20η ／ 白いパネルの通路 → 8η ／ 青い部屋で目を閉じる → 1005η ／ 壁の窓 → 188 ／ 壁の通気口 → 0.1 ／ バケツの水を 6 回続けて飲む → 0.6η ／ ポスター → 14η（まれ）。床を踏み破ると The Void |
 | The Manila Room | **1** | Level 0 | **はい** | どの出口も Level 0 へ戻る（入ってきた入口は消える） |
+| Level 0.1 | **1** | Level 0.2 | いいえ | 奥の荒れた所の、白い壁が見える裂け目 → 0.2（0.7 も 1.1 も無いあいだだけ。もとの設定には無い出口） |
 | Level 0.2 | 2 | Level 0・Level 0.3 | いいえ | 白い扉 → 0（戻る） ／ 凍った部屋のラジオ → 0.3 |
 | Level 0.3 | **1** | Level 4 | いいえ | 木の扉 → 4 |
 | Level 0.6η | 10 | Level 0・Level !・Level 1・Level 3・Level 4・Level 8・Level 9・Level 10・Level 11・Level 37 | いいえ | 「Infinity」の扉 → 0 ／ 無と化した廃墟 → ! ／ ちらつく床で外れ落ちると、約 70% は The Void、残りは作ってある階層のどれか |
@@ -1354,7 +1368,7 @@
 
 ### 作った階層の一覧
 
-Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 0.6η ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 17 ・ Level 18 ・ Level 28 ・ Level 37 ・ Level ZH 336 ・ Level ZH 338 ・ Level ! ・ Level 521 ・ Level Fantasy ・ The Frontrooms ・ The Void ・ Level 1005η ・ Level 4η ・ Level 5η ・ Level 8η ・ Level 11.111η ・ Level 14η ・ Level 20η ・ Level 20.1η ・ Level 53η ・ Level 63η ・ Level 64η ・ Level -1η ・ Level -1.5η ・ Level 110η ・ Level 176η（入口なし） ・ Level 188 ・ Level 245 ・ Level 254η ・ Level 256η ・ Level 263η ・ Level 333η ・ Level 334η ・ Level 393η ・ Level 394η ・ Level 420η ・ Level 901η ・ Level 3008η ・ Level 📦η ・ Level 3645η ・ Level 958 ・ Level -206 ・ Level -382η ・ Level ??? η ・ The Backrooms Expansion City η
+Level 0 ・ The Manila Room ・ Level 0.1 ・ Level 0.2 ・ Level 0.3 ・ Level 0.6η ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 17 ・ Level 18 ・ Level 28 ・ Level 37 ・ Level ZH 336 ・ Level ZH 338 ・ Level ! ・ Level 521 ・ Level Fantasy ・ The Frontrooms ・ The Void ・ Level 1005η ・ Level 4η ・ Level 5η ・ Level 8η ・ Level 11.111η ・ Level 14η ・ Level 20η ・ Level 20.1η ・ Level 53η ・ Level 63η ・ Level 64η ・ Level -1η ・ Level -1.5η ・ Level 110η ・ Level 176η（入口なし） ・ Level 188 ・ Level 245 ・ Level 254η ・ Level 256η ・ Level 263η ・ Level 333η ・ Level 334η ・ Level 393η ・ Level 394η ・ Level 420η ・ Level 901η ・ Level 3008η ・ Level 📦η ・ Level 3645η ・ Level 958 ・ Level -206 ・ Level -382η ・ Level ??? η ・ The Backrooms Expansion City η
 
 ## 電車の行き先と地下通路の入口
 

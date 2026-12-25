@@ -20,7 +20,7 @@ function enterLevel02(how) {
   doGlitch(.4);
   fadeTo(0, 2);
   setTimeout(() => { if (state === 'transition') state = 'game'; }, 900);
-  const msg = how === 'rewind' ? '……テープはここから続いている。'
+  const msg = how === 'l01' ? '裂け目を抜けると、壁が白くなった。赤茶のカーペットに、塗りかけの壁。……あの赤い光は、もうどこにも無い。' : how === 'rewind' ? '……テープはここから続いている。'
     : '扉の先も、Level 0 に似ていた。ただ、壁は白く塗り直され、床は赤茶のカーペットに張り替えられている。……誰かが改装しかけて、そのまま放り出したみたいだ。';
   setTimeout(() => toast(msg, 6.5), 2100);
 }
