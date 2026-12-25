@@ -10,7 +10,7 @@ const IS_TOUCH = (() => {
     return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
   } catch (e) { return false; }
 })();
-const settings = Object.assign({ volume: 7, vhs: 'HIGH', bob: true, sens: 5, ldm: false, calm: false, steady: false, tunnel: false, dot: false, fov: 87 },
+const settings = Object.assign({ volume: 7, vhs: 'HIGH', bob: true, sens: 5, ldm: false, calm: false, steady: false, tunnel: false, dot: false, fov: 87, blood: 'red' },
   JSON.parse(localStorage.getItem('brrec-settings') || '{}'));
 // ---------- 酔い対策 ----------
 // bob：画面の揺れ（手ぶれ・歩くときの上下。OFF が対策） / calm：映像の乱れを抑える / steady：勝手に動く視点を止める / tunnel：動くとき視界の端を暗く / dot：中央の点 / fov：視野の広さ（度）
@@ -23,6 +23,6 @@ function saveSettings() {
   localStorage.setItem('brrec-settings', JSON.stringify(settings));
   for (const v of ['off', 'low', 'high']) document.body.classList.toggle('vhs-' + v, settings.vhs.toLowerCase() === v);
   document.body.classList.toggle('ldm', settings.ldm);
-  applyLdm();
+  applyLdm(); applyBlood();
   if (master) master.gain.value = settings.volume / 10 * 0.8;
 }

@@ -20,10 +20,11 @@ function updateLevel188(dt) {
   const L = l188, w = level188; if (!L || !w) return; L.t += dt; w.court.t = L.t; w.court.on = L.z !== 'i'; l188Wins(L, w, dt); l188Zone(L, w); l2Build(w, LDM ? 1 : 2);
   if (w.court.on) { const g = w.court.g, p = w.gon || (w.gon = { r: 5.5, far: 40, dyn: () => { if (p.kx !== g.x || p.kz !== g.z || !p.qs) { p.qs = ctGondola(w); p.kx = g.x; p.kz = g.z; } return p.qs; }, q: [] }); p.x = g.x; p.y = C8.Y0 + .34; w.parts.push(p); }
   if (L.z === 'r') l188Ride(L, w, dt); else if (!L.cover) moveMul = 1;
-  const h = L.cover ? .2 : L.z === 'g' ? L.st * C8.SH + .5 : L.z === 'r' ? w.court.g.z + .56 : .5; if (L.z === 'r' || L.z === 'g') cam.h = h; else cam.h += (h - cam.h) * (1 - Math.exp(-dt * 7)); if (Math.abs(cam.h - h) > 1) cam.h = h;
+  const h = L.low || (L.cover ? .2 : L.z === 'g' ? L.st * C8.SH + .5 : L.z === 'r' ? w.court.g.z + .56 : .5); if (L.z === 'r' || L.z === 'g') cam.h = h; else cam.h += (h - cam.h) * (1 - Math.exp(-dt * 7)); if (Math.abs(cam.h - h) > 1) cam.h = h;
   l188Shade(L, w, dt); if (state !== 'game') return; l188Pull(L, w, dt); if (!l188On(L) || L.busy) return; l188Sound(L, w, dt);
   if (L.z === 'c') { if (L.t > 11) l188Say('look', '明かりのついた窓、カーテンの閉まった窓。……見ているうちに、ひとつ、またひとつと、様子が変わっていく。', 5.5); if (cam.y > C8.Y1 - .6) l188Say('gal', '一方だけは窓が無く、各階の通路が積み重なっている。……青い扉から、建物の中へ入れそうだ。', 5); if (Math.hypot(cam.x - w.court.g.x, cam.y - C8.Y0) < 2.2) l188Say('gon', '壁ぎわに、人の乗れるゴンドラが吊られている。……上のほうの窓まで、届きそうだ。', 5); if (w.kindAt && L.t > 24 && Math.abs(cam.x - w.court.cx) > .6 && Math.abs(cam.y - w.court.cy) > .6) l188Say('moss', '芝生だと思っていたものは、苔だった。……見たことの無い、細かい形をしている。', 4.5); }
   if (L.z === 'i') { if (L.in > 5) l188Say('in', '青と白の、簡素な廊下だ。同じ間隔の灯りが、どこまでも続いている。', 4.5); if (L.in > 30) l188Say('in2', '木目の扉は、どれも開かない。……開いている部屋だけが、きちんと片付いている。', 5); }
+  if (L.z === 'i') { const s = w.stains[L.st]; if (s && !L.msg.stain && L.sh.m !== 'come' && Math.hypot(s.x - cam.x, s.y - cam.y) < 2.4 && l188See(s)) { L.quiet = 0; l188Say('stain', BLOOD.off ? '床に、薄い刃が何枚も散らばっている。……カッターの刃に似ている。ここで、だれかがいなくなった。' : '床に、乾いた血のあとがある。……その中に、カッターの刃に似た薄い金属が、何枚も散らばっている。', 6); } }
   setPrompt(useLabel());
 }
 // 地図のどこにいるかで、いる所を決める（マルチプレイで相手の所へ移ったときも合う）
@@ -68,7 +69,7 @@ function l188Pull(L, w, dt) {
 }
 function l188End(text, col) {
   const L = l188; if (L.busy) return; L.busy = true; state = 'transition'; setPrompt(''); doGlitch(.7); noiseHit(1.2, 'lowpass', 180, 1, .5, .1); fadeTo(1, .8, col || '#000');
-  setTimeout(() => { if (!l188On(L)) return; fxFilter = ''; moveMul = 1; unlockMouse(); showMsg(`<div>SIGNAL LOST</div><div class="jp">${text}</div><div class="k">PRESS ENTER</div>`, () => MP.active ? enterLevel188('rewind') : backToTitle()); }, 1300);
+  setTimeout(() => { if (!l188On(L)) return; bloodLens.stop(); fxFilter = ''; moveMul = 1; unlockMouse(); showMsg(`<div>SIGNAL LOST</div><div class="jp">${text}</div><div class="k">PRESS ENTER</div>`, () => MP.active ? enterLevel188('rewind') : backToTitle()); }, 1300);
 }
 
 // ---------- ゴンドラ ----------
@@ -95,7 +96,19 @@ function l188Shade(L, w, dt) {
   } else if (S.m === 'rest' && S.t < 0) Object.assign(S, { m: 'wait', t: 40, said: 0 });
   if (S.g && (S.m === 'far' || S.m === 'come') && S.k > .02) w.wraiths.push({ x: S.g.x, y: S.g.y, q: ctShade(w, S.g), k: S.k, tint: [.35, .35, .42] });
 }
-function l188React(L, S) { if (window.cheat && cheat.god) { S.t = 40; return; } l188End('反応してしまった。……影が、ひどく嬉しそうに、うなずいた。<br>胸の奥で、冷たくて硬いものが動く。', '#000'); }
+// 反応してしまった：体の内側から、薄い刃が出てくる。設定の「血の色」が「なし」なら、暗転だけで終わる
+const L188_END = '反応してしまった。……影が、ひどく嬉しそうに、うなずいた。<br>胸の奥で、冷たくて硬いものが動く。';
+function l188React(L, S) {
+  if (window.cheat && cheat.god) { S.t = 40; return; } if (L.busy) return; if (BLOOD.off) return l188End(L188_END, '#000');
+  L.busy = true; state = 'transition'; setPrompt(''); doGlitch(.35); noiseHit(1.4, 'lowpass', 120, 1, .5, .05); toast('影が、ひどく嬉しそうに、うなずいた。……体の内側で、冷たくて硬いものが動く。', 4);
+  bloodLens.start(() => l188On(L)); let t = 0, n = 0; const ph = cam.pitch, at = [1.5, 1.95, 2.3, 2.75, 3.1, 3.6, 4.2];
+  animFn = dt => {
+    if (!l188On(L)) return; t += dt; if (Math.random() < dt * 1.6) heartbeat(.3);
+    while (n < at.length && t > at[n]) { n++; bloodLens.blades(n / 5); bloodLens.hit(22 + n * 6); noiseHit(.13, 'bandpass', 3400 + Math.random() * 900, 7, .14, .002); noiseHit(.22, 'lowpass', 480, 1.5, .34, .004); if (!settings.calm) glitch = Math.max(glitch, .2); }
+    if (t > 2.6 && !settings.steady) { const k = Math.min(1, (t - 2.6) / 1.8); L.low = .5 - .32 * k * k; cam.pitch = ph + (-46 - ph) * k * k; }   // くずおれる（酔い対策では動かさない）
+    if (t > 5) { animFn = null; L.busy = false; l188End('体の内側から、薄い刃が、皮膚を裂いて出てきた。……影は、それを嬉しそうに見ていた。', '#000'); }
+  };
+}
 
 // ---------- 音 ----------
 function l188Sound(L, w, dt) {

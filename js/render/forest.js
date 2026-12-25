@@ -123,9 +123,9 @@ function foPool(w, p, env, plX, plY) {
       } else if (p.k === 'thin') {                                                                         // 薄い地面：下に、青い空と草の色が透ける
         const k = Math.min(1, e * 2.4) * (.62 + .16 * Math.sin(t * 1.3 + X * 4) + .14 * Math.sin(Y * 5 - t)), g = .5 + .5 * Math.sin(X * 1.7 + Math.sin(Y * 1.3 + t * .3)), l = (.7 + lamp * .4) * f, v = buf[i];
         foPut(i, (v & 255) * (1 - k * .8) + (112 + g * 40) * l * k, (v >> 8 & 255) * (1 - k * .8) + (176 + g * 20) * l * k, (v >> 16 & 255) * (1 - k * .8) + (218 - g * 130) * l * k);
-      } else if (p.k === 'blood') {                                                                        // 滝壺：波紋の立つ、暗い赤の水面
-        const k = Math.min(1, e * 9), rp = Math.sin(rr * 9 - t * 5.5 + Math.sin(an * 5) * .8) * .5 + Math.sin(X * 11 + t * 2) * Math.sin(Y * 9 - t * 1.7) * .5, s = Math.max(0, rp - .45) * 170 * f, v = buf[i], l = (.62 + .16 * rp + lamp) * f, foam = Math.max(0, .42 - rr / p.r) * (1.2 + rp) * 190 * f;
-        foPut(i, (v & 255) * (1 - k) + (104 * l + f0 + s + foam) * k, (v >> 8 & 255) * (1 - k) + (9 * l + f1 + s * .5 + foam * .5) * k, (v >> 16 & 255) * (1 - k) + (34 * l + f2 + s * .75 + foam * .66) * k);
+      } else if (p.k === 'blood') {                                                                        // 滝壺：波紋の立つ、血の色の水面
+        const k = Math.min(1, e * 9), rp = Math.sin(rr * 9 - t * 5.5 + Math.sin(an * 5) * .8) * .5 + Math.sin(X * 11 + t * 2) * Math.sin(Y * 9 - t * 1.7) * .5, s = Math.max(0, rp - .45) * 170 * f, v = buf[i], l = (.62 + .16 * rp + lamp) * f, foam = Math.max(0, .42 - rr / p.r) * (1.2 + rp) * 190 * f, bc = BLOOD.pool, bs = BLOOD.foam;   // 色は設定の「血の色」
+        foPut(i, (v & 255) * (1 - k) + (bc[0] * l + f0 + (s + foam) * bs[0]) * k, (v >> 8 & 255) * (1 - k) + (bc[1] * l + f1 + (s + foam) * bs[1]) * k, (v >> 16 & 255) * (1 - k) + (bc[2] * l + f2 + (s + foam) * bs[2]) * k);
       } else {                                                                                             // 星空：地面の下に、どこまでも深い空
         const k = Math.min(1, e * 14), s = foStarAt(env, x, y - horizon), n = foCA[x] * (ns * foCC[x] + nc * foCB[x]), tw = s > 150 ? .75 + .25 * Math.sin(t * 5 + x * 7 + y * 3) : 1, c = Math.max(0, n) * 46, edge = Math.max(0, 1 - e * 14) * 90, v = buf[i];
         foPut(i, (v & 255) * (1 - k) + (8 + c * .9 + s * tw + edge) * k, (v >> 8 & 255) * (1 - k) + (7 + c * .5 + s * tw + edge * .5) * k, (v >> 16 & 255) * (1 - k) + (24 + c * 1.7 + s * tw * 1.1 + edge * 1.2) * k);
@@ -202,7 +202,7 @@ function foSpray(w, o, env) {
     if (d < .6 || d > 24) continue;
     const px = F / d, X = W / 2 + px * (ry * dirX - rx * dirY), Y = horizon + px * (eye - .1 - t * .75), r = px * (.28 + t * .5), a = Math.sin(t * 3.14) * sbExp[d * 16 | 0] * 34;
     for (let y = Math.max(0, Math.ceil(Y - r)); y <= Math.min(H - 1, Y + r); y++) for (let x = Math.max(0, Math.ceil(X - r)); x <= Math.min(W - 1, X + r); x++) {
-      const e = 1 - ((x - X) ** 2 + (y - Y) ** 2) / (r * r), i = y * W + x; if (e <= 0 || dbuf[i] < d - .3) continue; const q = buf[i], b = e * e * a; foPut(i, (q & 255) + b, (q >> 8 & 255) + b * .52, (q >> 16 & 255) + b * .7);
+      const e = 1 - ((x - X) ** 2 + (y - Y) ** 2) / (r * r), i = y * W + x; if (e <= 0 || dbuf[i] < d - .3) continue; const q = buf[i], b = e * e * a; foPut(i, (q & 255) + b * BLOOD.foam[0], (q >> 8 & 255) + b * BLOOD.foam[1], (q >> 16 & 255) + b * BLOOD.foam[2]);
     }
   }
 }

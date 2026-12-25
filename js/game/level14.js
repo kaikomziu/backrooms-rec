@@ -98,7 +98,7 @@ function updateLevel14(dt) {
   moveMul = mul; L.px = cam.x; L.py = cam.y;
   // ---- 気づき ----
   if (s > .22) l14Say('dis', 'どこかから、調子の外れた音が重なって聞こえる。……頭の奥が、じんと痺れる。', 5.5);
-  if (fd < 11) l14Say('fall', '木の間に、滝が見える。水は、森と同じ暗い赤だ。', 4.5);
+  if (fd < 11) l14Say('fall', settings.blood === 'red' ? '木の間に、滝が見える。水は、森と同じ暗い赤だ。' : '木の間に、滝が見える。……水の音に、聞き覚えの無い音が混じっている。', 4.5);
   if (sd < 9) l14Say('stars', '森が途切れて、地面に夜空が広がっている。……星が、足の下にある。', 5);
   if (sd < 3.5) l14Say('stars2', '足の下には何も無いのに、落ちない。星が、ゆっくり瞬いている。……ずっと、ここにいてもいい。', 5.5);
   for (const h of w.howls) { const d = Math.hypot(h.x - cam.x, h.y - cam.y); if (d < 34 && (L.howlT -= dt) < 0) { L.howlT = 5 + Math.random() * 6; l14Howl(Math.sin(Math.atan2(h.y - cam.y, h.x - cam.x) - cam.a), .16 * (1 - d / 36) * (L.ears ? .3 : 1)); if (d < 6 && !L.ears && !cheat.god) L.mind = Math.max(.02, L.mind - .03); l14Say('howl', '森のどこかで、何かが吠えている。……いつまでも、やまない。', 5); } }

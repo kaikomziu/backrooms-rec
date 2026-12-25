@@ -2,7 +2,7 @@
 // HST：壁・床・天井・家具の絵（128x128、near / far）/ HSG：幽霊の絵（64x128、a は濃さ）/ hsWetN：水たまりの縁のでこぼこ
 const HST = {}, HSG = {}, hsWetN = new Float32Array(TS * TS);
 (() => {
-  const R = mulberry32(140014), fa = makeFbm(7), fb = makeFbm(6), fc = makeFbm(5), nz = k => (R() - .5) * k, px = t => ({ near: t, far: blurTex(t, 1) });
+  const R = mulberry32(140014), fa = makeFbm(7), fb = makeFbm(6), fc = makeFbm(5), nz = k => (R() - .5) * k, px = t => t.m ? bloodTex({ near: t }, t.m, 1) : { near: t, far: blurTex(t, 1) };   // m：血の濃さ（色は core/blood.js が塗る）
   const T = (name, fn) => { HST[name] = withMip(makeTex(fn)); };
   for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) hsWetN[y * TS + x] = fa(x, y) * .16 + fb(x, y) * .05;
 
@@ -11,29 +11,31 @@ const HST = {}, HSG = {}, hsWetN = new Float32Array(TS * TS);
     const shade = Array.from({ length: 256 }, () => R()), gone = new Uint8Array(256);
     if (kind === 3) for (let k = 0; k < 3; k++) { const cx = R() * 16, cy = R() * 12 + 2, r = 1.5 + R() * 2; for (let j = 0; j < 16; j++) for (let i = 1; i < 15; i++) if (Math.hypot(i - cx, (j - cy) * .8) < r + R() * .9) gone[j * 16 + i] = 1; }
     const drips = Array.from({ length: kind === 2 ? 7 : kind === 1 ? 3 : 1 }, () => [R() * 120 + 4, R() * 60, 20 + R() * 70, 1 + R() * 3, R() < .5]);
-    return makeTex((x, y) => {
-      const i = (y >> 3) * 16 + (x >> 3), g = x % 8 === 0 || y % 8 === 0, hi = x % 8 === 1 || y % 8 === 1, s = shade[i], n = fa(x, y);
+    const M = new Float32Array(TS * TS), t = makeTex((x, y) => {
+      let m = 0; const i = (y >> 3) * 16 + (x >> 3), g = x % 8 === 0 || y % 8 === 0, hi = x % 8 === 1 || y % 8 === 1, s = shade[i], n = fa(x, y);
       let v = (s - .5) * 34 + nz(12) + (hi ? 18 : 0), r, gg, b;
       if (gone[i]) { v = fb(x, y) * 14 + nz(26) - (y % 8 < 2 ? 22 : 0); r = 122 + v; gg = 108 + v; b = 90 + v; }
       else if (g) { r = 46 + v * .4; gg = 62 + v * .4; b = 66 + v * .4; }
       else { r = 74 + v * .8 + (s > .88 ? 24 : 0); gg = 134 + v; b = 150 + v; }
       const low = Math.max(0, (y - 92) / 36), d = Math.max(0, n * .34 + low * .8 + (kind ? .16 : .02)) + Math.max(0, (14 - y) / 14) * .35;   // 床ぎわ・天井ぎわの汚れ
       const q = Math.min(.8, d); r = r * (1 - q) + 58 * q; gg = gg * (1 - q) + 48 * q; b = b * (1 - q) + 34 * q;
-      for (const [dx, y0, l, w, red] of drips) if (y > y0 && y < y0 + l) { const e = Math.abs(x - dx - Math.sin(y * .1 + dx) * 1.2), k = Math.max(0, 1 - e / w) * (1 - (y - y0) / l) * (kind === 2 ? .85 : .5); r = r * (1 - k) + (red ? 96 : 104) * k; gg = gg * (1 - k) + (red ? 22 : 66) * k; b = b * (1 - k) + (red ? 20 : 34) * k; }
-      return [r, gg, b];
+      for (const [dx, y0, l, w, red] of drips) if (y > y0 && y < y0 + l) { const e = Math.abs(x - dx - Math.sin(y * .1 + dx) * 1.2), k = Math.max(0, 1 - e / w) * (1 - (y - y0) / l) * (kind === 2 ? .85 : .5); if (red) { m += (1 - m) * k; continue; } m *= 1 - k; r = r * (1 - k) + 104 * k; gg = gg * (1 - k) + 66 * k; b = b * (1 - k) + 34 * k; }
+      M[y * TS + x] = m; return [r, gg, b];
     });
+    t.m = M; return t;
   };
   // 血のしみ：はねた跡（赤黒く乾いたもの）
-  const spat = base => canvasTex(base, g => { g.fillStyle = 'rgba(72,16,14,.75)'; const cx = 40 + R() * 48, cy = 50 + R() * 26; for (let k = 0; k < 60; k++) { const a = R() * 6.28, d = R() * R() * 34; g.beginPath(); g.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, .5 + R() * 3 * (1 - d / 40), 0, 7); g.fill(); } for (let k = 0; k < 5; k++) g.fillRect(cx + nz(26), cy, 1.4, 14 + R() * 34); });
+  const inkOf = f => { const c = document.createElement('canvas'); c.width = c.height = TS; const g = c.getContext('2d'); f(g); const d = g.getImageData(0, 0, TS, TS).data; return Float32Array.from({ length: TS * TS }, (_, i) => d[i * 4 + 3] / 255); };
+  const spat = base => { const a = inkOf(g => { g.fillStyle = 'rgba(0,0,0,.75)'; const cx = 40 + R() * 48, cy = 50 + R() * 26; for (let k = 0; k < 60; k++) { const a = R() * 6.28, d = R() * R() * 34; g.beginPath(); g.arc(cx + Math.cos(a) * d, cy + Math.sin(a) * d, .5 + R() * 3 * (1 - d / 40), 0, 7); g.fill(); } for (let k = 0; k < 5; k++) g.fillRect(cx + nz(26), cy, 1.4, 14 + R() * 34); }); return { r: base.r, g: base.g, b: base.b, m: base.m.map((v, i) => 1 - (1 - v) * (1 - a[i])) }; };
   // 意味の分からない落書き
   const COL = ['rgba(26,30,96,.9)', 'rgba(20,20,22,.9)', 'rgba(120,24,28,.85)', 'rgba(30,72,40,.9)'];
-  const graf = (base, j) => canvasTex(base, g => {
+  const graf = (base, j) => Object.assign(canvasTex(base, g => {
     g.strokeStyle = g.fillStyle = COL[j % 4]; g.lineCap = 'round'; g.lineJoin = 'round';
     if (j === 0) { g.lineWidth = 4; for (let k = 0; k < 4; k++) { const x = 14 + k * 26; g.beginPath(); g.moveTo(x, 40); for (let i = 0; i < 6; i++) g.lineTo(x + R() * 22, 36 + R() * 42); g.closePath(); g.stroke(); } g.lineWidth = 1.5; g.beginPath(); for (let x = 12; x < 116; x += 2) g.lineTo(x, 92 + Math.sin(x * .9) * 4 + nz(5)); g.stroke(); }
     else if (j === 1) { g.lineWidth = 2; for (let k = 0; k < 26; k++) { const x = 16 + (k % 13) * 7.6, y = 40 + (k / 13 | 0) * 26; g.beginPath(); g.moveTo(x, y); g.lineTo(x + nz(3), y + 16); g.stroke(); if (k % 5 === 4) { g.beginPath(); g.moveTo(x - 30, y + 13); g.lineTo(x + 2, y + 2); g.stroke(); } } }
     else if (j === 2) { g.lineWidth = 2.5; for (let r = 5; r < 34; r += 5) { g.beginPath(); g.ellipse(64, 60, r * 1.25, r, .1, R(), 6.1 + R()); g.stroke(); } g.beginPath(); g.arc(64, 60, 3, 0, 7); g.fill(); }
     else { g.lineWidth = 2; for (let l = 0; l < 4; l++) { let x = 18; while (x < 106) { const w = 5 + R() * 7; g.beginPath(); g.moveTo(x, 40 + l * 14); for (let i = 0; i < 3; i++) g.lineTo(x + R() * w, 36 + l * 14 + R() * 10); g.stroke(); x += w + 4; } } }
-  });
+  }), { m: base.m });
   const t0 = tile(0), t1 = tile(1), t2 = tile(2), t3 = tile(3);
   HST.walls = [t0, t1, t2, t3, spat(t2), graf(t1, 0), graf(t0, 1), graf(t2, 2), graf(t1, 3)].map(px);
   HST.tile = px(t1); HST.tileClean = HST.walls[0];

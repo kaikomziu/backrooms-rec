@@ -27,7 +27,7 @@ const L14T = {}, L14B = {};
   T('bark', (x, y) => { const v = fb(x * 3, y * .5) * 24 + Math.sin(x * .59 + fa(x, y) * 4) * 13 + nz(20), w = R() < .012 ? 70 : 0; return [96 + v + w, 44 + v * .6 + w * .8, 66 + v * .75 + w]; });
   T('rock', (x, y) => { const v = fa(x, y) * 17 + fb(x * .6, y * 2) * 15 + nz(20); return [104 + v, 58 + v * .8, 80 + v * .9]; });
   T('soil', (x, y) => { const v = fa(x, y) * 12 + nz(26); return [92 + v, 34 + v * .6, 42 + v * .6]; });
-  T('fall', (x, y) => { const n = fb(x * 3, y * .5) + fa(x * 5, y) * .6, v = n * 46 + nz(26), w = n > .75 ? 60 : 0; return [150 + v + w, 26 + v * .5 + w, 46 + v * .6 + w]; });
+  T('fall', (x, y) => { const n = fb(x * 3, y * .5) + fa(x * 5, y) * .6, v = n * 46 + nz(26), w = n > .75 ? 60 : 0; return [150 + v + w, 26 + v * .5 + w, 46 + v * .6 + w]; }); bloodFlow(L14T.fall);
   T('conc', (x, y) => { const v = fa(x, y) * 12 + nz(14) - (x % 64 < 2 || y % 64 < 2 ? 40 : 0) - Math.max(0, fc(x, y * .3)) * 26; return [150 + v, 134 + v, 146 + v]; });
   T('glass', (x, y) => { const e = x % 64 < 4 || y < 5 || y > 122, v = nz(8) + fa(x, y) * 8; return e ? [70 + v, 62 + v, 72 + v] : [150 + v + y * .3, 140 + v + y * .2, 118 + v]; });
   T('steel', (x, y) => { const v = fa(x, y) * 10 + nz(12) + (Math.abs(x % 32 - 16) < 1 ? 40 : 0); return [214 + v, 206 + v, 206 + v]; });

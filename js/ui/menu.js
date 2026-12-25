@@ -1,13 +1,13 @@
 // ---------- メニュー（タイトルと一時停止で共通） ----------
 // menus[モード]() が項目の一覧を返す。項目は次のものを持てる
 //   label / ic（絵） / note（右の小さい字） / act（決定） / disabled
-//   設定の項目：val()（右に出す値） / step(d)（◀ ▶ で変える） / meter: [最小, 最大], set(v)（つまみ） / desc（説明）
+//   設定の項目：val()（右に出す値） / tint()（値の下に引く色の見本） / step(d)（◀ ▶ で変える） / meter: [最小, 最大], set(v)（つまみ） / desc（説明）
 // menuHead[モード]() は、項目の上に出す文（操作方法の表、確認の文など）
 document.getElementById('ver').textContent = VERSION;
 let state = 'boot', menuMode = 'main', sel = 0, menuEl = document.getElementById('menu');
 const setMeter = (label, key, min, max, desc) => ({ label, desc, meter: [min, max], val: () => settings[key], set: v => settings[key] = Math.max(min, Math.min(max, v)), step(d) { this.set(settings[key] + d); } });
 const onOff = (label, key, desc) => ({ label, desc, val: () => settings[key] ? 'ON' : 'OFF', step: () => settings[key] = !settings[key] });
-const menuBack = () => menuMode === 'log' ? openMenu('settings', 5) : menuMode === 'comfort' ? openMenu('settings', 2) : state === 'pause' ? openMenu('pause', menuMode === 'controls' ? 2 : menuMode === 'history' ? 3 : menuMode === 'quit' ? 4 : 1) : openMenu('main', menuMode === 'history' ? 4 : 3);
+const menuBack = () => menuMode === 'log' ? openMenu('settings', 6) : menuMode === 'comfort' ? openMenu('settings', 2) : state === 'pause' ? openMenu('pause', menuMode === 'controls' ? 2 : menuMode === 'history' ? 3 : menuMode === 'quit' ? 4 : 1) : openMenu('main', menuMode === 'history' ? 4 : 3);
 const menus = {
   main: () => [
     { ic: '&#9654;', label: 'PLAY', note: 'TAPE 01', act: newTape },
@@ -32,6 +32,7 @@ const menus = {
     { label: '酔い対策', note: comfortState(), desc: '画面の揺れ・映像の乱れ・視野の広さなど、酔いにくくする設定', act: () => openMenu('comfort') },
     { label: 'ビデオの効果', desc: '砂嵐・走査線・ぼけの強さ。OFF がいちばん見やすい', val: () => ({ OFF: 'OFF', LOW: '弱', HIGH: '強' })[settings.vhs], step: cycleVhs },
     { label: '低負荷モード', desc: 'LDM：映像を粗くして軽くする。動きが重いときに ON', val: () => settings.ldm ? 'ON' : 'OFF', step: toggleLdm },
+    { label: '血の色', desc: '血が出る場面の色。「なし」にすると、血を描かない（文章には残る所がある）', val: bloodName, tint: () => BLOOD.off ? '' : BLOOD.rgb, step: cycleBlood },
     { label: 'ログ', desc: '動きがおかしいときの記録を、見る・書き出す', act: () => openMenu('log') },
     { ic: '&#8617;', label: '戻る', act: menuBack },
   ],
@@ -134,6 +135,7 @@ function drawMenu() {
     it.el.classList.toggle('sel', i === sel);
     if (!it.val) return;
     it.el.querySelector('em').textContent = it.val();
+    if (it.tint) { const c = it.tint(); it.el.querySelector('em').style.boxShadow = c ? `0 .16em rgb(${c})` : ''; }   // 値の下に、色の見本を引く
     if (it.meter) it.el.querySelector('.mBar i').style.width = (it.val() - it.meter[0]) / (it.meter[1] - it.meter[0]) * 100 + '%';
   });
   const d = menuEl.querySelector('.mDesc');
