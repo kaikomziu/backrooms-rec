@@ -102,6 +102,8 @@ function footstep() {
     l33Step();                                                       // 厚いカーペット
   } else if (scene === 'level334') {
     l34Step();                                                       // 粘るガムの床
+  } else if (scene === 'level64') {
+    l64Step();                                                       // 磨かれた石の床
   } else if (scene === 'level393') {
     l93Step();                                                       // 舗装・草・川原・浅い水
   } else if (scene === 'level3645') {

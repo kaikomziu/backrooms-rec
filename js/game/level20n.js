@@ -19,14 +19,14 @@ function enterLevel20n(how) {
   const w = level20n, h = [8, 9, 10, 11, 12, 13, 14, 15][(Math.random() * 8) | 0];
   l20n = { how, min: h * 60 + Math.random() * 40, q: [], tr: null, ph: 'none', t: 0, ride: null, busy: false, msg: {}, outT: 0, odd: 6, chime: 0, rumble: 0, sh: null, drinks: 0, naps: 0, boardK: '', clockK: -1, last: null, trip: 0, windT: 3 };
   w.blockFn = l20Block; w.boxes = w.base;
-  const at = { l2: 'plat', l53: 'plat', l9: 'cross', l11: 'front', under: 'under' }[how] || 'hall';
+  const at = { l2: 'plat', l53: 'plat', l64: 'plat', l9: 'cross', l11: 'front', under: 'under' }[how] || 'hall';
   placePlayer(w.at[at]); cam.pitch = 0; cam.h = w.eye + (l20Stand(cam.x, cam.y) || 0);
   l20Fill(l20n.min + 14);
   l20Boards(); lightLevel = L20_LIGHT;
   if (humGain) humGain.gain.setTargetAtTime(.02, actx.currentTime, .5);
   state = 'transition'; doGlitch(.3); fadeTo(0, 2.2);
   setTimeout(() => { if (scene === 'level20n' && state === 'transition' && !l20n.busy) state = 'game'; }, 1000);
-  const msg = { under: '長い階段を上りきると、昼の光がまぶしい。……二月駅の、地上のホームだ。', rewind: '……テープはここから続いている。人のいない、小さな駅だ。', l2: 'エレベーターの扉が開くと、明るい駅のホームだった。山の緑がまぶしい。……振り返ると、扉はもう無い。', l53: '最後まで、耐えきった。扉の外は、日の当たる、静かなホームだった。',
+  const msg = { l64: '目を覚ますと、明るい駅のホームのベンチだった。日が当たって、暖かい。……光る柱の並ぶ通路は、夢だったのだろうか。', under: '長い階段を上りきると、昼の光がまぶしい。……二月駅の、地上のホームだ。', rewind: '……テープはここから続いている。人のいない、小さな駅だ。', l2: 'エレベーターの扉が開くと、明るい駅のホームだった。山の緑がまぶしい。……振り返ると、扉はもう無い。', l53: '最後まで、耐えきった。扉の外は、日の当たる、静かなホームだった。',
     l9: '線路をたどって歩くうちに、住宅街は見えなくなった。……小さな駅に着いた。', l11: '街並みが途切れ、いつの間にか山の中にいた。目の前に、古びた小さな駅舎がある。', l0: '階段を下りたはずなのに、着いたのは地上の、小さな駅の中だった。' }[how] || '扉の先は、人のいない小さな駅だった。改札も、駅員の姿も無い。';
   setTimeout(() => { if (scene === 'level20n' && !l20n.ride) toast(msg, 5.5); }, 1800);
   setTimeout(() => { if (scene === 'level20n' && !l20n.ride) toast('「二月駅」。……二月のはずなのに、山は夏のように青い。発車標によると、電車はちゃんと来るらしい。', 5.5); }, 9000);
