@@ -116,6 +116,8 @@ function footstep() {
     l34Step();                                                       // 粘るガムの床
   } else if (scene === 'levelm15') {
     m15Step();                                                       // 階とマスの床に合わせる
+  } else if (scene === 'levelm1') {
+    lm1Step();                                                       // 部屋ごとに床が違う（石・絨毯・タイル・鉄の段）
   } else if (scene === 'level64') {
     l64Step();                                                       // 磨かれた石の床
   } else if (scene === 'level63') {
