@@ -10,14 +10,30 @@
 <title>Backrooms:REC</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="css/base.css">
-<link rel="stylesheet" href="css/osd.css">
-<link rel="stylesheet" href="css/title.css">
-<link rel="stylesheet" href="css/screens.css">
-<link rel="stylesheet" href="css/game.css">
-<link rel="stylesheet" href="css/touch.css">
-<link rel="stylesheet" href="css/mp.css">
-<link rel="stylesheet" href="css/cheat.css">
+<script>
+// 版番号。js/core/version.js と同じにする（node tools/version.mjs 番号 で両方変わる）。
+// 全部のファイル名に ?v=番号 を付けて読むので、ブラウザに残った前の版のファイルとは混ざらない
+const BUILD = '0.69.0';
+function loadFiles(list) {
+  document.write(list.trim().split(/\s+/).map(f => f.endsWith('.css') ? `<link rel="stylesheet" href="${f}?v=${BUILD}">` : `<script src="${f}?v=${BUILD}"><\/script>`
+    // このページだけ前の版が残っていたら、1 度だけ取り直す
+    + (f === 'js/core/version.js' ? '<script>sameBuild()<\/script>' : '')).join('\n'));
+}
+function sameBuild() {
+  const u = new URL(location.href); if (VERSION === BUILD || u.searchParams.get('r') === VERSION) return;
+  u.searchParams.set('r', VERSION); location.replace(u.href);
+}
+loadFiles(`
+css/base.css
+css/osd.css
+css/title.css
+css/screens.css
+css/game.css
+css/touch.css
+css/mp.css
+css/cheat.css
+`);
+</script>
 </head>
 <body class="vhs-high">
 <div id="screen">
@@ -70,223 +86,228 @@
 </div>
 
 <!-- 読み込み順に意味がある（下のファイルは上のファイルの定義を使う） -->
-<script src="js/core/version.js"></script>
-<script src="js/core/log.js"></script>
-<script src="js/core/settings.js"></script>
-<script src="js/core/random.js"></script>
-<script src="js/world/textures.js"></script>
-<script src="js/world/lightmap.js"></script>
-<script src="js/world/map.js"></script>
-<script src="js/world/obj.js"></script>
-<script src="js/camera/camera.js"></script>
-<script src="js/render/renderer.js"></script>
-<script src="js/render/objdraw.js"></script>
-<script src="js/render/cave.js"></script>
-<script src="js/render/tube.js"></script>
-<script src="js/render/neon.js"></script>
-<script src="js/render/suburb.js"></script>
-<script src="js/render/parts.js"></script>
-<script src="js/render/field.js"></script>
-<script src="js/render/city.js"></script>
-<script src="js/render/lens.js"></script>
-<script src="js/render/noise.js"></script>
-<script src="js/audio/audio.js"></script>
-<script src="js/ui/osd.js"></script>
-<script src="js/ui/menu.js"></script>
-<script src="js/ui/screens.js"></script>
-<script src="js/game/scene.js"></script>
-<script src="js/game/player.js"></script>
-<script src="js/game/videolight.js"></script>
-<script src="js/game/level0.js"></script>
-<script src="js/game/manila.js"></script>
-<script src="js/game/level1.js"></script>
-<script src="js/world/hubmap.js"></script>
-<script src="js/game/hub.js"></script>
-<script src="js/world/level2tex.js"></script>
-<script src="js/world/level2pipes.js"></script>
-<script src="js/world/level0map.js"></script>
-<script src="js/world/level2map.js"></script>
-<script src="js/game/level2.js"></script>
-<script src="js/world/level3parts.js"></script>
-<script src="js/world/level3map.js"></script>
-<script src="js/game/level3.js"></script>
-<script src="js/world/level4parts.js"></script>
-<script src="js/world/level4map.js"></script>
-<script src="js/game/level4.js"></script>
-<script src="js/world/level5furn.js"></script>
-<script src="js/world/level5map.js"></script>
-<script src="js/game/level5.js"></script>
-<script src="js/world/level02map.js"></script>
-<script src="js/game/level02.js"></script>
-<script src="js/world/level03map.js"></script>
-<script src="js/game/level03.js"></script>
-<script src="js/world/level6map.js"></script>
-<script src="js/game/level6.js"></script>
-<script src="js/world/level61map.js"></script>
-<script src="js/game/level61.js"></script>
-<script src="js/world/level8map.js"></script>
-<script src="js/world/level7map.js"></script>
-<script src="js/game/level7.js"></script>
-<script src="js/game/level8.js"></script>
-<script src="js/world/level9tex.js"></script>
-<script src="js/world/level9map.js"></script>
-<script src="js/game/level9.js"></script>
-<script src="js/world/level10tex.js"></script>
-<script src="js/world/level10map.js"></script>
-<script src="js/game/level10.js"></script>
-<script src="js/world/level11tex.js"></script>
-<script src="js/world/level11map.js"></script>
-<script src="js/game/level11.js"></script>
-<script src="js/render/white.js"></script>
-<script src="js/game/level12.js"></script>
-<script src="js/world/level13map.js"></script>
-<script src="js/render/apart.js"></script>
-<script src="js/game/level13.js"></script>
-<script src="js/world/level14tex.js"></script>
-<script src="js/world/level14map.js"></script>
-<script src="js/render/forest.js"></script>
-<script src="js/game/level14.js"></script>
-<script src="js/world/hospitaltex.js"></script>
-<script src="js/world/hospitalmap.js"></script>
-<script src="js/render/hospital.js"></script>
-<script src="js/game/level14old.js"></script>
-<script src="js/world/zh338tex.js"></script>
-<script src="js/world/zh338map.js"></script>
-<script src="js/game/zh338.js"></script>
-<script src="js/world/keeptex.js"></script>
-<script src="js/world/keepmap.js"></script>
-<script src="js/render/keep.js"></script>
-<script src="js/ui/talk.js"></script>
-<script src="js/game/level28.js"></script>
-<script src="js/world/poolmap.js"></script>
-<script src="js/render/pool.js"></script>
-<script src="js/game/level37.js"></script>
-<script src="js/world/skymap.js"></script>
-<script src="js/render/skyisle.js"></script>
-<script src="js/game/level256.js"></script>
-<script src="js/world/parkmap.js"></script>
-<script src="js/render/park.js"></script>
-<script src="js/game/level22n.js"></script>
-<script src="js/world/cheesetex.js"></script>
-<script src="js/world/cheesemap.js"></script>
-<script src="js/render/cheese.js"></script>
-<script src="js/game/level382.js"></script>
-<script src="js/game/thevoid.js"></script>
-<script src="js/world/level1005map.js"></script>
-<script src="js/game/level1005.js"></script>
-<script src="js/world/level111map.js"></script>
-<script src="js/game/level111.js"></script>
-<script src="js/world/level53map.js"></script>
-<script src="js/game/level53.js"></script>
-<script src="js/render/vale.js"></script>
-<script src="js/render/jungle.js"></script>
-<script src="js/render/grove.js"></script>
-<script src="js/render/stargaze.js"></script>
-<script src="js/render/corridor.js"></script>
-<script src="js/render/citynight.js"></script>
-<script src="js/world/level20ntable.js"></script>
-<script src="js/world/level20nmap.js"></script>
-<script src="js/world/level201table.js"></script>
-<script src="js/world/level201map.js"></script>
-<script src="js/world/level901tex.js"></script>
-<script src="js/world/level901map.js"></script>
-<script src="js/world/l0tunnel.js"></script>
-<script src="js/world/level8ntex.js"></script>
-<script src="js/world/level8nmap.js"></script>
-<script src="js/world/level4ntex.js"></script>
-<script src="js/world/level4nmap.js"></script>
-<script src="js/world/level5ntex.js"></script>
-<script src="js/world/level5nmap.js"></script>
-<script src="js/world/level14ntex.js"></script>
-<script src="js/world/level14nmap.js"></script>
-<script src="js/world/level3645tex.js"></script>
-<script src="js/world/level3645map.js"></script>
-<script src="js/world/level958tex.js"></script>
-<script src="js/world/level958map.js"></script>
-<script src="js/world/level245tex.js"></script>
-<script src="js/world/level245map.js"></script>
-<script src="js/world/level17tex.js"></script>
-<script src="js/world/level17map.js"></script>
-<script src="js/world/level254tex.js"></script>
-<script src="js/world/level254map.js"></script>
-<script src="js/world/citynmap.js"></script>
-<script src="js/world/citynroom.js"></script>
-<script src="js/world/level393map.js"></script>
-<script src="js/world/level333map.js"></script>
-<script src="js/world/level63map.js"></script>
-<script src="js/world/level63parts.js"></script>
-<script src="js/world/level64map.js"></script>
-<script src="js/world/levelboxmap.js"></script>
-<script src="js/world/levelrunmap.js"></script>
-<script src="js/world/level263map.js"></script>
-<script src="js/world/level334map.js"></script>
-<script src="js/world/level521map.js"></script>
-<script src="js/world/level394tex.js"></script>
-<script src="js/world/level394map.js"></script>
-<script src="js/render/tulip.js"></script>
-<script src="js/render/sakura.js"></script>
-<script src="js/render/junk.js"></script>
-<script src="js/render/ruins.js"></script>
-<script src="js/render/berry.js"></script>
-<script src="js/world/fantasymap.js"></script>
-<script src="js/render/fantasy.js"></script>
-<script src="js/world/level420tex.js"></script>
-<script src="js/world/level420map.js"></script>
-<script src="js/render/steppe.js"></script>
-<script src="js/render/soviet.js"></script>
-<script src="js/world/level3008tex.js"></script>
-<script src="js/world/level3008map.js"></script>
-<script src="js/world/level206tex.js"></script>
-<script src="js/world/level206map.js"></script>
-<script src="js/world/zh336tex.js"></script>
-<script src="js/world/zh336map.js"></script>
-<script src="js/game/level20n.js"></script>
-<script src="js/game/level201n.js"></script>
-<script src="js/game/level901n.js"></script>
-<script src="js/game/zh336.js"></script>
-<script src="js/game/level206.js"></script>
-<script src="js/game/level8n.js"></script>
-<script src="js/game/level3008.js"></script>
-<script src="js/game/level4n.js"></script>
-<script src="js/game/level5n.js"></script>
-<script src="js/game/level14n.js"></script>
-<script src="js/game/level3645.js"></script>
-<script src="js/game/level958.js"></script>
-<script src="js/game/level245.js"></script>
-<script src="js/game/level17.js"></script>
-<script src="js/world/level18tex.js"></script>
-<script src="js/world/level18map.js"></script>
-<script src="js/game/level18.js"></script>
-<script src="js/game/level254.js"></script>
-<script src="js/game/cityn.js"></script>
-<script src="js/game/level263.js"></script>
-<script src="js/game/level334.js"></script>
-<script src="js/game/level521.js"></script>
-<script src="js/game/level333.js"></script>
-<script src="js/game/level63.js"></script>
-<script src="js/game/level64.js"></script>
-<script src="js/game/levelbox.js"></script>
-<script src="js/game/levelrun.js"></script>
-<script src="js/game/level393.js"></script>
-<script src="js/game/fantasy.js"></script>
-<script src="js/game/frontrooms.js"></script>
-<script src="js/game/level394.js"></script>
-<script src="js/game/level420.js"></script>
-<script src="js/world/level110map.js"></script>
-<script src="js/game/level110.js"></script>
-<script src="js/net/backend.js"></script>
-<script src="js/net/mesh.js"></script>
-<script src="js/net/multiplayer.js"></script>
-<script src="js/ui/mplobby.js"></script>
-<script src="js/ui/input.js"></script>
-<script src="js/ui/touch.js"></script>
-<script src="js/main.js"></script>
+<!-- ファイルを足すときは、ここに 1 行足す -->
+<script>
+loadFiles(`
+js/core/version.js
+js/core/log.js
+js/core/settings.js
+js/core/random.js
+js/world/textures.js
+js/world/lightmap.js
+js/world/map.js
+js/world/obj.js
+js/camera/camera.js
+js/render/renderer.js
+js/render/objdraw.js
+js/render/cave.js
+js/render/tube.js
+js/render/neon.js
+js/render/suburb.js
+js/render/parts.js
+js/render/field.js
+js/render/city.js
+js/render/lens.js
+js/render/noise.js
+js/audio/audio.js
+js/ui/osd.js
+js/ui/menu.js
+js/ui/screens.js
+js/game/scene.js
+js/game/player.js
+js/game/videolight.js
+js/game/level0.js
+js/game/manila.js
+js/game/level1.js
+js/world/hubmap.js
+js/game/hub.js
+js/world/level2tex.js
+js/world/level2pipes.js
+js/world/level0map.js
+js/world/level2map.js
+js/game/level2.js
+js/world/level3parts.js
+js/world/level3map.js
+js/game/level3.js
+js/world/level4parts.js
+js/world/level4map.js
+js/game/level4.js
+js/world/level5furn.js
+js/world/level5map.js
+js/game/level5.js
+js/world/level02map.js
+js/game/level02.js
+js/world/level03map.js
+js/game/level03.js
+js/world/level6map.js
+js/game/level6.js
+js/world/level61map.js
+js/game/level61.js
+js/world/level8map.js
+js/world/level7map.js
+js/game/level7.js
+js/game/level8.js
+js/world/level9tex.js
+js/world/level9map.js
+js/game/level9.js
+js/world/level10tex.js
+js/world/level10map.js
+js/game/level10.js
+js/world/level11tex.js
+js/world/level11map.js
+js/game/level11.js
+js/render/white.js
+js/game/level12.js
+js/world/level13map.js
+js/render/apart.js
+js/game/level13.js
+js/world/level14tex.js
+js/world/level14map.js
+js/render/forest.js
+js/game/level14.js
+js/world/hospitaltex.js
+js/world/hospitalmap.js
+js/render/hospital.js
+js/game/level14old.js
+js/world/zh338tex.js
+js/world/zh338map.js
+js/game/zh338.js
+js/world/keeptex.js
+js/world/keepmap.js
+js/render/keep.js
+js/ui/talk.js
+js/game/level28.js
+js/world/poolmap.js
+js/render/pool.js
+js/game/level37.js
+js/world/skymap.js
+js/render/skyisle.js
+js/game/level256.js
+js/world/parkmap.js
+js/render/park.js
+js/game/level22n.js
+js/world/cheesetex.js
+js/world/cheesemap.js
+js/render/cheese.js
+js/game/level382.js
+js/game/thevoid.js
+js/world/level1005map.js
+js/game/level1005.js
+js/world/level111map.js
+js/game/level111.js
+js/world/level53map.js
+js/game/level53.js
+js/render/vale.js
+js/render/jungle.js
+js/render/grove.js
+js/render/stargaze.js
+js/render/corridor.js
+js/render/citynight.js
+js/world/level20ntable.js
+js/world/level20nmap.js
+js/world/level201table.js
+js/world/level201map.js
+js/world/level901tex.js
+js/world/level901map.js
+js/world/l0tunnel.js
+js/world/level8ntex.js
+js/world/level8nmap.js
+js/world/level4ntex.js
+js/world/level4nmap.js
+js/world/level5ntex.js
+js/world/level5nmap.js
+js/world/level14ntex.js
+js/world/level14nmap.js
+js/world/level3645tex.js
+js/world/level3645map.js
+js/world/level958tex.js
+js/world/level958map.js
+js/world/level245tex.js
+js/world/level245map.js
+js/world/level17tex.js
+js/world/level17map.js
+js/world/level254tex.js
+js/world/level254map.js
+js/world/citynmap.js
+js/world/citynroom.js
+js/world/level393map.js
+js/world/level333map.js
+js/world/level63map.js
+js/world/level63parts.js
+js/world/level64map.js
+js/world/levelboxmap.js
+js/world/levelrunmap.js
+js/world/level263map.js
+js/world/level334map.js
+js/world/level521map.js
+js/world/level394tex.js
+js/world/level394map.js
+js/render/tulip.js
+js/render/sakura.js
+js/render/junk.js
+js/render/ruins.js
+js/render/berry.js
+js/world/fantasymap.js
+js/render/fantasy.js
+js/world/level420tex.js
+js/world/level420map.js
+js/render/steppe.js
+js/render/soviet.js
+js/world/level3008tex.js
+js/world/level3008map.js
+js/world/level206tex.js
+js/world/level206map.js
+js/world/zh336tex.js
+js/world/zh336map.js
+js/game/level20n.js
+js/game/level201n.js
+js/game/level901n.js
+js/game/zh336.js
+js/game/level206.js
+js/game/level8n.js
+js/game/level3008.js
+js/game/level4n.js
+js/game/level5n.js
+js/game/level14n.js
+js/game/level3645.js
+js/game/level958.js
+js/game/level245.js
+js/game/level17.js
+js/world/level18tex.js
+js/world/level18map.js
+js/game/level18.js
+js/game/level254.js
+js/game/cityn.js
+js/game/level263.js
+js/game/level334.js
+js/game/level521.js
+js/game/level333.js
+js/game/level63.js
+js/game/level64.js
+js/game/levelbox.js
+js/game/levelrun.js
+js/game/level393.js
+js/game/fantasy.js
+js/game/frontrooms.js
+js/game/level394.js
+js/game/level420.js
+js/world/level110map.js
+js/game/level110.js
+js/net/backend.js
+js/net/mesh.js
+js/net/multiplayer.js
+js/ui/mplobby.js
+js/ui/input.js
+js/ui/touch.js
+js/main.js
+`);
+</script>
 <!-- 開発用（コンソールで dev.help()）。手元で開いたときだけ読み込む -->
 <script>
-  if (['localhost', '127.0.0.1', ''].includes(location.hostname)) document.write('<script src="js/dev/console.js"><\/script>');
-  if (['localhost', '127.0.0.1'].includes(location.hostname) && location.search.includes('mpmock')) document.write('<script src="js/dev/mpmock.js"><\/script>');
+  if (['localhost', '127.0.0.1', ''].includes(location.hostname)) loadFiles('js/dev/console.js');
+  if (['localhost', '127.0.0.1'].includes(location.hostname) && location.search.includes('mpmock')) loadFiles('js/dev/mpmock.js');
 </script>
 <!-- 管理者専用の CheatMenu（F9）。合言葉がないと開けない -->
-<script src="js/dev/cheat.js"></script>
+<script>loadFiles('js/dev/cheat.js')</script>
 </body>
 </html>

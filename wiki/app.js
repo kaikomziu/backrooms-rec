@@ -1,4 +1,5 @@
 // Backrooms:REC Wiki の画面。levels.js（文章）と maps/maps.js（地図）から組み立てる
+const VER = new URL(document.currentScript.src).search;   // 地図の画像にも、このファイルと同じ ?v=番号 を付ける
 (() => {
   const L = window.WIKI_LEVELS, MAPS = window.WIKI_MAPS, main = document.getElementById('main'), by = new Map(L.map(l => [l.id, l]));
   const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -16,7 +17,7 @@
   function listHtml() {
     const w = norm(word), num = /^-?[\d.]+η?$/.test(w), hit = L.filter(l => (cat === 'all' || l.cat === cat) && (!w || (num ? norm(l.no).replace(/^.*level/, '').replace(/^zh/, '').startsWith(w) : norm(l.no + l.name + l.ja + l.sum).includes(w))));
     if (!hit.length) return '<p>当てはまる階層がありません。番号か、名前の一部で探してください。まだ作られていない階層は載っていません。</p>';
-    return Object.keys(CAT).map(c => { const a = hit.filter(l => l.cat === c); return a.length ? `<h2>${CAT[c]}</h2><ul class="list">${a.map(l => `<li><a href="#${l.id}"><img src="maps/${mapsOf(l.id)[0][0]}.webp" alt="" width="76" height="76" loading="lazy"><span><b>${esc(l.no)}</b>${l.name === l.no ? '' : `<span class="nm">${esc(l.name)}</span>`}${badge(l)}</span></a></li>`).join('')}</ul>` : ''; }).join('');
+    return Object.keys(CAT).map(c => { const a = hit.filter(l => l.cat === c); return a.length ? `<h2>${CAT[c]}</h2><ul class="list">${a.map(l => `<li><a href="#${l.id}"><img src="maps/${mapsOf(l.id)[0][0]}.webp${VER}" alt="" width="76" height="76" loading="lazy"><span><b>${esc(l.no)}</b>${l.name === l.no ? '' : `<span class="nm">${esc(l.name)}</span>`}${badge(l)}</span></a></li>`).join('')}</ul>` : ''; }).join('');
   }
   function home() {
     main.innerHTML = `<h1>階層の記録</h1><p>Backrooms:REC に出てくる ${L.length} の階層の、見下ろしマップ・入口・出口・特性・解き方です。解き方は折りたたんであります。</p>
@@ -28,7 +29,7 @@
   // ---- 地図 ----
   function mapHtml(id, m) {
     let last = ''; const n = m.items.map((q, i) => (last === q.k ? '' : (last = q.k, `<li class="hd">${KIND[q.k]}</li>`)) + `<li><button data-i="${i}" aria-pressed="false"><span class="pin k-${q.k}">${i + 1}</span><span>${esc(q.t)}</span></button></li>`).join('');
-    return `<h3>${esc(m.t)}</h3><div class="map"><div><div class="tools"><button data-big aria-pressed="false">大きく見る</button></div><div class="sheet" tabindex="0" role="region" aria-label="${esc(m.t)}の地図"><div class="in" style="max-width:${Math.round(m.w / m.h * 78)}vh"><img src="maps/${id}.webp" width="${m.w}" height="${m.h}" alt="${esc(m.t)}を真上から見た地図" loading="lazy">${m.items.map((q, i) => q.p.map(p => `<span class="pin k-${q.k}" data-p="${i}" style="left:${p[0]}%;top:${p[1]}%" aria-hidden="true">${i + 1}</span>`).join('')).join('')}</div></div></div>
+    return `<h3>${esc(m.t)}</h3><div class="map"><div><div class="tools"><button data-big aria-pressed="false">大きく見る</button></div><div class="sheet" tabindex="0" role="region" aria-label="${esc(m.t)}の地図"><div class="in" style="max-width:${Math.round(m.w / m.h * 78)}vh"><img src="maps/${id}.webp${VER}" width="${m.w}" height="${m.h}" alt="${esc(m.t)}を真上から見た地図" loading="lazy">${m.items.map((q, i) => q.p.map(p => `<span class="pin k-${q.k}" data-p="${i}" style="left:${p[0]}%;top:${p[1]}%" aria-hidden="true">${i + 1}</span>`).join('')).join('')}</div></div></div>
       <div><ul class="legend">${n}</ul></div></div><p class="dim fix">${esc(m.fix)}</p>`;
   }
   function mapWire(root) {

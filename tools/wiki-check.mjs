@@ -4,6 +4,7 @@
 //  ・CheatMenu の階層一覧（js/dev/cheat.js の GROUPS）と、過不足が無いか
 //  ・出口が UNMADE_LEVELS_DETAIL.md の「作った階層の出口」の表と合っているか
 //  ・地図の印に書いた行き先が、文章の出口にもあるか
+//  ・版番号が 3 か所でそろっているか、index.html のファイルがあるか
 //  ・載せない言葉が入っていないか
 // ============================================================
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
@@ -47,6 +48,12 @@ for (const [id, m] of Object.entries(M)) for (const q of m.items) {
 for (const l of L) if (/[ぁ-んァ-ヶ一-龠]/.test(l.no + l.name)) ng(l.id, '名前が英語でない', l.no, l.name);
 // 載せない言葉
 for (const f of ['wiki/levels.js', 'wiki/maps/maps.js', 'wiki/app.js', 'wiki/index.html']) for (const w of ['CheatMenu', 'チート', '合言葉', 'ADMIN', 'F9', '管理者', '虫', '蜘蛛', 'クモ', '蛾', '蜂', '蟻', '@gmail']) if (read(f).includes(w)) ng(f, '載せない言葉', w);
+
+// 版番号がそろっているか（直すときは node tools/version.mjs 番号）。index.html に書いたファイルがあるか
+const V = /const VERSION = '([^']+)/.exec(read('js/core/version.js'))[1], page = read('index.html'), wv = [...read('wiki/index.html').matchAll(/(?:src|href)="[\w/.-]+\.(?:js|css)(\?v=([\w.-]+))?"/g)];
+if (!page.includes(`const BUILD = '${V}'`)) ng('index.html の BUILD が', V, 'でない'); if (wv.length < 4 || wv.some(m => m[2] !== V)) ng('wiki/index.html の ?v= が', V, 'でない');
+if (/<(?:script|link)[^>]*(?:src|href)="(?:js|css)\//.test(page)) ng('index.html に、?v= の付かない読み込みがある（loadFiles の一覧に書く）');
+for (const m of page.matchAll(/(?:^|')((?:js|css)\/[\w/.-]+)/gm)) if (!existsSync(new URL('../' + m[1], import.meta.url))) ng(m[1], 'が無い');
 
 console.log(`階層 ${L.length}・地図 ${Object.keys(M).length}・出口 ${L.reduce((n, l) => n + l.out.length, 0)}・表と照合 ${rows}`);
 console.log(bad.length ? bad.join('\n') : '問題なし'); process.exitCode = bad.length ? 1 : 0;

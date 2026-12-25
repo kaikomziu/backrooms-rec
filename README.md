@@ -46,6 +46,13 @@ LDM（Low Detail Mode：低負荷モード）を ON にすると、映像を粗�
 
 入口・出口として名前が出ているのに、まだ作っていない階層は [UNMADE_LEVELS.md](UNMADE_LEVELS.md) に、作る優先度の高い順でまとめています。行き方などのくわしい控えは [UNMADE_LEVELS_DETAIL.md](UNMADE_LEVELS_DETAIL.md) です。
 
+## 版番号とファイルの読み込み
+
+- 版を上げるときは `node tools/version.mjs 0.70.0`。`js/core/version.js`・`index.html`・`wiki/index.html` の 3 か所がそろって変わる（更新履歴は自分で書く）
+- ゲームと Wiki のファイルは、名前に `?v=版番号` を付けて読む。更新したとき、ブラウザに残った前の版のファイルと混ざらないようにするため
+- JS や CSS を足すときは、`index.html` の `loadFiles` の一覧に 1 行足す（並び順に意味がある）。`<script src>` を直接書かない
+- 番号のずれや書き忘れは、`node tools/wiki-check.mjs` が見つける
+
 ## Wiki の直し方
 
 `wiki/` に置いてあります。階層を足したり変えたりしたら、次の順に直します。
