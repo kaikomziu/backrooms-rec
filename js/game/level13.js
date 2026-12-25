@@ -5,7 +5,8 @@
 // ・ほかの階へは階段で。1 階から順に上るしかない。種の下 3 桁が階数で、同じ種なら同じ階になる（l13Go）
 // ・入口：Level 12 で約 1 時間たつ / Level 11 のマンション / Level -2 の黄色い壁（未作成）
 // ・出口：錆びたパイプを掴む → Level 3 / エレベーター → Level 0・1・2 など / 床へ外れ落ちる → Level 14（上の階からだと、1 階ずつ床を突き抜けて落ちる）
-//   行き先を作ると現れる：赤い壁へ外れ落ちる → Level -1 / 非常口 → Level !
+//   非常口 → Level !
+//   行き先を作ると現れる：赤い壁へ外れ落ちる → Level -1
 let level13 = null, l13 = null, l13Via = -1;
 const L13_ON = 180, L13_OFF = 108, L13_WARN = 14, L13_KEY = 'brrec-l13';
 const l13C = { t: 0 };                                       // 灯りの周期（階を移っても続く）
@@ -155,7 +156,7 @@ FLOOR_USE.push({
       if (w.map[f.i] && apBlockedBy(f)) return; w.map[f.i] ^= 1; mpCells([[f.i, w.map[f.i]]]); noiseHit(.06, 'bandpass', 1700, 4, .2, .004); noiseHit(.6, 'bandpass', 380, 5, .08, .15); return;
     }
     if (L.e === E13.elev) { blip(1180, .5, 'sine', .05); setTimeout(() => blip(940, .7, 'sine', .05), 260); w.map[f.i] = 1; mpCells([[f.i, 1]]); return toast('扉が開いた。階数のボタンは、どれも数字が削られている。……乗れば、このマンションではない所へ着くかもしれない。', 6); }
-    if (L.e === E13.exit) { noiseHit(.2, 'bandpass', 700, 3, .3, .01); return l13NotYet('Level !', '重いドアを押し開けた瞬間、赤い光と、けたたましい警報が廊下にあふれた。', '……ドアは、閉まっている。警報も、聞こえない。', '#a00808'); }
+    if (L.e === E13.exit) { noiseHit(.2, 'bandpass', 700, 3, .3, .01); toast('重いドアを押し開けた瞬間、赤い光と、けたたましい警報が廊下にあふれた。', 4); return l13Leave(() => enterLevelrun('l13'), 1.2, '#a00808'); }
     if (f.k === 'pipe') { noiseHit(.3, 'bandpass', 2100, 6, .16, .01); rustle(); toast('ざらついた錆が、手のひらに食い込む。……離せない。パイプが熱くなり、唸りが近づいてくる。', 4.5); return l13Leave(() => enterLevel3('door'), 2.2); }
     if (f.k === 'ext') return toast('消火器だ。点検の札は、1984 年で止まっている。', 4); if (f.k === 'panel') return toast('黒い板。……何かの画面のようにも見えるが、映っているのは自分とカメラだけだ。', 4.5);
     const q = l13Home(); if (q) { q.on = !q.on; blip(q.on ? 1500 : 1100, .02, 'square', .05); noiseHit(.03, 'highpass', 2500, 1, .1); }

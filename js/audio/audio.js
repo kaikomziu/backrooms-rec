@@ -100,6 +100,8 @@ function footstep() {
     l63Step();                                                       // 土と砂利
   } else if (scene === 'levelbox') {
     lbStep();                                                        // 段ボールを敷いた固い床
+  } else if (scene === 'levelrun') {
+    runStep();                                                       // ビニルの床
   } else if (scene === 'level333') {
     l33Step();                                                       // 厚いカーペット
   } else if (scene === 'level334') {

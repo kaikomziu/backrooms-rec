@@ -3,7 +3,7 @@
 // ・店の物は自由に使える。見ていないうちに、何も無い所から補充される。底の知れない穴は、ゴミ捨て場になっている
 // ・入口：Level 6.1 の店の扉（表も裏も） / Level 9 の矢印に従う / Level 10 を 100 km 歩く / Level 110η の 3 階 / Level -206 の梯子
 // ・出口：Level 0〜5 に似たビルの奥 → その階層 / スナックの裏口 → Level 6.1 / FOX ビルの青い部屋で眠る → Level 1005η / 図書館の個室ブース → Level 11.111η / 遊園地の門 → Level ??? η
-//   最初の交差点の横で輝くマンホール → Level -206
+//   最初の交差点の横で輝くマンホール → Level -206 / ビルの狭い隙間にある、「!」と書かれた扉 → Level !
 //   外側の街で壁の中へ外れ落ちる・外側の街にある白い扉の部屋 → The Void
 //   内側の街で壁の中へ外れ落ちる → Level 12 / マンションの奥 → Level 13
 //   行き先を作ると現れる：砂の部屋で眠る → 48 / 低木 → 63 / 京風の屋敷 → 178 / 民家の敷地 → 478η / お囃子 → 1660
@@ -244,6 +244,8 @@ SPRITE_LABEL.l11back = '[E] 裏口を開ける';
 SPRITE_USE.l11back = () => { noiseHit(.12, 'bandpass', 1800, 4, .15, .005); l11Go('裏口の向こうから、古い音楽が聞こえてくる。', () => enterLevel61('back')); };
 SPRITE_LABEL.l11neon = '[E] 輝くマンホールを開けて、下りる';
 SPRITE_USE.l11neon = () => { noiseHit(.9, 'bandpass', 380, 5, .3, .1); setTimeout(() => thump(0), 700); l11Go('蓋は、思ったより軽かった。……はしごの下から、桃色の光が上がってくる。', () => enterLevel206('l11'), '#ff9ae4', 2); };
+SPRITE_LABEL.l11bang = '[E] 「!」と書かれた扉を開ける';
+SPRITE_USE.l11bang = () => { noiseHit(.3, 'bandpass', 620, 4, .3, .01); l11Go('取っ手は、生温かい。……開けたとたん、赤い光と警報が、路地にあふれた。', () => enterLevelrun('l11'), '#a00808', 1.2); };
 SPRITE_LABEL.l11fox = '[E] 床に寝転んで、眠る';
 SPRITE_USE.l11fox = () => { rustle(); let t = 0; const h = cam.h; animFn = dt => { t += dt; cam.h = Math.max(.12, h - t * .35); cam.pitch = Math.min(PH * .3, t * 40); }; l11Go('青い床に横になって、目を閉じた。……遠くで、子どもの笑う声がする。', () => enterLevel1005('sleep'), '#0a1440', 2.4); };
 SPRITE_LABEL.l11booth = '[E] 個室ブースに入る';

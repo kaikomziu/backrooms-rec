@@ -191,6 +191,8 @@ function l11Detail(w, c) {
     if (q < .55) { B.box(-.2, -.14, .2, .16, 0, .74, T.metal, { col: [210, 214, 216] }); l11PicL(B, 0, -.142, .4, 0, .74, T.vend, { emit: [.95, .96, .98] }); c.solids.push({ x, y, r: .6, o, b: [-.2, -.14, .2, .16] }); l11Use(c, x + n[0] * .1, y + n[1] * .1, 'l11vend'); }
     else { B.box(-.55, -.12, .55, .12, .17, .2, T.wood); B.box(-.55, .1, .55, .13, .2, .42, T.wood); for (const s of [-1, 1]) B.box(s * .42 - .03, -.1, s * .42 + .03, .1, 0, .17, T.dark); c.solids.push({ x, y, r: .8, o, b: [-.55, -.12, .55, .13] }); l11Use(c, x, y, 'l11bench'); }
   }
+  // ---- ビルの隙間の奥にある、「!」と書かれた扉（→ Level !） ----
+  const bg = l11Bang(w, c); if (bg) { const { x, y, n } = bg, o = { x, y, c: -n[1], s: n[0] }, B = l10Kit(o, Lt); c.used.push([x, y, 1.6]); B.box(-.57, 0, .57, .12, 0, 1.24, T.conc, { col: [168, 164, 156] }); B.box(-.29, -.03, .29, .01, 0, .93, T.metal, { col: [120, 116, 110] }); l11PicL(B, 0, -.032, .5, .01, .89, runTex().bang); B.box(.17, -.06, .2, -.03, .4, .45, T.metal); B.box(-.08, -.07, .08, 0, .98, 1.06, T.white, { emit: [1.5, .16, .1] }); c.items.push({ x, y, r: 1, q: B.Q, far: 40 }); c.solids.push({ x, y, r: .8, o, b: [-.57, -.06, .57, .12] }); l11Use(c, x + n[0] * .1, y + n[1] * .1, 'l11bang'); }
   // ---- 袖看板 ----
   for (const b of c.boxes) { if (b.z0 || R() < .35) continue; const k = (R() * 4) | 0, n = L11_N[k], len = k < 2 ? b.x1 - b.x0 : b.y1 - b.y0; if (len < 3) continue; const t = (R() - .5) * (len - 1.6), x = (k < 2 ? (b.x0 + b.x1) / 2 + t : n[0] > 0 ? b.x1 : b.x0), y = (k < 2 ? (n[1] > 0 ? b.y1 : b.y0) : (b.y0 + b.y1) / 2 + t), h = Math.min(2.6, b.H - G - .4), a = pick1(L11_ADS), B = kit(x, y), z = G + .15, tx = l11Sign(a[0], a[1], a[2], Math.max(2, h / .42), true), ux = n[0] * .3, uy = n[1] * .3; if (h < 1) continue;
     for (const s of [1, -1]) l11Pic(B, ux + n[1] * s * .04, uy + n[0] * s * .04, n[1] * s, n[0] * s, .42, z, z + h, tx); l11Pic(B, n[0] * .51, n[1] * .51, n[0], n[1], .08, z, z + h, T.metal); c.items.push({ x, y, r: 1, q: B.Q, far: 55 }); }
@@ -217,6 +219,18 @@ function l11Detail(w, c) {
   if ((c.cx - L11.C0) % L11.OUT === 0 && c.cy === L11.C0) { const x = X + 2.7, y = Y - .75, B = l10Kit({ x, y, ...W0 }, Lt), r = .52; B.quad([[-r, -r, .014], [r, -r, .014], [r, r, .014], [-r, r, .014]], [0, 0, .999, 0, .999, .999, 0, .999], [0, 0, 1], n6Tex().man, { emit: [1.3, 1.3, 1.3], two: true }); c.items.push({ x, y, r: .8, q: B.Q, far: 40 }); l11Use(c, x, y, 'l11neon'); }
   if ((c.cx - L11.C0) % L11.OUT === 0 && c.cy === L11.C0) { const x = X + rl + 1.05, y = Y + rt + 1.05, a = .785, o = { x, y, c: Math.cos(a), s: Math.sin(a) }, B = l10Kit(o, Lt); B.box(-.42, -.03, .42, .03, .2, .95, T.metal, { col: [90, 104, 120] }); for (const s of [-1, 1]) { B.bar([s * .38, 0, 0], [s * .38, 0, .2], .03, T.metal); l11PicL(B, 0, s * .035, .76, .24, .91, T.map, {}, s); } c.items.push({ x, y, r: .8, q: B.Q }); c.solids.push({ x, y, r: .8, o, b: [-.42, -.04, .42, .04] }); l11Use(c, x, y, 'l11map'); }
   if (c.room) l11Room(w, c, c.room);
+}
+// 表の歩道から見える、ビルとビルの隙間
+function l11Gaps(c) {
+  const L = [], A = c.boxes.filter(b => !b.z0 && b.nx); for (const a of A) for (const b of A) {
+    if (a.j === b.j && b.i === a.i + 1 && b.x0 - a.x1 > 1) { if (!a.j) L.push({ x: (a.x1 + b.x0) / 2, y: a.y0 + 1.35, n: L11_N[0] }); if (a.j === a.ny - 1) L.push({ x: (a.x1 + b.x0) / 2, y: a.y1 - 1.35, n: L11_N[1] }); }
+    if (a.i === b.i && b.j === a.j + 1 && b.y0 - a.y1 > 1) { if (!a.i) L.push({ x: a.x0 + 1.35, y: (a.y1 + b.y0) / 2, n: L11_N[3] }); if (a.i === a.nx - 1) L.push({ x: a.x1 - 1.35, y: (a.y1 + b.y0) / 2, n: L11_N[2] }); }
+  } return L;
+}
+// 着いた所からいちばん近い隙間に必ず 1 つ。ほかの隙間にも、まばらにある
+function l11Bang(w, c) {
+  if (w.bang === undefined) { const { C0 } = L11; let m = 1e9; w.bang = null; for (let j = -4; j < 4; j++) for (let i = -4; i < 4; i++) for (const g of l11Gaps(l11Lay(w, C0 + i, C0 + j))) { const d = Math.hypot(g.x - w.spawn.x, g.y - w.spawn.y); if (d < m) { m = d; w.bang = { ...g, key: l11Key(C0 + i, C0 + j) }; } } }
+  if (w.bang && w.bang.key === l11Key(c.cx, c.cy)) return w.bang; const L = l11Gaps(c); return L.length && l9Hash(w.seed, c.cx, c.cy, 31) < .07 ? L[l9Hash(w.seed, c.cx, c.cy, 32) * L.length | 0] : null;
 }
 const sideTrue = c => c.sp !== 'house' && c.sp !== 'kyoto';
 // 自分の座標で、-y 側（s=1 なら +y 側）を向いた絵

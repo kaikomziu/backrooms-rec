@@ -590,8 +590,10 @@ function present(hh) {
   const vw = view.width, vh = view.height;
   vctx.setTransform(1, 0, 0, 1, 0, 0);
   vctx.translate(vw / 2 + hh.jx, vh / 2 + hh.jy);
-  vctx.rotate(hh.roll);
-  vctx.scale(1.035, 1.035);     // 手ぶれの傾きで端が見えない程度に
+  const tl = world && world.tilt ? world.tilt * swayK() : 0, ro = hh.roll + tl;        // tilt：階層が付ける画面の傾き（Level !）
+  vctx.rotate(ro);
+  const zs = tl ? Math.max(1.035, Math.cos(ro) + Math.abs(Math.sin(ro)) * Math.max(vw / vh, vh / vw) + .015) : 1.035;     // 傾きで端が見えない程度に
+  vctx.scale(zs, zs);
   // 縦横比を保ったまま画面を覆うように拡大
   const s = Math.max(vw / W, vh / H), dw = W * s, dh = H * s;
   vctx.translate(-dw / 2, -dh / 2);
