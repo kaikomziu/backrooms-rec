@@ -3,7 +3,7 @@
 // ・建物はプリンのようにやわらかく、ぶつかっても全部吸収される。壁を抜けて外れ落ちることは、絶対に無い（w.dent：へこんで見える壁）
 // ・種（seed）は、元の種・棟の座標を 1 つの数にまとめたもの。マルチプレイで隣の棟へ行くと、みんな同じ棟へ移る
 // ・入口：Level 256η（落ち続ける）。256η 自体の入口がまだ無いので、今は CheatMenu から
-// ・出口：白いチーズプリンの部屋にある、森林と月の扉 → Level 3645η（安らぎの森）
+// ・出口：白いチーズプリンの部屋にある、森林と月の扉 → Level 3645η（安らぎの森） ／ 大広間の西の壁の扉 ↔ Level -1.5η（生存可能地階）の地下 2 階
 let level382 = null, l382 = null;
 const L382_DIR = { w: [-1, 0, 'e'], e: [1, 0, 'w'], n: [0, -1, 's'], s: [0, 1, 'n'] };
 const l382Code = (b, x, y) => b * 10000 + (x + 50) * 100 + (y + 50);
@@ -15,11 +15,11 @@ function enterLevel382(how) {
   const L = keep || { msg: {}, t: 0, ate: 0, wings: 0, sq: 0, sv: 0, hit: 0, press: 0, chime: 8, scent: 50, bookN: 0, busy: false };
   const w = buildLevel382(base, wx, wy); w.seed = s; w.dent = { x: 0, y: 0, k: 0 }; level382 = w; world = w; l382 = L; scene = 'level382'; w.t = 0;
   animFn = null; fxFilter = 'sepia(.1) saturate(1.12)'; moveMul = 1; lightLevel = 1; L.busy = false; L.sq = L.sv = 0; setLevelName('LEVEL -382η'); saveProgress('level382');
-  placePlayer(dir ? w.sideSpawn[dir[2]] : w.spawn); L.px = cam.x; L.py = cam.y; l382Audio(); if (humGain) humGain.gain.setTargetAtTime(.002, actx.currentTime, .4);
+  placePlayer(dir ? w.sideSpawn[dir[2]] : how === 'm15' ? w.m15Spawn : w.spawn); L.px = cam.x; L.py = cam.y; l382Audio(); if (humGain) humGain.gain.setTargetAtTime(.002, actx.currentTime, .4);
   state = 'transition'; if (!dir) doGlitch(.25); fadeTo(0, dir ? 1 : 2.6, dir ? '#000' : '#f6e4b4');
   setTimeout(() => { if (l382Go(L) && state === 'transition' && !L.busy) state = 'game'; }, dir ? 500 : 1000);
   if (dir) L.wings++;
-  const m = dir ? { 1: '扉の向こうも、同じ廊下だった。……壁紙も、匂いも、そのままだ。', 3: 'また、廊下だ。いくつ扉を抜けても、このホテルには終わりが無いらしい。' }[L.wings] : { fall: '落ちていたはずなのに、何かにやわらかく受けとめられた。……ホテルの、部屋だ。', rewind: '……テープはここから続いている。甘い匂いのする、静かな部屋だ。' }[how] || '静かな部屋だ。……かすかに、チーズプリンの匂いがする。';
+  const m = dir ? { 1: '扉の向こうも、同じ廊下だった。……壁紙も、匂いも、そのままだ。', 3: 'また、廊下だ。いくつ扉を抜けても、このホテルには終わりが無いらしい。' }[L.wings] : { m15: '甘い匂いのする、大広間に出た。……床が、少しだけやわらかい。後ろに、地階への扉がある。', fall: '落ちていたはずなのに、何かにやわらかく受けとめられた。……ホテルの、部屋だ。', rewind: '……テープはここから続いている。甘い匂いのする、静かな部屋だ。' }[how] || '静かな部屋だ。……かすかに、チーズプリンの匂いがする。';
   if (m) setTimeout(() => { if (l382Go(L)) toast(m, 6); }, dir ? 700 : 1900);
 }
 const l382Say = (id, s, sec = 5) => { if (l382.msg[id]) return false; l382.msg[id] = true; toast(s, sec); return true; };
@@ -76,6 +76,12 @@ CELL_USE[T_CWING] = { label: () => l382 && !l382.busy ? '[E] 扉を開けて、�
 CELL_USE[T_CMOON] = { label: () => l382 && !l382.busy ? '[E] 森林と月が描かれた扉を開ける' : '', use: () => {
   const L = l382, w = level382; if (L.busy) return; L.busy = true; state = 'transition'; setPrompt(''); noiseHit(.9, 'bandpass', 300, 4, .2, .1); fadeTo(1, 1.6, '#0f1a3c');
   toast('扉の向こうから、夜の森の匂いがした。……絵と同じ月が、木々の上に出ている。', 4); setTimeout(() => { if (l382Go(L)) enterLevel3645('l382'); }, 1800);
+} };
+
+// 大広間の扉：地階（Level -1.5η の地下 2 階）へ
+CELL_USE[T_CM15] = { label: c => l382 && !l382.busy && cam.x > c.cx + 1 ? '[E] 『The Habitable Basements』の扉を開ける' : '', use: c => {
+  const L = l382; if (L.busy || cam.x < c.cx + 1) return; L.busy = true; state = 'transition'; setPrompt(''); noiseHit(.5, 'bandpass', 340, 3, .15, .1); fadeTo(1, 1.4); toast('扉の向こうは、じゅうたんの敷かれた、固い床の廊下だ。……甘い匂いが、ここで途切れている。', 4);
+  setTimeout(() => { if (l382Go(L)) { animFn = null; fxFilter = ''; moveMul = 1; enterLevelm15('l382'); } }, 1900);
 } };
 
 // ---------- 触れる物 ----------

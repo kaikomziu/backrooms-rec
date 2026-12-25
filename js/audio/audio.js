@@ -114,6 +114,8 @@ function footstep() {
     l52Step();                                                       // カーペット・板・コンクリート
   } else if (scene === 'level334') {
     l34Step();                                                       // 粘るガムの床
+  } else if (scene === 'levelm15') {
+    m15Step();                                                       // 階とマスの床に合わせる
   } else if (scene === 'level64') {
     l64Step();                                                       // 磨かれた石の床
   } else if (scene === 'level63') {

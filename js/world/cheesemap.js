@@ -2,7 +2,7 @@
 // ・1 棟 = 4×4 の区画と、そのあいだの廊下（幅 2）。棟の東西南北の扉から隣の棟へ、どこまでも続く。棟は座標（wx, wy）と種で決まり、戻れば同じ棟に出る
 // ・区画：客室（6 部屋）・大広間（2 区画分）・庭園（2×2 区画分。空が開いていて、川と橋がある）・レストラン・図書室・物置・白いチーズプリンの部屋（はじめの棟には無い）
 // ・描き方は軍事病院（render/hospital.js）と共用（w.hosp）。庭の木と草は w.cards。w.jig はゆれるプリン
-const T_CPD = 84, T_CWING = 85, T_CMOON = 86;
+const T_CPD = 84, T_CWING = 85, T_CMOON = 86, T_CM15 = 195;
 const CP = { P: 12, N: 4, S: 52, MID: 25 };
 const cpWhite = (seed, wx, wy) => Math.abs(wx) + Math.abs(wy) >= 2 || (wx || wy) && l9Hash(seed, wx * 31 + wy, 382) < .4;
 
@@ -66,13 +66,15 @@ function buildLevel382(seed, wx = 0, wy = 0) {
       if (b.k === 'white') { fv[at(b.dx, b.dy)] = 3; const y = b.dy === b.y ? b.y + 8 : b.y + 1; for (let k = 1; k < 9; k++) map[at(b.x + k, y)] = T_WALL; map[at(b.dx, y)] = T_CMOON; b.my = y; }
     }
   }
+  // ---- 大広間の西の壁：地階（Level -1.5η）への扉 ----
+  map[at(A.x, A.y + 4)] = T_CM15;
   // ---- 隣の棟への扉 ----
   const M = CP.MID; for (const [x, y] of [[0, M], [MW - 1, M], [M, 0], [M, MW - 1]]) map[at(x, y)] = T_CWING;
   // ---- 明かり：廊下は 4 マスごと ----
   const cor = x => (x - 1) % CP.P < 2 && x > 0 && x < MW - 1; for (let y = 1; y < MW - 1; y++) for (let x = 1; x < MW - 1; x++) if (!map[at(x, y)] && mask[at(x, y)]) { const cx = cor(x), cy = cor(y), hall = x > A.x && x < A.x + 21 && y > A.y && y < A.y + 9; if (hall) { if ((x - A.x) % 4 === 3 && (y - A.y) % 4 === 2) lit[at(x, y)] = 2; } else if (cx && (x - 1) % CP.P === 0 && y % 4 === 1 || cy && (y - 1) % CP.P === 0 && x % 4 === 1) lit[at(x, y)] = 2; }
   for (const b of blocks) if (b.k !== 'guest') for (const u of [2, 6]) for (const v of [2, 6]) lit[at(b.x + u, b.y + v)] = 2;
   const w = zhWorld({ name: 'level382', MW, MH, map, rand: R, seed: ws, ceilMask: mask, sky: [120, 176, 205], skyLow: [350, 285, 190], fogK: .03, fog: [176, 140, 90], ambient: .56, lightRadius: 4, lightPower: 1.5,
-    tex: { walls: [CPT.wall], floor: CPT.carpet, floors: [CPT.carpet, CPT.parq, CPT.ktile, CPT.white, CPT.grass, CPT.path, CPT.water, CPT.rug], ceil: [CPT.ceil], light: CPT.light, deadLight: CPT.light, doors: { [T_CPD]: CPT.recM, [T_CWING]: CPT.recM, [T_CMOON]: CPT.moon } }, floorVarFn: (x, y) => fv[at(x, y)], panelFn: (x, y) => lit[at(x, y)] });
+    tex: { walls: [CPT.wall], floor: CPT.carpet, floors: [CPT.carpet, CPT.parq, CPT.ktile, CPT.white, CPT.grass, CPT.path, CPT.water, CPT.rug], ceil: [CPT.ceil], light: CPT.light, deadLight: CPT.light, doors: { [T_CPD]: CPT.recM, [T_CWING]: CPT.recM, [T_CMOON]: CPT.moon, [T_CM15]: CPT.wall } }, floorVarFn: (x, y) => fv[at(x, y)], panelFn: (x, y) => lit[at(x, y)] });
   w.wallVar.fill(0); Object.assign(w, { zones: Z, wx, wy, gloss: 0, far: 26, cards: [], jig: [], faceTex: new Map(), guests, base: seed });
   // 区画の内側だけ、壁の絵を変える（廊下の側は、いつもの壁紙）
   for (const [z, t] of skins) for (let y = z.y + 1; y < z.y + z.h - 1; y++) for (let x = z.x + 1; x < z.x + z.w - 1; x++) if (!map[at(x, y)]) [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(([a, b], f) => { const j = at(x + a, y + b); if (map[j] === T_WALL) w.faceTex.set(j * 4 + f, CPT[t]); });
@@ -134,6 +136,9 @@ function buildLevel382(seed, wx = 0, wy = 0) {
   w.wet = new Float32Array(w.LW * w.LH); for (let j = 0; j < w.LH; j++) for (let i = 0; i < w.LW; i++) if (fv[at((i / w.LR) | 0, (j / w.LR) | 0)] === 6) w.wet[j * w.LW + i] = 1.2;
   // ---- 出てくる所 ----
   const deep = guests.filter(g => g.h > 3), g0 = deep[(R() * deep.length) | 0]; w.first = g0; w.spawn = { x: g0.a + 1, y: g0.top ? g0.b + 2.05 : g0.b + g0.h - 2.05, a: (g0.top ? -H : H) }; w.put = put;
+  // 地階への扉（立体）：濃い木の両開き。上に札と、下向きの矢印
+  put(A.x + 1.002, A.y + 4.5, H, .9, B => { const T = CPT; for (const s of [-1, 1]) { B.box(s * .34 - .03, -.05, s * .34 + .03, 0, 0, .8, T.gold); const a = s < 0 ? -.31 : .004, b = s < 0 ? -.004 : .31; B.box(a, -.025, b, 0, 0, .74, T.dark); for (const [z0, z1] of [[.06, .33], [.4, .69]]) B.box(a + .04, -.035, b - .04, -.024, z0, z1, T.wood); B.cyl(s * .04, -.045, .37, 'z', .014, .03, T.gold, T.gold, 8); } B.box(-.37, -.05, .37, 0, .74, .8, T.gold); B.box(-.4, -.03, .4, 0, .83, .97, T.paint); B.wall(false, -.032, -.39, .39, .838, .962, [0, -1, 0], esPlate('The Habitable Basements', '↓ 地階', [58, 74, 66], '#f4f0dc', 6), { fit: true, flip: true, step: 9 }); }); w.faceTex.set(at(A.x, A.y + 4) * 4 + 1, CPT.hall);
+  w.m15Spawn = { x: A.x + 1.75, y: A.y + 4.5, a: 0 };
   w.sideSpawn = { w: { x: 1.6, y: M + .5, a: 0 }, e: { x: MW - 1.6, y: M + .5, a: Math.PI }, n: { x: M + .5, y: 1.6, a: H }, s: { x: M + .5, y: MW - 1.6, a: -H } };
   return w;
 }
