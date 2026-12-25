@@ -116,6 +116,8 @@ function buildLevel3(seed) {
     const o = (y - iy) * MW + x - ix; cells.push({ x: x + .5, y: y + .5, ix, iy, e: edges.find(e => e.cells.includes(o)) });
   }
 
+  const ball = p421Put3({ map, MW, MH, edges, edgeCell, roomCell, busy, seed, DIRS, S, O, sx: spX, sy: spY }); if (ball) cells.push(ball);      // ボールで埋まったくぼみ（Level 421 へ。js/world/level421map.js）
+
   // ---- 壁の飾り：バルブ・標示板 [種類, 文字, 小さな文字, 調べたときの文] ----
   const signs = new Map(); for (const r of rooms) signs.set(r.sign, ['name', '', '', `「第${r.no}電気室」と書かれた琺瑯の札。`]);
   const misc = [
@@ -156,7 +158,7 @@ function buildLevel3(seed) {
   });
   // 今は塞がっている通路にも、開いたときのための照明を決めておく
   for (const e of edges) for (const c of e.cells) if (!w.lightGrid[c]) w.lightGrid[c] = lampAt(c % MW, (c / MW) | 0);
-  w.lightGrid[spY * MW + spX] = 2;
+  w.lightGrid[spY * MW + spX] = 2; if (ball) { w.lightGrid[ball.i] = 2; p421Fit3(w, ball); }
   bakeLight(w);
   for (const e of edges) for (const c of e.cells) w.ceilVar[c] = e.horiz ? 0 : 1;
   w.seenAt = new Float32Array(n);
@@ -177,7 +179,7 @@ function buildLevel3(seed) {
     sprites.push({ x: nx(i) + .5 + ox, y: nx(j) + .5 + oy, r: .22, use: 'esmach', machine: true, hidden: true, face: R() < .5 ? [-Math.sign(ox), 0] : [0, -Math.sign(oy)],
       hostile: R() < .4, heat: 0, wreck: false, id: sprites.length, ph: R() * 6 });
   }
-  for (const c of cells) sprites.push({ x: c.x - c.ix * .5, y: c.y - c.iy * .5, use: 'escell', hidden: true });
+  for (const c of cells) sprites.push({ x: c.x - c.ix * .5, y: c.y - c.iy * .5, use: c.pit ? 'jbpit' : 'escell', pit: c.p, hidden: true });
   sprites.push({ x: spX - .1, y: spY + .5, use: 'esup', hidden: true });
   w.sprites = sprites;
   Object.assign(w, { signs, cells, up: { x: spX - 1, y: spY }, nx, edgeAt, ship: true });

@@ -130,6 +130,7 @@ function render(hh) {
   else if (w.yard) renderYard(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 貸しコンテナの街（Level 176η）
   else if (w.ruins) renderRuins(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 肉喰石殿（Level 263η）
   else if (w.fantasy) renderFantasy(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // Level Fantasy と、The Frontrooms
+  else if (w.balls) renderBalls(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL);   // ボールの海（Level 421）
   else if (w.junk) renderJunk(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // ゴミの山と処理場（Level 63η）
   else if (w.sakura) renderSakura(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 桜並木（Level 393η）
   else if (w.grove) renderGrove(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 安らぎの森（Level 3645η）
@@ -349,6 +350,8 @@ function render(hh) {
   if (w.hosp) renderHospital(w, dirX, dirY, F, horizon, eye, LL, VL, fogK);
   // 部品で組み立てた階層（Level 17）
   if (w.parts) renderParts(w, dirX, dirY, plX, plY, F, horizon, eye, VL, fogK);
+  // 入口のボールプール（Level 421 へ。js/render/balls.js）
+  if (w.jbPits) jbPitsDraw(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   // 水面に、壁・窓・空を映す（列ごとに壁の下端で折り返す）
   if (water) waterReflect(w, horizon, tNow);
 

@@ -62,7 +62,7 @@ function esParts(w, seed) {
   edges.forEach((e, k) => { const X = nx(e.a[0]) + (e.horiz ? 1 : .5), Y = nx(e.a[1]) + (e.horiz ? .5 : 1); e.part = add(X + (e.horiz ? 2.5 : 0), Y + (e.horiz ? 0 : 2.5), 2.6, 22, () => esEdge(w, e, k, X, Y), () => e.open); });
   for (let j = 0; j < N; j++) for (let i = 0; i < N; i++) w.nodePart[j * N + i] = add(nx(i) + .5, nx(j) + .5, .8, 22, () => esNode(w, i, j));
   for (const r of w.rooms) { r.part = add(r.x0 + 3.5, r.y0 + 3.5, 3.6, 15, p => esRoom(w, r, p)); esRoomSolids(w, r); }
-  for (const c of w.cells) add(c.x + c.ix * .5, c.y + c.iy * .5, 1.2, 13, () => esCell(w, c), () => c.e.open);
+  for (const c of w.cells) add(c.x + c.ix * .5, c.y + c.iy * .5, 1.2, 13, () => c.pit ? p421Cell3(w, c) : esCell(w, c), () => c.e.open);
   add(w.up.x, w.up.y + .5, 1.3, 20, () => esUp(w));
   for (const s of w.sprites) if (s.machine) add(s.x, s.y, .5, 18, p => esMachine(w, s, p));
   w.lazy = parts; w.parts = []; w.panes = []; w.wraiths = []; w.beams = [];

@@ -154,6 +154,7 @@ function buildLevel0(seed) {
   if (typeof z01Put0 === 'function') z01Put0(w, seed);   // 壁の通気口（Level 0.1 へ）
   l0Furnish(w, R, { lin, cells, clear, free8, sx, sy, region });
   if (typeof g6Put0 === 'function') g6Put0(w, seed, { cells, clear, free8 });   // 水のたまったバケツ（Level 0.6η へ）
+  if (typeof p421Put0 === 'function') p421Put0(w, seed, { cells, clear, free8 });   // ボールプール（Level 421 へ）
   return w;
 }
 

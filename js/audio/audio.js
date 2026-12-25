@@ -96,6 +96,8 @@ function footstep() {
     l420Step();
   } else if (scene === 'level394') {
     l394Step();                                                      // 花・荒れ地・小屋の床
+  } else if (scene === 'level421') {
+    p421Stroke();                                                    // ボールをかき分ける音
   } else if (scene === 'level01') {
     z01Step();                                                       // 赤いカーペット・ガラス・ダクト
   } else if (scene === 'level06n') {

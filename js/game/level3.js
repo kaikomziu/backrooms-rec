@@ -24,7 +24,7 @@ function enterLevel3(how) {
   state = 'transition';
   fadeTo(0, 2.4);
   setTimeout(() => { if (state === 'transition') state = 'game'; }, 1000);
-  const msg = how === 'rewind' ? '……テープはここから続いている。'
+  const msg = how === 'l421' ? 'ボールの底が抜けて、レンガの床に落ちた。機械の唸りが止まない。……34℃。' : how === 'rewind' ? '……テープはここから続いている。'
     : how === 'door' ? '扉の先は、艶のあるレンガの通路だった。機械の唸りが止まない。……34℃。'
     : '階段を下りきると、艶のあるレンガの通路に出た。機械の唸りが止まない。……34℃。';
   setTimeout(() => toast(msg, 5.5), 2300);
