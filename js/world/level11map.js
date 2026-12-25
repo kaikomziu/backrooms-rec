@@ -218,6 +218,8 @@ function l11Detail(w, c) {
   // ネオンのように輝くマンホール（→ Level -206）。最初に立つ交差点のすぐ横
   if ((c.cx - L11.C0) % L11.OUT === 0 && c.cy === L11.C0) { const x = X + 2.7, y = Y - .75, B = l10Kit({ x, y, ...W0 }, Lt), r = .52; B.quad([[-r, -r, .014], [r, -r, .014], [r, r, .014], [-r, r, .014]], [0, 0, .999, 0, .999, .999, 0, .999], [0, 0, 1], n6Tex().man, { emit: [1.3, 1.3, 1.3], two: true }); c.items.push({ x, y, r: .8, q: B.Q, far: 40 }); l11Use(c, x, y, 'l11neon'); }
   if ((c.cx - L11.C0) % L11.OUT === 0 && c.cy === L11.C0) { const x = X + rl + 1.05, y = Y + rt + 1.05, a = .785, o = { x, y, c: Math.cos(a), s: Math.sin(a) }, B = l10Kit(o, Lt); B.box(-.42, -.03, .42, .03, .2, .95, T.metal, { col: [90, 104, 120] }); for (const s of [-1, 1]) { B.bar([s * .38, 0, 0], [s * .38, 0, .2], .03, T.metal); l11PicL(B, 0, s * .035, .76, .24, .91, T.map, {}, s); } c.items.push({ x, y, r: .8, q: B.Q }); c.solids.push({ x, y, r: .8, o, b: [-.42, -.04, .42, .04] }); l11Use(c, x, y, 'l11map'); }
+  // 休憩室の広告と招待カードの掲示板（→ Level 521）。最初の交差点の、案内図のとなりの角
+  if ((c.cx - L11.C0) % L11.OUT === 0 && c.cy === L11.C0 && l20Has('Level 521')) { const x = X + rl + 1.05, y = Y + rt + 3.4, o = { x, y, c: 0, s: -1 }, B = l10Kit(o, Lt), P5 = l52Tex(); B.box(-.4, -.03, .4, .03, .22, 1.06, L9T.trim, { col: [120, 84, 56] }); for (const s of [-1, 1]) { B.bar([s * .36, 0, 0], [s * .36, 0, .24], .025, T.metal); l11PicL(B, 0, s * .035, .7, .28, 1, P5.ad, {}, s); B.box(-.12, s * .03, .12, s * .075, .2, .24, T.metal); l11PicL(B, 0, s * .06, .15, .22, .33, P5.card, {}, s); } c.items.push({ x, y, r: .8, q: B.Q }); c.solids.push({ x, y, r: .8, o, b: [-.4, -.08, .4, .08] }); l11Use(c, x, y, 'ad521'); }
   if (c.room) l11Room(w, c, c.room);
 }
 // 表の歩道から見える、ビルとビルの隙間

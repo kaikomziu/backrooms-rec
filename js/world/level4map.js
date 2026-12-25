@@ -169,6 +169,11 @@ function buildLevel4(seed) {
     const q = r * .85; for (const s of solids) if (x > s.x0 - q && x < s.x1 + q && y > s.y0 - q && y < s.y1 + q) return true; return false;
   };
   if (typeof l20PlaceDoor === 'function') { l20PlaceDoor(w, T_20METRO, l20MetroDoorTex, seed, 1, 90); if (w.station) { const s = w.station, nv = [s.x - s.cx, s.y - s.cy]; put('metro', s.cx + nv[0] * .5, s.cy + nv[1] * .5, nv); } }   // 地下鉄のロゴの扉（Level 20η へ）
+  // ---- 休憩室の広告と招待カード（→ Level 521）。乱数は使わず、空いている壁へ。ほかの使える物からは離す ----
+  if (l20Has('Level 521')) {
+    const c = []; for (const r of rooms) if (['rest', 'work1', 'work2', 'recep'].includes(r.kind)) for (const s of [0, 1, 2, 3]) for (const [x, y] of sideCells(r, s)) { const i = y * MW + x, nv = NORMAL[s]; if (map[i] !== T_WALL || used[i] || (cellTex.has(i) && r.kind !== 'rest')) continue; const ax = x + .5 + nv[0] * .5, ay = y + .5 + nv[1] * .5, d = Math.min(9, ...sprites.map(q => Math.hypot(q.x - ax, q.y - ay)), ...objs.map(q => Math.hypot(q.x - ax, q.y - ay))); if (d > .95) c.push([(r.kind === 'rest' ? 0 : 1) + l2Hash(i, seed % 97, 52), ax, ay, nv, i]); }
+    c.sort((a, b) => a[0] - b[0]); if (c.length) { const [, x, y, nv, i] = c[0]; cellTex.set(i, T.wall[0]); use(put('ad521', x, y, nv), 'ad521', .1); }
+  }
   // ---- 部品の一覧（近づいたら組み立てる）----
   w.seedK = seed % 991; w.leaks = []; w.parts = []; w.panes = []; w.wraiths = []; w.beams = beams;
   w.lazy = objs.map(o => { const p = { x: o.x, y: o.y, r: o.kind === 'shelf' ? o.l + .3 : ['meet', 'cubicle', 'kitchen', 'board'].includes(o.kind) ? 1.8 : 1, far: o.far, q: [], on: () => true, fine: { x: o.x, y: o.y, r: 1.1, far: 8, q: [] } }; p.make = () => l4Make(w, o, p); return p; });

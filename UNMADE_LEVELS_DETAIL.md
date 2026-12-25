@@ -380,6 +380,8 @@
   - 見え方：空に色とりどりの風船が見え、だれかが手招きしている。=)
 - **Level 📦η** から：1 つの箱の壁を 3 枚破り、天井が落ちたときに中にいる
   - 見え方：天井が折れて、上から段ボールがなだれ込んできた
+- **Level 521** から：パーティーの飾りつけがされたテーブルに触れる（行き先を作ると現れる）
+  - 見え方：どこかで、大勢の笑い声がする
 
 #### Level 721η
 
@@ -887,12 +889,6 @@
 - **Level 245** から：団地の、荒れた廊下の黒い扉を開ける
   - 見え方：扉の先は廊下の続きではなく、足もとがやけに柔らかい
 
-#### Level 521
-
-- **Level 245** から：団地の、錆びた扉を開ける
-  - 見え方：長い音を立てて開き、中からぬるい風が吹いてくる
-- 設定：Night 区域の赤い EXIT と、521-A の「!」の書かれたテーブルから Level ! へ
-
 #### Level 570
 
 - **Level 245** から：薬局の、棚と壁のすき間に体を入れる
@@ -1187,7 +1183,7 @@
 
 ## 作った階層の出口
 
-コードから数えたもの（v0.42.0 の処理を確認。v0.45.0 の Level 3645η、v0.46.0 の Level 958 も足した。v0.48.0 の拡張都市 η、v0.50.0 の Level 254η、v0.51.0 の Level 245、v0.53.0 の Level 17、v0.54.0 の Level 18、v0.59.0 の Level 393η、v0.60.0 の Level 333η、v0.61.0 の Level 263η、v0.62.0 の Level 334η、v0.63.0 の Level 64η、v0.64.0 の Level 📦η、v0.65.0 の Level !、v0.66.0 の Level Fantasy と The Frontrooms も足した。v0.43.1 で直した Level 0 への 2 つの出口も入れた）。行き先が作成済みで、ふつうに遊んでたどり着けるものだけを、行き先の階層の数で数えます。The Void へ落ちる道は、先へ進む出口とは言いにくいので、数に入れません。
+コードから数えたもの（v0.42.0 の処理を確認。v0.45.0 の Level 3645η、v0.46.0 の Level 958 も足した。v0.48.0 の拡張都市 η、v0.50.0 の Level 254η、v0.51.0 の Level 245、v0.53.0 の Level 17、v0.54.0 の Level 18、v0.59.0 の Level 393η、v0.60.0 の Level 333η、v0.61.0 の Level 263η、v0.62.0 の Level 334η、v0.63.0 の Level 64η、v0.64.0 の Level 📦η、v0.65.0 の Level !、v0.66.0 の Level Fantasy と The Frontrooms、v0.67.0 の Level 521 も足した。v0.43.1 で直した Level 0 への 2 つの出口も入れた）。行き先が作成済みで、ふつうに遊んでたどり着けるものだけを、行き先の階層の数で数えます。The Void へ落ちる道は、先へ進む出口とは言いにくいので、数に入れません。
 
 | 階層 | 数 | 行き先 | 来た所へ戻るだけか | 行き方・メモ |
 |---|---|---|---|---|
@@ -1199,7 +1195,7 @@
 | The Hub | 7 | Level 0・Level 1・Level 2・Level 3・Level 4・Level 5・Level 6 | いいえ | 番号の扉。マイナスの番号の扉は、どれも未作成 |
 | Level 2 | 3 | Level 3・Level 20η・Level 14η | いいえ | 下りの階段 → 3 ／ エレベーターの「上」を何度か押す（1 回 30%） → 20η ／ ポスター → 14η（まれ） |
 | Level 3 | **1** | Level 4 | いいえ | 電気室を 3 つ点けると、非常口が開く |
-| Level 4 | 5 | Level 5・Level 6・Level 110η・Level 20η・Level 14η | いいえ | エレベーター → 5（70%）・6（30%） ／ 扉の開いたエレベーター → 110η ／ 地下鉄のロゴの扉 → 20η ／ ポスター → 14η（まれ） |
+| Level 4 | 6 | Level 5・Level 6・Level 110η・Level 20η・Level 14η・Level 521 | いいえ | エレベーター → 5（70%）・6（30%） ／ 扉の開いたエレベーター → 110η ／ 地下鉄のロゴの扉 → 20η ／ ポスター → 14η（まれ） ／ 壁の広告の招待カード → 521 |
 | Level 5 | 3 | Level 6・Level 28・Level 14η | いいえ | 下りの階段 → 6 ／ 青い田園の絵 → 28 ／ ポスター → 14η（まれ）。エレベーターは同じ Level 5 の別の階。ロビーに入ると終わり |
 | Level 6 | 5 | Level 5・Level 7・Level 8・Level 9・Level 6.1 | いいえ | 階段 → 5 ／ 潮の扉 → 7 ／ 床の穴 → 8 ／ 沈む壁 → 9（約 2% は The Void） ／ コードで転ぶ → 6.1（35%） |
 | Level 6.1 | 2 | Level 11・Level -206 | いいえ | 表の扉・裏口 → 11 ／ 物置の階段 → -206 |
@@ -1207,7 +1203,7 @@
 | Level 8 | 3 | Level 10・Level 9・Level 7 | いいえ | 明るい「出口」 → 10 ／ コンクリートの通路 → 9 ／ 水の底の横穴 → 7 |
 | Level 9 | 4 | Level 10・Level 11・Level 20η・Level Fantasy | いいえ | 野原 → 10 ／ 矢印の標識に従い続ける → 11 ／ 踏切の線路をたどる → 20η ／ 「Fantasy」と書かれた扉の家 → Level Fantasy |
 | Level 10 | 2 | Level 11・Level 958 | いいえ | 延べ 100 km（遊んで約 5 分）歩くと街が現れる → 11 ／ 彷徨っていると、まれに → 958（出ると Level 10 へ戻る） |
-| Level 11 | 17 | Level 0・Level 1・Level 2・Level 3・Level 4・Level 5・Level 6.1・Level 12・Level 13・Level 20η・Level -206・Level 1005η・Level 11.111η・Level ??? η・Level !・Level Fantasy・The Backrooms Expansion City η | いいえ | ビルの奥 → 0〜5 ／ 裏口 → 6.1 ／ 内側の街の壁 → 12 ／ マンション → 13 ／ 郊外・車 → 20η ／ 輝くマンホール → -206 ／ 青い床で眠る → 1005η ／ 個室ブース → 11.111η ／ 遊園地の門 → ??? η ／ 地下街の明るい通路 → 拡張都市 η ／ ビルの隙間の「!」の扉 → Level ! ／ 弓具店で弓を 2 つ持ち、転送装置に入る → Level Fantasy。白い両開きの扉・外側の街の壁は The Void |
+| Level 11 | 18 | Level 0・Level 1・Level 2・Level 3・Level 4・Level 5・Level 6.1・Level 12・Level 13・Level 20η・Level -206・Level 1005η・Level 11.111η・Level ??? η・Level !・Level Fantasy・The Backrooms Expansion City η・Level 521 | いいえ | ビルの奥 → 0〜5 ／ 裏口 → 6.1 ／ 内側の街の壁 → 12 ／ マンション → 13 ／ 郊外・車 → 20η ／ 輝くマンホール → -206 ／ 青い床で眠る → 1005η ／ 個室ブース → 11.111η ／ 遊園地の門 → ??? η ／ 地下街の明るい通路 → 拡張都市 η ／ ビルの隙間の「!」の扉 → Level ! ／ 弓具店で弓を 2 つ持ち、転送装置に入る → Level Fantasy ／ 案内図の近くの広告の招待カード → 521。白い両開きの扉・外側の街の壁は The Void |
 | Level 12 | **1** | Level 13 | いいえ | 約 1 時間（ゲーム内）たつと、自動で移る |
 | Level 13 | 8 | Level 0・Level 1・Level 2・Level 3・Level 4・Level 5・Level 14・Level ! | いいえ | エレベーター → 0〜5 のどれか ／ パイプ → 3 ／ 床へ外れ落ちる → 14 ／ 非常口 → Level ! |
 | Level ! | 12 | Level 0・Level 1・Level 2・Level 4・Level 6・Level 9・Level 10・Level 11・Level 13・Level 17・Level 37・Level Fantasy | いいえ | 廊下の端の扉 → Level Fantasy のほかのどれか（選べない。約 55% は 0） ／ 「Fantasy」と書かれた壁 → Level Fantasy |
@@ -1233,7 +1229,8 @@
 | Level 53η | 3 | Level 8η・Level 20η・Level 6 | いいえ | たまに現れる地下への階段 → 8η ／ 電車で最後まで耐える（1/4） → 20η ／ 過ちのある人が特別な電車に乗る → 6 |
 | Level 64η | 2 | Level 8η・Level 20η | いいえ | 扉を開けると、まれに（4 回目から約 6%、開けるたびに約 1% ずつ上がる） → 8η ／ 駅のホームのベンチに座って眠る → 20η |
 | Level 110η | 4 | Level 0・Level 4・Level 11・Level 8η | いいえ | 1 階 → 0 ／ 2 階・そのまま降りる → 4 ／ 3 階 → 11 ／ 非常用ボタン（階を押す前だけ） → 8η。壁を壊すと The Void |
-| Level 245 | 10 | Level 6・Level 1・Level 4・Level 9・Level 10・Level 11・Level 13・Level 37・Level 3645η・Level 420η | いいえ | 底の見えない穴 → 6 ／ 階層の鍵で、団地の閉じた入口を開ける → 残りの 9 つのどれか ／ 眠って目を覚ましたとき、約 12% で、同じ 9 つのどれか（マルチプレイでは起きない） |
+| Level 245 | 11 | Level 6・Level 1・Level 4・Level 9・Level 10・Level 11・Level 13・Level 37・Level 3645η・Level 420η・Level 521 | いいえ | 底の見えない穴 → 6 ／ 階層の鍵で、団地の閉じた入口を開ける → 残りの 9 つのどれか ／ 眠って目を覚ましたとき、約 12% で、同じ 9 つのどれか（マルチプレイでは起きない） ／ 団地の錆びた扉 → 521 |
+| Level 521 | 10 | Level 10・Level 11・Level 12・Level 13・Level 14・Level 17・Level 18・Level 28・Level 37・Level ! | いいえ | 2 桁の数字のテーブルの下 → その番号（1 回に 2〜3 卓。番号は着くたびに変わる） ／ 「!」のテーブルの下・Night の家の赤い EXIT → Level ! |
 | Level 254η | **1** | Level 256η | いいえ | 上層の、昼の空が見える自動扉（2 か所） |
 | Level 256η | 2 | Level -382η・The Backrooms Expansion City η | いいえ | 落ち続ける → -382η ／ 大きな島の、地下シェルターのハッチ → 拡張都市 η（地下街）。透けた地面は約 2% で The Void |
 | Level 263η | **1** | Level 333η | いいえ | 古いベビーカーに触れる → 333η |
@@ -1264,7 +1261,7 @@
 
 ### 作った階層の一覧
 
-Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 17 ・ Level 18 ・ Level 28 ・ Level 37 ・ Level ZH 336 ・ Level ZH 338 ・ Level ! ・ Level Fantasy ・ The Frontrooms ・ The Void ・ Level 1005η ・ Level 4η ・ Level 5η ・ Level 8η ・ Level 11.111η ・ Level 14η ・ Level 20η ・ Level 20.1η ・ Level 53η ・ Level 64η ・ Level 110η ・ Level 245 ・ Level 254η ・ Level 256η ・ Level 263η（入口なし） ・ Level 333η ・ Level 334η ・ Level 393η ・ Level 394η ・ Level 420η ・ Level 901η ・ Level 3008η ・ Level 📦η ・ Level 3645η ・ Level 958 ・ Level -206 ・ Level -382η ・ Level ??? η ・ The Backrooms Expansion City η
+Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 17 ・ Level 18 ・ Level 28 ・ Level 37 ・ Level ZH 336 ・ Level ZH 338 ・ Level ! ・ Level 521 ・ Level Fantasy ・ The Frontrooms ・ The Void ・ Level 1005η ・ Level 4η ・ Level 5η ・ Level 8η ・ Level 11.111η ・ Level 14η ・ Level 20η ・ Level 20.1η ・ Level 53η ・ Level 64η ・ Level 110η ・ Level 245 ・ Level 254η ・ Level 256η ・ Level 263η（入口なし） ・ Level 333η ・ Level 334η ・ Level 393η ・ Level 394η ・ Level 420η ・ Level 901η ・ Level 3008η ・ Level 📦η ・ Level 3645η ・ Level 958 ・ Level -206 ・ Level -382η ・ Level ??? η ・ The Backrooms Expansion City η
 
 ## 電車の行き先と地下通路の入口
 

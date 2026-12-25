@@ -108,6 +108,8 @@ function footstep() {
     frStep();                                                        // アスファルト
   } else if (scene === 'level333') {
     l33Step();                                                       // 厚いカーペット
+  } else if (scene === 'level521') {
+    l52Step();                                                       // カーペット・板・コンクリート
   } else if (scene === 'level334') {
     l34Step();                                                       // 粘るガムの床
   } else if (scene === 'level64') {
