@@ -114,6 +114,8 @@ function footstep() {
     l34Step();                                                       // 粘るガムの床
   } else if (scene === 'level64') {
     l64Step();                                                       // 磨かれた石の床
+  } else if (scene === 'level63') {
+    pg63Step();                                                       // 泥・鉄くず・格子の床・動く帯
   } else if (scene === 'level393') {
     l93Step();                                                       // 舗装・草・川原・浅い水
   } else if (scene === 'level3645') {

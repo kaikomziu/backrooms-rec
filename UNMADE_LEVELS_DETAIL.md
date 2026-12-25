@@ -38,36 +38,6 @@
 - 設定：Level 254.1η の下層にある、艶のない真っ黒な自動扉から Level 254η へ。Level 459η・1024η・-1η からも、254η か 254.1η のどちらかに着く
 - 設定：中層にある赤い自動扉から Level 263η へ
 
-#### Level 123η
-
-- 理由：Level 333η の、The Void 以外の出口になる
-- **Level 333η** から：積み木を、いちばん上まで積み上げる
-  - 見え方：塔が、天井を抜けて伸びていく。床が、下へ離れていく
-
-#### Level 1216η
-
-- 理由：Level 333η の、The Void 以外の出口になる
-- **Level 420η** から：塚の問いに、正直に答える（行き先は、いくつかのうちのどれか）
-  - 見え方：中から、あたたかい風が吹いてくる
-- ほかに出てくる所：Level 20η の電車
-- **Level 333η** から：悲しい気持ちのまま壁の前に立ち尽くすと現れる、エレベーターに乗る
-  - 見え方：扉が閉まった。青空が、細い線になって消えた
-
-#### Level 335η
-
-- 理由：Level 334η の、先へ進む出口になる
-- **Level 8η** から：紫色のドアを開ける
-  - 見え方：ドアの向こうは、紫色の霧で何も見えない
-- **Level 334η** から：気持ちが底まで落ちたあと、ソファに座って落ち着きを取り戻す
-  - 見え方：息が、深く吸えた。……目を開けると、部屋の色が変わっていた
-
-#### Level 63η
-
-- 理由：Level 334η の、先へ進む出口になる
-- **Level 334η** から：書斎の祈る場所で、ひざをついて祈る（祈る場所は、作ると現れる）
-  - 見え方：ひざをついて、目を閉じた。……だれに祈ればいいのかも、分からないまま
-- 設定：フェンスに外れ落ちると Level 64η へ
-
 ### 中
 
 #### Level 6.1η
@@ -452,6 +422,49 @@
 - **Level 254η** から：ロッカー室の、白いロッカーに入る
   - 見え方：白い暗がりが、どこまでも続いている
 
+#### Level 335η
+
+- 理由：2 つの階層（Level 8η・334η）の行き先
+- **Level 8η** から：紫色のドアを開ける
+  - 見え方：ドアの向こうは、紫色の霧で何も見えない
+- **Level 334η** から：気持ちが底まで落ちたあと、ソファに座って落ち着きを取り戻す
+  - 見え方：息が、深く吸えた。……目を開けると、部屋の色が変わっていた
+
+#### Level 1216η
+
+- 理由：2 つの階層（Level 333η・420η）の行き先。Level 333η は、使える出口が Level 334η の 1 つだけ
+- **Level 420η** から：塚の問いに、正直に答える（行き先は、いくつかのうちのどれか）
+  - 見え方：中から、あたたかい風が吹いてくる
+- ほかに出てくる所：Level 20η の電車
+- **Level 333η** から：悲しい気持ちのまま壁の前に立ち尽くすと現れる、エレベーターに乗る
+  - 見え方：扉が閉まった。青空が、細い線になって消えた
+
+#### Level 123η
+
+- 理由：Level 333η は、使える出口が Level 334η の 1 つだけ
+- **Level 333η** から：積み木を、いちばん上まで積み上げる
+  - 見え方：塔が、天井を抜けて伸びていく。床が、下へ離れていく
+
+#### Level 36η
+
+- 理由：Level 63η は、使える出口が Level 64η の 1 つだけ
+- **Level 63η** から：処理層のコンベア（手前の 1 本）を、流れに逆らって走り続ける（上り口のトンネルは、作ると現れる）
+  - 見え方：何キロ進んだだろう。……帯の音が止んだ。暗がりの先に、明かりが見える
+- ほかに出てくる所：Level 20η の電車
+
+#### Level 63.1η
+
+- 理由：Level 63η は、使える出口が Level 64η の 1 つだけ
+- **Level 63η** から：ゴミの山の崩落に呑まれる（作るまでは、SIGNAL LOST になる）
+  - 見え方：山が、頭の上から覆いかぶさってくる
+
+#### Level 666η
+
+- 理由：Level 63η は、使える出口が Level 64η の 1 つだけ
+- **Level 63η** から：焼却炉の炎に呑まれる（約 20%。残りは SIGNAL LOST）
+  - 見え方：炎が、視界いっぱいに広がった
+- ほかに出てくる所：Level 20η の電車
+
 ### 低（ゲームに名前が出てくる）
 
 #### Fantastic Ruins η
@@ -589,6 +602,7 @@
 
 - **Level 8η** から：朽ちた木の床の通路を進む（行き先は、いくつかのうちのどれか）
   - 見え方：朽ちた床板が、足の下でたわむ
+- 設定：積もった塵の山の奥深くへ進むと Level 63η へ
 
 #### Level 75η
 
@@ -943,6 +957,16 @@
 
 - 設定：Level 334η へ行ける
 
+#### Level 21η
+
+- 設定：建造物を壊すと Level 63η へ
+- ほかに出てくる所：設定では Level 8η への入口
+
+#### Level 62η
+
+- 設定：地下にある、焼け焦げた扉から Level 63η へ
+- ほかに出てくる所：Level 20η の電車
+
 #### Level 118η
 
 - 設定：段ボールに囲まれた空洞を進むと Level 📦η へ
@@ -1183,7 +1207,7 @@
 
 ## 作った階層の出口
 
-コードから数えたもの（v0.42.0 の処理を確認。v0.45.0 の Level 3645η、v0.46.0 の Level 958 も足した。v0.48.0 の拡張都市 η、v0.50.0 の Level 254η、v0.51.0 の Level 245、v0.53.0 の Level 17、v0.54.0 の Level 18、v0.59.0 の Level 393η、v0.60.0 の Level 333η、v0.61.0 の Level 263η、v0.62.0 の Level 334η、v0.63.0 の Level 64η、v0.64.0 の Level 📦η、v0.65.0 の Level !、v0.66.0 の Level Fantasy と The Frontrooms、v0.67.0 の Level 521 も足した。v0.43.1 で直した Level 0 への 2 つの出口も入れた）。行き先が作成済みで、ふつうに遊んでたどり着けるものだけを、行き先の階層の数で数えます。The Void へ落ちる道は、先へ進む出口とは言いにくいので、数に入れません。
+コードから数えたもの（v0.42.0 の処理を確認。v0.45.0 の Level 3645η、v0.46.0 の Level 958 も足した。v0.48.0 の拡張都市 η、v0.50.0 の Level 254η、v0.51.0 の Level 245、v0.53.0 の Level 17、v0.54.0 の Level 18、v0.59.0 の Level 393η、v0.60.0 の Level 333η、v0.61.0 の Level 263η、v0.62.0 の Level 334η、v0.63.0 の Level 64η、v0.64.0 の Level 📦η、v0.65.0 の Level !、v0.66.0 の Level Fantasy と The Frontrooms、v0.67.0 の Level 521、v0.68.0 の Level 63η も足した。v0.43.1 で直した Level 0 への 2 つの出口も入れた）。行き先が作成済みで、ふつうに遊んでたどり着けるものだけを、行き先の階層の数で数えます。The Void へ落ちる道は、先へ進む出口とは言いにくいので、数に入れません。
 
 | 階層 | 数 | 行き先 | 来た所へ戻るだけか | 行き方・メモ |
 |---|---|---|---|---|
@@ -1227,6 +1251,7 @@
 | Level 20η | 13 | Level 4・Level 9・Level 11・Level 8η・Level 64η・Level 14η・Level 53η・Level 420η・Level 3008η・Level ??? η・Level 20.1η・Level Fantasy・The Backrooms Expansion City η | いいえ | 電車（時間帯で変わる） ／ 階段 → 20.1η。駅舎の外は約 36% で The Void |
 | Level 20.1η | 25 | Level 0・Level 1・Level 4・Level 6.1・Level 10・Level 11・Level 13・Level 37・Level 958・Level -206・Level 2・Level 7・Level 9・Level 12・Level 14・Level 17・Level 28・Level ZH 336・Level 3・Level 5・Level 6・Level 8・以前の Level 14・Level ZH 338・Level 20η | いいえ | 12〜14 番線の電車 ／ 階段 → 20η |
 | Level 53η | 3 | Level 8η・Level 20η・Level 6 | いいえ | たまに現れる地下への階段 → 8η ／ 電車で最後まで耐える（1/4） → 20η ／ 過ちのある人が特別な電車に乗る → 6 |
+| Level 63η | **1** | Level 64η | いいえ | 建物から 34〜60 マス離れた所にある、ゆがんだフェンス（4 枚） → 64η。崩落・焼却炉・ガス・人型で終わると SIGNAL LOST |
 | Level 64η | 2 | Level 8η・Level 20η | いいえ | 扉を開けると、まれに（4 回目から約 6%、開けるたびに約 1% ずつ上がる） → 8η ／ 駅のホームのベンチに座って眠る → 20η |
 | Level 110η | 4 | Level 0・Level 4・Level 11・Level 8η | いいえ | 1 階 → 0 ／ 2 階・そのまま降りる → 4 ／ 3 階 → 11 ／ 非常用ボタン（階を押す前だけ） → 8η。壁を壊すと The Void |
 | Level 245 | 11 | Level 6・Level 1・Level 4・Level 9・Level 10・Level 11・Level 13・Level 37・Level 3645η・Level 420η・Level 521 | いいえ | 底の見えない穴 → 6 ／ 階層の鍵で、団地の閉じた入口を開ける → 残りの 9 つのどれか ／ 眠って目を覚ましたとき、約 12% で、同じ 9 つのどれか（マルチプレイでは起きない） ／ 団地の錆びた扉 → 521 |
@@ -1234,8 +1259,8 @@
 | Level 254η | **1** | Level 256η | いいえ | 上層の、昼の空が見える自動扉（2 か所） |
 | Level 256η | 2 | Level -382η・The Backrooms Expansion City η | いいえ | 落ち続ける → -382η ／ 大きな島の、地下シェルターのハッチ → 拡張都市 η（地下街）。透けた地面は約 2% で The Void |
 | Level 263η | **1** | Level 333η | いいえ | 古いベビーカーに触れる → 333η |
-| Level 333η | **1** | Level 334η | いいえ | 壁紙で隠された扉 → 334η（334η からは 333η へ戻るだけ）。雲が動いている壁に手をつくと The Void |
-| Level 334η | **1** | Level 333η | **はい** | 光のもれる四角い継ぎ目 → 333η（設定には無い。閉じ込められないように、ゲームとして足した扉）。設定では、怪我をすると拡張都市 η の病院へ行ける（まだ入れていない） |
+| Level 333η | **1** | Level 334η | いいえ | 壁紙で隠された扉 → 334η。雲が動いている壁に手をつくと The Void |
+| Level 334η | 2 | Level 63η・Level 333η | いいえ | 書斎の祈る場所で祈る → 63η ／ 光のもれる四角い継ぎ目 → 333η（設定には無い。閉じ込められないように、ゲームとして足した扉）。設定では、怪我をすると拡張都市 η の病院へ行ける（まだ入れていない） |
 | Level 393η | 3 | Level 3645η・Level 394η・Level 10 | いいえ | 川べりの花びらの渦 → 3645η ／ 田んぼに入って抜け落ちる → 394η か 10（約 15% で The Void） |
 | Level 394η | **1** | Level 420η | いいえ | 風車の隣の小屋に長くいる |
 | Level 420η | 3 | Level 3008η・Level 20η・The Frontrooms | いいえ | 光る枠 → 3008η ／ 7 分ほどいると、まれに現れる駅 → 20η ／ 湖の丸太で故郷を思い出す（2 回目から約 16%） → The Frontrooms |
@@ -1261,7 +1286,7 @@
 
 ### 作った階層の一覧
 
-Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 17 ・ Level 18 ・ Level 28 ・ Level 37 ・ Level ZH 336 ・ Level ZH 338 ・ Level ! ・ Level 521 ・ Level Fantasy ・ The Frontrooms ・ The Void ・ Level 1005η ・ Level 4η ・ Level 5η ・ Level 8η ・ Level 11.111η ・ Level 14η ・ Level 20η ・ Level 20.1η ・ Level 53η ・ Level 64η ・ Level 110η ・ Level 245 ・ Level 254η ・ Level 256η ・ Level 263η（入口なし） ・ Level 333η ・ Level 334η ・ Level 393η ・ Level 394η ・ Level 420η ・ Level 901η ・ Level 3008η ・ Level 📦η ・ Level 3645η ・ Level 958 ・ Level -206 ・ Level -382η ・ Level ??? η ・ The Backrooms Expansion City η
+Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 17 ・ Level 18 ・ Level 28 ・ Level 37 ・ Level ZH 336 ・ Level ZH 338 ・ Level ! ・ Level 521 ・ Level Fantasy ・ The Frontrooms ・ The Void ・ Level 1005η ・ Level 4η ・ Level 5η ・ Level 8η ・ Level 11.111η ・ Level 14η ・ Level 20η ・ Level 20.1η ・ Level 53η ・ Level 63η ・ Level 64η ・ Level 110η ・ Level 245 ・ Level 254η ・ Level 256η ・ Level 263η（入口なし） ・ Level 333η ・ Level 334η ・ Level 393η ・ Level 394η ・ Level 420η ・ Level 901η ・ Level 3008η ・ Level 📦η ・ Level 3645η ・ Level 958 ・ Level -206 ・ Level -382η ・ Level ??? η ・ The Backrooms Expansion City η
 
 ## 電車の行き先と地下通路の入口
 

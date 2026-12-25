@@ -5,7 +5,7 @@
 // ・長くいると、方向感覚と、さっきまでの記憶があやしくなる（l64Lapse）
 // ・不審な音がする。姿は無い。残された持ち物だけが、ところどころにある
 // ・出口：扉 → まれに Level 8η ／ 駅のホームのベンチで眠る → Level 20η ／ レストランの扉 → 6.1η・光る柱 → Electric Light η・前衛芸術展 → 65η・煙草 → 69η・見覚えのない扉 → 966η・大理石のドア → -753η は、行き先を作って登録すると現れる
-// ・入口：Level 8η の、白く光って見える壁 ／ Level 20η の普通列車 ／ Level 63η のフェンス（63η が登録されると、向こうからつながる） ／ 49η・966η は未作成
+// ・入口：Level 8η の、白く光って見える壁 ／ Level 20η の普通列車 ／ Level 63η のゆがんだフェンス ／ 49η・966η は未作成
 let level64 = null, l64 = null;
 const L64P = { jump: .24, out: .05, step: .012, free: 3 }, L64TO = { lamp: 'Level Electric Light η', cig: 'Level 69 η' };      // free：最初の何回かは、8η へ出ない / step：扉を開けるたびに、8η へ出やすくなる
 const l64On = L => scene === 'level64' && l64 === L, l64Say = (id, s, sec = 5) => { const L = l64; if (L.msg[id] || L.quiet > L.t) return false; L.msg[id] = 1; L.quiet = L.t + sec + 1.5; toast(s, sec); return true; };

@@ -128,6 +128,7 @@ function render(hh) {
   else if (w.tulip) renderTulip(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   else if (w.ruins) renderRuins(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 肉喰石殿（Level 263η）
   else if (w.fantasy) renderFantasy(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // Level Fantasy と、The Frontrooms
+  else if (w.junk) renderJunk(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // ゴミの山と処理場（Level 63η）
   else if (w.sakura) renderSakura(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 桜並木（Level 393η）
   else if (w.grove) renderGrove(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 安らぎの森（Level 3645η）
   else if (w.stars958) renderStars(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 天体観測（Level 958）
