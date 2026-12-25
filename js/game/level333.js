@@ -4,7 +4,7 @@
 // ・白いマネキンが 1 体だけいる。見られている間は動かず、目を離すと、歩くより遅い速さで近づいてくる。3 回つかまると記録が終わる
 // ・一部の部屋では、天井から水銀が漏れている
 // ・出口：壁紙の雲が動いている壁 → The Void。壁紙で隠された扉 → 334η / 積み木を積み上げる → 123η / 強く帰りたいと願うと現れるエレベーター → 1216η は、行き先を作って登録すると現れる
-// ・入口：Level 263η（肉喰石殿）の古いベビーカーと、Level 334η（The Blue Room）の継ぎ目。332η・📦η は未作成
+// ・入口：Level 263η（肉喰石殿）の古いベビーカーと、Level 334η（The Blue Room）の継ぎ目。Level 📦η（手作りのダンジョン）の怒鳴り声に謝ったとき。332η は未作成
 let level333 = null, l333 = null;
 const L33TO = { hid: 'Level 334 η', toy: 'Level 123 η', lift: 'Level 1216 η' }, L33TOP = 6;      // L33TOP：積み木を何回積めるか
 const l33On = L => scene === 'level333' && l333 === L, l33Say = (id, s, sec = 5) => { const L = l333; if (L.msg[id] || L.quiet > L.t) return false; L.msg[id] = 1; L.quiet = L.t + sec + 1.5; toast(s, sec); return true; };
@@ -15,7 +15,7 @@ function enterLevel333(how) {
   const wall = w.blockFn; w.blockFn = (x, y, r) => wall(x, y, r) || !!(L.d && Math.hypot(x - L.d.x, y - L.d.y) < .2 && Math.hypot(x - L.d.x, y - L.d.y) < Math.hypot(cam.x - L.d.x, cam.y - L.d.y));
   setLevelName('LEVEL 333η'); saveProgress('level333'); placePlayer(w.spawn); L.px = cam.x; L.py = cam.y; l2Build(w, 60); if (humGain) humGain.gain.setTargetAtTime(.01, actx.currentTime, .5);
   state = 'transition'; doGlitch(.4); fadeTo(0, 2.2, '#fff'); setTimeout(() => { if (l33On(L) && state === 'transition' && !L.busy) state = 'game'; }, 1000);
-  setTimeout(() => { if (l33On(L)) { L.quiet = L.t + 7; toast(how === 'rewind' ? '……テープはここから続いている。青空の壁紙の、小さな部屋だ。' : how === 'l263' ? '石の床が、やわらかいカーペットに変わっていた。……青空の壁紙の、子供部屋だ。ベビーカーは、どこにも無い。' : how === 'l334' ? '青空の壁紙の部屋に、戻ってきた。……色が多すぎて、目が痛い。' : '緑のカーペットに、青空の壁紙。……子供部屋、のようだ。子供は、いない。', 5.5); } }, 1700);
+  setTimeout(() => { if (l33On(L)) { L.quiet = L.t + 7; toast(how === 'rewind' ? '……テープはここから続いている。青空の壁紙の、小さな部屋だ。' : how === 'l263' ? '石の床が、やわらかいカーペットに変わっていた。……青空の壁紙の、子供部屋だ。ベビーカーは、どこにも無い。' : how === 'lbox' ? '怒鳴り声は、もう聞こえない。……青空の壁紙の、子供部屋だ。段ボールの匂いだけが、まだ残っている。' : how === 'l334' ? '青空の壁紙の部屋に、戻ってきた。……色が多すぎて、目が痛い。' : '緑のカーペットに、青空の壁紙。……子供部屋、のようだ。子供は、いない。', 5.5); } }, 1700);
 }
 function l33Step() { noiseHit(.11, 'lowpass', 300, 1, .15, .008); noiseHit(.09, 'bandpass', 900 + Math.random() * 300, .8, .03, .01); }
 

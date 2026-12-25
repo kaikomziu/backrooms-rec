@@ -98,6 +98,8 @@ function footstep() {
     l394Step();                                                      // 花・荒れ地・小屋の床
   } else if (scene === 'level263') {
     l63Step();                                                       // 土と砂利
+  } else if (scene === 'levelbox') {
+    lbStep();                                                        // 段ボールを敷いた固い床
   } else if (scene === 'level333') {
     l33Step();                                                       // 厚いカーペット
   } else if (scene === 'level334') {

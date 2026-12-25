@@ -12,7 +12,7 @@ function enterLevel4n(how) {
   const L = l4n = { how, t: 0, msg: {}, busy: false, song: 3, note: 0, amb: 2, babble: 0, talk: {}, tv: 0, sit: null, inPool: 0, bow: { n: 0, clap: 0, down: 0, t: 0 }, been: new Map([[w.cur.id, [0, 0]]]), rooms: 1, playing: 0 };
   setLevelName('LEVEL 4η'); saveProgress('level4n'); placePlayer(w.spawn); L.px = cam.x; L.py = cam.y; if (humGain) humGain.gain.setTargetAtTime(.012, actx.currentTime, .5);
   state = 'transition'; doGlitch(.25); fadeTo(0, 2.2); setTimeout(() => { if (scene === 'level4n' && l4n === L && state === 'transition' && !L.busy) state = 'game'; }, 1000);
-  const m = { l8n: 'ピンク色のドアの先は、クッションに囲まれた小さな遊び場だった。……ドアは、もう無い。', rewind: '……テープはここから続いている。誰もいない、遊び場だ。' };
+  const m = { lbox: '段ボールの箱ごと、どこかへ落ちた。……やわらかい。クッションに囲まれた、小さな遊び場だ。怒鳴り声は、もう聞こえない。', l8n: 'ピンク色のドアの先は、クッションに囲まれた小さな遊び場だった。……ドアは、もう無い。', rewind: '……テープはここから続いている。誰もいない、遊び場だ。' };
   setTimeout(() => { if (scene === 'level4n' && l4n === L) toast(m[how] || 'クッションに囲まれた、小さな遊び場。こどもの姿は無い。', 5.5); }, 1700);
 }
 const l4nSay = (id, s, sec = 5) => { if (l4n.msg[id]) return; l4n.msg[id] = true; toast(s, sec); };

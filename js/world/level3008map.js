@@ -36,7 +36,7 @@ function buildLevel3008n(seed) {
     for (const p of PASS) {
       for (const z of [1.35, 2.05, 2.75]) if (R() < .8) BOX(x0 + .06, p - .56, x1 - .06, p + .56, z, z + .42 + R() * .14, { tex: pk(T.load), fit: true, far: 40 });
       BOX(x0 + .02, p - .64, x1 - .02, p + .64, 1.33, 1.36, { tex: T.guard, far: 30 });
-      for (const s of [-1, 1]) BOX(x0 - .1, p + s * .68 - .03, x1 + .1, p + s * .68 + .03, 0, .2, { tex: T.guard, solid: true, far: 34 });
+      for (const s of [-1, 1]) if (!(s > 0 && [[tun.box, 1], [tun.conc, 2]].some(([t, k]) => i === t && Math.abs(SEC[k][0] - p - .68) < .3)))   /* 細い通路の入口は、ふさがない */ BOX(x0 - .1, p + s * .68 - .03, x1 + .1, p + s * .68 + .03, 0, .2, { tex: T.guard, solid: true, far: 34 });
     }
     SEC.forEach(([a, b, n], si) => {
       const st = (b - a) / n, tn = si === 1 && i === tun.box ? 'box' : si === 2 && i === tun.conc ? 'conc' : '';
