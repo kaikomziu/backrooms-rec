@@ -96,6 +96,8 @@ function footstep() {
     l420Step();
   } else if (scene === 'level394') {
     l394Step();                                                      // 花・荒れ地・小屋の床
+  } else if (scene === 'level176') {
+    y176Step();                                                      // アスファルト・鉄の階段
   } else if (scene === 'level263') {
     l63Step();                                                       // 土と砂利
   } else if (scene === 'levelbox') {

@@ -15,10 +15,24 @@
 
 ### 高
 
-#### Level 176η
+#### Level 43η
 
-- 理由：Level 263η の入口になる
-- 設定：コンテナの中にある遺跡のポスターに触れると Level 263η へ
+- 理由：Level 176η の入口になる（その先の Level 263η へも行けるようになる）
+- **Level 8η** から：ひび割れたコンクリートの通路を進む（行き先は、いくつかのうちのどれか）
+  - 見え方：ひび割れが、進むほど深くなる。割れ目の向こうに、別の街の明かりが見えた
+- ほかに出てくる所：設定では Level 8η への入口
+- 設定：公園で眠ると Level 176η へ。段ボールに囲まれた空洞を進むと Level 📦η へ
+
+#### Level 115η
+
+- 理由：Level 176η の入口になる（その先の Level 263η へも行けるようになる）
+- 設定：荷物を全て荷物棚に収納すると Level 176η へ
+
+#### Level 339η
+
+- 理由：Level 176η の入口になる（その先の Level 263η へも行けるようになる）
+- 設定：ロッカーに入ると Level 176η へ。Level 3008η へも行ける
+- ほかに出てくる所：Level 20η の電車
 
 #### Level 662η
 
@@ -228,9 +242,11 @@
 
 #### Level 519η
 
-- 理由：2 つの階層（Level 8η・420η）の行き先
+- 理由：3 つの階層（Level 8η・420η・176η）の行き先
 - **Level 8η** から：木の床の通路を進む（行き先は、いくつかのうちのどれか）
   - 見え方：木の床が、一歩ごとに小さく鳴る。壁も、いつの間にか家の廊下のものになっている
+- **Level 176η** から：扉に描かれた的に、石を投げつける
+  - 見え方：石は、的の真ん中に当たった。……金属の響きが、いつまでも止まない
 - **Level 420η** から：弓道場を建て、ときどき現れる戸を開ける
   - 見え方：磨かれた長い廊下が、奥へ続いていた
 - ほかに出てくる所：Level 20η の電車、Level 20.1η の電車、設定では Level 8η への入口
@@ -574,13 +590,6 @@
 - **Level 8η** から：「オーディオルーム」のドアを開ける
   - 見え方：ドアを閉めると、すべての音が消えた。自分の呼吸だけが、やけに近い
 - ほかに出てくる所：Level 20η の電車、設定では Level 8η への入口
-
-#### Level 43η
-
-- **Level 8η** から：ひび割れたコンクリートの通路を進む（行き先は、いくつかのうちのどれか）
-  - 見え方：ひび割れが、進むほど深くなる。割れ目の向こうに、別の街の明かりが見えた
-- ほかに出てくる所：設定では Level 8η への入口
-- 設定：段ボールに囲まれた空洞を進むと Level 📦η へ
 
 #### Level 1165η
 
@@ -943,6 +952,24 @@
 - **Level 📦η** から：マルチプレイで、目の前の人を突き飛ばす
   - 見え方：相手の姿が無い。段ボールも、無い
 
+#### Level 977η
+
+- **Level 176η** から：くり抜かれたコンテナをくぐる
+  - 見え方：向こう側の光が、だんだん白くなる
+
+#### Level -2η
+
+- **Level 176η** から：グリッジの激しい建物に落ちる
+  - 見え方：取っ手をつかんだはずの手が、扉の中へ沈んだ。……床も、壁も、もう無い
+- 設定：Level 254η の幻覚に出てくる。ホテルのような内装で、異常な存在がいる
+
+#### Level 500η
+
+- **Level 176η** から：顔の無いマネキンに抱きつく
+  - 見え方：抱きしめると、体温があった。……いつの間にか、まわりに、大勢が立っている
+- 設定：Level 176η からは、【住民】に囲まれた場所に着く
+- 設定：Level 334η へ行ける
+
 ### 低（設定に名前があるだけ）
 
 #### Level 332η
@@ -952,10 +979,6 @@
 #### Level 12η
 
 - 設定：数日眠らずにいると Level 334η へ
-
-#### Level 500η
-
-- 設定：Level 334η へ行ける
 
 #### Level 21η
 
@@ -1099,11 +1122,6 @@
 - 設定：Level 3008η へ
 - ほかに出てくる所：設定では Level 8η への入口
 
-#### Level 339η
-
-- 設定：Level 3008η へ
-- ほかに出てくる所：Level 20η の電車
-
 #### Level 9223372036854775807
 
 - 設定：Level 9223372036854775807 から Level ??? η へ
@@ -1193,10 +1211,6 @@
 
 - 設定：Level 364η から行けることがある
 
-#### Level -2η
-
-- 設定：Level 254η の幻覚に出てくる。ホテルのような内装で、異常な存在がいる
-
 #### Level 2.07η
 
 - 設定：Level 254η の幻覚に出てくる。海の上にある、有毒な工業施設
@@ -1258,6 +1272,7 @@
 | Level 521 | 10 | Level 10・Level 11・Level 12・Level 13・Level 14・Level 17・Level 18・Level 28・Level 37・Level ! | いいえ | 2 桁の数字のテーブルの下 → その番号（1 回に 2〜3 卓。番号は着くたびに変わる） ／ 「!」のテーブルの下・Night の家の赤い EXIT → Level ! |
 | Level 254η | **1** | Level 256η | いいえ | 上層の、昼の空が見える自動扉（2 か所） |
 | Level 256η | 2 | Level -382η・The Backrooms Expansion City η | いいえ | 落ち続ける → -382η ／ 大きな島の、地下シェルターのハッチ → 拡張都市 η（地下街）。透けた地面は約 2% で The Void |
+| Level 176η | 6 | Level 263η・Level 6・Level 9・Level 5・Level 333η・Level 3 | いいえ | 丸と三角の印の扉（1111）の奥の、遺跡のポスター → 263η ／ はじめから開いている扉・音のする扉 → 6・9・5・333η・3 のどれか（扉ごとに決まっている） |
 | Level 263η | **1** | Level 333η | いいえ | 古いベビーカーに触れる → 333η |
 | Level 333η | **1** | Level 334η | いいえ | 壁紙で隠された扉 → 334η。雲が動いている壁に手をつくと The Void |
 | Level 334η | 2 | Level 63η・Level 333η | いいえ | 書斎の祈る場所で祈る → 63η ／ 光のもれる四角い継ぎ目 → 333η（設定には無い。閉じ込められないように、ゲームとして足した扉）。設定では、怪我をすると拡張都市 η の病院へ行ける（まだ入れていない） |
@@ -1282,11 +1297,11 @@
 
 | 作った階層 | 入口になるはずの階層（すべて未作成） | 今の行き方 |
 |---|---|---|
-| Level 263η | Level 176η ／ Level 662η ／ Level 745η ／ Level 254.1η | CheatMenu、`dev.level263()` |
+| Level 176η | Level 43η（公園で眠る） ／ Level 115η（荷物を全て荷物棚に収納する） ／ Level 339η（ロッカーに入る） | CheatMenu、`dev.level176()` |
 
 ### 作った階層の一覧
 
-Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 17 ・ Level 18 ・ Level 28 ・ Level 37 ・ Level ZH 336 ・ Level ZH 338 ・ Level ! ・ Level 521 ・ Level Fantasy ・ The Frontrooms ・ The Void ・ Level 1005η ・ Level 4η ・ Level 5η ・ Level 8η ・ Level 11.111η ・ Level 14η ・ Level 20η ・ Level 20.1η ・ Level 53η ・ Level 63η ・ Level 64η ・ Level 110η ・ Level 245 ・ Level 254η ・ Level 256η ・ Level 263η（入口なし） ・ Level 333η ・ Level 334η ・ Level 393η ・ Level 394η ・ Level 420η ・ Level 901η ・ Level 3008η ・ Level 📦η ・ Level 3645η ・ Level 958 ・ Level -206 ・ Level -382η ・ Level ??? η ・ The Backrooms Expansion City η
+Level 0 ・ The Manila Room ・ Level 0.2 ・ Level 0.3 ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 17 ・ Level 18 ・ Level 28 ・ Level 37 ・ Level ZH 336 ・ Level ZH 338 ・ Level ! ・ Level 521 ・ Level Fantasy ・ The Frontrooms ・ The Void ・ Level 1005η ・ Level 4η ・ Level 5η ・ Level 8η ・ Level 11.111η ・ Level 14η ・ Level 20η ・ Level 20.1η ・ Level 53η ・ Level 63η ・ Level 64η ・ Level 110η ・ Level 176η（入口なし） ・ Level 245 ・ Level 254η ・ Level 256η ・ Level 263η ・ Level 333η ・ Level 334η ・ Level 393η ・ Level 394η ・ Level 420η ・ Level 901η ・ Level 3008η ・ Level 📦η ・ Level 3645η ・ Level 958 ・ Level -206 ・ Level -382η ・ Level ??? η ・ The Backrooms Expansion City η
 
 ## 電車の行き先と地下通路の入口
 
