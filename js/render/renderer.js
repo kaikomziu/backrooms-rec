@@ -409,6 +409,7 @@ function render(hh) {
     }
   }
 
+  if (w.berry) berryPost();   // 画面全体を、青紫の濃淡にそろえる（Level 334η）
   if (settings.vhs !== 'OFF' && !LDM) tapeDamage();
   lctx.putImageData(img, 0, 0);
 }
