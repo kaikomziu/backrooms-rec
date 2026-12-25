@@ -461,6 +461,8 @@ function* l9Fill(w, c, seed) {
     out.pave.push({ h, x0: h.doorX - .26, x1: h.doorX + .26, y0: -off + RW, y1: -h.hd });
     if (h.gar) out.pave.push({ h, x0: h.gar.x - .85, x1: h.gar.x + .85, y0: -off + RW - .1, y1: h.gar.y - h.gar.hd });
   }
+  // 扉に「Fantasy」と書かれた家：5 区画に 1 つ、いちばん街灯に近い家（乱数の列は使わない）
+  if (out.houses.length && (c.cx * 2 + c.cy) % 5 === w.seed % 5) { let b = null, bd = 1e9; for (const h of out.houses) { const x = h.x + h.doorX * h.c + h.hd * h.s, y = h.y + h.doorX * h.s - h.hd * h.c; for (const l of c.lamps) { const d = Math.hypot(l.x - x, l.y - y); if (d < bd) { bd = d; b = h; } } } b = b || out.houses[0]; b.fantasy = true; b.door = L9T.doorF; }
   if (out.alley) { const a = out.alley; out.pave.push({ h: { x: a.x, y: a.y, c: a.ny, s: -a.nx }, x0: -.3, x1: .3, y0: -1, y1: a.len + 1 }); }
   if (out.rails) { const a = out.rails; out.pave.push({ h: { x: a.x, y: a.y, c: a.ny, s: -a.nx }, x0: -.5, x1: .5, y0: -a.len, y1: a.len }); }
   yield;

@@ -69,6 +69,7 @@ function showLevelCard(name) {
 }
 
 // 右下の階層名（＋左上のカード）
+const tapeLevels = new Set();   // このテープに映った階層（帰還の結末で、数を出す）
 function setLevelName(name) {
   if (typeof moveMul !== 'undefined') moveMul = 1;   // 階層を移ったら、前の階層の足の重さ（泳ぎなど）を残さない
   if (typeof micLPNode !== 'undefined' && micLPNode) micLPNode.frequency.setTargetAtTime(6500, actx.currentTime, .1);   // 音質の劣化も残さない
@@ -88,5 +89,5 @@ function setLevelName(name) {
   if (typeof vdLeave === 'function' && name !== 'THE VOID') vdLeave();
   document.getElementById('levelName').textContent = name;
   if (typeof scene !== 'undefined' && scene === 'title') hideLevelCard();
-  else showLevelCard(name);
+  else { showLevelCard(name); tapeLevels.add(name); }
 }

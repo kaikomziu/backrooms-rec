@@ -17,7 +17,7 @@ if (by.size !== L.length) ng('id が重なっている');
 for (const l of L) {
   for (const k of ['no', 'name', 'ja', 'cat', 'safe', 'sum']) if (!l[k]) ng(l.id, k, 'が無い');
   for (const k of ['traits', 'solve', 'tips']) if (!l[k]?.length) ng(l.id, k, 'が無い');
-  if (!l.out.length && l.id !== 'void') ng(l.id, '出口が無い');
+  if (!l.out.length && !['void', 'frontrooms'].includes(l.id)) ng(l.id, '出口が無い');
   if (!Object.values(M).some(m => m.lv === l.id)) ng(l.id, '地図が無い');
   const from = L.filter(f => f.out.some(o => o.to === l.id)); if (!from.length && !l.noIn) ng(l.id, '入口が無い'); if (from.length && l.noIn) ng(l.id, '入口があるのに noIn が付いている');
   for (const o of l.out) { if (typeof o.to === 'string' ? !by.has(o.to) : !o.to?.none) ng(l.id, '行き先が分からない', JSON.stringify(o)); if (!o.how) ng(l.id, '行き方が無い'); }
@@ -27,7 +27,7 @@ for (const l of L) {
 for (const [id, m] of Object.entries(M)) { if (!existsSync(new URL(`../wiki/maps/${id}.webp`, import.meta.url))) ng(id, '画像が無い'); if (!by.has(m.lv)) ng(id, '階層が無い'); if (!m.items.length || !m.fix) ng(id, '凡例か説明が無い'); for (const q of m.items) for (const p of q.p) if (p[0] < 0 || p[0] > 100 || p[1] < 0 || p[1] > 100) ng(id, '枠の外の印', q.t, p.join()); }
 for (const f of readdirSync(new URL('../wiki/maps/', import.meta.url))) if (f.endsWith('.webp') && !M[f.slice(0, -5)]) ng(f, 'は使われていない');
 // CheatMenu の一覧と比べる
-const cheat = read('js/dev/cheat.js'), g = cheat.slice(cheat.indexOf('GROUPS')), ids = new Set([...g.slice(0, g.indexOf('];')).matchAll(/'(level\w+|hub|manila|void|expcity)'/g)].map(m => m[1]));
+const cheat = read('js/dev/cheat.js'), g = cheat.slice(cheat.indexOf('GROUPS')), ids = new Set([...g.slice(0, g.indexOf('];')).matchAll(/'(level\w+|hub|manila|void|expcity|fantasy|frontrooms)'/g)].map(m => m[1]));
 for (const i of ids) if (!by.has(i)) ng('Wiki に無い階層', i); for (const i of by.keys()) if (!ids.has(i)) ng('一覧に無い階層', i);
 // 出口の表と比べる（The Void 行きは表の数に入っていない。「来た階層」へ戻る扉は level0 と書いている）
 const no = new Map(L.map(l => [l.no.replace('Level 14 (OLD)', '以前の Level 14'), l])); let rows = 0;

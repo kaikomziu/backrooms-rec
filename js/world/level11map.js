@@ -12,14 +12,14 @@ const L11_SP = {
   l0: { name: 'ZERO BUILDING', bg: '#c8b04a', fg: '#2a2410', lv: 0 }, l1: { name: '第一倉庫', bg: '#5c6064', fg: '#f0f0ea', lv: 1 }, l2: { name: '第二配管所', bg: '#4a3226', fg: '#f2c27a', lv: 2 },
   l3: { name: '第三発電所', bg: '#6a2a22', fg: '#ffe9c8', lv: 3 }, l4: { name: 'OFFICE FOUR', bg: '#dcdcd4', fg: '#2c3840', lv: 4 }, l5: { name: 'HOTEL FIVE', bg: '#4a1420', fg: '#f0cf84', lv: 5 },
   snack: { name: 'スナック 裏口', bg: '#5a1c50', fg: '#ffb8d8' }, apart: { name: 'コーポ十三', bg: '#e4dcc8', fg: '#4a3a2a' }, fox: { name: 'FOX', bg: '#1d3c8c', fg: '#ffffff' },
-  lib: { name: '図書館', bg: '#3c5a44', fg: '#f4ecd0' }, sand: { name: '砂原ビル', bg: '#caa66a', fg: '#3a2a14' }, kyoto: { name: '京風の屋敷' }, house: { name: '日本風の民家' }, hole: { name: '穴のある広場' }, yuen: { name: '遊園地' }, void: { name: '白い扉の部屋' },
+  lib: { name: '図書館', bg: '#3c5a44', fg: '#f4ecd0' }, sand: { name: '砂原ビル', bg: '#caa66a', fg: '#3a2a14' }, kyoto: { name: '京風の屋敷' }, house: { name: '日本風の民家' }, hole: { name: '穴のある広場' }, yuen: { name: '遊園地' }, void: { name: '白い扉の部屋' }, bow: { name: '弓具 まとば', bg: '#23324a', fg: '#f0e2b8' },
 };
 const L11_NEAR = ['store', 'metro', 'park', 'tower'], L11_MID = ['l0', 'l1', 'l2', 'l3', 'l4', 'l5', 'snack', 'apart', 'fox', 'lib', 'kyoto', 'house'], L11_FARSP = ['sand', 'hole', 'park', 'store', 'metro', 'park', 'hole', 'kyoto', 'yuen'];
 const L11_ANY = ['store', 'store', 'metro', 'l0', 'l1', 'l2', 'l3', 'l4', 'l5', 'snack', 'apart', 'apart', 'fox', 'lib', 'sand', 'kyoto', 'house', 'house', 'hole', 'hole', 'yuen'];
 function l11Ring(seed) {
   const R = mulberry32(seed + 77), m = new Map(), mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const ring = k => { const o = []; for (let j = -k; j < k; j++) for (let i = -k; i < k; i++) if (Math.max(i < 0 ? -i : i + 1, j < 0 ? -j : j + 1) === k) o.push([i, j]); return o; };
-  [[1, L11_NEAR], [2, L11_MID], [3, L11_FARSP]].forEach(([k, l]) => { const c = mix(ring(k)); mix(l).forEach((s, i) => m.set(c[i][0] + ',' + c[i][1], s)); if (k === 3) { const v = c[l.length]; m.set(v[0] + ',' + v[1], 'void'); } });   // void：外側の街だけ（l11Kind）
+  [[1, L11_NEAR], [2, L11_MID], [3, L11_FARSP]].forEach(([k, l]) => { const c = mix(ring(k)); mix(l).forEach((s, i) => m.set(c[i][0] + ',' + c[i][1], s)); if (k === 3) { const v = c[l.length]; m.set(v[0] + ',' + v[1], 'void'); const b = c[l.length + 1]; m.set(b[0] + ',' + b[1], 'bow'); } });   // void：外側の街だけ（l11Kind）
   return m;
 }
 // 出口のある街区の行き先。まだ無い階層のものは、ふつうのビルにする
@@ -264,7 +264,7 @@ const L11_IN = () => ({
   l0: [wallTex[0], floorTex, ceilTex[0], lightTex, [150, 132, 62]], l1: [level1WallTex[0], level1FloorTex[0], level1CeilTex, lightTex, [96, 100, 100]], l2: [l2WallTex[0], l2FloorTex[0], l2CeilTex[0], lightTex, [70, 48, 30]],
   l3: [l3WallTex[0], l3FloorTex[0], l3CeilTex[0], lightTex, [70, 40, 26]], l4: [l4WallTex[0], l4FloorTex[0], l4CeilTex[0], lightTex, [150, 154, 152]], l5: [l5WallTex[0], l5FloorTex[0], l5CeilTex[0], l5LightTex, [84, 48, 36]],
   fox: [fxWallTex[0], fxFloorTex[0], fxCeilTex[0], fxLightTex, [30, 44, 110]], sand: [L11T.plaster, L11T.sand, L11T.ceil, lightTex, [200, 176, 132]], lib: [l111WallTex, L11T.wood, L11T.ceil, lightTex, [120, 104, 80]],
-  void: [L11T.white, L11T.wood, L11T.white, null, [190, 190, 186]],
+  void: [L11T.white, L11T.wood, L11T.white, null, [190, 190, 186]], bow: [L11T.plaster, L11T.wood, L11T.ceil, lightTex, [176, 160, 132]],
   store: [L11T.plaster, L11T.floor, L11T.ceil, lightTex, [190, 190, 180]], snack: [l61InWallTex[0], l61CheckerTex, l61CeilTex, null, [60, 30, 30]], apart: [L11T.conc, L11T.floor, L11T.ceil, lightTex, [120, 116, 108]], metro: [L11T.subtile, L11T.floor, L11T.ceil, lightTex, [90, 96, 100]],
 });
 const l11Dune = (x, y) => .02 + .2 * Math.max(0, Math.sin(x * .9 + y * .35) * .6 + Math.sin(y * .8 - x * .3) * .5) * Math.min(1, Math.abs(x) / 1.6) + .34 * Math.max(0, Math.abs(x) - 2.4) * .3;
@@ -323,6 +323,17 @@ function l11Room(w, c, o) {
       I.box(Math.min(s * .9, s * rw), B1 - .02, Math.max(s * .9, s * rw), B1, 0, .07, W, dk); I.box(Math.min(s * rw, s * (rw - .02)), F, Math.max(s * rw, s * (rw - .02)), B1, 0, .07, W, dk);   // 幅木
     }
     I.box(-.46, B1 - .04, .46, B1, .96, 1.02, W, dk);
+  }
+  else if (type === 'bow') {                                   // 弓具店：台の弓は 2 つ。奥に、両側へ弓をはめる転送装置
+    const bow = (x, y, z) => { let p = null; for (let k = -8; k <= 8; k++) { const t = k / 8, q = [x + t * .42, y, z + .13 * (1 - t * t) - (Math.abs(t) > .82 ? (Math.abs(t) - .82) * -.28 : 0)]; if (p) I.bar(p, q, Math.abs(t) < .16 ? .02 : .013, T.paint, { col: Math.abs(t) < .16 ? [60, 44, 36] : [168, 92, 48] }); p = q; } I.bar([x - .42, y, z + .05], [x + .42, y, z + .05], .004, T.paint, { col: [240, 236, 220] }); };
+    for (const s of [-1, 1]) {
+      const x = s * Math.min(1.5, rw - .7), y = F + dp * .38; I.box(x - .55, y - .2, x + .55, y + .2, 0, .38, T.wood); for (const q of [-.3, .3]) I.box(x + q - .015, y - .03, x + q + .015, y + .03, .38, .5, T.darkwood); sol(x - .55, y - .2, x + .55, y + .2);
+      const n0 = I.Q.length; bow(x, y, .47); const g = { q: I.Q.splice(n0), taken: false, k: 'bow', keep: true }; o.goods.push(g); g.s = use(x, y - .1, 'l11bow', { g });
+      for (let k = 0; k < 5; k++) I.bar([s * (rw - .05), F + .9 + k * .1, .3], [s * (rw - .05), F + .9 + k * .1, .92], .008, T.paint, { col: [206, 180, 130] });   // 壁の矢
+    }
+    const y = B1 - .75, lit = { emit: [.7, 1.15, 1.3] }; I.cyl(0, y, 0, 'z', .55, .07, T.metal, T.metal, 18); I.cyl(0, y, .07, 'z', .44, .012, T.white, T.white, 18, lit);
+    for (const s of [-1, 1]) { I.box(s * .66 - .07, y - .1, s * .66 + .07, y + .1, 0, .98, T.metal); I.box(s * .66 - .075, y - .11, s * .66 + .075, y - .1, .2, .8, T.dark); I.box(s * .66 - .02, y - .115, s * .66 + .02, y - .11, .24, .76, T.white, lit); sol(s * .66 - .07, y - .1, s * .66 + .07, y + .1); } I.box(-.73, y - .1, .73, y + .1, .98, 1.08, T.metal); I.box(-.5, y - .11, .5, y - .1, 1.0, 1.05, T.white, lit);
+    use(0, y - .1, 'l11gate');
   }
   else if (type === 'metro') { l11PicL(I, 0, B1 - .012, 2.6, 0, H, T.down); }
   if (type === 'sand') { const q = I.wp(0, F + 9); o.sandUse = l11Use(c, q[0], q[1], 'l11sand'); }

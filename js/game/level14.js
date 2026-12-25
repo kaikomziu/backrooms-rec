@@ -6,7 +6,7 @@
 // ・木の貼り紙には、本当のことと、「安全で快適」と誘う嘘が混ざっている
 // ・入口：Level 13 の床へ外れ落ちる ／ Level -2 の階段（未作成）
 // ・出口（行き先の階層がまだ無いものは出ない。作ると現れる）：黄色い所の大穴 → Level -25η ／ 炎の剣 → Level -14η ／ 乱れた木を 3 回叩く → 以前の Level 14（軍事病院。level14old.js）／
-//   本当に遠く（190 マス）まで歩く → Level 28 ／ 木から落ちて着地 → Level 26 ／ ショッピングモール → Level ZH 338 ／ 矢印の落書きをたどる → Level -2
+//   本当に遠く（190 マス）まで歩く → Level 28 ／ 木から落ちて着地 → Level 26 ／ ショッピングモール → Level ZH 338 ／ 矢印の落書きをたどる → Level -2 ／ 地面の薄い所へ外れ落ちる → Level Fantasy
 let level14 = null, l14 = null;
 
 function enterLevel14(how) {
@@ -118,6 +118,7 @@ function l14Places(w) {
     const d = l14Near(p.x, p.y);
     if (p.k === 'yellow' && d < 9) l14Say('yellow', '落ち葉も木も、不自然なほど黄色くなっている所がある。', 4.5);
     if (p.k === 'hole') { if (d < 3) l14Say('hole', '黄色い地面の真ん中に、大きな穴が開いている。底は見えない。', 4.5); if (d < .85) { l14Hole(p); return true; } }
+    if (p.k === 'thin') { if (d < 7) l14Say('thin', '落ち葉の間から、明るい光が漏れている所がある。……地面の下が、昼のように明るい。', 5); if (d < .8) { l14Thin(p); return true; } }
     if (p.k === 'glow' && d < 10) l14Say('sword', '木の間で、何かが燃えている。……剣だ。地面に、突き立てられている。', 4.5);
     if (p.k === 'pale' && d < 11) l14Say('mall', '森の中に、明かりのついた建物がある。……ショッピングモールだ。', 4.5);
   }
@@ -206,6 +207,12 @@ function l14Hole(p) {
   l14.busy = true; state = 'transition'; setPrompt(''); noiseHit(1.8, 'bandpass', 500, .7, .4, .4); toast('足もとの地面が、終わっていた。', 2);
   let v = 0; animFn = dt => { v += dt * 3; cam.h -= v * dt; cam.x += (p.x - cam.x) * dt * 3; cam.y += (p.y - cam.y) * dt * 3; if (cam.h < .05) cam.h = .05; };
   setTimeout(() => { if (scene !== 'level14') return; const a = Math.random() * 6.28; l14NotYet('Level -25η', '落ちるほど、まわりが黄色く、明るくなっていく。', '……黄色い落ち葉の上に、仰向けに倒れていた。', '#d8b02a', .5, () => { animFn = null; cam.x = p.x + Math.cos(a) * 2.6; cam.y = p.y + Math.sin(a) * 2.6; }); }, 500);
+}
+// 地面へ外れ落ちる → Level Fantasy
+function l14Thin(p) {
+  const L = l14; L.busy = true; state = 'transition'; setPrompt(''); noiseHit(1.6, 'bandpass', 900, .7, .3, .3); doGlitch(.4); toast('踏んだ地面が、水のようにやわらかく沈んだ。', 2.5);
+  let v = 0; animFn = dt => { v += dt * 1.6; cam.h = Math.max(.05, cam.h - v * dt); cam.x += (p.x - cam.x) * dt * 3; cam.y += (p.y - cam.y) * dt * 3; }; fadeTo(1, 1.5, '#e6f2f6');
+  setTimeout(() => { if (scene !== 'level14' || l14 !== L) return; animFn = null; fxFilter = ''; moveMul = 1; cam.pitch = 0; enterFantasy('l14'); }, 1900);
 }
 function l14NotYet(name, text, back, col = '#000', sec = 1.3, after) {
   l14.busy = true; state = 'transition'; setPrompt(''); fadeTo(1, sec, col);

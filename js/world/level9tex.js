@@ -59,6 +59,8 @@ const L9T = {}, L9B = {};
     return [r0 + v, g0 + v, b0 + v];
   };
   T('door0', door(122, 46, 38)); T('door1', door(46, 70, 58)); T('door2', door(92, 66, 44)); T('door3', door(188, 184, 172));
+  // 「Fantasy」と書かれた扉（Level Fantasy へ）。暗い中でも読めるように、板を白く塗ってある
+  L9T.doorF = withMip(canvasTex(makeTex(door(70, 104, 150)), g => { g.fillStyle = '#f4efdc'; g.fillRect(8, 40, 112, 30); g.strokeStyle = '#c8a24a'; g.lineWidth = 2; g.strokeRect(9, 41, 110, 28); g.fillStyle = '#28406e'; g.font = 'italic bold 27px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Fantasy', 64, 56, 104); }));
   // 窓：暗いガラスと白い枠。横木の入り方が家ごとに違う
   [[2, 2], [1, 2], [3, 3], [1, 1]].forEach(([nx, ny], k) => T('glass' + k, (x, y) => {
     const fx = (x / TS * nx) % 1 * TS / nx, fy = (y / TS * ny) % 1 * TS / ny;

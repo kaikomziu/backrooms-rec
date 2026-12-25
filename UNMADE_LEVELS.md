@@ -4,13 +4,13 @@
 
 行き方やゲーム中の文章は [UNMADE_LEVELS_DETAIL.md](UNMADE_LEVELS_DETAIL.md) にあります。
 
-最終更新：v0.65.0（2026-12-25）
+最終更新：v0.66.0（2026-12-25）
 
 | 優先度 | どんな階層か | 数 |
 |---|---|---|
 | [最優先](#最優先) | 作らないと、先へ進めない階層がある | 0 |
 | [高](#高) | 行き止まりから出る道か、行けない階層へ入る道になる | 8 |
-| [中](#中) | いくつもの階層とつながるか、2 つ目の出口になる | 43 |
+| [中](#中) | いくつもの階層とつながるか、2 つ目の出口になる | 42 |
 | [低](#低) | 作らなくても、遊ぶのに困らない | 残り全部 |
 
 ## 最優先
@@ -45,7 +45,6 @@ Level 334η の出口には The T4g G 4M3 η もありますが、今は作ら�
 | **Level 178η** | Level 3008η、Level 8η、Level 53η、Level 420η |
 | **Level 6η** | Level 8η、Level 5η、Level 53η、Level 20η |
 | **Level 17η** | Level 5η、Level 14η、Level 20η、Level 53η |
-| **The Frontrooms** | Level 3008η、Level 8η、Level 420η、The Backrooms Expansion City η |
 | **Level -753η** | Level 8η、Level 3008η、Level 420η、Level 64η |
 
 ### 3 つの階層から行ける
@@ -115,7 +114,6 @@ Level 334η の出口には The T4g G 4M3 η もありますが、今は作ら�
 - **Level 110η** から：525η、The End
 - **Level 5η** から：137η
 - **Level 37** から：43
-- **Level !** から：Level Fantasy
 - **Level 9** から：364η
 - **Level 53η** から：Level → η
 - **Level 4η** から：258η

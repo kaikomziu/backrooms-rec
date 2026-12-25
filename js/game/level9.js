@@ -257,8 +257,9 @@ function l9Faint() {
 }
 
 // ---------- 調べられる物 ----------
-SPRITE_LABEL.l9door = s => s.house.doorOpen ? '[E] 玄関の扉を閉める' : '[E] 玄関の扉を開ける';
+SPRITE_LABEL.l9door = s => l9.busy ? '' : s.house.fantasy ? '[E] 「Fantasy」と書かれた扉を開ける' : s.house.doorOpen ? '[E] 玄関の扉を閉める' : '[E] 玄関の扉を開ける';
 SPRITE_USE.l9door = s => {
+  if (s.house.fantasy) { const L = l9; if (L.busy) return; L.busy = true; state = 'transition'; setPrompt(''); noiseHit(.12, 'bandpass', 1500, 3, .16, .005); setTimeout(() => noiseHit(1, 'bandpass', 520, 9, .12, .1), 160); fadeTo(1, 1.6, '#f4f8f4'); toast('扉のすきまから、昼の光があふれてきた。……草の匂いがする。', 4.5); setTimeout(() => { if (scene !== 'level9' || l9 !== L) return; animFn = null; fxFilter = ''; moveMul = 1; cam.pitch = 0; enterFantasy('l9'); }, 2200); return; }
   const h = s.house, q = l9Loc(h, cam.x, cam.y);
   if (h.doorOpen && Math.abs(q[0] - h.doorX) < .4 && Math.abs(q[1] + h.hd - .05) < .25) { toast('戸口に立っていると、閉められない。', 2.5); return; }
   h.doorOpen = !h.doorOpen;

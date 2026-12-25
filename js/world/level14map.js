@@ -3,7 +3,7 @@
 // ・5×5 区画をひとまとまりにして、その中に滝・星空・出口などを 1 つずつ散らす（L14_KINDS）。どの向きへ歩いても、いつかは全部に出会える
 // ・立体を組み立てる道具（l10Kit）は Level 10、面の描き方（sbQuads）は Level 9 と共用。木は forest.js で円柱として描く
 const L14 = { S: 24, C0: 200, G: 2.25, MOON: 2.2 };          // 区画の大きさ / 最初の区画の番号 / 木の間隔 / 月の方角
-const L14_KINDS = ['fall', 'stars', 'yellow', 'sword', 'glitch', 'mall', 'arrow', 'climb', 'climb', 'howl', 'buried', 'buried', 'bones', 'pack', 'pack', 'pack', 'note', 'note', 'note', 'note', '', '', '', ''];
+const L14_KINDS = ['fall', 'stars', 'yellow', 'sword', 'glitch', 'mall', 'arrow', 'climb', 'climb', 'howl', 'buried', 'buried', 'bones', 'pack', 'pack', 'pack', 'note', 'note', 'note', 'note', 'thin', '', '', ''];
 function l14Light(x, y, z, nx, ny, nz) {                      // 紫の空と、月の光
   const m = Math.max(0, nx * Math.cos(L14.MOON) * .8 + ny * Math.sin(L14.MOON) * .8 + nz * .6), a = .26 + .12 * nz;
   l9Out[0] = a * 1.08 + m * .34; l9Out[1] = a * .8 + m * .36; l9Out[2] = a * 1.2 + m * .52;
@@ -57,6 +57,8 @@ const L14_MAKE = {
     c.clears.push({ x: p[0], y: p[1], r: 3.6 }, { x, y, r: 3 }); c.rects.push({ o, b: [-HW - .7, -1.6, HW + .7, 5] });
     const q = B.wp(0, -2.2); l14Use(c, q[0], q[1], 'l14fall');
   },
+  // 地面の薄い所：落ち葉の下から、昼の光と緑が透けている（落ちると Level Fantasy）
+  thin(c, R, x, y) { c.pools.push({ x, y, r: 1.7, k: 'thin', w: .22 }); c.clears.push({ x, y, r: 2.6 }); },
   // 星空：地面が抜け落ちたように、足もとに星が広がっている
   stars(c, R, x, y) { c.pools.push({ x, y, r: 5, k: 'stars', w: .12 }); c.src.push({ x, y, k: 'stars' }); c.clears.push({ x, y, r: 5.7 }); },
   // 不自然に黄色い所と、大穴

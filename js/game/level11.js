@@ -97,6 +97,7 @@ const L11_ENTER = {
   store: '自動ドアが開いた。棚には食べ物も道具も、きれいに並んでいる。……店員はいない。', l0: '黄色い壁紙。湿ったカーペットの匂い。……外から見た大きさより、ずっと奥がある。', l1: 'コンクリートの壁に、足音が響く。奥は、霧でかすんでいる。……こんなに広いはずがない。',
   l2: 'むっとする熱気。パイプの這う壁が、ビルの大きさを無視して続いている。', l3: 'レンガの壁の奥から、機械の唸りが聞こえる。……このビルは、どこまで続いているのだろう。', l4: 'がらんとしたオフィスだ。白い光が、どこまでも続いている。', l5: '赤い絨毯と、ジャズ。ホテルのロビーは、外観よりもずっと広い。',
   snack: '薄暗い、小さなスナック。カウンターの奥に、裏口がある。', fox: 'ビルの中は、壁も床も真っ青だった。……ひどく静かで、眠くなってくる。', lib: '図書館だ。隅に、扉の無い小さな個室ブースがある。', sand: '……砂だ。床が、一面の砂に埋もれている。壁は、ずっと遠くにある。', apart: 'マンションの玄関だ。郵便受けに、名前はひとつも無い。', void: '家具の無い、真っ白な部屋。奥で、白い両開きの扉が開いている。……向こう側が、見えない。',
+  bow: '弓具の店だ。台の上に、弓が二つ。……店の奥で、見たことのない機械が、低く唸っている。',
 };
 function l11Enter(o) { if (o.type === 'store') { blip(1320, .16, 'sine', .035); setTimeout(() => blip(1050, .3, 'sine', .035), 190); } if (L11_ENTER[o.type]) l11Say('in-' + o.type, L11_ENTER[o.type], 5.5); }
 
@@ -202,7 +203,7 @@ function l11Ride() {
 // ---------- 店の物：見ていないうちに、補充される ----------
 function l11Goods() {
   const o = level11.inB; if (!o || !o.goods.length) return;
-  for (const g of o.goods) if (g.taken) { const dx = g.s.x - cam.x, dy = g.s.y - cam.y, d = Math.hypot(dx, dy); if ((dx * Math.cos(cam.a) + dy * Math.sin(cam.a)) / d < .3 && performance.now() - g.at > 1500) { g.taken = false; g.back = true; } }
+  for (const g of o.goods) if (g.keep) continue; else if (g.taken) { const dx = g.s.x - cam.x, dy = g.s.y - cam.y, d = Math.hypot(dx, dy); if ((dx * Math.cos(cam.a) + dy * Math.sin(cam.a)) / d < .3 && performance.now() - g.at > 1500) { g.taken = false; g.back = true; } }
     else if (g.back) { const dx = g.s.x - cam.x, dy = g.s.y - cam.y; if ((dx * Math.cos(cam.a) + dy * Math.sin(cam.a)) / Math.hypot(dx, dy) > .8) { g.back = false; if (state === 'game') l11Say('refill', '……さっき取ったはずの物が、棚に戻っている。目を離したのは、ほんの一瞬だ。', 5.5); } }
 }
 SPRITE_LABEL.l11goods = s => s.g.taken ? '' : { water: '[E] アーモンドウォーターを鞄に入れる', food: '[E] 食べ物を鞄に入れる', cell: '[E] 電池をもらう', tool: '[E] 工具を見る' }[s.g.k];
@@ -248,6 +249,14 @@ SPRITE_LABEL.l11bang = '[E] 「!」と書かれた扉を開ける';
 SPRITE_USE.l11bang = () => { noiseHit(.3, 'bandpass', 620, 4, .3, .01); l11Go('取っ手は、生温かい。……開けたとたん、赤い光と警報が、路地にあふれた。', () => enterLevelrun('l11'), '#a00808', 1.2); };
 SPRITE_LABEL.l11fox = '[E] 床に寝転んで、眠る';
 SPRITE_USE.l11fox = () => { rustle(); let t = 0; const h = cam.h; animFn = dt => { t += dt; cam.h = Math.max(.12, h - t * .35); cam.pitch = Math.min(PH * .3, t * 40); }; l11Go('青い床に横になって、目を閉じた。……遠くで、子どもの笑う声がする。', () => enterLevel1005('sleep'), '#0a1440', 2.4); };
+// 弓具店：弓を 2 つ持って転送装置に入ると、Level Fantasy へ
+SPRITE_LABEL.l11bow = s => s.g.taken ? '' : '[E] 弓を持っていく';
+SPRITE_USE.l11bow = s => { if (s.g.taken) return; s.g.taken = true; rustle(); l11.bows = Math.min(2, (l11.bows || 0) + 1); toast(l11.bows < 2 ? '弓をひとつ、肩に掛けた。……思ったより軽い。' : '弓は、これで二つ。両手がふさがった。', 4); };
+SPRITE_LABEL.l11gate = () => (l11.bows || 0) >= 2 ? '[E] 弓を持って、転送装置に入る' : '[E] 転送装置を調べる';
+SPRITE_USE.l11gate = () => {
+  if ((l11.bows || 0) < 2) return toast(l11.bows ? '左のくぼみに弓を当てると、片側だけ明かりが灯った。……もうひとつ、足りない。' : '柱の両側に、弓の形のくぼみがある。左に、ひとつ。右に、ひとつ。……空のままでは、動かないらしい。', 5.5);
+  [330, 440, 587, 784, 1047].forEach((f, i) => setTimeout(() => scene === 'level11' && blip(f, .7, 'sine', .04), i * 220)); noiseHit(2.4, 'bandpass', 420, 4, .3, 1.2); setTimeout(() => scene === 'level11' && doGlitch(.8), 1200); l11Go('弓を両側のくぼみに掛けた。床の輪が光り、体の輪郭が、ほどけていく。', () => enterFantasy('l11'), '#e8fbff', 2.4);
+};
 SPRITE_LABEL.l11booth = '[E] 個室ブースに入る';
 SPRITE_USE.l11booth = () => l11Go('狭い個室に体を滑り込ませ、机の上の本を開いた。', () => { cam.a += Math.PI; enterLevel111('book'); });
 SPRITE_LABEL.l11sand = '[E] 砂の上で眠る';

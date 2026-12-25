@@ -179,7 +179,7 @@
       ['1005η', '青い部屋', () => dev.level1005(), 'level1005'], ['-382η', 'チーズプリン', () => dev.level382(), 'level382'], ['??? η', '遊園地', () => dev.level22n(), 'level22n'], ['3008η', 'ホームセンター', () => dev.level3008n(), 'level3008n'], ['📦η', '段ボール', () => dev.levelbox(), 'levelbox'], ['263η', '石の遺跡', () => dev.level263(), 'level263'], ['333η', '青空の子供部屋', () => dev.level333(), 'level333'], ['64η', '放浪路', () => dev.level64(), 'level64'], ['334η', '青いガムの部屋', () => dev.level334(), 'level334'], ['393η', '桜並木', () => dev.level393(), 'level393'], ['3645η', '安らぎの森', () => dev.level3645(), 'level3645'],
     ]],
     ['そのほかの階層', [
-      ['HUB', 'The Hub', () => dev.hub(), 'hub'], ['MANILA', 'マニラルーム', () => dev.enterManila(), 'manila'], ['拡張都市 η', '展望台', () => dev.expcity('deck'), 'expcity'], ['VOID', '虚空', () => dev.thevoid(), 'void'], ['ZH 336', '暇道', () => dev.level336(), 'level336'], ['ZH 338', '奇妙なモール', () => dev.level338(), 'level338'],
+      ['HUB', 'The Hub', () => dev.hub(), 'hub'], ['MANILA', 'マニラルーム', () => dev.enterManila(), 'manila'], ['拡張都市 η', '展望台', () => dev.expcity('deck'), 'expcity'], ['VOID', '虚空', () => dev.thevoid(), 'void'], ['FANTASY', '社と人里の平原', () => dev.fantasy(), 'fantasy'], ['FRONTROOMS', '帰還の結末', () => dev.frontrooms(), 'frontrooms'], ['ZH 336', '暇道', () => dev.level336(), 'level336'], ['ZH 338', '奇妙なモール', () => dev.level338(), 'level338'],
     ]],
     ['場面の途中から', [
       ['0', '白い扉の前', () => { if (scene !== 'level0') dev.start(); dev.remodel(); }], ['0', '8η への通路の前', () => dev.tunnel0()], ['0.2', 'ラジオの前', () => dev.radio()], ['4', '開いたエレベーター', () => dev.elev110()], ['256η', '夜', () => dev.night256()], ['3008η', '閉店', () => dev.level3008n('night')],

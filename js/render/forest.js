@@ -120,6 +120,9 @@ function foPool(w, p, env, plX, plY) {
         foPut(i, (v & 255) * (1 - k) + (216 * l + f0) * k, (v >> 8 & 255) * (1 - k) + (170 * l + f1) * k, (v >> 16 & 255) * (1 - k) + (34 * l + f2 * .6) * k);
       } else if (p.k === 'hole') {
         const k = Math.min(1, e * 3.2), v = buf[i], l = (1 - k) ** 2 * .7; foPut(i, (v & 255) * l, (v >> 8 & 255) * l, (v >> 16 & 255) * l);
+      } else if (p.k === 'thin') {                                                                         // 薄い地面：下に、青い空と草の色が透ける
+        const k = Math.min(1, e * 2.4) * (.62 + .16 * Math.sin(t * 1.3 + X * 4) + .14 * Math.sin(Y * 5 - t)), g = .5 + .5 * Math.sin(X * 1.7 + Math.sin(Y * 1.3 + t * .3)), l = (.7 + lamp * .4) * f, v = buf[i];
+        foPut(i, (v & 255) * (1 - k * .8) + (112 + g * 40) * l * k, (v >> 8 & 255) * (1 - k * .8) + (176 + g * 20) * l * k, (v >> 16 & 255) * (1 - k * .8) + (218 - g * 130) * l * k);
       } else if (p.k === 'blood') {                                                                        // 滝壺：波紋の立つ、暗い赤の水面
         const k = Math.min(1, e * 9), rp = Math.sin(rr * 9 - t * 5.5 + Math.sin(an * 5) * .8) * .5 + Math.sin(X * 11 + t * 2) * Math.sin(Y * 9 - t * 1.7) * .5, s = Math.max(0, rp - .45) * 170 * f, v = buf[i], l = (.62 + .16 * rp + lamp) * f, foam = Math.max(0, .42 - rr / p.r) * (1.2 + rp) * 190 * f;
         foPut(i, (v & 255) * (1 - k) + (104 * l + f0 + s + foam) * k, (v >> 8 & 255) * (1 - k) + (9 * l + f1 + s * .5 + foam * .5) * k, (v >> 16 & 255) * (1 - k) + (34 * l + f2 + s * .75 + foam * .66) * k);
