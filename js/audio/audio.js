@@ -11,6 +11,7 @@ function initAudio() {
   const micLP = actx.createBiquadFilter(); micLP.type = 'lowpass'; micLP.frequency.value = 6500;
   micLPNode = micLP;
   bus = actx.createGain(); bus.connect(micHP); micHP.connect(micLP); micLP.connect(master);
+  spaceInit();
   saveSettings();
 
   noiseBuf = actx.createBuffer(1, actx.sampleRate * 2, actx.sampleRate);
@@ -56,7 +57,7 @@ function noiseHit(dur, type, freq, q, vol, attack = .01) {
   const g = actx.createGain();
   g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + attack);
   g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-  s.connect(f); f.connect(g); g.connect(bus);
+  s.connect(f); f.connect(g); g.connect(sfx);
   s.start(t, rnd() * 1.5, dur + .05);
 }
 // 湿ったカーペットを踏む足音
@@ -206,17 +207,11 @@ function staticBurst(dur = .4, vol = .25) {
 }
 
 // ---------- 本編用の効果音 ----------
-// 壁の向こうから聞こえる音（こもらせて、左右に振る）
-function behindWall(pan = 0, cutoff = 500) {
-  const f = actx.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = cutoff;
-  const p = actx.createStereoPanner(); p.pan.value = pan;
-  f.connect(p); p.connect(bus);
-  return f;
-}
+// 響きと方向（sfx・behindWall・soundFrom）は audio/space.js
 // 獣の唸り声
 function growl() {
   if (!actx) return;
-  const t = actx.currentTime, dur = 1.6 + rnd() * 1.4, out = behindWall(rnd() * 2 - 1, 380);
+  const t = actx.currentTime, dur = 1.6 + rnd() * 1.4, out = soundAny(380);
   const o = actx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(70 + rnd() * 30, t);
   o.frequency.linearRampToValueAtTime(48 + rnd() * 20, t + dur);
   const lfo = actx.createOscillator(); lfo.frequency.value = 9 + rnd() * 8;
@@ -228,7 +223,7 @@ function growl() {
 // 遠くの人の叫び声
 function scream() {
   if (!actx) return;
-  const t = actx.currentTime, dur = 1 + rnd() * .8, out = behindWall(rnd() * 2 - 1, 1400);
+  const t = actx.currentTime, dur = 1 + rnd() * .8, out = soundAny(1400);
   const o = actx.createOscillator(); o.type = 'sawtooth';
   const f0 = 500 + rnd() * 300;
   o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f0 * 1.4, t + .25); o.frequency.linearRampToValueAtTime(f0 * .8, t + dur);
@@ -241,7 +236,7 @@ function scream() {
 // 機械の音（規則的にガシャンと鳴る）
 function machine() {
   if (!actx) return;
-  const t = actx.currentTime, out = behindWall(rnd() * 2 - 1, 700), n = 5 + (rnd() * 5 | 0);
+  const t = actx.currentTime, out = soundAny(700), n = 5 + (rnd() * 5 | 0);
   for (let k = 0; k < n; k++) {
     const s = actx.createBufferSource(); s.buffer = noiseBuf;
     const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 260 + (k % 2) * 140; f.Q.value = 4;
@@ -295,7 +290,7 @@ function stairStep(k) {
 // 天井から落ちる水滴（左右どこかで、反響つき）
 function drip() {
   if (!actx) return;
-  const t = actx.currentTime, p = actx.createStereoPanner(); p.pan.value = rnd() * 2 - 1; p.connect(bus);
+  const t = actx.currentTime, p = soundAny(6000, 1);
   const vol = .03 + rnd() * .05;
   [0, .23, .46].forEach((d, k) => {
     const o = actx.createOscillator(), g = actx.createGain(), f0 = 1400 + rnd() * 900;
@@ -307,7 +302,7 @@ function drip() {
 // 暗闇の中、どこかを引きずるように歩く足音
 function shuffleSteps() {
   if (!actx) return;
-  const pan = rnd() * 2 - 1, n = 4 + (rnd() * 4 | 0), out = behindWall(pan, 900);
+  const n = 4 + (rnd() * 4 | 0), out = soundAny(900);
   for (let k = 0; k < n; k++) {
     const t = actx.currentTime + k * (.5 + rnd() * .2);
     const s = actx.createBufferSource(); s.buffer = noiseBuf;

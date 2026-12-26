@@ -95,7 +95,7 @@ function z01Eyes(dt, L, w) {
     e.t += dt; if (e.t < 0) continue; e.blink -= dt; if (e.blink < 0) e.blink = 2 + Math.random() * 4; const dx = e.x - cam.x, dy = e.y - cam.y, d = Math.hypot(dx, dy), see = (dx * Math.cos(cam.a) + dy * Math.sin(cam.a)) / (d || 1); near = Math.min(near, d);
     if (vlight.on && d < 6.5 && see > .86 && !L.hide && z01Clear(cam.x, cam.y, e.x, e.y)) { if (e.fear <= 0) noiseHit(.35, 'bandpass', 900, 3, .16, .03); e.fear = 1.8; } e.fear -= dt;
     if (e.fear > 0) z01Walk(e, dt, 1.7, L, w, true); else if (!L.hide || d > 1.5) z01Walk(e, dt, e.sp, L, w); e.part.x = e.x; e.part.y = e.y;
-    if ((e.breath -= dt) < 0 && actx) { e.breath = 1.7 + Math.random() * .8; const v = Math.max(0, 1 - d / 13) ** 1.5 * .3, a = Math.atan2(dy, dx) - cam.a, o = behindWall(Math.sin(a) * .9, 1500 - Math.min(1100, d * 90)); z01Breath(o, v); }
+    if ((e.breath -= dt) < 0 && actx) { e.breath = 1.7 + Math.random() * .8; const v = Math.max(0, 1 - d / 13) ** 1.5 * .3, a = Math.atan2(dy, dx) - cam.a, o = behindWall(0, 1500 - Math.min(1100, d * 90), a); z01Breath(o, v); }
     if (!L.hide && d < .62 && !cheat.god) { z01Dead(L, '暗闇の中で、何かに抱きすくめられた。<br>耳もとの息づかいが、テープの最後の音になった。'); return true; }
   }
   if (L.hide && near < 2.2 && (L.scr = (L.scr || 0) - dt) < 0) { L.scr = 4 + Math.random() * 3; for (let k = 0; k < 4; k++) setTimeout(() => { if (z01On(L)) noiseHit(.22, 'bandpass', 1900 + k * 160, 7, .14, .03); }, k * 130); z01Say('scr', '扉を、何かが引っかいている。……開けられは、しないようだ。', 4.5); }
@@ -113,7 +113,7 @@ function z01Skin(dt, L, w) {
     if (sees && (front || d < 3) && L.t > 8 && z01Dec(cam.x) > .22) { go('chase'); S.lost = 0; growl(); noiseHit(1.1, 'bandpass', 1300, 3, .3, .05); doGlitch(.25); L.quiet = 0; if (!z01Say('skin', '人……ではない。人の皮を、かぶった何かだ。……走れ。', 4)) toast('見つかった。……走れ。', 2.5); return false; }
     const r = Math.hypot(S.gx - S.x, S.gy - S.y); if (r < .05) { const X = Math.floor(S.x), Y = Math.floor(S.y), o = [[1, 0], [0, 1], [-1, 0], [0, -1]], ok = k => !w.map[(Y + o[k][1]) * w.MW + X + o[k][0]] && z01Dec(X + o[k][0]) > .42; if (!ok(S.dir) || Math.random() < .12) { const c = [0, 1, 2, 3].filter(k => ok(k) && (k ^ 2) !== S.dir); S.dir = c.length ? pick(c) : S.dir ^ 2; } if (ok(S.dir)) { S.gx = X + o[S.dir][0] + .5; S.gy = Y + o[S.dir][1] + .5; } else { S.gx = X + .5; S.gy = Y + .5; } }
     else { const s = Math.min(r, .62 * dt); S.x += (S.gx - S.x) / r * s; S.y += (S.gy - S.y) / r * s; S.ph += s * 7; S.a = z01Turn(S.a, Math.atan2(S.gy - S.y, S.gx - S.x), dt * 5); }
-    if (d < 13 && (S.voice -= dt) < 0) { S.voice = 8 + Math.random() * 7; const o = actx && behindWall(Math.sin(Math.atan2(dy, dx) - cam.a), 800); if (o) z01Breath(o, .28 * (1 - d / 14)); }
+    if (d < 13 && (S.voice -= dt) < 0) { S.voice = 8 + Math.random() * 7; const o = actx && soundFrom(Math.atan2(dy, dx), 800); if (o) z01Breath(o, .28 * (1 - d / 14)); }
   } else if (S.st === 'chase') {
     if (sees) S.lost = 0; else S.lost += dt; const a0 = S.a, s = z01Walk(S, dt, 1.92, L, w); S.ph += s * 5.4; S.a = z01Turn(a0, d < 1.2 ? Math.atan2(-dy, -dx) : S.a, dt * 9); if ((L.beat -= dt) < 0) { L.beat = .42 + d * .05; heartbeat(.3); if (d < 9) noiseHit(.07, 'lowpass', 190, 1, .4 * (1 - d / 10), .004); }
     if (L.hide && d < 2.6) { go('bang'); return false; } if (S.lost > (L.hide ? 1.5 : 4.5) || z01Dec(cam.x) < .1) { go('walk'); S.gx = Math.floor(S.x) + .5; S.gy = Math.floor(S.y) + .5; if (!L.hide) toast('足音が、遠ざかっていく。……見失ったらしい。', 3.5); return false; }

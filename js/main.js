@@ -120,6 +120,7 @@ function loop(t) {
   if ((noiseFrame++ & 1) === 0) drawNoise(dt * 2);
   if (state !== 'boot') updateOSD(still ? 0 : dt);
   updateVideoLight(still ? 0 : dt);
+  spaceTick(dt);
   gestTick(dt);
   mpUpdate(dt);
   noteTick(dt);

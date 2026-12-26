@@ -117,6 +117,7 @@ function gestMenu(on) { const e = $('mpGest'); if (e) { GEST.menuT = 5; e.classL
 // 相手の姿勢：届いた身ぶりと、歩いているかどうかから決める（multiplayer.js の mpUpdate から）
 function lookPeer(p, dt, dx, dy) {
   const mv = Math.hypot(p.tx - p.x, p.ty - p.y); p.walkT = mv > .02 ? (p.walkT || 0) + dt : 0; p.gt = p.g ? (p.g === p.gOld ? (p.gt || 0) + dt : 0) : 0; p.gOld = p.g;
+  const half = Math.floor(p.walkT / .45); if (p.walkT && half !== p.stepN && !p.low) spaceStep(dx, dy); p.stepN = p.walkT ? half : -1;
   const s = p.sprite, sig = p.g === 3 && gestBlink(p.gt);
   const pose = p.g === 1 ? (p.gt % .5 < .25 ? 'wave1' : 'wave2') : p.g === 2 ? 'point' : p.g === 3 ? (sig ? 'light' : 'point') : p.walkT ? (p.walkT % .6 < .3 ? 'walk1' : 'walk2') : 'stand';
   s.tex = lookSprite(p.look, lookView(p.ta, dx, dy), pose, p.low); if (sig) s.lit = 1.6; else if (p.look[4] === '5') s.lit = Math.max(s.lit, .25);

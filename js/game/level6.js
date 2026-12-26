@@ -116,7 +116,7 @@ function l6Music(d) {
 function l6Waves(d) {
   if (!actx) return;
   const sd = level6.sea, a = Math.atan2(sd.y + .5 - cam.y, sd.x + .5 - cam.x) - cam.a;
-  const out = behindWall(Math.max(-1, Math.min(1, Math.sin(a))), 500), t = actx.currentTime, vol = .25 * Math.pow(1 - d / 20, 2);
+  const out = behindWall(0, 500, a), t = actx.currentTime, vol = .25 * Math.pow(1 - d / 20, 2);
   const s = actx.createBufferSource(); s.buffer = noiseBuf;
   const g = actx.createGain(); g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + 1.4); g.gain.linearRampToValueAtTime(0, t + 3.8);
   s.connect(g); g.connect(out); s.start(t, Math.random(), 4);

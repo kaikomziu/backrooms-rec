@@ -66,7 +66,7 @@ function l61Step() { const t = level61.floorVar[(cam.y | 0) * level61.MW + (cam.
 // 音のする方へのパンと、壁越しのこもり具合（広間なら、はっきり聞こえる）
 function l61Out(x, y) {
   const a = Math.atan2(y - cam.y, x - cam.x) - cam.a, d = Math.hypot(x - cam.x, y - cam.y);
-  return behindWall(Math.sin(a) * Math.min(.7, d * .12), l61Hall() ? 5000 : 900);
+  return behindWall(0, l61Hall() ? 5000 : 900, d < .6 ? 0 : a);
 }
 // ジュークボックスの曲：和音の進み方・調・1 つの和音の長さ
 const L61_SONGS = [

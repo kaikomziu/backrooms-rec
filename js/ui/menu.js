@@ -39,6 +39,7 @@ const menus = {
   ],
   settings: () => [
     setMeter('音量', 'volume', 0, 10, 'ゲーム全体の音の大きさ'),
+    onOff('音の響きと方向', 'space', '部屋の広さで響きが変わり、物音のする方向が分かる。イヤホンがおすすめ'),
     setMeter('視点の速さ', 'sens', 1, 10, IS_TOUCH ? '指でなぞったときに、向きが変わる速さ' : 'マウスを動かしたときに、向きが変わる速さ'),
     { label: '酔い対策', note: comfortState(), desc: '画面の揺れ・映像の乱れ・視野の広さなど、酔いにくくする設定', to: 'comfort' },
     { label: 'ビデオの効果', desc: '砂嵐・走査線・ぼけの強さ。OFF がいちばん見やすい', val: () => ({ OFF: 'OFF', LOW: '弱', HIGH: '強' })[settings.vhs], step: cycleVhs },
