@@ -262,9 +262,8 @@ async function l28Life(k, L) {
   await kSay('これをくれた人は、ここで暮らした。壁の印の、ぜんぶの日を。'); await nar('寝台は、きれいに整えられていた。');
   state = 'transition'; talkHide(); fadeTo(1, 1); await l28Wait(1.2); w28Shot([2.2, 6.75, -.98], 5, -62); fadeTo(0, 1.6); TALK.on = true; state = 'talk'; L.look = false; await kSay('庭が、好きな人だった。だから、ここにした。'); await kSay('泣くと、嵐になると思っていた。……でも、ならなかった。\n悲しいのに、怖くない。こんな気持ちが、あるんだな。');
   state = 'transition'; talkHide(); fadeTo(1, 1); await l28Wait(1.2); w28Shot([-10.5, -6.4, 2.75], 5, -12); level28.warm = .25; L.warm = 1; fadeTo(0, 2); TALK.on = true; state = 'talk'; L.look = false; await kSay('見てくれ。……空が、赤い。\n君の話の、とおりだ。'); await kSay('ひとりだが、ひとりではない。\n呼んでくれる声を、ぜんぶ、覚えているから。'); await kSay('……ここに、いるよ。\n嵐は、もう来ない。'); 
-  noteEnd('keep'); k28Store({ end: true, left: false }); talkHide(); state = 'transition'; await l28Wait(2.5); fadeTo(1, 4); await l28Wait(4.6); if (l28Snd) l28Snd.mus.g.gain.setTargetAtTime(0, actx.currentTime, 2.5); unlockMouse();
-  const e = document.createElement('div'); e.textContent = N;
-  showMsg(`<div>ENDING</div><div class="jp">「 ここで暮らす 」<br><br>テープの最後には、だれかが、うれしそうに自分の名前を練習する声が<br>残っていた。――「${e.innerHTML}」</div><div class="k">Backrooms:REC　制作：かるわか<br>AI（Claude Code）で作成 ・ 非公式ファンゲーム<br><br>PRESS ENTER</div>`, () => backToTitle());
+  k28Store({ end: true, left: false }); talkHide(); state = 'transition'; await l28Wait(2.5); fadeTo(1, 4); await l28Wait(4.6); if (l28Snd) l28Snd.mus.g.gain.setTargetAtTime(0, actx.currentTime, 2.5); unlockMouse();
+  endShow('keep', { name: N }, () => backToTitle());
 }
 // 騎士が撮った映像：置いた場所から、ゆっくり見回す
 function w28Shot(p, stage, pitch) { const L = l28, w = level28; w.stage = stage; k28Dress(w); w.knight.hidden = true; placePlayer({ x: 128 + p[0], y: 128 + p[1], a: p[2] }); L.h = cam.h = k28Ground(w, cam.x, cam.y) + .56; cam.pitch = pitch || 0; const a0 = p[2]; let t = 0; animFn = dt => { if (scene !== 'level28') { animFn = null; return; } t += dt; cam.a = a0 + Math.sin(t * .22) * .22; cam.h = L.h + Math.sin(t * .9) * .004; }; }

@@ -7,13 +7,17 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#000000">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="48x48" href="icons/icon-48.png">
+<link rel="apple-touch-icon" href="icons/apple-180.png">
+<meta name="apple-mobile-web-app-title" content="Backrooms:REC">
 <title>Backrooms:REC</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=VT323&display=swap" rel="stylesheet">
 <script>
 // 版番号。js/core/version.js と同じにする（node tools/version.mjs 番号 で両方変わる）。
 // 全部のファイル名に ?v=番号 を付けて読むので、ブラウザに残った前の版のファイルとは混ざらない
-const BUILD = '0.89.0';
+const BUILD = '0.90.0';
 function loadFiles(list) {
   document.write(list.trim().split(/\s+/).map(f => f.endsWith('.css') ? `<link rel="stylesheet" href="${f}?v=${BUILD}">` : `<script src="${f}?v=${BUILD}"><\/script>`
     // このページだけ前の版が残っていたら、1 度だけ取り直す
@@ -332,6 +336,8 @@ js/net/multiplayer.js
 js/net/openworld.js
 js/net/safety.js
 js/ui/note.js
+js/ui/endings.js
+js/ui/app.js
 js/ui/photo.js
 js/ui/mplobby.js
 js/ui/keys.js

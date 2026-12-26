@@ -76,7 +76,6 @@ SPRITE_USE.frobj = s => { const L = lR; if (!L || L.busy) return; if (s.o === 'v
 function frEnd(L) {
   L.busy = true; state = 'transition'; setPrompt(''); moveMul = 1; noiseHit(.12, 'bandpass', 1500, 4, .2); setTimeout(() => frOn(L) && noiseHit(.5, 'bandpass', 320, 3, .22, .1), 240); setTimeout(() => { if (!frOn(L)) return; toast('「……ただいま」', 3.4); fadeTo(1, 2.6, '#fff6e2'); [392, 494, 587, 784, 988].forEach((f, i) => setTimeout(() => frOn(L) && blip(f, 2.6, 'sine', .026), i * 300)); }, 900);
   setTimeout(() => {
-    if (!frOn(L)) return; unlockMouse(); noteEnd(L.how === 'l3999' ? 'true' : 'home'); const n = Math.max(1, L.n);
-    showMsg(`<div>${L.how === 'l3999' ? 'THE TRUE ENDING' : 'ENDING'}</div><div class="jp">「 ${L.how === 'l3999' ? '本 当 の 終 わ り' : '帰　還'} 」<br><br>テープは、玄関の明かりを映したところで終わっている。<br>最後の数秒に、「おかえり」という声が入っている。<br><br>記録した時間　${$('counter').textContent}<br>通ってきた階層　${n}</div><div class="k">Backrooms:REC　制作：かるわか<br>AI（Claude Code）で作成 ・ 非公式ファンゲーム<br><br>PRESS ENTER</div>`, () => { if (frOn(L)) backToTitle(); });
+    if (!frOn(L)) return; unlockMouse(); endShow(L.how === 'l3999' ? 'true' : 'home', { time: $('counter').textContent, n: Math.max(1, L.n) }, () => { if (frOn(L)) backToTitle(); });
   }, 4400);
 }

@@ -5,7 +5,7 @@
 // ・実績を足すときは、下の ACH に 1 行足す
 const NOTE_KEY = 'brrec-note';
 const NOTE = Object.assign({ v: {}, x: {}, a: {}, e: {}, n: {}, b: '' }, (() => { try { return JSON.parse(localStorage.getItem(NOTE_KEY)) || {}; } catch (e) { return {}; } })());
-// v：階層 → [初めて着いた時刻, 着いた回数]　x：'level0>level1' → 時刻　a：実績 → 時刻　e：見た結末　n：数えているもの　b：名前の上に出す実績
+// v：階層 → [初めて着いた時刻, 着いた回数]　x：'level0>level1' → 時刻　a：実績 → 時刻　e：見た結末　d：結末のときの記録（endings.js）　n：数えているもの　b：名前の上に出す実績
 const noteMem = { last: 'title', skip: 0, drag: 0, wiki: null, load: null, saveT: 0, checkT: 0, dirty: false, pick: '', queue: [], showing: false };
 function noteSave() { noteMem.dirty = false; try { localStorage.setItem(NOTE_KEY, JSON.stringify(NOTE)); } catch (e) { /* 残せなくても遊べる */ } }
 function noteAdd(k, n = 1) { NOTE.n[k] = (NOTE.n[k] || 0) + n; noteMem.dirty = true; }
@@ -109,6 +109,7 @@ menus.note = () => {
   noteOpen('note');
   return [
     { ic: '&#9733;', label: '実績', note: `${ACH.filter(a => NOTE.a[a[0]]).length} / ${ACH.length}`, to: 'ach' },
+    { ic: '&#9670;', label: 'エンディング集', note: `${Object.keys(ENDS).filter(k => NOTE.e[k]).length} / ${Object.keys(ENDS).length}`, to: 'endings' },
     { ic: '&#8617;', label: '戻る', act: menuBack },
     ...(noteMem.wiki || []).map(l => {
       if (!NOTE.v[l.id]) return { ic: '&#9675;', label: '？？？', disabled: true };

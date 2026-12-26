@@ -7,7 +7,7 @@ name: itch.io に上げる
 on:
   push:
     branches: [main]
-    paths: ['index.html', 'css/**', 'js/**', 'models/**', 'CHANGELOG.md', 'CREDITS.txt', '.github/workflows/itch.yml']
+    paths: ['index.html', 'css/**', 'js/**', 'models/**', 'icons/**', 'manifest.webmanifest', 'CHANGELOG.md', 'CREDITS.txt', '.github/workflows/itch.yml']
   workflow_dispatch:
 permissions:
   contents: read
@@ -25,7 +25,7 @@ jobs:
       - name: 上げるファイルをまとめる
         run: |
           mkdir dist
-          cp -r index.html css js models CHANGELOG.md CREDITS.txt dist/
+          cp -r index.html manifest.webmanifest icons css js models CHANGELOG.md CREDITS.txt dist/
       - name: butler を用意する
         run: |
           curl -fsSL -o butler.zip https://broth.itch.zone/butler/linux-amd64/15.32.0/archive/default
