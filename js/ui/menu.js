@@ -46,6 +46,7 @@ const menus = {
     { label: '低負荷モード', desc: 'LDM：映像を粗くして軽くする。動きが重いときに ON', val: () => settings.ldm ? 'ON' : 'OFF', step: toggleLdm },
     { label: '血の色', desc: '血が出る場面の色。「なし」にすると、血を描かない（文章には残る所がある）', val: bloodName, tint: () => BLOOD.off ? '' : BLOOD.rgb, step: cycleBlood },
     { label: '見た目', desc: 'マルチプレイで、ほかの人から見える服や持ち物', to: 'look' },
+    { label: 'ゲームパッド', desc: 'ボタンの一覧と、振動・スティックの設定', to: 'pad' },
     { label: 'ログ', desc: '動きがおかしいときの記録を、見る・書き出す', to: 'log' },
     { ic: '&#8617;', label: '戻る', act: menuBack },
   ],

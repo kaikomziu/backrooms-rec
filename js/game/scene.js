@@ -23,7 +23,8 @@ function toast(text, sec = 4) {
 }
 // 調べられる物の案内
 function setPrompt(text) {
-  if (IS_TOUCH) text = text.replace(/^\[E\]\s*/, '');   // スマホは「調べる」ボタンで操作する
+  if (PAD.on) text = text.replace('[E]', `[${padName('a')}]`);
+  else if (IS_TOUCH) text = text.replace(/^\[E\]\s*/, '');   // スマホは「調べる」ボタンで操作する
   const p = $('prompt');
   if (p.textContent !== text) p.textContent = text;
   p.classList.toggle('show', !!text);

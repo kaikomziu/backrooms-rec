@@ -44,7 +44,7 @@ body.touch { overscroll-behavior:none; }
   :root { --size:clamp(14px,3.6vh,22px); }
   #menu { margin-top:1.5vh; font-size:clamp(18px,6vh,30px); }
   #title.setup .logo { font-size:clamp(24px,11vh,48px); }
-  #menu[data-mode=settings], #menu:is([data-mode=history],[data-mode=log],[data-mode=note],[data-mode=noteLv],[data-mode=ach],[data-mode=look]), #pauseMenu { font-size:clamp(14px,4.7vh,20px); }
+  #menu[data-mode=settings], #menu:is([data-mode=history],[data-mode=log],[data-mode=note],[data-mode=noteLv],[data-mode=ach],[data-mode=look],[data-mode=pad]), #pauseMenu { font-size:clamp(14px,4.7vh,20px); }
   .mLog { height:17vh; }
   .menu .mDesc { margin-top:.3em; padding-top:.35em; }
   #pause .pBox { padding:1.6vh 18px; }
@@ -59,3 +59,6 @@ body.touch { overscroll-behavior:none; }
 /* 指で、一時停止の箱と見た目の一覧を送れるように */
 :where(#pause .pBox), :where(#pause .pBox *) { touch-action:pan-y; }
 @media (max-height: 500px) { [data-mode=look] ul { max-height:38vh; overflow-y:auto; scrollbar-width:thin; } #lookCv { height:20vh; } }
+/* ゲームパッドで遊んでいるあいだは、画面のボタンを隠す（触ると、また出る） */
+body.pad #touch { opacity:0; }
+body.pad #mpLobby .padSel { outline:2px solid var(--osd); outline-offset:2px; }

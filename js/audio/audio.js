@@ -200,6 +200,7 @@ function blip(freq = 900, dur = .05, type = 'square', vol = .08) {
 }
 function staticBurst(dur = .4, vol = .25) {
   if (!actx) return;
+  if (dur > .2) padRumble(vol * 1.6, vol * 2, Math.min(dur, .8));
   const len = actx.sampleRate * dur, b = actx.createBuffer(1, len, actx.sampleRate), d = b.getChannelData(0);
   for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len);
   const s = actx.createBufferSource(), g = actx.createGain(); g.gain.value = vol;
@@ -212,6 +213,7 @@ function staticBurst(dur = .4, vol = .25) {
 function growl() {
   if (!actx) return;
   const t = actx.currentTime, dur = 1.6 + rnd() * 1.4, out = soundAny(380);
+  padRumble(.12, .3, dur * .7);
   const o = actx.createOscillator(); o.type = 'sawtooth'; o.frequency.setValueAtTime(70 + rnd() * 30, t);
   o.frequency.linearRampToValueAtTime(48 + rnd() * 20, t + dur);
   const lfo = actx.createOscillator(); lfo.frequency.value = 9 + rnd() * 8;
@@ -224,6 +226,7 @@ function growl() {
 function scream() {
   if (!actx) return;
   const t = actx.currentTime, dur = 1 + rnd() * .8, out = soundAny(1400);
+  padRumble(.15, .45, .5);
   const o = actx.createOscillator(); o.type = 'sawtooth';
   const f0 = 500 + rnd() * 300;
   o.frequency.setValueAtTime(f0, t); o.frequency.linearRampToValueAtTime(f0 * 1.4, t + .25); o.frequency.linearRampToValueAtTime(f0 * .8, t + dur);
@@ -252,6 +255,7 @@ function machine() {
 function thump(pan) {
   if (!actx) return;
   const t = actx.currentTime, out = behindWall(pan, 220);
+  padRumble(.45, .1, .12);
   const o = actx.createOscillator(); o.frequency.setValueAtTime(90, t); o.frequency.exponentialRampToValueAtTime(40, t + .15);
   const g = actx.createGain(); g.gain.setValueAtTime(.9, t); g.gain.exponentialRampToValueAtTime(.001, t + .25);
   o.connect(g); g.connect(out); o.start(t); o.stop(t + .3);
@@ -259,6 +263,7 @@ function thump(pan) {
 // 自分の心音
 function heartbeat(vol = .25) {
   if (!actx) return;
+  padRumble(vol * 1.4, 0, .09); setTimeout(() => padRumble(vol, 0, .08), 170);
   [0, .16].forEach((d, k) => {
     const t = actx.currentTime + d;
     const o = actx.createOscillator(); o.frequency.setValueAtTime(k ? 50 : 60, t); o.frequency.exponentialRampToValueAtTime(30, t + .12);

@@ -10,7 +10,7 @@ const IS_TOUCH = (() => {
     return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
   } catch (e) { return false; }
 })();
-const settings = Object.assign({ volume: 7, vhs: 'HIGH', bob: true, sens: 5, ldm: false, calm: false, steady: false, tunnel: false, dot: false, fov: 87, blood: 'red', space: true },
+const settings = Object.assign({ volume: 7, vhs: 'HIGH', bob: true, sens: 5, ldm: false, calm: false, steady: false, tunnel: false, dot: false, fov: 87, blood: 'red', space: true, rumble: true, padInv: false, padZone: 15 },
   JSON.parse(localStorage.getItem('brrec-settings') || '{}'));
 // ---------- 酔い対策 ----------
 // bob：画面の揺れ（手ぶれ・歩くときの上下。OFF が対策） / calm：映像の乱れを抑える / steady：勝手に動く視点を止める / tunnel：動くとき視界の端を暗く / dot：中央の点 / fov：視野の広さ（度）

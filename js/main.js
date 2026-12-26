@@ -22,6 +22,7 @@ function loop(t) {
   logTick(t);
   const dt = Math.min(.05, (t - lastT) / 1000); lastT = t;
 
+  padTick(dt);                 // ゲームパッド（pad.js）
   const still = shotFrozen();   // 写真モード（photo.js）：階層の動きも、時計も、電池も止める
   if (scene === 'title') updateCam(dt);
   else if (state === 'game') updatePlayer(dt);

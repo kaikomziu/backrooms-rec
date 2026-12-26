@@ -37,9 +37,9 @@
 .menu li.disabled { opacity:.35; cursor:default; }
 .menu li small { font-size:.6em; align-self:center; letter-spacing:.1em; }
 /* 設定・一時停止：日本語の項目。にじみを消して、行を広くとる */
-#menu[data-mode=settings], #menu:is([data-mode=history],[data-mode=log],[data-mode=note],[data-mode=noteLv],[data-mode=ach],[data-mode=look]), #pauseMenu { font-family:'BIZ UDGothic','MS Gothic',monospace; letter-spacing:.04em; text-shadow:none; }
-#menu[data-mode=settings], #menu:is([data-mode=history],[data-mode=log],[data-mode=note],[data-mode=noteLv],[data-mode=ach],[data-mode=look]) { width:min(620px,88vw); font-size:clamp(17px,1.8vw,24px); background:rgba(8,8,8,.85); padding:.7em; }
-#menu[data-mode=settings] li, #menu:is([data-mode=history],[data-mode=log],[data-mode=note],[data-mode=noteLv],[data-mode=ach],[data-mode=look]) li, #pauseMenu li { padding:0 .7em; min-height:2.1em; }
+#menu[data-mode=settings], #menu:is([data-mode=history],[data-mode=log],[data-mode=note],[data-mode=noteLv],[data-mode=ach],[data-mode=look],[data-mode=pad]), #pauseMenu { font-family:'BIZ UDGothic','MS Gothic',monospace; letter-spacing:.04em; text-shadow:none; }
+#menu[data-mode=settings], #menu:is([data-mode=history],[data-mode=log],[data-mode=note],[data-mode=noteLv],[data-mode=ach],[data-mode=look],[data-mode=pad]) { width:min(620px,88vw); font-size:clamp(17px,1.8vw,24px); background:rgba(8,8,8,.85); padding:.7em; }
+#menu[data-mode=settings] li, #menu:is([data-mode=history],[data-mode=log],[data-mode=note],[data-mode=noteLv],[data-mode=ach],[data-mode=look],[data-mode=pad]) li, #pauseMenu li { padding:0 .7em; min-height:2.1em; }
 .mVal { display:flex; align-items:center; justify-content:flex-end; gap:.3em; }
 .mVal em { font-style:normal; min-width:2.6em; text-align:center; font-weight:bold; }
 .mVal b { padding:.1em .5em; font-size:.8em; opacity:.6; }
@@ -61,7 +61,7 @@
 .mHist details[open] { padding-bottom:.8em; }
 .mHist .li { position:relative; padding:.12em 0 .12em 1.1em; }
 .mHist .li::before { content:'・'; position:absolute; left:0; }
-#menu:is([data-mode=history],[data-mode=log],[data-mode=note],[data-mode=noteLv],[data-mode=ach],[data-mode=look]) { max-width:88vw; width:min(760px,88vw); }
+#menu:is([data-mode=history],[data-mode=log],[data-mode=note],[data-mode=noteLv],[data-mode=ach],[data-mode=look],[data-mode=pad]) { max-width:88vw; width:min(760px,88vw); }
 .mLog { height:min(26vh,260px); overflow:auto; overscroll-behavior:contain; touch-action:pan-x pan-y; margin-top:.5em; padding:.5em .7em; border:1px solid rgba(242,240,226,.25);
   font:inherit; font-size:.62em; line-height:1.5; white-space:pre-wrap; word-break:break-all; text-align:left; scrollbar-width:thin; scrollbar-color:rgba(242,240,226,.5) transparent; }
 /* 設定を開いているあいだは、題字を小さくして場所を空ける */
@@ -83,3 +83,5 @@
 #ach b { font-size:1.25em; }
 #ach span { font-size:.8em; opacity:.8; }
 #lookCv { display:block; position:static; width:auto; max-width:100%; height:min(150px,24vh); margin:0 auto .4em; image-rendering:pixelated; background:rgba(242,240,226,.12); }
+[data-mode=pad] .mHead td { white-space:nowrap; }
+#pause .pBox { scrollbar-width:thin; scrollbar-color:rgba(242,240,226,.5) transparent; }
