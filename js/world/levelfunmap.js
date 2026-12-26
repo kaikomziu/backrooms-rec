@@ -60,6 +60,12 @@ function pfTex() {
   const flat = (r, g, b, n = 8) => withMip(makeTex((x, y) => { const v = fa(x, y) * n * .5 + nz(n); return [r + v, g + v, b + v]; }));
   T.white = flat(214, 212, 206, 5); T.cloth = withMip(makeTex((x, y) => { const v = Math.sin(x * .39) * 11 + nz(6); return [206 + v, 206 + v, 206 + v]; })); T.wall = flat(232, 194, 60, 6); T.wood = withMip(makeTex((x, y) => { const v = Math.sin(y * .5 + fb(x, y) * 2) * 9 + nz(8); return [206 + v, 178 + v, 132 + v]; }));
   T.sponge = flat(212, 190, 150, 26); T.body = withMip(makeTex((x, y) => { const v = fb(x, y) * 5 + nz(3); return [212 + v, 206 + v, 196 + v]; }));
+  // Partygoer の体：くすんだ黄色の布のような肌に、赤い汚れ。顔は、赤い塗料をこすりつけて描いてある
+  { const skin = () => withMip(makeTex((x, y) => { const v = fb(x, y) * 13 + fa(x, y) * 6 + nz(8); return [204 + v, 170 + v, 40 + v * .5]; })), blot = L => { const M = new Float32Array(TS * TS); for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) { let m = 0; for (const [u, v, a, b, k] of L) { let dx = Math.abs(x / TS - u); dx = Math.min(dx, 1 - dx); const d = Math.hypot(dx / a, (y / TS - v) / b) + fb(x, y) * .32 + fa(x, y) * .16; m = Math.max(m, k * Math.max(0, Math.min(1, (1.15 - d) * 1.5))); } M[y * TS + x] = Math.min(.9, m); } return M; };
+    T.goer = bloodTex(skin(), blot([[.09, .5, .09, .055, .8], [.055, .57, .05, .06, .6], [.93, .36, .05, .035, .45], [.5, .6, .12, .08, .7], [.72, .42, .06, .06, .6], [.95, .72, .04, .035, .5]]), 2, .95);
+    const c = document.createElement('canvas'); c.width = c.height = TS; const g = c.getContext('2d'); g.fillStyle = '#000'; g.fillRect(0, 0, TS, TS); g.lineCap = 'round'; g.strokeStyle = g.fillStyle = g.shadowColor = '#fff'; g.shadowBlur = 7;
+    for (const x of [48, 80]) { g.beginPath(); g.ellipse(x, 39, 6, 13, 0, 0, 6.3); g.fill(); } g.beginPath(); g.moveTo(27, 66); g.quadraticCurveTo(64, 84, 101, 66); g.quadraticCurveTo(94, 98, 64, 99); g.quadraticCurveTo(34, 98, 27, 66); g.fill(); g.globalAlpha = .28; g.lineWidth = 5; for (const [x, y, u, v] of [[98, 64, 109, 54], [30, 64, 20, 57], [50, 52, 48, 63], [82, 52, 85, 65], [58, 98, 55, 112], [76, 96, 80, 106]]) { g.beginPath(); g.moveTo(x, y); g.lineTo(u, v); g.stroke(); }
+    const D = g.getImageData(0, 0, TS, TS).data, M = new Float32Array(TS * TS); for (let i = 0; i < M.length; i++) M[i] = Math.min(.96, D[i * 4] / 255 * (1 + fa(i % TS, i / TS | 0) * .22)); const f = skin(), n = f.near, r = [126, 22, 14]; T.goerF = bloodTex(f, M, 2, .85); T.goerN = { near: {}, far: {} }; ['r', 'g', 'b'].forEach((h, q) => { T.goerN.near[h] = n[h].slice(); for (let i = 0; i < M.length; i++) T.goerN.near[h][i] = n[h][i] * (1 - M[i]) + r[q] * M[i]; }); T.goerN = withMip(T.goerN.near); }
   { const M = new Float32Array(TS * TS); for (let i = 0; i < M.length; i++) M[i] = Math.max(0, Math.min(.92, .35 + fb(i % TS, i / TS | 0) * .5)); T.red = bloodTex(flat(214, 196, 176, 10), M); }
   T.note = withMip(canvasTex(makeTex(() => [240 + nz(6), 236 + nz(6), 218 + nz(6)]), g => { g.strokeStyle = '#b81e18'; g.lineWidth = 6; g.beginPath(); g.moveTo(46, 22); g.lineTo(46, 38); g.moveTo(82, 22); g.lineTo(82, 38); g.stroke(); g.beginPath(); g.arc(64, 42, 24, .3, 2.84); g.stroke(); g.fillStyle = '#3a4a80'; for (let k = 0; k < 5; k++) g.fillRect(16, 78 + k * 9, 96 - k * 11 % 30, 3); }));
   return T;
@@ -164,24 +170,26 @@ function pfFurnish(w, R, o) {
 }
 
 // ---------- Partygoer の体 ----------
-// 目鼻も指も無い、つるりとした黄色い体。顔には、赤い塗料のようなもので笑顔が描いてある
-// g：{ x, y, a, ph（歩き）, k（0 立っている 〜 1 追っている）, hat, tilt }
-function pfBody(w, g) {
-  const T = pfTex(), B = l2Kit(w, [], (p, n) => { const s = sampleL(w, w.lmap, Math.max(.1, Math.min(w.MW - .1, p[0])), Math.max(.1, Math.min(w.MH - .1, p[1]))); return s * (.86 + .24 * n[2] + .14 * (n[0] * .5 - n[1] * .4)) * lightLevel; }), c = Math.cos(g.a), s = Math.sin(g.a), k = g.k, sw = Math.sin(g.ph) * (.35 + .65 * k), ln = .02 + k * .16;
-  const P = (f, a, z) => [g.x + c * (f + z * ln) - s * a, g.y + s * (f + z * ln) + c * a, z], Y = [236, 196, 44], limb = (p, q, r0, r1) => { const d = [q[0] - p[0], q[1] - p[1], q[2] - p[2]], l = Math.hypot(...d) || 1; B.lathe(p, d.map(v => v / l), [[0, -r0 * .8], [r0 * .8, -r0 * .3], [r0, l * .2], [(r0 + r1) / 2, l * .6], [r1, l * .95], [r1 * .75, l + r1 * .5], [0, l + r1 * .85]], T.body, Y, 9); };
-  for (const e of [-1, 1]) {
-    const f = sw * e * (.09 + .1 * k), up = Math.max(0, -Math.cos(g.ph) * e) * .06 * k, kn = P(f * .5 + .025 * k, e * .05, .2 + up); limb(P(0, e * .042, .4), kn, .044, .034); limb(kn, P(f - .02, e * .05, .03 + up), .034, .028); limb(P(f - .02, e * .05, .022 + up), P(f + .05, e * .054, .02 + up), .025, .022);
-    // 腕：ふだんは真下に垂れ、追うときは前へ伸ばす
-    const r = .02 + k * .24 - f * .4, hz = .27 + k * .32 + sw * e * .02, sh = P(0, e * .088, .63), el = P(r * .42 - .015, e * (.112 + .01 * k), .45 + k * .09); limb(sh, el, .032, .026); limb(el, P(r, e * (.1 - .03 * k), hz), .026, .024);
-  }
-  B.lathe(P(0, 0, .37), [c * ln, s * ln, 1].map(v => v / Math.hypot(1, ln)), [[0, -.03], [.06, -.015], [.083, .04], [.077, .11], [.082, .18], [.09, .24], [.074, .285], [.036, .315], [.03, .345]], T.body, Y, 14);
-  // 頭と、描かれた笑顔
-  const t = g.tilt || 0, hr = .083, H = P(.004, 0, .775), U = (yaw, pit, o = 1) => { const y = yaw * Math.cos(t) - pit * Math.sin(t), p = yaw * Math.sin(t) + pit * Math.cos(t), q = hr * o, f = Math.cos(y) * Math.cos(p), a = Math.sin(y) * Math.cos(p); return [H[0] + (c * f - s * a) * q, H[1] + (s * f + c * a) * q, H[2] + Math.sin(p) * q * 1.12]; };
-  B.lathe([H[0], H[1], H[2] - hr * 1.12], [0, 0, 1], [0, 1, 2, 3, 4, 5, 6, 7, 8].map(i => { const a = i / 8 * Math.PI; return [Math.sin(a) * hr, (1 - Math.cos(a)) * hr * 1.12]; }), T.body, Y, 14);
-  const C = BLOOD.off ? [190, 30, 24] : BLOOD.rgb.map(v => Math.min(255, v * 1.2 + 4)), ink = (Q, r) => B.tube(Q, r, T.white, C, 5, 0);
-  for (const e of [-1, 1]) { ink([U(e * .34, .42, 1.005), U(e * .345, .28, 1.005), U(e * .34, .12, 1.005)], .0085); ink([U(e * .34, .12, 1.004), U(e * .335, -.02 - (e > 0 ? .14 : 0), 1.004)], .003); }
-  ink([[-.66, -.06], [-.58, -.24], [-.4, -.4], [-.2, -.48], [0, -.51], [.2, -.48], [.4, -.4], [.58, -.24], [.66, -.06]].map(([a, b]) => U(a, b, 1.005)), .0085); for (const [a, b, l] of [[-.42, -.4, .2], [.12, -.5, .26], [.5, -.33, .14]]) ink([U(a, b, 1.004), U(a, b - l, 1.004)], .003);
-  if (g.hat) { const p = [H[0], H[1], H[2] + hr * .98]; B.lathe(p, [0, 0, 1], [[.056, -.012], [.03, .06], [0, .13]], T.white, [62, 124, 210], 10); B.lathe([p[0], p[1], p[2] + .12], [0, 0, 1], [[0, 0], [.015, .012], [0, .026]], T.white, [240, 240, 236], 6); for (const h of [.02, .062]) B.lathe([p[0], p[1], p[2] + h], [0, 0, 1], [[.056 - h * .43 + .0015 - .005, 0], [.051 - h * .43, .012]], T.white, [244, 214, 92], 10); }
+// 裾の広がった、黄色い布のような体。足は見えない。首が無く、肩から、平らな頭へそのまま続く
+// 顔には、赤い塗料をこすりつけたような笑顔。片手に、赤い風船を持っている
+// g：{ x, y, a, ph（歩き）, k（0 立っている 〜 1 追っている）, tilt } / t：時刻（風船の揺れ）
+const PF_FORM = [[0, .172, .152, 2], [.05, .158, .138, 2], [.18, .13, .112, 2], [.34, .113, .094, 2.1], [.5, .108, .086, 2.2], [.6, .102, .08, 2.4], [.68, .091, .076, 2.8], [.76, .084, .075, 3.2], [.86, .082, .074, 3.4], [.915, .079, .071, 3.4], [.938, .062, .055, 3]], PF_SEG = 20;
+function pfBody(w, g, time = 0) {
+  const T = pfTex(), B = l2Kit(w, [], (p, n) => { const s = sampleL(w, w.lmap, Math.max(.1, Math.min(w.MW - .1, p[0])), Math.max(.1, Math.min(w.MH - .1, p[1]))); return s * (.86 + .24 * n[2] + .34 * (n[0] * .5 - n[1] * .4)) * lightLevel * (.8 + .22 * Math.min(1, p[2] * 1.6)); }), c = Math.cos(g.a), s = Math.sin(g.a), k = g.k, W3 = [204, 204, 204];
+  const sw = Math.sin(g.ph * .5), ln = .015 + k * .13, tilt = (g.tilt || 0) * .35, P = (f, a, z) => { const F = f + z * z * ln, A = a + sw * .035 * z + tilt * Math.max(0, z - .55); return [g.x + c * F - s * A, g.y + s * F + c * A, z]; };
+  // 体と頭：高さごとの断面をつなぐ。頭へいくほど、四角くなる
+  const ring = ([z, a, f, e]) => { const h = Math.max(0, 1 - z / .3), o = []; for (let i = 0; i <= PF_SEG; i++) { const t = i / PF_SEG * 6.28318, C = Math.cos(t), S = Math.sin(t), r = (Math.abs(C / f) ** e + Math.abs(S / a) ** e) ** (-1 / e) * (1 + h * (.07 * Math.sin(t * 4 + 1) + .05 * Math.sin(t * 3 - g.ph * .5))), N = [c * C - s * S, s * C + c * S, z > .92 ? .7 : .12]; o.push([P(C * r - h * k * .05, S * r - sw * h * .02, z), N]); } return o; }, R = PF_FORM.map(ring), face = BLOOD.off ? T.goerN : T.goerF;
+  for (let j = 0; j + 1 < R.length; j++) { const z0 = PF_FORM[j][0], z1 = PF_FORM[j + 1][0]; for (let i = 0; i < PF_SEG; i++) {
+    const A = R[j][i], D = R[j][i + 1], E = R[j + 1][i + 1], G = R[j + 1][i], m = [0, 1, 2].map(q => A[1][q] + D[1][q] + E[1][q] + G[1][q]), l = Math.hypot(...m), q = i < PF_SEG / 2 ? i : i - PF_SEG, on = z0 >= .67 && q >= -4 && q < 4, u = on ? v => .5 + (v - .001 * Math.sign(v)) / 8.02 : v => v / PF_SEG * .999, V = on ? z => Math.min(.999, (.94 - z) / .265) : z => (1 - z) * .999, i0 = on ? q : i;
+    B.quad([A[0], D[0], E[0], G[0]], [u(i0), V(z0), u(i0 + 1), V(z0), u(i0 + 1), V(z1), u(i0), V(z1)], m.map(v => v / l), on ? face : T.goer, W3, [A[1], D[1], E[1], G[1]]);
+  } }
+  { const L = R[R.length - 1], o = P(0, 0, .944), n = [0, 0, 1]; for (let i = 0; i < PF_SEG; i++) B.quad([L[i][0], L[i + 1][0], o, o], [.1, .1, .2, .1, .15, .2, .15, .2], n, T.goer, W3); }
+  // 腕：太い袖のような形。追うときは、前へ伸ばす。右手には風船のひも
+  const red = BLOOD.off ? W3 : BLOOD.rgb.map((v, i) => Math.min(230, 70 + (v + 8) / [204, 170, 40][i] * 130)), limb = (p, q, r0, r1, cap) => { const d = q.map((v, i) => v - p[i]), l = Math.hypot(...d) || 1; B.lathe(p, d.map(v => v / l), [[r0 * .7, -r0 * .5], [r0, l * .1], [(r0 + r1) / 2, l * .55], [r1, l], ...(cap ? [] : [[r1 * .6, l + r1 * .6]])], T.goer, W3, 9); if (cap) B.lathe(q, d.map(v => v / l), [[r1, 0], [r1 * 1.08, r1 * .5], [r1 * .95, r1 * 1.05], [r1 * .6, r1 * 1.45], [0, r1 * 1.6]], T.goer, red, 9); };
+  let hand; for (const e of [-1, 1]) { const b = e < 0, r = k * .2 + Math.sin(g.ph * .5 + e) * .02, up = b ? .1 : 0, sh = P(0, e * .082, .605), el = P(.02 + r * .5, e * (.168 - .035 * k), .47 + k * .06), h = P(.045 + r * 1.1, e * (.195 - .09 * k * (b ? .5 : 1)), .345 + up + k * (b ? .07 : .2)); limb(sh, el, .052, .047); limb(el, h, .046, .036, 1); if (b) hand = h; }
+  // 赤い風船：ひもの先で、少し遅れて揺れる
+  const bx = Math.sin(time * .9 + g.role) * .02 - k * .09, by = Math.sin(time * .7 + g.role * 2) * .015, top = [hand[0] + c * bx - s * by, hand[1] + s * bx + c * by, .775 + Math.sin(time * 1.1) * .006];
+  B.tube([[hand[0], hand[1], hand[2] - .06], hand, [hand[0] * .6 + top[0] * .4 + .008, hand[1] * .6 + top[1] * .4, hand[2] * .55 + top[2] * .45], top], .0024, T.white, [226, 222, 212], 3); pfBalloon(B, T, top[0], top[1], top[2], [150, 26, 22]);
   return B.Q;
 }
 

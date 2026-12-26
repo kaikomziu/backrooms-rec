@@ -15,3 +15,28 @@
 #msg .jp { font-family:'BIZ UDGothic','MS Gothic',monospace; font-size:.6em; opacity:.8; letter-spacing:.15em; }
 #flash { position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
 #msg, #play, #boot, #intro { z-index:2; }
+/* SIGNAL LOST（js/ui/lost.js）：途切れていく映像 → 記録の票 */
+#msg.lost { background:#000; white-space:normal; }
+#msg.lost canvas { position:absolute; inset:0; width:100%; height:100%; transition:opacity 1.6s; }
+#msg.lost.card canvas { opacity:.2; animation:lostStill 1.8s ease-out; }
+#msg.lost::after { content:''; position:absolute; inset:0; pointer-events:none; background:repeating-linear-gradient(0deg,rgba(0,0,0,.22) 0 1px,transparent 1px 4px), radial-gradient(ellipse at center,transparent 45%,rgba(0,0,0,.6)); }
+#msg .lTop { position:absolute; top:calc(5vh + env(safe-area-inset-top)); left:5vw; right:5vw; display:flex; justify-content:space-between; font-size:clamp(15px,.7em,26px); letter-spacing:.12em; opacity:.8; z-index:1; }
+#msg.card .lTop { opacity:.45; transition:opacity 1s; }
+#msg .lCard { position:relative; z-index:1; display:none; flex-direction:column; align-items:center; max-width:90vw; }
+#msg.card .lCard { display:flex; }
+#msg .lt { font-size:1.55em; letter-spacing:.24em; margin-right:-.24em; line-height:1.2; white-space:nowrap; }
+#msg .lt i { font-style:normal; display:inline-block; animation:lostChar .5s var(--d) ease-out both; }
+#msg.lost .jp { margin-top:2.4vh; opacity:.9; line-height:1.9; }
+#msg.lost .ln { animation:lostLine .8s var(--d) ease-out both; }
+#msg .lb { margin-top:3.4vh; padding:1.4vh 0; border-top:1px solid rgba(255,255,255,.28); border-bottom:1px solid rgba(255,255,255,.28); font:clamp(12px,.46em,17px)/1.75 'BIZ UDGothic','MS Gothic',monospace; letter-spacing:.1em; min-width:min(25em,86vw); }
+#msg .lr { display:flex; justify-content:space-between; gap:2.4em; opacity:.75; animation:lostRow .5s var(--d) both; }
+#msg .lr b { font-weight:400; }
+#msg.lost .k { margin-top:3vh; animation:lostRow .6s var(--d) both; }
+#msg.now .lCard * { animation:none; }
+@keyframes lostChar { 0% { opacity:0; transform:translateX(.18em) scaleX(1.5); text-shadow:.14em 0 rgba(255,70,90,.7),-.14em 0 rgba(70,210,255,.7); } 100% { opacity:1; transform:none; } }
+@keyframes lostLine { from { opacity:0; clip-path:inset(0 100% 0 0); } to { opacity:.999; clip-path:inset(0 0 0 0); } }
+@keyframes lostRow { from { opacity:0; } }
+@keyframes lostStill { from { opacity:0; } }
+@media (max-height:480px) { #msg.lost { font-size:19px; } #msg .lt { font-size:1.3em; } #msg.lost .jp { margin-top:1vh; line-height:1.55; } #msg .lb { margin-top:1.6vh; padding:.6vh 0; line-height:1.45; } #msg.lost .k { margin-top:1.4vh; } }
+@media (max-width:560px) { #msg.lost .jp { letter-spacing:.06em; } #msg .lb { letter-spacing:.03em; } #msg .lr { gap:1em; text-align:left; } }
+@media (prefers-reduced-motion:reduce) { #msg .lt i, #msg.lost .ln { animation-name:lostRow; } }

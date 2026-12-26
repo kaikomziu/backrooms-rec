@@ -53,8 +53,8 @@ function pfGoers(L, w) {
   const c = []; for (let i = 0; i < L.flow.length; i++) if (L.flow[i] > 15) c.push(i);
   for (let k = 0; k < 3 && c.length; k++) {
     let i = pick(c); for (let q = 0; q < 40 && L.goers.some(g => Math.hypot(g.x - i % w.MW, g.y - (i / w.MW | 0)) < 9); q++) i = pick(c);
-    const g = { x: i % w.MW + .5, y: (i / w.MW | 0) + .5, a: Math.random() * 6.28, ph: Math.random() * 6, k: 0, hat: k === 0, tilt: 0, st: 'stand', t: Math.random() * 6, F: null, stun: 0, role: k, see: false, d: 99 };
-    g.part = { x: g.x, y: g.y, r: .55, far: 26, q: [], dyn: () => pfBody(w, g) }; w.parts.push(g.part); L.goers.push(g);
+    const g = { x: i % w.MW + .5, y: (i / w.MW | 0) + .5, a: Math.random() * 6.28, ph: Math.random() * 6, k: 0, tilt: 0, st: 'stand', t: Math.random() * 6, F: null, stun: 0, role: k, see: false, d: 99 };
+    g.part = { x: g.x, y: g.y, r: .55, far: 26, q: [], dyn: t => pfBody(w, g, t) }; w.parts.push(g.part); L.goers.push(g);
   }
 }
 const pfOpen = (w, x, y) => x > 0 && y > 0 && x < w.MW && y < w.MH && !w.navMap[y * w.MW + x];
@@ -94,7 +94,7 @@ function pfGoerTick(dt, L, w) {
     if (!L.hunt && g.see && L.t > 8) { pfHunt(L, w, g); any = true; }
   }
   if (near < 6 && (L.hunt || near < 4) && !frozen && (L.beat -= dt) < 0) { L.beat = .42 + near * .08; heartbeat(.3 - near * .03); }
-  if (!L.hunt) { if (near < 8 && L.blind <= 0 && !L.hide) { const g = L.goers.find(g => g.d < 8 && pfClear(cam.x, cam.y, g.x, g.y) && (g.x - cam.x) * Math.cos(cam.a) + (g.y - cam.y) * Math.sin(cam.a) > g.d * .75); if (g) pfSay('g1', '誰かが立っている。……つるりとした、黄色い体。顔には、赤い塗料で笑顔が描いてある。', 5); } if ((L.laugh -= dt) < 0) { L.laugh = 16 + Math.random() * 18; const g = pick(L.goers); if (g) pfLaugh(Math.atan2(g.y - cam.y, g.x - cam.x), Math.max(.015, .07 * (1 - g.d / 30))); } return false; }
+  if (!L.hunt) { if (near < 8 && L.blind <= 0 && !L.hide) { const g = L.goers.find(g => g.d < 8 && pfClear(cam.x, cam.y, g.x, g.y) && (g.x - cam.x) * Math.cos(cam.a) + (g.y - cam.y) * Math.sin(cam.a) > g.d * .75); if (g) pfSay('g1', '誰かが立っている。……裾の広がった、黄色い体。平らな顔に、赤い塗料で笑顔が描いてある。片手に、赤い風船。', 5); } if ((L.laugh -= dt) < 0) { L.laugh = 16 + Math.random() * 18; const g = pick(L.goers); if (g) pfLaugh(Math.atan2(g.y - cam.y, g.x - cam.x), Math.max(.015, .07 * (1 - g.d / 30))); } return false; }
   if (any) L.lost = 0; else L.lost += dt; if ((L.flankT -= dt) < 0) pfPlan(L, w); if (L.lost > (L.hide ? 3.5 : 3) && !(L.hide && L.hide.seen)) pfGiveUp(L, w, L.hide ? '足音が、テーブルの横を通り過ぎていった。……見つかって、いない。' : '笑い声が、遠ざかっていく。……見失ったらしい。'); return false;
 }
 // 途中に、テーブルや椅子の置かれたマスが無いか

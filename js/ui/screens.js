@@ -60,12 +60,17 @@ function showTitle() {
   }, 1500);
 }
 
+// 文の出る画面。SIGNAL LOST で始まるものは、テープが途切れる演出（lost.js）になる
 function showMsg(html, onClose) {
   state = 'msg';
   const m = $('msg');
-  m.innerHTML = html;
+  m.classList.remove('lost', 'card', 'now');
   m.classList.add('show');
-  msgClose = () => { m.classList.remove('show'); msgClose = null; onClose && onClose(); };
+  const skip = html.startsWith('<div>SIGNAL LOST</div>') ? lostStart(m, html) : null;
+  if (!skip) m.innerHTML = html;
+  msgClose = () => {
+    if (skip && !skip()) return;                               // まだ途中：先へ飛ばすだけ
+    m.classList.remove('show'); msgClose = null; onClose && onClose(); };
 }
 let msgClose = null;
 

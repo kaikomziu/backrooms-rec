@@ -3,7 +3,7 @@ addEventListener('keydown', e => {
   if (state === 'boot') { startTape(); return; }
   if (state === 'intro') { showTitle(); return; }
   if (state === 'talk') { talkKey(e); return; }                // 会話（talk.js）
-  if (state === 'msg') { if (msgClose) msgClose(); return; }
+  if (state === 'msg') { if (msgClose && !e.repeat) msgClose(); return; }   // 押しっぱなしでは閉じない
 
   if (state === 'photo') { shotKey(e); return; }               // 写真モード（photo.js）
 
