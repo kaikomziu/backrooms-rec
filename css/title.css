@@ -37,9 +37,9 @@
 .menu li.disabled { opacity:.35; cursor:default; }
 .menu li small { font-size:.6em; align-self:center; letter-spacing:.1em; }
 /* 設定・一時停止：日本語の項目。にじみを消して、行を広くとる */
-#menu[data-mode=settings], #menu:is([data-mode=history],[data-mode=log]), #pauseMenu { font-family:'BIZ UDGothic','MS Gothic',monospace; letter-spacing:.04em; text-shadow:none; }
-#menu[data-mode=settings], #menu:is([data-mode=history],[data-mode=log]) { width:min(620px,88vw); font-size:clamp(17px,1.8vw,24px); background:rgba(8,8,8,.85); padding:.7em; }
-#menu[data-mode=settings] li, #menu:is([data-mode=history],[data-mode=log]) li, #pauseMenu li { padding:0 .7em; min-height:2.1em; }
+#menu[data-mode=settings], #menu:is([data-mode=history],[data-mode=log],[data-mode=note],[data-mode=noteLv],[data-mode=ach]), #pauseMenu { font-family:'BIZ UDGothic','MS Gothic',monospace; letter-spacing:.04em; text-shadow:none; }
+#menu[data-mode=settings], #menu:is([data-mode=history],[data-mode=log],[data-mode=note],[data-mode=noteLv],[data-mode=ach]) { width:min(620px,88vw); font-size:clamp(17px,1.8vw,24px); background:rgba(8,8,8,.85); padding:.7em; }
+#menu[data-mode=settings] li, #menu:is([data-mode=history],[data-mode=log],[data-mode=note],[data-mode=noteLv],[data-mode=ach]) li, #pauseMenu li { padding:0 .7em; min-height:2.1em; }
 .mVal { display:flex; align-items:center; justify-content:flex-end; gap:.3em; }
 .mVal em { font-style:normal; min-width:2.6em; text-align:center; font-weight:bold; }
 .mVal b { padding:.1em .5em; font-size:.8em; opacity:.6; }
@@ -56,15 +56,29 @@
 .mHead td { text-align:right; padding:.22em 0; }
 /* 更新履歴 */
 .mHist { height:min(46vh,520px); overflow-y:auto; overscroll-behavior:contain; font-size:.74em; line-height:1.65; padding-right:.6em; text-align:left; scrollbar-width:thin; scrollbar-color:rgba(242,240,226,.5) transparent; }
-.mHist, .mHist * { touch-action:pan-y; }
+.mHist, .mHist *, .menu ul, .menu ul * { touch-action:pan-y; }
 .mHist summary { cursor:pointer; font-weight:bold; padding:.35em 0; border-bottom:1px solid rgba(242,240,226,.25); }
 .mHist details[open] { padding-bottom:.8em; }
 .mHist .li { position:relative; padding:.12em 0 .12em 1.1em; }
 .mHist .li::before { content:'・'; position:absolute; left:0; }
-#menu:is([data-mode=history],[data-mode=log]) { max-width:88vw; width:min(760px,88vw); }
+#menu:is([data-mode=history],[data-mode=log],[data-mode=note],[data-mode=noteLv],[data-mode=ach]) { max-width:88vw; width:min(760px,88vw); }
 .mLog { height:min(26vh,260px); overflow:auto; overscroll-behavior:contain; touch-action:pan-x pan-y; margin-top:.5em; padding:.5em .7em; border:1px solid rgba(242,240,226,.25);
   font:inherit; font-size:.62em; line-height:1.5; white-space:pre-wrap; word-break:break-all; text-align:left; scrollbar-width:thin; scrollbar-color:rgba(242,240,226,.5) transparent; }
 /* 設定を開いているあいだは、題字を小さくして場所を空ける */
 #title.setup .logo { font-size:clamp(32px,7vw,96px); }
 #title.setup .evid, #title.setup .sub, #title.setup .hint { display:none; }
 .hint { position:absolute; bottom:10vh; font-size:clamp(14px,1.5vw,20px); letter-spacing:.3em; opacity:.5; }
+/* 探索ノート・実績 */
+.nLv p { margin-bottom:.6em; }
+.menu .nA { display:inline-block; vertical-align:middle; padding:.25em 0; line-height:1.35; }
+.menu .nA small { display:block; font-size:.68em; letter-spacing:0; opacity:.8; }
+.menu .nA.off { opacity:.55; }
+[data-mode=ach] li > span { display:flex; align-items:center; }
+[data-mode=ach] li > small { white-space:nowrap; }
+#ach { position:absolute; left:50%; top:9vh; z-index:5; transform:translate(-50%,-1.2em); opacity:0; transition:opacity .4s, transform .4s; pointer-events:none; text-align:center;
+  padding:.5em 1.6em; background:rgba(8,8,8,.82); border:2px solid rgba(242,240,226,.7); font-family:'BIZ UDGothic','MS Gothic',monospace; font-size:clamp(13px,1.4vw,18px); text-shadow:none; }
+#ach.show { opacity:1; transform:translate(-50%,0); }
+#ach :is(small,b,span) { display:block; }
+#ach small { font-size:.75em; letter-spacing:.4em; opacity:.7; }
+#ach b { font-size:1.25em; }
+#ach span { font-size:.8em; opacity:.8; }

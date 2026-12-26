@@ -118,6 +118,7 @@ function loop(t) {
   if (state !== 'boot') updateOSD(dt);
   updateVideoLight(dt);
   mpUpdate(dt);
+  noteTick(dt);
   requestAnimationFrame(loop);
 }
 saveSettings();

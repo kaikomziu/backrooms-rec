@@ -245,7 +245,7 @@
     if (a === 'close') return close();
     if (!cheat.admin) return;
     switch (a) {
-      case 'warp': query = ''; close(false); $('pause').classList.remove('show'); GROUPS[+b.dataset.g][1][+b.dataset.i][2](); if (!isTouch) lockMouse(); return;
+      case 'warp': noteMem.skip = Date.now(); query = ''; close(false); $('pause').classList.remove('show'); GROUPS[+b.dataset.g][1][+b.dataset.i][2](); if (!isTouch) lockMouse(); return;
       case 'title': close(false); dev.title(); return;
       case 'god': cheat.god = !cheat.god; break;
       case 'noclip': noclip = !noclip; break;

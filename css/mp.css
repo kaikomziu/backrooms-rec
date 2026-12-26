@@ -52,6 +52,9 @@ body.touch #mpInfo { top:calc(4vh + clamp(30px,6vh,42px) + env(safe-area-inset-t
 #mpChat.show { display:flex; }
 #mpChat input { flex:1; font-family:'BIZ UDGothic','MS Gothic',monospace; font-size:clamp(13px,2.4vh,16px); color:var(--osd);
   background:rgba(0,0,0,.55); border:1px solid var(--osd); padding:.3em .5em; outline:none; user-select:text; -webkit-user-select:text; touch-action:auto; }
+.mpTag i { display:block; font-style:normal; font-size:.82em; color:#ffe9a6; text-align:center; }
+.mpTag i:empty { display:none; }
+.mpTag span { display:block; text-align:center; }
 .mpTag { position:absolute; left:0; top:0; z-index:2; pointer-events:none; white-space:nowrap; font-family:'BIZ UDGothic','MS Gothic',monospace;
   font-size:clamp(11px,2.2vh,15px); letter-spacing:.06em; padding:.05em .4em; background:rgba(0,0,0,.35); border:1px solid rgba(242,240,226,.35); }
 #mpTouch { position:absolute; inset:0; z-index:4; display:none; pointer-events:none; }
@@ -68,4 +71,4 @@ body.touch #mpInfo { top:calc(4vh + clamp(30px,6vh,42px) + env(safe-area-inset-t
 #mpLobby .mpNow b { font-family:'VT323',monospace; font-size:1.5em; font-weight:normal; }
 #mpLobby .mpWhere { display:flex; flex-wrap:wrap; gap:.3em 1.2em; margin:.3em 0 .6em; font-size:.85em; opacity:.8; }
 #mpLog .sys { opacity:.75; }
-.mHead + ul:has(li:nth-child(8)) { max-height:46vh; overflow-y:auto; }
+.mHead + ul:has(li:nth-child(8)) { max-height:46vh; overflow-y:auto; scrollbar-width:thin; scrollbar-color:rgba(242,240,226,.5) transparent; }

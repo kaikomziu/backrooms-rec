@@ -87,7 +87,7 @@ function owMessage(id, m) {
   const p = mpPeer(id), now = performance.now(), here = m.k === mpKey(); p.last = now;
   if (m.t === 'p') {
     if (!owNum(m.x) || !owNum(m.y) || !owNum(m.a) || !owNum(m.s, 1e16) || !owLabel(m.k) || !Object.hasOwn(MP_WORLDS, m.k) || m.z !== undefined && !owNum(m.z, 1e5) || m.zn !== undefined && String(m.zn).length > 24) return;
-    p.voice = !!m.v; const was = p.key; mpMessage(id, { t: 'p', x: m.x, y: m.y, a: m.a, k: m.k, s: m.s, l: m.l ? 1 : 0, m: m.m && !OW.mute.has(id) ? 1 : 0, z: m.z, zn: m.zn }); p.level = m.k;
+    p.voice = !!m.v; const was = p.key; mpMessage(id, { t: 'p', x: m.x, y: m.y, a: m.a, k: m.k, s: m.s, l: m.l ? 1 : 0, m: m.m && !OW.mute.has(id) ? 1 : 0, z: m.z, zn: m.zn, b: m.b }); p.level = m.k;
     if (was !== m.k && menuMode === 'world' && state === 'pause') openMenu('world', sel);
     return;
   }
@@ -116,7 +116,7 @@ function owCells(c) {
 // ---------- 毎フレーム（mpUpdate から） ----------
 function owSendPos() {
   if (!MP.cur.key || !MP.mesh) return; MP.sentAt = performance.now(); const far = mpRiding();
-  MP.mesh.broadcast({ t: 'p', x: far ? -99 : +cam.x.toFixed(2), y: far ? -99 : +cam.y.toFixed(2), a: +cam.a.toFixed(2), k: MP.cur.key, s: MP.cur.seed, l: vlight.on ? 1 : 0, m: MP.micLevel > 6 ? 1 : 0, v: MP.micOn ? 1 : 0, z: mpHigh() ? +(cam.h - world.eye).toFixed(2) : undefined, zn: mpZone() });
+  MP.mesh.broadcast({ t: 'p', x: far ? -99 : +cam.x.toFixed(2), y: far ? -99 : +cam.y.toFixed(2), a: +cam.a.toFixed(2), k: MP.cur.key, s: MP.cur.seed, l: vlight.on ? 1 : 0, m: MP.micLevel > 6 ? 1 : 0, v: MP.micOn ? 1 : 0, z: mpHigh() ? +(cam.h - world.eye).toFixed(2) : undefined, zn: mpZone(), b: noteBadge() });
 }
 function owUpdate(dt) {
   if (OW.meet) owBeside();

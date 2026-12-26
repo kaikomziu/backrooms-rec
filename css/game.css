@@ -15,7 +15,7 @@
 #reader .nav { margin-top:1.4em; font-family:'BIZ UDGothic','MS Gothic',monospace; font-size:.75em; opacity:.6; text-align:center; }
 
 /* 一時停止：項目の一覧は title.css の .menu と共通 */
-#pause { background:rgba(0,0,0,.6); z-index:2; }
+#pause { background:rgba(0,0,0,.6); z-index:5; }
 #pause .pBox { width:min(620px,88vw); max-height:94vh; overflow:auto; padding:3vh 28px; text-align:left;
   background:rgba(8,8,8,.88); border:2px solid rgba(242,240,226,.7); }
 #pause .pTop { display:flex; justify-content:space-between; align-items:baseline; gap:1em; margin-bottom:2.4vh; padding-bottom:1.4vh; border-bottom:1px solid rgba(242,240,226,.35); }

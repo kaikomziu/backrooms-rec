@@ -117,6 +117,7 @@ function mpGo(m, fromName) {
   // ほぼ同時に別々に移ったときは、種の小さい方にそろえる（全員が同じ結論になる）。Level 13 の階段は続けて上れるので、時間を短くする
   if (MP.cur.key === m.key && performance.now() - MP.cur.at < (m.key === 'level13' && (m.how === 'up' || m.how === 'down') ? 700 : 6000) && m.seed > MP.cur.seed) return;
   MP.cur = { key: m.key, seed: m.seed, at: performance.now() };
+  if (scene !== m.key) noteMem.drag = Date.now();                  // ついて行った出口は、探索ノートに「見つけた」と書かない
   // 開いている画面を閉じて、移動の演出へ
   if (state === 'msg' && msgClose) { const c = msgClose; msgClose = null; $('msg').classList.remove('show'); }
   closeReader(); $('pause').classList.remove('show');
@@ -497,6 +498,7 @@ function mpPeer(id) {
   if (!p) {
     const tag = document.createElement('div');
     tag.className = 'mpTag osd-text';
+    tag.append(document.createElement('i'), document.createElement('span'));   // 上：選んだ実績　下：名前
     $('screen').appendChild(tag);
     p = { id, name: '……', key: '', seed: 0, x: 0, y: 0, a: 0, tx: 0, ty: 0, ta: 0, light: 0, talk: 0,
       sprite: { x: 0, y: 0, w: .34, h: .7, tex: mpSprites[MP.open ? owHash(id) % mpSprites.length : MP.peers.size % 4], mp: true }, spriteWorld: null, tag, audio: null };
@@ -558,7 +560,7 @@ function mpMessage(id, m) {
     mpEnterAt(m, 'stairs');
     setTimeout(() => toast(`部屋 ${MP.roomId} に入った。T：チャット　V：マイク`, 6), 2600);
   } else if (m.t === 'p') {
-    p.tx = m.x; p.ty = m.y; p.ta = m.a; p.key = m.k; p.seed = m.s; p.light = m.l; p.talk = m.m; p.tz = m.z; p.zn = m.zn;
+    p.tx = m.x; p.ty = m.y; p.ta = m.a; p.key = m.k; p.seed = m.s; p.light = m.l; p.talk = m.m; p.tz = m.z; p.zn = m.zn; p.badge = badgeName(m.b);
     if (!p.seen) { p.x = m.x; p.y = m.y; p.a = m.a; p.seen = true; }
   } else if (m.t === 'go') {
     if (MP.started) mpGo(m, p.name);
@@ -664,7 +666,7 @@ function mpUpdate(dt) {
   MP.sendT -= dt;
   if (MP.sendT < 0 && MP.started && MP.cur.key) {
     MP.sendT = MP.open && !MP.near ? 1 : .1;               // 同じ階層にだれもいなければ、ゆっくり送る
-    if (MP.open) owSendPos(); else mpSend({ t: 'p', x: mpRiding() ? -99 : +cam.x.toFixed(2), y: mpRiding() ? -99 : +cam.y.toFixed(2), a: +cam.a.toFixed(2), k: MP.cur.key, s: MP.cur.seed, l: vlight.on ? 1 : 0, m: MP.micLevel > 6 ? 1 : 0, z: mpHigh() ? +(cam.h - world.eye).toFixed(2) : undefined, zn: mpZone() });
+    if (MP.open) owSendPos(); else mpSend({ t: 'p', x: mpRiding() ? -99 : +cam.x.toFixed(2), y: mpRiding() ? -99 : +cam.y.toFixed(2), a: +cam.a.toFixed(2), k: MP.cur.key, s: MP.cur.seed, l: vlight.on ? 1 : 0, m: MP.micLevel > 6 ? 1 : 0, z: mpHigh() ? +(cam.h - world.eye).toFixed(2) : undefined, zn: mpZone(), b: noteBadge() });
   }
   // 他のプレイヤーを動かして描く
   const rect = $('view').getBoundingClientRect(), sx = rect.width / W, sy = rect.height / H;
@@ -713,7 +715,8 @@ function mpUpdate(dt) {
         }
       }
     }
-    p.tag.textContent = p.name + (p.talk ? ' ◀))' : '');
+    const tagText = [p.badge ? '★ ' + p.badge : '', p.name + (p.talk ? ' ◀))' : '')];
+    tagText.forEach((t, i) => { const e = p.tag.children[i]; if (e.textContent !== t) e.textContent = t; });
     p.tag.style.display = show ? '' : 'none';
   }
 }
