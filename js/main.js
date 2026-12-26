@@ -27,6 +27,7 @@ function loop(t) {
   if (scene === 'title') updateCam(dt);
   else if (state === 'game') updatePlayer(dt);
   if (animFn && !still) animFn(dt);
+  if (!still) pfNear(dt);       // Level Fun の入口のそばの音（levelfun.js）
   shotTick(dt);
   n14Poster();                 // Level 14η への入口：階層に入ったとき、まれに壁へポスターを貼る
 
@@ -75,6 +76,7 @@ function loop(t) {
   else if (scene === 'level06n') updateLevel06n(dt);
   else if (scene === 'level01') updateLevel01(dt);
   else if (scene === 'level421') updateLevel421(dt);
+  else if (scene === 'levelfun') updateLevelfun(dt);
   else if (scene === 'level107n') updateLevel107n(dt);
   else if (scene === 'level3999') updateLevel3999(dt);
   else if (scene === 'level176') updateLevel176(dt);

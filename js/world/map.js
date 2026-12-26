@@ -319,6 +319,7 @@ function buildLevel1(seed) {
   };
   w.inRoute = inRoute;
   if (typeof l20PlaceDoor === 'function') l20PlaceDoor(w, T_20TRAIN, l20TrainDoorTex, seed, 14, 80, inRoute);   // 電車のロゴの扉（Level 20η へ）
+  if (typeof pfPut1 === 'function') pfPut1(w, seed);   // 明かりのもれる床（Level Fun へ）
   return w;
 }
 

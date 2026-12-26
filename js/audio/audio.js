@@ -103,6 +103,8 @@ function footstep() {
     p421Stroke();                                                    // ボールをかき分ける音
   } else if (scene === 'level107n') {
     c107Step();                                                      // クッキーを踏む音
+  } else if (scene === 'levelfun') {
+    pfStepSnd();                                                     // 薄いじゅうたん
   } else if (scene === 'level01') {
     z01Step();                                                       // 赤いカーペット・ガラス・ダクト
   } else if (scene === 'level06n') {

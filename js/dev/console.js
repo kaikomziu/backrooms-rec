@@ -114,6 +114,7 @@
         'dev.level3999()': 'Level 3999（ゲームセンター）に直接行く。dev.level3999("arcade") などで、その部屋（arcade・food・pool・split・lobby）へ',
         'dev.level107n()': 'Level 107η（クッキーの世界）に直接行く。dev.level107n("tel") で入口の電話の前（Level 3008η）',
         'dev.level421()': 'Level 421（ボールの海）に直接行く。dev.level421("hand") で掴まれる直前、("mass") で塊の手前',
+        'dev.levelfun()': 'Level Fun（=)）に直接行く。dev.levelfun("goer") で Partygoer の前、("table") で長いテーブルの前、("thin") で模様のずれた床の上、("cake") でおかしなケーキの前、("l1") で Level 1 の入口、("l7") で Level 7 のアヒルの前',
         'dev.level01()': 'Level 0.1（危険地帯）に直接行く。dev.level01("dark") で消灯の直前、("skin") で Skin-Stealer の前、("duct") で通気口',
         'dev.level06n()': 'Level 0.6η（グリッチロビー）に直接行く。dev.level06n("em") で電磁波、("slip") で不安定な床',
         'dev.level188()': 'Level 188（窓々の中庭）に直接行く。dev.level188("in") で建物の中',
@@ -393,6 +394,14 @@
     level3999(k) { quickStart(); animFn = null; setPrompt(''); enterLevel3999('dev'); const w = level3999, b = k && w.blocks.find(b => b.kind === k && b.i); if (b) { placePlayer({ x: b.x + GC.M + 5.5, y: b.y + GC.M + (k === 'pool' ? 1.5 : k === 'split' ? 2.6 : 1.4), a: 1.2 }); gcNear(w); gcBuild(w, 80); } log('Level 3999 へ'); },
     level107n(k) { quickStart(); animFn = null; setPrompt(''); if (k === 'tel') { enterLevel3008n('dev'); const s = level3008n.sprites.find(s => s.id === 'l3tel'); if (s) { cam.x = s.x + .75; cam.y = s.y; cam.a = Math.PI; } } else enterLevel107n('dev'); log('Level 107η へ'); },
     level421(k) { quickStart(); animFn = null; setPrompt(''); enterLevel421('dev'); if (k === 'hand') l421.th = P421_TH[4] - 3; if (k === 'mass') { const m = level421.first, a = Math.atan2(m.y - cam.y, m.x - cam.x); placePlayer({ x: m.x - Math.cos(a) * 1.5, y: m.y - Math.sin(a) * 1.5, a }); p421Near(level421, cam.x, cam.y); } log('Level 421 へ'); },
+    levelfun(k) {
+      quickStart(); animFn = null; setPrompt(''); const go = (x, y, tx, ty) => { placePlayer({ x, y, a: Math.atan2(ty - y, tx - x) }); };
+      if (k === 'l1') { enterLevel1('hub'); const f = level1.funF; if (f) go(f.x - 1.2, f.y, f.x, f.y); return log('Level 1 の、明かりのもれる床へ'); }
+      if (k === 'l7') { enterLevel7('dev'); const f = level7.duckF; if (f) go(f.x - .9, f.y, f.x, f.y); return log('Level 7 のアヒルへ'); }
+      enterLevelfun('dev'); const w = levelfun, near = (x, y, r) => { for (let q = 0; q < 200; q++) { const a = Math.random() * 6.28, X = x + Math.cos(a) * r, Y = y + Math.sin(a) * r; if (pfOpen(w, Math.floor(X), Math.floor(Y)) && !blockedAt(X, Y) && pfClear(X, Y, x, y)) return go(X, Y, x, y); } };
+      if (k === 'goer') { const g = lfun.goers[0]; near(g.x, g.y, 3); } if (k === 'table') { const t = w.tables[0]; near(t.x, t.y, 1.4); } if (k === 'thin') { const e = w.thin[0]; near(e.x, e.y, .5); } if (k === 'cake') { const s = w.sprites.find(s => s.bad); near(s.x, s.y, 1.25); }
+      lfun.px = cam.x; lfun.py = cam.y; log('Level Fun へ');
+    },
     level01(k) { quickStart(); animFn = null; setPrompt(''); enterLevel01(k === 'duct' ? 'l0' : 'dev'); if (k === 'dark') l01.c = Z01C.lit - 2; if (k === 'skin') { const S = l01.skin; for (let i = 0; i < 80; i++) { const a = i * .7, x = S.x + Math.cos(a) * 4, y = S.y + Math.sin(a) * 4; if (!solid(x, y) && z01Clear(S.x, S.y, x, y)) { placePlayer({ x, y, a: a + Math.PI }); break; } } } log('Level 0.1 へ'); },
     level06n(k) { quickStart(); animFn = null; setPrompt(''); enterLevel06n('dev'); if (k === 'em') l06n.emT = 2; if (k === 'slip') l06n.slipT = 2; log('Level 0.6η へ'); },
     level188(at) { quickStart(); animFn = null; setPrompt(''); enterLevel188(at === 'l0' || at === 'hub' ? at : 'dev'); if (at === 'in') { const g = level188.floors[0].gate; placePlayer(g); l188.z = 'i'; } log('Level 188 へ'); },

@@ -5,7 +5,7 @@
 // ・明かりは oddLight() を、描く直前に lightLevel へ掛ける（main.js）。階層の側の値は変えない
 const ODDS = { t: 420 + Math.random() * 420, dark: 0, len: 1, stamp: 0, rec: 0, last: '', said: new Set() };
 const ODD_NO = new Set(['title', 'manila', 'level28', 'level12', 'levelrun', 'frontrooms', 'void', 'level254', 'fantasy', 'level1005', 'level111']);   // 物語や、静けさが大事な所
-const ODD_BUSY = new Set(['level01', 'level1', 'level3', 'level5', 'level6', 'level7', 'level8', 'level14old', 'level263', 'level3008n', 'level333', 'level334', 'level256', 'level107n', 'level420', 'level53']);
+const ODD_BUSY = new Set(['level01', 'levelfun', 'level1', 'level3', 'level5', 'level6', 'level7', 'level8', 'level14old', 'level263', 'level3008n', 'level333', 'level334', 'level256', 'level107n', 'level420', 'level53']);
 const oddLater = (ms, f) => { const s = scene; setTimeout(() => { if (scene === s && state !== 'title') f(); }, ms); };
 const oddSay = (id, text) => { if (ODDS.said.has(id)) return; ODDS.said.add(id); toast(text, 5); };
 function oddNoise(ang, dur, type, freq, q, vol, attack = .01, cut = 900) {

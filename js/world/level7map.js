@@ -231,5 +231,6 @@ function buildLevel7(seed) {
     sp = { x, y, a: R() * Math.PI * 2 };
   }
   w.spawn = sp || { x: 64.5, y: 64.5, a: 0 };
+  if (typeof pfPut7 === 'function') pfPut7(w, seed);   // 黄色いアヒル（Level Fun へ）
   return w;
 }

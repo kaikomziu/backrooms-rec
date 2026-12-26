@@ -6,7 +6,7 @@
 let sfx = null;
 const SPACE = { small: null, large: null, d: new Array(12).fill(4), i: 0, size: .3, wet: 0, t: 0, src: [] };
 // 響きの強さ（書いていない階層は 1。屋外は響かないが、ここに書いた階層は屋内とみなす）。じゅうたんや布の多い所は小さく、水場・洞窟・石は大きく
-const SPACE_WET = { level0: .35, manila: .25, level02: .45, level03: .5, level06n: .6, level01: .6, level1005: .35, level111: .3, level4: .35, level5: .4, level13: .4, level61: .3, level382: .35, level18: .3, level63: .5, level421: .4, level3999: .5, levelbox: .25, level3008n: .9, level4n: .6, level338: 1.1, level110: .5,
+const SPACE_WET = { level0: .35, manila: .25, level02: .45, level03: .5, level06n: .6, level01: .6, levelfun: .45, level1005: .35, level111: .3, level4: .35, level5: .4, level13: .4, level61: .3, level382: .35, level18: .3, level63: .5, level421: .4, level3999: .5, levelbox: .25, level3008n: .9, level4n: .6, level338: 1.1, level110: .5,
   level14old: .8, level22n: .08, hub: 1.2, level1: 1.1, level2: 1.1, level8: 1.6, level8n: 1.5, level206: 1.6, level37: 1.6, level7: .9, level28: .8, level17: 1.2, level53: 1.2, level20n: .5, level201n: 1.3, level12: 1.3, level188: .8 };
 const spaceOut = w => w.isVoid || w.suburb || w.forest || w.sky256 || (w.noCeil || w.sky || w.field || w.city && !w.under) && !w.pool && !w.cave && !w.tube && !w.neon;   // 屋外：響かない
 
