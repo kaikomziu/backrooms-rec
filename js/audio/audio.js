@@ -100,6 +100,8 @@ function footstep() {
     gcStep();                                                        // タイル・絨毯・プール
   } else if (scene === 'level421') {
     p421Stroke();                                                    // ボールをかき分ける音
+  } else if (scene === 'level107n') {
+    c107Step();                                                      // クッキーを踏む音
   } else if (scene === 'level01') {
     z01Step();                                                       // 赤いカーペット・ガラス・ダクト
   } else if (scene === 'level06n') {

@@ -176,6 +176,17 @@
 - 設定：Level 69η から Level 6 へ ／ Level 69η のテントに 3 日以上いると、Level 9 の一軒家の入り口へ
 - ほかに出てくる所：Level 20η の電車
 
+#### Level 23η
+
+- 理由：3 つの階層（Level 8η・5η・107η）の行き先
+- **Level 8η** から：神秘的なドアを開ける
+  - 見え方：紙と、古いインクの匂い。大きな図書館の、正面玄関のようだ
+- **Level 5η** から：古びた教会の扉を開ける
+  - 見え方：長椅子の代わりに、本棚が並ぶ
+- **Level 107η** から：クッキーの棒で組んだ門と、小さく積まれた塔のそばに、しばらくいる（作ると、まれに移るようになる）
+  - 見え方：手を合わせたわけでもないのに、まわりの音が、すっと遠のいた
+- ほかに出てくる所：Level 20η の電車、設定では Level 8η への入口
+
 #### Level 3η
 
 - 理由：2 つの階層（Level 8η・53η）の行き先
@@ -212,15 +223,6 @@
 - **Level 14η** から：赤い葉をたどって、紅葉の木まで進む
   - 見え方：いつの間にか、緑の葉が一枚も無くなり、風が涼しい
 - ほかに出てくる所：設定では Level 8η への入口
-
-#### Level 23η
-
-- 理由：2 つの階層（Level 8η・5η）の行き先
-- **Level 8η** から：神秘的なドアを開ける
-  - 見え方：紙と、古いインクの匂い。大きな図書館の、正面玄関のようだ
-- **Level 5η** から：古びた教会の扉を開ける
-  - 見え方：長椅子の代わりに、本棚が並ぶ
-- ほかに出てくる所：Level 20η の電車、設定では Level 8η への入口
 
 #### Level 23.1η
 
@@ -328,6 +330,7 @@
 - ほかに出てくる所：Level 20η の電車
 - **Level 📦η** から：見つけた菓子を 5 個食べる
   - 見え方：甘い匂いが、部屋じゅうに広がっていく
+- 設定：クッキーの包装の裏にある電話番号にかけると Level 107η へ（`enterLevel107n('l56')`）
 
 #### The ηrooms
 
@@ -454,6 +457,14 @@
   - 見え方：中は思ったより深い。白い板のあいだを、横向きになって進む
 - **Level 254η** から：ロッカー室の、白いロッカーに入る
   - 見え方：白い暗がりが、どこまでも続いている
+
+#### Level 1.5η
+
+- 理由：2 つの階層（Level -1.5η・107η）の行き先
+- **Level -1.5η** から：地下 3 階の、『Suite Rooms (スイートルームズ)』の扉を開ける（作ると自動で現れる）
+  - 見え方：広い部屋の明かりが、奥まで順番に点いていく
+- **Level 107η** から：落ちているポスター（薄暗い廊下の写真）に触れる（作ると、ポスターが自動で現れる）
+  - 見え方：ポスターに触れた指が、紙の向こうへ、すっと沈んだ
 
 #### Level 335η
 
@@ -695,6 +706,7 @@
   - 見え方：階段を上っても、また「353」の札がある。もう一階。……もう一階
 - 設定：電車のマークの看板が示す道を進むと Level 20η へ
 - ほかに出てくる所：設定では Level 8η への入口
+- 設定：クッキーの包装の裏にある電話番号にかけると Level 107η へ（`enterLevel107n('l353')`）
 
 #### Level 1250η
 
@@ -994,12 +1006,6 @@
 - 設定：Level 176η からは、【住民】に囲まれた場所に着く
 - 設定：Level 334η へ行ける
 
-#### Level 1.5η
-
-- **Level -1.5η** から：地下 3 階の、『Suite Rooms (スイートルームズ)』の扉を開ける（作ると自動で現れる）
-  - 見え方：広い部屋の明かりが、奥まで順番に点いていく
-
-
 #### Level F η
 
 - **Level -1.5η** から：地下 1 階の、雪原の映る窓がある古い階段を上る（封鎖されている。作ると自動で現れる）
@@ -1041,6 +1047,21 @@
 - **Level 421** から：1 色だけのボールの塊を叩いて、下へ抜ける（作ると、すべての塊がここへつながる）
   - 見え方：塊が下へ抜け、同じ色のボールの中を落ちていく
 - Level 729 を作ると、もとの設定に無い Level 0・Level 3 への塊は、自動で消える
+
+#### Level 158η
+
+- **Level 107η** から：落ちているポスター（見たことのない部屋の写真）に触れる（作ると、ポスターが自動で現れる）
+  - 見え方：ポスターに触れた指が、紙の向こうへ、すっと沈んだ
+
+#### Level 906η
+
+- **Level 107η** から：落ちているポスター（ぼやけた、だれかの家の写真）に触れる（作ると、ポスターが自動で現れる）
+  - 見え方：ポスターに触れた指が、紙の向こうへ、すっと沈んだ
+
+#### Level 252η
+
+- **Level 107η** から：まっすぐ高く積まれたクッキーに触れる（作ると、[E] が現れる。塔は、もう立っている）
+  - 見え方：積まれたクッキーが、上から順に、静かに消えていった
 
 ### 低（設定に名前があるだけ）
 
@@ -1311,6 +1332,14 @@
 
 - 設定：蛍光黄色の『MB2』の通用口から Level -1η の、地下 1 階と 2 階の間の踊り場へ（`enterLevelm1('lm61')`）
 
+#### Level 98η
+
+- 設定：クッキーを食べた直後に神に祈ると Level 107η へ（`enterLevel107n('l98')`）
+
+#### Level 🍔🍕🥙η
+
+- 設定：クッキー店の、職員専用のドアに入ると Level 107η へ（`enterLevel107n('lfood')`）
+
 ## 作った階層の出口
 
 コードから数えたもの（v0.42.0 の処理を確認。v0.45.0 の Level 3645η、v0.46.0 の Level 958 も足した。v0.48.0 の拡張都市 η、v0.50.0 の Level 254η、v0.51.0 の Level 245、v0.53.0 の Level 17、v0.54.0 の Level 18、v0.59.0 の Level 393η、v0.60.0 の Level 333η、v0.61.0 の Level 263η、v0.62.0 の Level 334η、v0.63.0 の Level 64η、v0.64.0 の Level 📦η、v0.65.0 の Level !、v0.66.0 の Level Fantasy と The Frontrooms、v0.67.0 の Level 521、v0.68.0 の Level 63η、v0.70.0 の Level 176η、v0.71.0 の Level -1.5η、v0.72.0 の Level -1η、v0.73.0 の Level 188 も足した。v0.43.1 で直した Level 0 への 2 つの出口も入れた）。行き先が作成済みで、ふつうに遊んでたどり着けるものだけを、行き先の階層の数で数えます。The Void へ落ちる道は、先へ進む出口とは言いにくいので、数に入れません。
@@ -1376,8 +1405,9 @@
 | Level 394η | **1** | Level 420η | いいえ | 風車の隣の小屋に長くいる |
 | Level 420η | 3 | Level 3008η・Level 20η・The Frontrooms | いいえ | 光る枠 → 3008η ／ 7 分ほどいると、まれに現れる駅 → 20η ／ 湖の丸太で故郷を思い出す（2 回目から約 16%） → The Frontrooms |
 | Level 901η | 8 | Level 7・Level 37・Level 8・Level 3・Level 5・Level 6・以前の Level 14・Level ZH 338 | いいえ | フェーズ 4 で本を水に落とす → 7・37・8 のどれか ／ フェーズ 5 の壁の裂け目 → 読んだ悪魔の本で決まる（読んでいなければ 6） |
-| Level 3008η | 7 | Level 0・Level 8η・Level 20η・Level 420η・Level 1・Level 📦η・The Frontrooms | いいえ | 裏口 → 8η ／ 黄色い壁紙の通路 → 0 ／ 「電車はこちら」 → 20η ／ 光る枠 → 420η ／ 倉庫に長くいる → 1 ／ 棚の下の、段ボールの空洞 → 📦η ／ 「出口」の自動ドア → The Frontrooms |
+| Level 3008η | 8 | Level 0・Level 8η・Level 20η・Level 420η・Level 1・Level 📦η・Level 107η・The Frontrooms | いいえ | 裏口 → 8η ／ 黄色い壁紙の通路 → 0 ／ 「電車はこちら」 → 20η ／ 光る枠 → 420η ／ 倉庫に長くいる → 1 ／ 棚の下の、段ボールの空洞 → 📦η ／ フードコートのクッキーの包みを見て、横の電話をかける → 107η ／ 「出口」の自動ドア → The Frontrooms |
 | Level 📦η | 2 | Level 4η・Level 333η | いいえ | 段ボールが消えるときに、その箱の中にいる → 4η ／ 怒鳴り声が聞こえているあいだに、3 回声を出して謝る → 333η |
+| Level 107η | 6 | Level 394η・Level 393η・Level 420η・Level 256η・Level 3645η・Level 4η | いいえ | 落ちているポスターに触れる → 絵の階層（1 回に 5 枚。1 枚は着いた所の近く）。1.5η・158η・906η のポスター、祈りの場所 → 23η、高く積まれたクッキー → 252η は、行き先を作ると現れる |
 | Level 3999 | **1** | The Frontrooms | いいえ | 大きな窓を通り抜ける → The Frontrooms（結末は「本当の終わり」）。水たまり → 4000 と、撃ち合いの筐体 → 522 は、行き先を作ると現れる。一度来ると、赤いボタンでどの階層からでも戻って来られる |
 | Level 3645η | 3 | Level 958・The Backrooms Expansion City η・Level 393η | いいえ | さまよう → 958（まれに。出ると 3645η へ戻る） ／ 場ちがいな人工物 → 拡張都市 η（展望台） ／ 花びらの浮く小川 → 393η |
 | The Backrooms Expansion City η | 4 | Level 11・Level 3645η・Level 3999・The Frontrooms | いいえ | 地下街の東の通路 → 11 の地下街 ／ 地下鉄 → 3645η ／ 空港の便 → 3999・The Frontrooms |
@@ -1400,7 +1430,7 @@
 
 ### 作った階層の一覧
 
-Level 0 ・ The Manila Room ・ Level 0.1 ・ Level 0.2 ・ Level 0.3 ・ Level 0.6η ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 17 ・ Level 18 ・ Level 28 ・ Level 37 ・ Level ZH 336 ・ Level ZH 338 ・ Level ! ・ Level 421 ・ Level 3999 ・ Level 521 ・ Level Fantasy ・ The Frontrooms ・ The Void ・ Level 1005η ・ Level 4η ・ Level 5η ・ Level 8η ・ Level 11.111η ・ Level 14η ・ Level 20η ・ Level 20.1η ・ Level 53η ・ Level 63η ・ Level 64η ・ Level -1η ・ Level -1.5η ・ Level 110η ・ Level 176η（入口なし） ・ Level 188 ・ Level 245 ・ Level 254η ・ Level 256η ・ Level 263η ・ Level 333η ・ Level 334η ・ Level 393η ・ Level 394η ・ Level 420η ・ Level 901η ・ Level 3008η ・ Level 📦η ・ Level 3645η ・ Level 958 ・ Level -206 ・ Level -382η ・ Level ??? η ・ The Backrooms Expansion City η
+Level 0 ・ The Manila Room ・ Level 0.1 ・ Level 0.2 ・ Level 0.3 ・ Level 0.6η ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 17 ・ Level 18 ・ Level 28 ・ Level 37 ・ Level ZH 336 ・ Level ZH 338 ・ Level ! ・ Level 421 ・ Level 3999 ・ Level 521 ・ Level Fantasy ・ The Frontrooms ・ The Void ・ Level 1005η ・ Level 4η ・ Level 5η ・ Level 8η ・ Level 11.111η ・ Level 14η ・ Level 20η ・ Level 20.1η ・ Level 53η ・ Level 63η ・ Level 64η ・ Level 107η ・ Level -1η ・ Level -1.5η ・ Level 110η ・ Level 176η（入口なし） ・ Level 188 ・ Level 245 ・ Level 254η ・ Level 256η ・ Level 263η ・ Level 333η ・ Level 334η ・ Level 393η ・ Level 394η ・ Level 420η ・ Level 901η ・ Level 3008η ・ Level 📦η ・ Level 3645η ・ Level 958 ・ Level -206 ・ Level -382η ・ Level ??? η ・ The Backrooms Expansion City η
 
 ## 電車の行き先と地下通路の入口
 

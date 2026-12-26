@@ -144,6 +144,7 @@ function buildLevel3008n(seed) {
       for (const s of [-1, 1]) { BOX(x - .3, y + s * .52 - .13, x + .3, y + s * .52 + .13, .13, .17, { tex: rest ? T.cloth[1] : T.cloth[5] }); BOX(x - .28, y + s * .52 - .1, x + .28, y + s * .52 + .1, 0, .13, { tex: T.dark, far: 12 }); BOX(x - .3, y + s * .66 - .02, x + .3, y + s * .66 + .02, .17, .42, { tex: rest ? T.cloth[1] : T.cloth[5] }); } use(x, y + .55, 'l3seat', {});
     }
     BOX(cx - .9, Y + .3, cx + .9, Y + .34, 1.65, 2.05, { tex: T.sign([[rest ? 'レストラン' : 'フードコート', 64, 64, 40, '#fff', 122, .45]], { bg: rest ? [36, 66, 78] : [168, 62, 40], em: 120 }), fit: true, far: 36 });
+    if (!rest) p107Stand({ BOX, use, T, X, Y, lamps });                       // クッキーの包みと電話（Level 107η への入口。js/game/level107.js）
   }
   // ---- 人の基地：棚と家具で囲った、小さな砦 ----
   function l3Base(X, Y, cx, cy, n) {
