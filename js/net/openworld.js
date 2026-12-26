@@ -23,6 +23,7 @@ async function owEnter(name) {
   if (!ids.length) throw new Error('いまは満員です。少し待ってから、もう一度ためしてください');
   Object.assign(MP, { active: true, open: true, started: false, roomId: ids[0], roomName: '公開ワールド', isPublic: true, isHost: false, hostId: '', myId: mpNewId(), name, cellLog: {}, l2: null, back: null, cur: { key: '', seed: 0, at: 0 } });
   Object.assign(OW, { tick: 0, listT: 300, meet: null, asks: 0, retry: 0, mute: new Set(), gone: new Map() });
+  safeReset();
   const me = MP.myId, mine = () => MP.active && MP.open && MP.myId === me;
   await owConnect(); if (!mine()) return;
   MP.unsub.push(mpBackend.onOpen((kind, r) => {
@@ -45,7 +46,7 @@ const owNo = () => MP.roomId.split('-')[1];
 async function owConnect() {
   const old = MP.mesh, me = MP.myId, s = new MpSfu({
     myId: me, room: MP.roomId, call: (op, d) => mpBackend.sfu(op, d), getAudio: () => MP.mic && MP.micOn ? MP.mic.getAudioTracks()[0] : null,
-    on: { open: id => { const p = mpPeer(id), nw = !p.on; p.on = true; if (nw && MP.started && !OW.retrying) owLine(`${p.name} が入ってきた。`); mpInfo(); OW.asks = Math.min(OW.asks, 2); }, message: owMessage, close: mpPeerClose, stream: mpPeerStream, silent: owSilent, micFail: () => toast('マイクの声を、送れるようにできませんでした。', 4), lost: owLost },
+    on: { open: id => { const p = mpPeer(id), nw = !p.on; p.on = true; if (nw && MP.started && !OW.retrying) owLine(`${p.name} が入ってきた。`); safeHello(id); mpInfo(); OW.asks = Math.min(OW.asks, 2); }, message: owMessage, close: mpPeerClose, stream: mpPeerStream, silent: owSilent, micFail: () => toast('マイクの声を、送れるようにできませんでした。', 4), lost: owLost },
   });
   if (old) old.closeAll(); MP.mesh = s;
   await s.start(); if (MP.mesh !== s) { s.closeAll(); return; }
@@ -72,7 +73,7 @@ function owLost() {
 const owBeat = () => mpBackend.openUpsert(MP.myId, { room: MP.roomId, name: MP.name, sfu: MP.mesh.sid, level: MP.cur.key || 'level0' });
 function owRows(rows) {
   const ok = rows.filter(r => r.$id !== MP.myId && r.room === MP.roomId && r.sfu && (OW.gone.get(r.$id) !== r.sfu || MP.mesh && MP.mesh.has(r.sfu))).slice(0, OW.max + 4);
-  for (const r of ok) { const p = mpPeer(r.$id); p.sid = r.sfu; p.born = p.born || performance.now(); p.name = owName(r.name); p.level = r.level; p.rowAt = performance.now(); }
+  for (const r of ok) { const p = mpPeer(r.$id); p.sid = r.sfu; p.born = p.born || performance.now(); p.name = safeText(owName(r.name)).t.slice(0, 12); p.level = r.level; p.rowAt = performance.now(); }
   if (ok.length && MP.mesh) MP.mesh.sync(ok.map(r => ({ id: r.$id, sid: r.sfu }))).then(mpInfo);
 }
 const owName = s => String(s || '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 12) || '???';
@@ -94,9 +95,10 @@ function owMessage(id, m) {
   // 送りすぎは捨てる（1 人につき、10 秒で 40 個まで）
   if (now - (p.rateT || 0) > 10000) { p.rateT = now; p.rate = 0; } if (++p.rate > 40) return;
   if (m.t === 'chat') {
-    if (OW.mute.has(id) || typeof m.x !== 'string') return; const x = owName2(m.x); if (now - (p.chatAt || -9e9) < 600 || !x) return; p.chatAt = now;
+    if (OW.mute.has(id) || typeof m.x !== 'string') return; let x = owName2(m.x); if (now - (p.chatAt || -9e9) < 600 || !x) return; p.chatAt = now; if (!(x = safeChat(id, p, x))) return;
     mpChatLine(p.name + (here || owHere(p) ? '' : `（${owWhere(p)}）`), x);
-  } else if (!here || !owHere(p)) return;                       // ここから下は、同じ階層にいる人からだけ
+  } else if (m.t === 'rep') safeGot(id, m.id, m.w);
+  else if (!here || !owHere(p)) return;                       // ここから下は、同じ階層にいる人からだけ
   else if (m.t === 'cells') owCells(m.c);
   else if (m.t === 'l2') { if (owEdges(m)) mpMessage(id, { t: 'l2', k: m.k, w: m.w, e: m.e }); }
   else if (m.t === 'bo') mpMessage(id, { t: 'bo' });
@@ -128,6 +130,7 @@ function owUpdate(dt) {
     if (now - Math.max(p.last || 0, p.rowAt || 0) > OW.ttl * 1000) { if (MP.mesh.peers.has(p.id)) MP.mesh.drop(p.id); else mpRemovePeer(p.id); mpInfo(); continue; }
     if (owHere(p)) near.push(p);
   }
+  safeTick();
   MP.isHost = near.every(p => MP.myId < p.id); MP.near = near.length;
   // いる人に、この階層でもう開いている扉などを聞く。返事が来るまで、間をあけて 3 回まで
   if (near.length && OW.asks < 3 && (OW.askT -= .5) <= 0) { OW.askT = 3; OW.asks++; if (!MP.isHost) mpSend({ t: 'here', k: mpKey() }); }
@@ -170,9 +173,4 @@ menus.world = () => [
   { ic: '&#8617;', label: '戻る', act: menuBack },
 ];
 menuHead.world = () => `<p>公開ワールド ${owNo()}　${mpCount()} / ${OW.max} 人</p><p class="s">${MP.peers.size ? '名前を選ぶと、会いに行ったり、ミュートしたりできます。' : 'いまは、自分だけです。だれかが入ってくると、ここに出ます。'}</p>`;
-menus.who = () => {
-  const p = MP.peers.get(OW.pick), back = { ic: '&#8617;', label: '戻る', act: menuBack }; if (!p) return [back]; const m = OW.mute.has(p.id), no = !p.seen || OW_ALONE.has(p.key);
-  return [{ ic: '&#9654;', label: '会いに行く', note: no ? 'いまは会えない所' : owWhere(p), disabled: no, act: () => owMeet(p.id) },
-    { ic: '&#8856;', label: m ? 'ミュートをやめる' : 'ミュート', note: '声とチャット', act: () => { m ? OW.mute.delete(p.id) : OW.mute.add(p.id); openMenu('who', 1); } }, back];
-};
-menuHead.who = () => { const p = MP.peers.get(OW.pick); return p ? `<p>${owEsc(p.name)}</p><p class="s">いま ${owWhere(p)} にいます。</p>` : '<p class="s">この人は、もういません。</p>'; };
+// 「みんなの居場所」で名前を選んだあとの画面（会いに行く・ミュート・通報）は net/safety.js

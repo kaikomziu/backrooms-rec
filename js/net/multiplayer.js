@@ -574,6 +574,7 @@ function mpPeerStream(id, stream) {
 }
 async function mpToggleMic() {
   if (!MP.active) return;
+  if (MP.open && !MP.micOn && safeQuiet()) return owLine(`通報が重なったため、あと ${safeQuiet()} 分、声を送れません。`);
   if (!MP.mic) {
     try {
       MP.mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
@@ -606,7 +607,7 @@ function mpChatClose(send) {
   const box = $('mpChat'), inp = box.querySelector('input');
   const text = inp.value.trim();
   box.classList.remove('show'); inp.blur();
-  if (send && text) { mpSend({ t: 'chat', x: text.slice(0, 120) }); mpChatLine(MP.name, text.slice(0, 120)); }
+  if (send && text && (!MP.open || safeSend(text))) { mpSend({ t: 'chat', x: text.slice(0, 120) }); mpChatLine(MP.name, text.slice(0, 120)); }
   if (state === 'chat') { state = 'game'; lockMouse(); }
 }
 function mpChatLine(name, text) {
