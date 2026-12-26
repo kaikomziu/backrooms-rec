@@ -73,7 +73,7 @@
     const list = mpKept(), two = n => String(n).padStart(2, '0');
     q('#mpKept').innerHTML = !list.length ? '' : '<div class="mpKeptHd">続きから <small>途中でやめた部屋（同じ部屋 ID で再開）</small></div>' + list.map(r => {
       const d = new Date(r.t);
-      return `<div class="mpRoom"><span class="nm">${esc(r.name)}<small>${d.getMonth() + 1}/${d.getDate()} ${two(d.getHours())}:${two(d.getMinutes())}　ID ${esc(r.id)}${r.who && r.who.length ? '　一緒にいた人：' + esc(r.who.join('、')) : ''}</small></span>
+      return `<div class="mpRoom"><span class="nm"><span translate="no">${esc(r.name)}</span><small>${d.getMonth() + 1}/${d.getDate()} ${two(d.getHours())}:${two(d.getMinutes())}　ID ${esc(r.id)}${r.who && r.who.length ? '　一緒にいた人：' + esc(r.who.join('、')) : ''}</small></span>
         <span class="lv">${esc(MP_LABEL[r.key])}</span><button data-resume="${esc(r.id)}">再開</button><button data-forget="${esc(r.id)}" title="この記録を消す">×</button></div>`;
     }).join('');
   }
@@ -99,7 +99,7 @@
       if (!rooms.length) { box.innerHTML = '<div class="mpEmpty">公開されている部屋はありません。「部屋を作る」から始められます。</div>'; return; }
       box.innerHTML = rooms.map(r => {
         const full = r.members.length >= (r.maxMembers || MP_CONF.maxMembers);
-        return `<div class="mpRoom"><span class="nm">${esc(r.name)}</span><span class="lv">${esc(MP_LABEL[r.level] || '')}</span>
+        return `<div class="mpRoom"><span class="nm"><span translate="no">${esc(r.name)}</span></span><span class="lv">${esc(MP_LABEL[r.level] || '')}</span>
           <span class="ct">${r.members.length}/${r.maxMembers || MP_CONF.maxMembers}</span>
           <button data-join="${esc(r.$id)}" ${full ? 'disabled' : ''}>${full ? '満員' : '参加'}</button></div>`;
       }).join('');

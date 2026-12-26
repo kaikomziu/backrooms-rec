@@ -169,7 +169,7 @@ function owBeside() {
 // ---------- ポーズメニュー「みんなの居場所」 ----------
 const owEsc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 menus.world = () => [
-  ...[...MP.peers.values()].filter(p => p.on).sort((a, b) => owHere(b) - owHere(a) || a.name.localeCompare(b.name)).map(p => ({ ic: owHere(p) ? '&#9679;' : '&#9675;', label: owEsc(p.name) + (OW.mute.has(p.id) ? '（ミュート中）' : ''), note: owWhere(p), act: () => { OW.pick = p.id; openMenu('who'); } })),
+  ...[...MP.peers.values()].filter(p => p.on).sort((a, b) => owHere(b) - owHere(a) || a.name.localeCompare(b.name)).map(p => ({ ic: owHere(p) ? '&#9679;' : '&#9675;', label: `<span translate="no">${owEsc(p.name)}</span>` + (OW.mute.has(p.id) ? '（ミュート中）' : ''), note: owWhere(p), act: () => { OW.pick = p.id; openMenu('who'); } })),
   { ic: '&#8617;', label: '戻る', act: menuBack },
 ];
 menuHead.world = () => `<p>公開ワールド ${owNo()}　${mpCount()} / ${OW.max} 人</p><p class="s">${MP.peers.size ? '名前を選ぶと、会いに行ったり、ミュートしたりできます。' : 'いまは、自分だけです。だれかが入ってくると、ここに出ます。'}</p>`;

@@ -17,7 +17,7 @@
 <script>
 // 版番号。js/core/version.js と同じにする（node tools/version.mjs 番号 で両方変わる）。
 // 全部のファイル名に ?v=番号 を付けて読むので、ブラウザに残った前の版のファイルとは混ざらない
-const BUILD = '0.90.0';
+const BUILD = '0.91.0';
 function loadFiles(list) {
   document.write(list.trim().split(/\s+/).map(f => f.endsWith('.css') ? `<link rel="stylesheet" href="${f}?v=${BUILD}">` : `<script src="${f}?v=${BUILD}"><\/script>`
     // このページだけ前の版が残っていたら、1 度だけ取り直す
@@ -97,6 +97,7 @@ loadFiles(`
 js/core/version.js
 js/core/log.js
 js/core/settings.js
+js/lang/lang.js
 js/core/random.js
 js/core/blood.js
 js/world/textures.js

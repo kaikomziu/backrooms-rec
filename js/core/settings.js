@@ -10,7 +10,7 @@ const IS_TOUCH = (() => {
     return /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent || '') && ('ontouchstart' in window || navigator.maxTouchPoints > 0);
   } catch (e) { return false; }
 })();
-const settings = Object.assign({ volume: 7, vhs: 'HIGH', bob: true, sens: 5, ldm: false, calm: false, steady: false, tunnel: false, dot: false, fov: 87, blood: 'red', space: true, rumble: true, padInv: false, padZone: 15, finder: true, radio: true, caps: false, keys: {}, odd: true, film: 'VHS' },
+const settings = Object.assign({ lang: /^ja/i.test(navigator.language || 'ja') ? 'ja' : 'en', volume: 7, vhs: 'HIGH', bob: true, sens: 5, ldm: false, calm: false, steady: false, tunnel: false, dot: false, fov: 87, blood: 'red', space: true, rumble: true, padInv: false, padZone: 15, finder: true, radio: true, caps: false, keys: {}, odd: true, film: 'VHS' },
   JSON.parse(localStorage.getItem('brrec-settings') || '{}'));
 // ---------- ビデオの質感 ----------
 // 強さ（vhs：OFF / LOW / HIGH）とは別。VHS：走査線と砂嵐 / 8MM：暖かい色と、縦の傷 / CCTV：色の薄い監視カメラ / CLEAN：加工なし

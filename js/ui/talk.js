@@ -13,7 +13,7 @@ function talkDraw(who, text) {
 }
 function say(who, text, voice = who) {
   return new Promise(done => {
-    if (!TALK.on) return; const e = talkDraw(who, ''), tx = e.querySelector('.tx'), go = e.querySelector('.go'); let i = 0; clearInterval(TALK.timer); TALK.items = null; TALK.at = performance.now();
+    if (!TALK.on) return; text = tr(text); const e = talkDraw(who, ''), tx = e.querySelector('.tx'), go = e.querySelector('.go'); let i = 0; clearInterval(TALK.timer); TALK.items = null; TALK.at = performance.now();
     const end = () => { clearInterval(TALK.timer); tx.textContent = text; TALK.full = null; go.textContent = '▼'; };
     TALK.full = end; TALK.next = () => { TALK.next = null; done(); };
     TALK.timer = setInterval(() => { i++; tx.textContent = text.slice(0, i); if (voice && i % 3 === 1 && !'…。、　\n「」'.includes(text[i - 1])) blip(96 + Math.random() * 34, .045, 'triangle', .035); if (i >= text.length) (TALK.full || end)(); }, 38);

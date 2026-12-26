@@ -477,7 +477,7 @@ function mpPeer(id) {
   if (!p) {
     const tag = document.createElement('div');
     tag.className = 'mpTag osd-text';
-    tag.append(document.createElement('i'), document.createElement('span'));   // 上：選んだ実績　下：名前
+    tag.translate = false; tag.append(document.createElement('i'), document.createElement('span'));   // 上：選んだ実績　下：名前
     $('screen').appendChild(tag);
     p = { id, name: '……', key: '', seed: 0, x: 0, y: 0, a: 0, tx: 0, ty: 0, ta: 0, light: 0, talk: 0,
       look: '00010', g: 0, low: false,
@@ -615,7 +615,7 @@ function mpChatClose(send) {
 }
 function mpChatLine(name, text) {
   const log = $('mpLog'), line = document.createElement('div');
-  const n = document.createElement('b'); n.textContent = name + '：';
+  line.translate = false; const n = document.createElement('b'); n.textContent = name + '：';
   line.appendChild(n); line.appendChild(document.createTextNode(text));
   log.appendChild(line);
   while (log.children.length > 6) log.firstChild.remove();
@@ -704,7 +704,7 @@ function mpUpdate(dt) {
         }
       }
     }
-    const tagText = [p.badge ? '★ ' + p.badge : '', p.name + (p.air ? ' ((•))' : p.talk ? ' ◀))' : '')];
+    const tagText = [p.badge ? '★ ' + tr(p.badge) : '', p.name + (p.air ? ' ((•))' : p.talk ? ' ◀))' : '')];
     tagText.forEach((t, i) => { const e = p.tag.children[i]; if (e.textContent !== t) e.textContent = t; });
     p.tag.style.display = show ? '' : 'none';
     if (here && !show && d > 1.5) { let rel = Math.atan2(dy, dx) - cam.a; rel = Math.atan2(Math.sin(rel), Math.cos(rel)); find.push({ name: p.name, d, rel, dz: mpHigh() ? (s.z || 0) - (cam.h - world.eye) : 0, air: p.air }); }

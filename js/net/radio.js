@@ -43,7 +43,7 @@ function radioTick() { if (RADIO.on && (!MP.active || state !== 'game' && state 
 
 // ---------- 仲間のいる方向 ----------
 const FIND_MAX = 4;                                           // 公開ワールドで人が多いときは、近い 4 人だけ
-const findBox = document.createElement('div'); findBox.id = 'mpFind'; findBox.setAttribute('aria-hidden', 'true'); $('screen').insertBefore(findBox, $('pause'));
+const findBox = document.createElement('div'); findBox.id = 'mpFind'; findBox.translate = false; findBox.setAttribute('aria-hidden', 'true'); $('screen').insertBefore(findBox, $('pause'));
 function findDraw(list) {
   if (!settings.finder || state !== 'game' && state !== 'chat' || scene === 'title') list = []; list = list.sort((a, b) => a.d - b.d).slice(0, FIND_MAX);
   while (findBox.children.length < list.length) findBox.appendChild(document.createElement('div')); while (findBox.children.length > list.length) findBox.lastChild.remove();
@@ -51,7 +51,7 @@ function findDraw(list) {
   list.forEach((o, i) => {
     const e = findBox.children[i], m = Math.round(o.d * 3), up = Math.abs(o.dz) > .8 ? (o.dz > 0 ? ' ↑' : ' ↓') : '', a = Math.abs(o.rel); let text, cls;   // 1 マス = 3 m
     if (a < half * .9) { const x = 50 + Math.tan(o.rel) / Math.tan(half) * 50, row = tops.filter(q => Math.abs(q - x) < 14).length; tops.push(x); cls = 'top'; text = `▼ ${o.name} ${m} m${up}`; e.style.left = Math.max(12, Math.min(88, x)).toFixed(1) + '%'; e.style.top = 20 + row * 5 + 'vh'; }
-    else { const s = o.rel > 0 ? 'r' : 'l', back = a > 2.2 ? 'うしろ ' : ''; cls = s; text = s === 'l' ? `◀ ${back}${o.name} ${m} m${up}` : `${back}${o.name} ${m} m${up} ▶`; e.style.left = ''; e.style.top = 40 + n[s]++ * 5.5 + 'vh'; }
+    else { const s = o.rel > 0 ? 'r' : 'l', back = a > 2.2 ? tr('うしろ') + ' ' : ''; cls = s; text = s === 'l' ? `◀ ${back}${o.name} ${m} m${up}` : `${back}${o.name} ${m} m${up} ▶`; e.style.left = ''; e.style.top = 40 + n[s]++ * 5.5 + 'vh'; }
     if (o.air) text = '((•)) ' + text; if (e.className !== cls) e.className = cls; if (e.textContent !== text) e.textContent = text;
   });
 }

@@ -46,6 +46,7 @@ const menus = {
     { label: 'マルチプレイ', desc: '見た目、仲間のいる方向の表示、トランシーバー', to: 'mpset' },
     onOff('まれに起きる異変', 'odd', '歩いていると、ごくたまに、説明のつかないことが起きる。敵は出ない'),
     ...(appCan() ? [{ label: 'アプリのように入れる', desc: 'ホーム画面やアプリの一覧から、全画面で開けるようにする', to: 'app' }] : []),
+    { label: 'Language / 言語', desc: settings.lang === 'en' ? 'Menus and the levels up to Level 6 are in English. Later levels, the wiki and the changelog are still in Japanese' : '画面の文を英語に切り替える（階層の文は、いまは Level 6 まで）', val: () => settings.lang === 'en' ? 'ENGLISH' : '日本語', step: () => { settings.lang = settings.lang === 'en' ? 'ja' : 'en'; langApply(); } },
     { label: 'ログ', desc: '動きがおかしいときの記録を、見る・書き出す', to: 'log' },
     { ic: '&#8617;', label: '戻る', act: menuBack },
   ],

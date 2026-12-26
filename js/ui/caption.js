@@ -16,7 +16,7 @@ const capBox = document.createElement('div'); capBox.id = 'caps'; capBox.setAttr
 function cap(text, ang) {
   if (!settings.caps || state !== 'game' && state !== 'chat' && state !== 'transition') return; const now = performance.now(), o = CAP.list.find(q => q.text === text);
   if (o) { o.until = now + 2600; if (ang !== undefined) o.ang = ang; return; }
-  const e = document.createElement('div'); e.innerHTML = '<i></i><span></span>'; e.lastChild.textContent = `（${text}）`; capBox.appendChild(e); CAP.list.push({ text, ang, e, until: now + 2600 });
+  const e = document.createElement('div'); e.innerHTML = '<i></i><span></span>'; e.lastChild.textContent = langOn() ? `(${tr(text)})` : `（${text}）`; capBox.appendChild(e); CAP.list.push({ text, ang, e, until: now + 2600 });
   if (CAP.list.length > 4) CAP.list.shift().e.remove(); capTick();
 }
 function capTick() {

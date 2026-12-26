@@ -66,7 +66,7 @@
   font:inherit; font-size:.62em; line-height:1.5; white-space:pre-wrap; word-break:break-all; text-align:left; scrollbar-width:thin; scrollbar-color:rgba(242,240,226,.5) transparent; }
 /* 設定を開いているあいだは、題字を小さくして場所を空ける */
 #title.setup .logo { font-size:clamp(32px,7vw,96px); }
-#title.setup .evid, #title.setup .sub, #title.setup .hint { display:none; }
+#title.setup .evid, #title.setup .sub, #title.setup .hint, #title.setup .credit { display:none; }
 .hint { position:absolute; bottom:10vh; font-size:clamp(14px,1.5vw,20px); letter-spacing:.3em; opacity:.5; }
 /* 探索ノート・実績 */
 .nLv p { margin-bottom:.6em; }
@@ -87,3 +87,6 @@
 #pause .pBox { scrollbar-width:thin; scrollbar-color:rgba(242,240,226,.5) transparent; }
 /* 項目の多い一覧は、中で送れるように */
 [data-mode=keys] ul { max-height:52vh; overflow-y:auto; scrollbar-width:thin; }
+/* 項目が多い設定は、背の低い画面（横向きのスマホなど）では中で送る */
+:where(#menu:not([data-mode=main]), #pauseMenu) ul { max-height:68vh; overflow-y:auto; scrollbar-width:thin; }
+@media (max-height:480px) { #title.setup .logo { display:none; } [data-mode=pad] .mHead { max-height:52vh; overflow-y:auto; } }
