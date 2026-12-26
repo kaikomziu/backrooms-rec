@@ -25,6 +25,7 @@ function toast(text, sec = 4) {
 function setPrompt(text) {
   if (PAD.on) text = text.replace('[E]', `[${padName('a')}]`);
   else if (IS_TOUCH) text = text.replace(/^\[E\]\s*/, '');   // スマホは「調べる」ボタンで操作する
+  else if (settings.keys.KeyE) text = text.replace('[E]', `[${keyName('KeyE')}]`);
   const p = $('prompt');
   if (p.textContent !== text) p.textContent = text;
   p.classList.toggle('show', !!text);
@@ -82,7 +83,7 @@ function startGame() {
     enterLevel0(true);
     placePlayer(level0.spawn);
     toast(IS_TOUCH ? '左：移動（端まで倒すと走る）　　右をドラッグ：視点　　調べる・ライト：ボタン'
-      : 'WASD / ↑↓：移動　　マウス / ←→：視点　　SHIFT：走る　　E：調べる　　F：ライト　　ESC：一時停止', 8);
+      : `${['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(keyName).join('')} / ↑↓：移動　　マウス / ←→：視点　　${keyName('ShiftLeft')}：走る　　${keyName('KeyE')}：調べる　　${keyName('KeyF')}：ライト　　ESC：一時停止`, 8);
     state = 'game';
   }, 500);
 }

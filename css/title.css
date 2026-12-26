@@ -61,7 +61,7 @@
 .mHist details[open] { padding-bottom:.8em; }
 .mHist .li { position:relative; padding:.12em 0 .12em 1.1em; }
 .mHist .li::before { content:'・'; position:absolute; left:0; }
-#menu:is([data-mode=history],[data-mode=log],[data-mode=note],[data-mode=noteLv],[data-mode=ach],[data-mode=look],[data-mode=pad]) { max-width:88vw; width:min(760px,88vw); }
+#menu:is([data-mode=history],[data-mode=keys],[data-mode=log],[data-mode=note],[data-mode=noteLv],[data-mode=ach],[data-mode=look],[data-mode=pad]) { max-width:88vw; width:min(760px,88vw); }
 .mLog { height:min(26vh,260px); overflow:auto; overscroll-behavior:contain; touch-action:pan-x pan-y; margin-top:.5em; padding:.5em .7em; border:1px solid rgba(242,240,226,.25);
   font:inherit; font-size:.62em; line-height:1.5; white-space:pre-wrap; word-break:break-all; text-align:left; scrollbar-width:thin; scrollbar-color:rgba(242,240,226,.5) transparent; }
 /* 設定を開いているあいだは、題字を小さくして場所を空ける */
@@ -85,3 +85,5 @@
 #lookCv { display:block; position:static; width:auto; max-width:100%; height:min(150px,24vh); margin:0 auto .4em; image-rendering:pixelated; background:rgba(242,240,226,.12); }
 [data-mode=pad] .mHead td { white-space:nowrap; }
 #pause .pBox { scrollbar-width:thin; scrollbar-color:rgba(242,240,226,.5) transparent; }
+/* 項目の多い一覧は、中で送れるように */
+[data-mode=keys] ul { max-height:52vh; overflow-y:auto; scrollbar-width:thin; }

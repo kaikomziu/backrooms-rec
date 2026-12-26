@@ -107,7 +107,7 @@ addEventListener('mousemove', e => { if (e.isTrusted && PAD.on && Math.hypot(e.m
 addEventListener('blur', () => PAD.on && padRelease());
 
 // ---------- 設定と、ボタンの一覧 ----------
-MENU_UP.pad = 'settings';
+MENU_UP.pad = 'input';
 menus.pad = () => [
   { ...onOff('振動', 'rumble', '心音や大きな物音に合わせて、ゲームパッドが震える'), step() { settings.rumble = !settings.rumble; const s = state; if (settings.rumble) { state = 'game'; padRumble(.5, .5, .2); state = s; } } },
   onOff('視点の上下を逆にする', 'padInv', '右スティックを上に倒すと、下を向く'),

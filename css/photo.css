@@ -27,4 +27,4 @@ body.touch #shot .sPad button:nth-child(4) { grid-area:2/2; }
 #shot.flash::after { animation:shotFlash .35s ease-out; }
 @keyframes shotFlash { from { opacity:.85; } to { opacity:0; } }
 /* 撮っているあいだは、ふだんの表示を隠す */
-body.shooting :is(#osd,#lvCard,#mpInfo,#mpLog,#mpTouch,#mpFind,#prompt,#cdot,#ach,.frame,.mpTag) { visibility:hidden !important; }
+body.shooting :is(#osd,#lvCard,#mpInfo,#mpLog,#mpTouch,#mpFind,#caps,#prompt,#cdot,#ach,.frame,.mpTag) { visibility:hidden !important; }

@@ -53,7 +53,8 @@ function lm1Climb(L, w, dt) {
 function lm1Pre(w) { const pl = w.plateAt.get(lm1I()); if (!pl) return; for (const id of [pl.id, pl.id - 1, pl.id + 1]) { const o = w.objsM1.find(o => o.kind === 'shaft' && o.S === pl.S && o.id === id), p = o && o.part; if (!p || p.ok) continue; const r = p.make(); p.q = r.q; p.fine.q = r.fine; p.ok = true; if (id !== pl.id) return; } }
 
 // ---------- 扉とエレベーターの戸の動き ----------
-const lm1Clank = v => { noiseHit(.08, 'bandpass', 520, 5, v, .002); noiseHit(.22, 'lowpass', 180, 1.5, v * .8, .003); }, lm1Ding = v => { blip(1046, .7, 'sine', v); setTimeout(() => { if (scene === 'levelm1') blip(784, 1, 'sine', v * .8); }, 260); };
+function lm1Clank(v) { noiseHit(.08, 'bandpass', 520, 5, v, .002); noiseHit(.22, 'lowpass', 180, 1.5, v * .8, .003); }
+function lm1Ding(v) { blip(1046, .7, 'sine', v); setTimeout(() => { if (scene === 'levelm1') blip(784, 1, 'sine', v * .8); }, 260); };
 function lm1Leaves(L, w, dt) {
   for (const D of w.doors) {
     const d = Math.hypot(D.x + .5 - cam.x, D.y + .5 - cam.y); if (D.want && !L.busy && d > (D.shaft ? 1.5 : 2.7)) { D.want = 0; w.map[D.i] = T_M1DOOR; if (d < 6) setTimeout(() => { if (lm1On(L)) lm1Clank(.1); }, 380); }

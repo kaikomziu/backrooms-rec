@@ -8,7 +8,7 @@ let state = 'boot', menuMode = 'main', sel = 0, menuEl = document.getElementById
 const setMeter = (label, key, min, max, desc) => ({ label, desc, meter: [min, max], val: () => settings[key], set: v => settings[key] = Math.max(min, Math.min(max, v)), step(d) { this.set(settings[key] + d); } });
 const onOff = (label, key, desc) => ({ label, desc, val: () => settings[key] ? 'ON' : 'OFF', step: () => settings[key] = !settings[key] });
 // 1 つ前の一覧へ。開いた項目（to か pick）を選んだ状態で戻る
-const MENU_UP = { who: 'world', log: 'settings', comfort: 'settings', mpset: 'settings', noteLv: 'note', ach: 'note' };
+const MENU_UP = { who: 'world', log: 'settings', comfort: 'settings', mpset: 'settings', video: 'settings', sound: 'settings', input: 'settings', noteLv: 'note', ach: 'note' };
 function menuBack() {
   const from = menuMode; openMenu(MENU_UP[from] || (state === 'pause' ? 'pause' : 'main'));
   const i = items.findIndex(it => it.to === from || from === 'noteLv' && it.pick === noteMem.pick); if (i > 0) { sel = i; drawMenu(); }
@@ -28,7 +28,7 @@ const menus = {
   ],
   pause: () => [
     { ic: '&#9654;', label: '再開する', act: resumeGame },
-    { ic: '&#9673;', label: '写真を撮る', note: IS_TOUCH ? '' : 'P', act: shotOpen },
+    { ic: '&#9673;', label: '写真を撮る', note: IS_TOUCH ? '' : keyName('KeyP'), act: shotOpen },
     { ic: '&#9998;', label: '探索ノート', note: '実績', to: 'note' },
     { ic: '&#9881;', label: '設定', to: 'settings' },
     { ic: '?', label: '操作方法', to: 'controls' },
@@ -39,16 +39,29 @@ const menus = {
   ],
   settings: () => [
     setMeter('音量', 'volume', 0, 10, 'ゲーム全体の音の大きさ'),
-    onOff('音の響きと方向', 'space', '部屋の広さで響きが変わり、物音のする方向が分かる。イヤホンがおすすめ'),
-    setMeter('視点の速さ', 'sens', 1, 10, IS_TOUCH ? '指でなぞったときに、向きが変わる速さ' : 'マウスを動かしたときに、向きが変わる速さ'),
+    { label: '画面', desc: 'ビデオの効果、低負荷モード、血の色', to: 'video' },
+    { label: '音と字幕', desc: '音の響きと方向、物音を文字で出す字幕', to: 'sound' },
+    { label: '操作', desc: '視点の速さ、キー割り当て、ゲームパッド', to: 'input' },
     { label: '酔い対策', note: comfortState(), desc: '画面の揺れ・映像の乱れ・視野の広さなど、酔いにくくする設定', to: 'comfort' },
+    { label: 'マルチプレイ', desc: '見た目、仲間のいる方向の表示、トランシーバー', to: 'mpset' },
+    { label: 'ログ', desc: '動きがおかしいときの記録を、見る・書き出す', to: 'log' },
+    { ic: '&#8617;', label: '戻る', act: menuBack },
+  ],
+  video: () => [
     { label: 'ビデオの効果', desc: '砂嵐・走査線・ぼけの強さ。OFF がいちばん見やすい', val: () => ({ OFF: 'OFF', LOW: '弱', HIGH: '強' })[settings.vhs], step: cycleVhs },
     { label: '低負荷モード', desc: 'LDM：映像を粗くして軽くする。動きが重いときに ON', val: () => settings.ldm ? 'ON' : 'OFF', step: toggleLdm },
     { label: '血の色', desc: '血が出る場面の色。「なし」にすると、血を描かない（文章には残る所がある）', val: bloodName, tint: () => BLOOD.off ? '' : BLOOD.rgb, step: cycleBlood },
-    { label: '見た目', desc: 'マルチプレイで、ほかの人から見える服や持ち物', to: 'look' },
-    { label: 'マルチプレイ', desc: '仲間のいる方向の表示と、トランシーバー', to: 'mpset' },
+    { ic: '&#8617;', label: '戻る', act: menuBack },
+  ],
+  sound: () => [
+    onOff('音の響きと方向', 'space', '部屋の広さで響きが変わり、物音のする方向が分かる。イヤホンがおすすめ'),
+    onOff('音の字幕', 'caps', '物音の種類と、聞こえてくる方向を、文字と矢印で出す'),
+    { ic: '&#8617;', label: '戻る', act: menuBack },
+  ],
+  input: () => [
+    setMeter('視点の速さ', 'sens', 1, 10, IS_TOUCH ? '指でなぞったときに、向きが変わる速さ' : 'マウスを動かしたときに、向きが変わる速さ'),
+    { label: 'キー割り当て', desc: 'キーボードの操作を、好きなキーに変える', to: 'keys' },
     { label: 'ゲームパッド', desc: 'ボタンの一覧と、振動・スティックの設定', to: 'pad' },
-    { label: 'ログ', desc: '動きがおかしいときの記録を、見る・書き出す', to: 'log' },
     { ic: '&#8617;', label: '戻る', act: menuBack },
   ],
   comfort: () => [
@@ -62,6 +75,7 @@ const menus = {
     { ic: '&#8617;', label: '戻る', act: menuBack },
   ],
   mpset: () => [
+    { label: '見た目', desc: 'ほかの人から見える服や持ち物', to: 'look' },
     onOff('仲間のいる方向', 'finder', '見えない所にいる仲間の方向と距離を、画面の端に出す'),
     onOff('トランシーバーを聞く', 'radio', '離れた仲間の、無線の声を聞く。OFF にすると、近くの声だけになる'),
     { ic: '&#8617;', label: '戻る', act: menuBack },
@@ -83,8 +97,8 @@ const menuHead = {
   controls: () => {
     const rows = IS_TOUCH
       ? [['移動', '画面の左側でスティック'], ['走る', 'スティックを端まで倒す'], ['見回す', '画面の右側をなぞる'], ['調べる・ライト・しゃがむ', '右下のボタン']]
-      : [['移動', 'W A S D ／ ↑ ↓'], ['見回す', 'マウス ／ ← →'], ['走る', 'Shift'], ['調べる', 'E'], ['ライト', 'F'], ['写真', 'P'], ['しゃがむ', 'C'], ['一時停止', 'Esc'], ['ログを保存', 'F8']];
-    if (MP.active) rows.push(...(IS_TOUCH ? [['チャット・マイク・身ぶり・無線', '画面のボタン']] : [['チャット', 'T'], ['マイク', 'V'], ['トランシーバー', 'G を押しながら話す'], ['手を振る・指さす・ライトで合図', '1 ・ 2 ・ 3']]));
+      : [['移動', `${['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(keyName).join(' ')} ／ ↑ ↓`], ['見回す', 'マウス ／ ← →'], ['走る', keyName('ShiftLeft')], ['調べる', keyName('KeyE')], ['ライト', keyName('KeyF')], ['写真', keyName('KeyP')], ['しゃがむ', keyName('KeyC')], ['一時停止', 'Esc'], ['ログを保存', 'F8']];
+    if (MP.active) rows.push(...(IS_TOUCH ? [['チャット・マイク・身ぶり・無線', '画面のボタン']] : [['チャット', keyName('KeyT')], ['マイク', keyName('KeyV')], ['トランシーバー', `${keyName('KeyG')} を押しながら話す`], ['手を振る・指さす・ライトで合図', '1 ・ 2 ・ 3']]));
     return '<table>' + rows.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('') + '</table>';
   },
   history: () => { loadHistory(); return `<div class="mHist">${histHtml || '<p>読み込んでいます……</p>'}</div>`; },

@@ -124,7 +124,7 @@ function lookPeer(p, dt, dx, dy) {
 }
 
 // ---------- 見た目を変える画面 ----------
-MENU_UP.look = 'settings';
+MENU_UP.look = 'mpset';
 menus.look = () => [
   ...LOOK_PART.map(([label, list], i) => ({ label, val: () => lookName(list[parseInt(settings.look[i], 36)]), step: d => { const n = (parseInt(settings.look[i], 36) + d + list.length) % list.length; settings.look = settings.look.slice(0, i) + n.toString(36) + settings.look.slice(i + 1); } })),
   { label: 'おまかせ', note: '全部を選び直す', act: () => { settings.look = lookRandom(); saveSettings(); drawMenu(); } },

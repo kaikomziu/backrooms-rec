@@ -48,7 +48,8 @@ function m15Climb(q, L, w) {
 }
 
 // ================= エレベーター =================
-const m15Ding = () => { blip(988, .5, 'sine', .035); setTimeout(() => blip(784, .7, 'sine', .03), 260); }, m15Slide = () => noiseHit(.7, 'bandpass', 520, 1.6, .1, .15);
+function m15Ding() { blip(988, .5, 'sine', .035); setTimeout(() => blip(784, .7, 'sine', .03), 260); }
+const m15Slide = () => noiseHit(.7, 'bandpass', 520, 1.6, .1, .15);
 const m15InCar = l => Math.floor(cam.x) === Math.floor(l.x) && Math.floor(cam.y) === Math.floor(l.cy), m15AtCell = l => Math.abs(cam.x - l.x) < .75 && Math.abs(cam.y - l.y) < .76;
 function m15Lifts(dt, L, w) {
   for (const l of w.lifts) {
@@ -68,7 +69,7 @@ async function m15Panel(l) {
 }
 
 // ================= 扉 =================
-const m15Latch = v => { noiseHit(.05, 'bandpass', 1500, 4, v, .002); setTimeout(() => noiseHit(.35, 'bandpass', 360, 3, v * .5, .08), 90); };
+function m15Latch(v) { noiseHit(.05, 'bandpass', 1500, 4, v, .002); setTimeout(() => noiseHit(.35, 'bandpass', 360, 3, v * .5, .08), 90); };
 CELL_USE[T_M15DOOR] = { label: c => { const d = lm15 && !lm15.busy && levelm15.doors.find(q => q.i === c.i); return d && !d.sw ? '[E] 扉を開ける' : ''; }, use: c => {
   const L = lm15, w = levelm15, d = w.doors.find(q => q.i === c.i); if (!d || d.sw) return; d.sw = performance.now(); m15Latch(.2);
   if (d.f !== 1) return void setTimeout(() => { if (!m15On(L) || levelm15 !== w) return; d.open = true; w.map[d.i] = 0; w.nmask = null; m15Mem(L, w)['d' + d.id] = { open: 1 }; }, 330);

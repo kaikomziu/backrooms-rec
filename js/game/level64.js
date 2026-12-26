@@ -43,7 +43,7 @@ function l64Wrap(L, w) {
 function l64Lamps(L, w) { const k = Math.sin(L.t * 2.1) + Math.sin(L.t * 23) * .6 + Math.sin(L.t * 7.3) * .5 > .9 ? .5 : 1; if (k === L.fk) return; L.fk = k; for (const p of w.lazy) if (p.o.flick) for (const q of p.q) if (q.lamp) { if (!q.c0) q.c0 = [q.cr, q.cg, q.cb]; [q.cr, q.cg, q.cb] = q.c0.map(v => v * k); } }
 
 // ================= 扉 =================
-const l64Clank = v => { noiseHit(.09, 'bandpass', 420, 5, v, .002); noiseHit(.3, 'lowpass', 170, 1.5, v * .9, .003); };
+function l64Clank(v) { noiseHit(.09, 'bandpass', 420, 5, v, .002); noiseHit(.3, 'lowpass', 170, 1.5, v * .9, .003); };
 const l64Key = c => l64I(c.cx - L64.M, c.cy - L64.M);
 function l64Slide(w, dt) { const s = w.slide; s.t = Math.min(1, s.t + dt / .5); const q = s.t * s.t * (3 - 2 * s.t) * .46; const r = l64Make(w, { ...s.o, kind: 'slid', off: q }); w.parts.push({ x: s.o.x, y: s.o.y, r: 1, far: 20, q: r.q.concat(r.fine) }); }
 L64O.slid = (C, o) => L64O.leaf(C, o, null, o.off);

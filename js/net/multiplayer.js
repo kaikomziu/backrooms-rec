@@ -539,7 +539,7 @@ function mpMessage(id, m) {
       return;
     }
     mpEnterAt(m, 'stairs');
-    setTimeout(() => toast(`部屋 ${MP.roomId} に入った。T：チャット　V：マイク`, 6), 2600);
+    setTimeout(() => toast(`部屋 ${MP.roomId} に入った。${keyName('KeyT')}：チャット　${keyName('KeyV')}：マイク`, 6), 2600);
   } else if (m.t === 'p') {
     p.tx = m.x; p.ty = m.y; p.ta = m.a; p.key = m.k; p.seed = m.s; p.light = m.l; p.talk = m.m; p.tz = m.z; p.zn = m.zn; p.badge = badgeName(m.b);
     p.look = lookParse(m.lk) ? m.lk : '00010'; p.g = [1, 2, 3].includes(m.g) ? m.g : 0; p.low = m.c === 1; p.rd = m.r === 1;

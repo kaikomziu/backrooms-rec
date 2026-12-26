@@ -42,7 +42,7 @@ function l17Step() {
   if (w.kind[Math.floor(cam.y) * w.MW + Math.floor(cam.x)] === 2) { noiseHit(.1, 'lowpass', 300, 1, .16); return; }
   noiseHit(.06, 'bandpass', 1100 + m() * 400, 1.4, .1, .003); noiseHit(.12, 'lowpass', 180, 1.6, .24);
 }
-const l17Clank = (v = .25, f = 480) => { noiseHit(.45, 'bandpass', f, 9, v, .003); noiseHit(.16, 'lowpass', 160, 1.4, v * 1.3); };
+function l17Clank(v = .25, f = 480) { noiseHit(.45, 'bandpass', f, 9, v, .003); noiseHit(.16, 'lowpass', 160, 1.4, v * 1.3); };
 
 // ================= 毎フレーム =================
 function l17Zone(first) {

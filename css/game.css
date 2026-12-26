@@ -39,3 +39,9 @@ body.touch #pause .pKeys { display:none; }
 #talk form { display:flex; gap:.5em; }
 #talk input { flex:1; min-width:0; font:inherit; font-size:max(16px,1em); user-select:text; -webkit-user-select:text; touch-action:auto; color:#eef0f4; background:#0c1022; border:1px solid rgba(180,196,240,.5); padding:.3em .8em; }
 @media (max-height:500px) { #talk { bottom:2vh; padding:.5em 1em; font-size:14px; line-height:1.55; } #talk .tx { min-height:1.6em; } #talk .ch { grid-template-columns:1fr 1fr; } }
+/* 音の字幕（js/ui/caption.js） */
+#caps { position:absolute; right:calc(5vw + env(safe-area-inset-right)); top:19vh; z-index:2; display:flex; flex-direction:column; align-items:flex-end; gap:.35em; pointer-events:none;
+  font-family:'BIZ UDGothic','MS Gothic',monospace; font-size:clamp(12px,2.2vh,17px); }
+#caps div { padding:.2em .6em; background:rgba(0,0,0,.6); white-space:nowrap; }
+#caps i { display:inline-block; margin-right:.3em; font-style:normal; font-weight:bold; }
+#caps i:empty { display:none; }

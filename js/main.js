@@ -124,7 +124,7 @@ function loop(t) {
   spaceTick(dt);
   gestTick(dt);
   mpUpdate(dt);
-  noteTick(dt);
+  capTick(); noteTick(dt);
   requestAnimationFrame(loop);
 }
 saveSettings();

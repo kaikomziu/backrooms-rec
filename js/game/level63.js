@@ -67,7 +67,7 @@ function updateLevel63(dt) {
 function pg63Fx(dt, w) { for (const f of w.fx) { f.t += dt; f.z += (f.vz || 0) * dt; f.x += (f.vx || 0) * dt; f.y += (f.vy || 0) * dt; if (f.gr) { f.vz -= 3.3 * dt; if (f.z < f.fl) { f.z = f.fl; f.vz = f.vx = f.vy = 0; f.gr = 0; } } if (f.col) f.r += dt * .35; } w.fx = w.fx.filter(f => f.t < f.T); }
 const pg63Dust = (w, x, y, z, r = .3, a = .5, col = [150, 136, 112], v = .1) => w.fx.push({ x, y, z, r, a, col, t: 0, T: 1.4 + Math.random(), vz: v, vx: (Math.random() - .5) * .3, vy: (Math.random() - .5) * .3 });
 const pg63Bit = (w, x, y, z, fl, T = 5, i = Math.random() * J63_BITS.length | 0, vz = 0) => w.fx.push({ q: w.shapes[i][Math.random() * 4 | 0], inst: true, d: 0, r: .7, far: 30, x, y, z, fl: fl + .1, gr: 1, vz, vx: (Math.random() - .5) * .5, vy: (Math.random() - .5) * .5, t: 0, T });
-const pg63Creak = (k = 1) => { for (let i = 0; i < 3; i++) pg63Later(pg63, i * 170 + Math.random() * 90, () => { noiseHit(.26, 'bandpass', 330 + Math.random() * 420, 9, .34 * k, .05); noiseHit(.1, 'highpass', 2600, 2, .05 * k); }); };
+function pg63Creak(k = 1) { for (let i = 0; i < 3; i++) pg63Later(pg63, i * 170 + Math.random() * 90, () => { noiseHit(.26, 'bandpass', 330 + Math.random() * 420, 9, .34 * k, .05); noiseHit(.1, 'highpass', 2600, 2, .05 * k); }); };
 
 // ================= 外：ゴミの山と崩落 =================
 function pg63Outside(dt, L, w, f) {
