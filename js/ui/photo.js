@@ -110,14 +110,14 @@ function shotDraw() {
     g.globalAlpha = a; g.globalCompositeOperation = op || 'source-over'; const x = c.width / innerWidth, y = c.height / innerHeight; g.drawImage(c, r.x * x, r.y * y, r.w * x, r.h * y, 0, 0, w, h); };
   g.filter = view.style.filter.replace(/blur\([^)]*\)/g, '').trim() || 'none'; g.drawImage(view, r.x * vx, r.y * vy, r.w * vx, r.h * vy, 0, 0, w, h); g.filter = 'none';
   const bl = document.getElementById('bloodfx'); if (bl && bl.style.display === 'block') lay(bl, 1);
-  if (settings.vhs !== 'OFF') {
-    const hi = settings.vhs === 'HIGH'; g.imageSmoothingEnabled = false; if (!LDM) lay(nz, hi ? .12 : .06, 'screen'); g.imageSmoothingEnabled = true;
-    g.globalCompositeOperation = 'source-over'; g.globalAlpha = hi ? 1 : .5; g.fillStyle = 'rgba(0,0,0,.2)'; const q = Math.max(3, Math.round(4 * k)); for (let y = q - 1; y < h; y += q) g.fillRect(0, y, w, Math.max(1, q / 4 | 0));
+  if (settings.vhs !== 'OFF' && !film('CLEAN')) {
+    const hi = settings.vhs === 'HIGH'; g.imageSmoothingEnabled = false; if (!LDM) lay(nz, (hi ? .12 : .06) * (film('8MM') ? 4 : 1), 'screen'); g.imageSmoothingEnabled = true;
+    g.globalCompositeOperation = 'source-over'; g.globalAlpha = hi ? 1 : .5; g.fillStyle = 'rgba(0,0,0,.2)'; const q = Math.max(3, Math.round(4 * k)); if (!film('8MM')) for (let y = q - 1; y < h; y += q) g.fillRect(0, y, w, Math.max(1, q / 4 | 0));
   }
   g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
   const R = Math.hypot(w, h) / 2; g.save(); g.translate(w / 2, h / 2); g.scale(w / 2 / R * Math.SQRT2, h / 2 / R * Math.SQRT2);   // 端の暗さ（画面の .vignette と同じ）
-  const v = g.createRadialGradient(0, 0, R * .42, 0, 0, R); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.85)'); g.fillStyle = v; g.fillRect(-R, -R, R * 2, R * 2); g.restore();
-  const sh = g.createLinearGradient(0, 0, 0, h); sh.addColorStop(0, 'rgba(0,0,0,.25)'); sh.addColorStop(.35, 'rgba(0,0,0,.05)'); sh.addColorStop(1, 'rgba(0,0,0,.45)'); if (document.querySelector('.shade')) { g.fillStyle = sh; g.fillRect(0, 0, w, h); }
+  const v = g.createRadialGradient(0, 0, R * .42, 0, 0, R); v.addColorStop(0, 'rgba(0,0,0,0)'); v.addColorStop(1, 'rgba(0,0,0,.85)'); g.fillStyle = v; if (!film('CLEAN')) g.fillRect(-R, -R, R * 2, R * 2); g.restore();
+  const sh = g.createLinearGradient(0, 0, 0, h); sh.addColorStop(0, 'rgba(0,0,0,.25)'); sh.addColorStop(.35, 'rgba(0,0,0,.05)'); sh.addColorStop(1, 'rgba(0,0,0,.45)'); if (document.querySelector('.shade') && !film('CLEAN')) { g.fillStyle = sh; g.fillRect(0, 0, w, h); }
   shotText(g, w, h);
   return cv;
 }

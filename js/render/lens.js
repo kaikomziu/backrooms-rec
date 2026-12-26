@@ -6,7 +6,7 @@ function updateLens(dt) {
   // ズームした直後や、ときどき勝手にピントを探す
   if (focus.t <= 0 && (focus.next < 0 || Math.abs(cam.tzoom - cam.zoom) > .25)) { focus.t = 1.1 + rnd() * .8; focus.next = 9 + rnd() * 10; }
   // LDM では、画面全体をぼかす処理が重いのでピントぼけは付けない
-  let blur = settings.vhs === 'HIGH' ? .6 : settings.vhs === 'LOW' ? .35 : 0;
+  let blur = settings.vhs === 'HIGH' ? .6 : settings.vhs === 'LOW' ? .35 : 0; if (film('CLEAN')) blur = 0; else if (film('CCTV')) blur *= .6;
   const af = document.getElementById('af');
   if (settings.calm) { focus.t = 0; blur = 0; }          // 酔い対策：ピントを探さない・ぼかさない
   if (focus.t > 0) {
@@ -17,7 +17,7 @@ function updateLens(dt) {
   // 自動露出：暗くなると遅れて持ち上げる
   const target = 1 + Math.max(0, 1 - lightLevel) * .7;
   exposure += (target - exposure) * (1 - Math.exp(-dt * 1.5));
-  const base = settings.vhs === 'OFF' ? '' : 'contrast(1.08) saturate(.85) ';
+  const hi = settings.vhs === 'HIGH', base = settings.vhs === 'OFF' || film('CLEAN') ? '' : film('8MM') ? `sepia(${hi ? .42 : .22}) contrast(1.1) saturate(1.15) brightness(${settings.calm ? 1 : (1 + (rnd() - .5) * (hi ? .07 : .03)).toFixed(3)}) ` : film('CCTV') ? `grayscale(${hi ? .8 : .5}) contrast(1.18) brightness(1.06) ` : 'contrast(1.08) saturate(.85) ';
   view.style.filter = `${base}brightness(${exposure.toFixed(3)}) ${LDM ? '' : `blur(${blur.toFixed(2)}px) `}${settings.calm ? fxFilter.replace(/(blur|hue-rotate)\([^)]*\)/g, '') : fxFilter}`;
 }
 

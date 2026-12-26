@@ -556,6 +556,8 @@ function mpMessage(id, m) {
     if (m.k === mpKey() && typeof mpOnEvent === 'function') mpOnEvent(m);
   } else if (m.t === 'bo') {
     if (scene === 'level1' && blackout.phase === 'none') { blackout.phase = 'warn'; blackout.t = 2.4; }
+  } else if (m.t === 'odd') {
+    oddRun(m.k, m.a, true);   // 異変（oddity.js）
   } else if (m.t === 'chat') {
     mpChatLine(p.name, String(m.x || '').slice(0, 120));
   }

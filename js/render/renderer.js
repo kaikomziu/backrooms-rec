@@ -420,7 +420,7 @@ function render(hh) {
   if (w.berry) berryPost();   // 画面全体を、青紫の濃淡にそろえる（Level 334η）
   if (w.red01) z01Post(w);    // 暗い所は赤、明るい所は橙から黄に（Level 0.1）
   if (w.grey6) g6Post(w);     // 灰色の一面に、輪郭だけを白と黒で浮かせる（Level 0.6η）
-  if (settings.vhs !== 'OFF' && !LDM) tapeDamage();
+  if (settings.vhs !== 'OFF' && film('VHS') && !LDM) tapeDamage();
   lctx.putImageData(img, 0, 0);
 }
 
@@ -608,7 +608,7 @@ function present(hh) {
   const s = Math.max(vw / W, vh / H), dw = W * s, dh = H * s;
   vctx.translate(-dw / 2, -dh / 2);
   // ビデオっぽい残像：前のフレームに少し重ねる
-  vctx.globalAlpha = settings.vhs === 'OFF' || settings.calm ? 1 : .62;
+  vctx.globalAlpha = settings.vhs === 'OFF' || settings.calm || film('CLEAN') ? 1 : film('8MM') ? .85 : .62;
   if (glitch > 0 && !settings.calm) {
     const strips = 18, sh = H / strips;
     for (let i = 0; i < strips; i++) {

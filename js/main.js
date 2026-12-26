@@ -106,7 +106,7 @@ function loop(t) {
 
   // ときどきテープが傷んでいる箇所を通過する（コマ止まり＋横ずれ）
   nextTear -= dt;
-  if (nextTear < 0 && settings.vhs !== 'OFF' && !settings.calm && state !== 'boot' && state !== 'photo') {
+  if (nextTear < 0 && settings.vhs !== 'OFF' && (film('VHS') || film('CCTV')) && !settings.calm && state !== 'boot' && state !== 'photo') {
     freeze = .08 + rnd() * .15; glitch = Math.max(glitch, .2);
     if (actx) staticBurst(.15, .08);
     nextTear = 15 + rnd() * 25;
@@ -114,7 +114,7 @@ function loop(t) {
 
   const hh = handheld(t / 1000);
   if (freeze > 0) freeze -= dt;
-  else { const low = gestEye(); cam.h -= low; render(hh); cam.h += low; present(hh); }   // しゃがんでいるあいだは、低い所から描く
+  else { const low = gestEye(), lit = lightLevel; cam.h -= low; lightLevel *= oddLight(); render(hh); lightLevel = lit; cam.h += low; present(hh); }   // しゃがんでいるあいだは、低い所から描く
   updateLens(dt);
   updateComfort(dt);
   if (glitch > 0) glitch -= dt;
@@ -123,6 +123,7 @@ function loop(t) {
   updateVideoLight(still ? 0 : dt);
   spaceTick(dt);
   gestTick(dt);
+  oddTick(still ? 0 : dt);
   mpUpdate(dt);
   capTick(); noteTick(dt);
   requestAnimationFrame(loop);

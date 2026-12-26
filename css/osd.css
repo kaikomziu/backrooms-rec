@@ -93,3 +93,11 @@
 /* 緑の観覧車：ここが現実だと思いこむ。ビデオの表示も、映像の乱れも消える */
 #screen.l22real #osd, #screen.l22real #lvCard, #screen.l22real #noise, #screen.l22real .scan { visibility:hidden; }
 #screen.l22real .vignette { opacity:.25; }
+/* ビデオの質感ごとの表示 */
+body.film-8MM #osd { color:#ffc27a; }
+body.film-8MM #osd :is(.tl,.tr,.bc,.frame) { display:none; }
+body.film-CCTV #osd :is(.frame,.bc), body.film-CCTV #osd .tl > * { display:none; }
+body.film-CCTV #osd .tl::before { content:'CAM 04'; }
+/* 異変：録画が止まったように見える（js/game/oddity.js） */
+body.oddrec #recInd { font-size:0; }
+body.oddrec #recInd::after { content:'STBY'; font-size:var(--size); }
