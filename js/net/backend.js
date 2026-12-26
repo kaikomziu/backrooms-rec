@@ -2,6 +2,7 @@
 // 映像と音・位置などのやりとりは WebRTC（net/mesh.js）。Appwrite はつながるまでの受け渡しだけに使う
 // プロジェクト ID は公開してよい値（匿名ログインで使う）
 const MP_CONF = {
+  open: 'brrec_open', sfuFn: 'brrec-sfu',   // 公開ワールドの在室の表と、SFU の窓口になる Function
   endpoint: 'https://sgp.cloud.appwrite.io/v1',
   projectId: '6b01a1c500206040e819',
   db: 'mokumoku',     // 無料プランはデータベースが 1 つまでなので、もくもく自習室と同じ DB に brrec_ の表を置く
@@ -79,10 +80,10 @@ const mpBackend = (() => {
   }
 
   // ページを閉じるとき用。ふつうの通信はページと一緒に打ち切られるので、閉じたあとも送り終えてくれる keepalive で消す
-  function removeMemberNow(peerId) {
+  function removeMemberNow(peerId, table = T.members) {
     try {
       const h = { 'X-Appwrite-Project': MP_CONF.projectId }, c = localStorage.getItem('cookieFallback'); if (c) h['X-Fallback-Cookies'] = c;   // Cookie が使えないブラウザ用（SDK と同じ）
-      fetch(`${MP_CONF.endpoint}/tablesdb/${DB}/tables/${T.members}/rows/${peerId}`, { method: 'DELETE', keepalive: true, credentials: 'include', headers: h }).catch(() => {});
+      fetch(`${MP_CONF.endpoint}/tablesdb/${DB}/tables/${table}/rows/${peerId}`, { method: 'DELETE', keepalive: true, credentials: 'include', headers: h }).catch(() => {});
     } catch (e) { /* 無視 */ }
   }
 
@@ -122,6 +123,31 @@ const mpBackend = (() => {
     ]);
   }
 
-  return { init, listPublicRooms, getRoom, createRoom, updateRoom, listMembers, upsertMember, removeMember, removeMemberNow,
+  // ---- 公開ワールド ----
+  // 在室の行は、本人だけが直せる（消し忘れは Function が片付ける）
+  let userId = '';
+  async function openList(prefix) {
+    const r = await db.listRows({ databaseId: DB, tableId: MP_CONF.open, queries: [Q().startsWith('room', prefix), Q().greaterThan('$updatedAt', new Date(Date.now() + skew - 150000).toISOString()), Q().limit(200)] });
+    return prefix.endsWith('-') ? r.rows : r.rows.filter(x => x.room === prefix);
+  }
+  async function openUpsert(id, data) {
+    if (!userId) userId = (await account.get()).$id;
+    const mine = sdk.Role.user(userId);
+    return clock(await db.upsertRow({ databaseId: DB, tableId: MP_CONF.open, rowId: id, data: { ...data, seenAt: now() }, permissions: [sdk.Permission.update(mine), sdk.Permission.delete(mine)] }));
+  }
+  async function openLeave(id) { try { await db.deleteRow({ databaseId: DB, tableId: MP_CONF.open, rowId: id }); } catch (e) { /* 無視 */ } }
+  function onOpen(handler) {
+    return realtime.subscribe(`tablesdb.${DB}.tables.${MP_CONF.open}.rows`, ev => {
+      handler((ev.events.find(e => /\.(create|update|delete|upsert)$/.test(e)) || '').split('.').pop(), ev.payload);
+    });
+  }
+  async function sfu(op, data) {
+    const ex = await new sdk.Functions(client).createExecution({ functionId: MP_CONF.sfuFn, body: JSON.stringify({ op, ...data }), async: false });
+    let r = {}; try { r = JSON.parse(ex.responseBody || '{}'); } catch (e) { /* 下でエラーにする */ }
+    if (ex.responseStatusCode !== 200) throw new Error(r.error === 'not_configured' ? '公開ワールドは準備中です' : `サーバーにつながりませんでした（${r.code || r.error || ex.responseStatusCode}）`);
+    return r;
+  }
+
+  return { openList, openUpsert, openLeave, onOpen, sfu, init, listPublicRooms, getRoom, createRoom, updateRoom, listMembers, upsertMember, removeMember, removeMemberNow,
     sendSignal, deleteSignal, onSignals, onMembers, onRooms, sweep };
 })();

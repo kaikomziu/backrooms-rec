@@ -37,5 +37,25 @@
     onRooms() { return () => {}; },
     async sweep() {},
   });
+  // 公開ワールド：在室の表と、SFU の代わり（タブの間でそのまま届ける）
+  Object.assign(mpBackend, {
+    async openList(p) { return Object.values(load('open')).filter(r => p.endsWith('-') ? r.room.startsWith(p) : r.room === p).filter(r => r.at > Date.now() - 150000); },
+    async openUpsert(id, d) { const o = load('open'); o[id] = { ...d, $id: id, at: Date.now() }; save('open', o); bc.postMessage({ kind: 'open', ev: 'update', row: o[id] }); },
+    async openLeave(id) { const o = load('open'), row = o[id]; delete o[id]; save('open', o); if (row) bc.postMessage({ kind: 'open', ev: 'delete', row }); },
+    onOpen(h) { openH.push(h); return () => openH.splice(openH.indexOf(h), 1); },
+  });
+  const openH = [], sfus = new Set(), base = bc.onmessage, rm = mpBackend.removeMemberNow;
+  mpBackend.removeMemberNow = (id, t) => t ? mpBackend.openLeave(id) : rm.call(mpBackend, id);
+  bc.onmessage = e => { base(e); const m = e.data; if (m.kind === 'open') openH.forEach(h => h(m.ev, m.row)); if (m.kind === 'sfu') sfus.forEach(s => { const p = s.peers.get(m.from); if (p && p.sid === m.sid) s.on.message(m.from, m.data); }); };
+  MpSfu = class {
+    constructor(o) { Object.assign(this, o, { peers: new Map(), sid: '' }); }
+    async start() { await new Promise(r => setTimeout(r, 200)); sfus.add(this); return this.sid = 's' + Math.random().toString(36).slice(2); }
+    async sync(l) { for (const { id, sid } of l) if (id !== this.myId && (this.peers.get(id) || {}).sid !== sid) { this.peers.set(id, { sid }); setTimeout(() => this.on.open(id), 50); } }
+    broadcast(data) { if (sfus.has(this)) bc.postMessage({ kind: 'sfu', from: this.myId, sid: this.sid, data: JSON.parse(JSON.stringify(data)) }); }
+    sendTo(id, o) { this.broadcast({ ...o, to: id }); }
+    refreshAudio() {} hear(s) { this.heard = s; }
+    drop(id, q) { if (this.peers.delete(id) && !q) this.on.close(id); }
+    closeAll() { sfus.delete(this); this.peers.clear(); }
+  };
   console.log('[mpmock] Appwrite の代わりにタブ間の受け渡しを使います');
 })();

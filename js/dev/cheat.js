@@ -222,7 +222,7 @@
       <div class="sws">${sw('god', '無敵', cheat.god)}${sw('noclip', '壁抜け', noclip)}${sw('bright', '明るく', cheat.bright)}${sw('battery', '電池無限', cheat.battery)}${sw('speed', '速さ', speedMul > 1, '×' + speedMul)}</div>
       <div class="acts"><button data-a="exit" ${inGame() ? '' : 'disabled'}>出口の前へ</button><button data-a="tear" ${inGame() ? '' : 'disabled'}>テープの傷み</button><button data-a="obj" ${inGame() || state === 'pause' ? '' : 'disabled'}>OBJ を置く</button>${local}</div>
       ${obj ? '<div class="acts"><button data-a="objBig">大きく</button><button data-a="objSmall">小さく</button><button data-a="objTurn">45° 回す</button><button data-a="objCopy">置く 1 行をコピー</button><button data-a="objDel">モデルを消す</button></div>' : ''}
-      ${MP.active ? '<div class="warn">マルチプレイ中：階層を移ると、部屋の全員が一緒に移動します</div>' : ''}
+      ${MP.active && !MP.open ? '<div class="warn">マルチプレイ中：階層を移ると、部屋の全員が一緒に移動します</div>' : ''}
       <input class="find" type="search" autocomplete="off" spellcheck="false" placeholder="階層をさがす（番号か名前）">
       <div class="body">${GROUPS.map((g, i) => `<section data-g="${i}"><div class="sec">${g[0]}</div><div class="warps">${g[1].map((w, j) => `<button data-a="warp" data-g="${i}" data-i="${j}" class="${w[3] === here ? 'here' : ''}"><b>${w[0]}</b><i>${w[1]}</i></button>`).join('')}</div></section>`).join('')}<div class="none">見つかりません</div></div>
       <div class="foot"><button data-a="title">タイトルへ</button><button data-a="logout">この端末から外す</button><span>F9 / Esc で閉じる</span></div></div>`;

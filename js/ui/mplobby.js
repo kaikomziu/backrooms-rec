@@ -3,7 +3,7 @@
 (() => {
   const html = `
   <div class="mpBox">
-    <div class="mpHead">MULTIPLAYER <small>最大 ${MP_CONF.maxMembers} 人 · WebRTC</small></div>
+    <div class="mpHead"><span id="mpTitle"></span> <small id="mpSub"></small></div>
     <label class="mpRow">名前 <input id="mpName" maxlength="12" autocomplete="off"></label>
     <div id="mpKept"></div>
     <div class="mpTabs">
@@ -22,6 +22,12 @@
     <div class="mpPane" data-pane="id">
       <input id="mpCode" maxlength="6" placeholder="ABC234" autocomplete="off" spellcheck="false">
       <button id="mpJoinId" class="mpGo">参加する</button>
+    </div>
+    <div class="mpPane" data-pane="world">
+      <p class="mpNote">だれでも入れる、ひとつの世界です。部屋も、主もいません。</p>
+      <ul class="mpList"><li>階層の移動は、ひとりずつ自由。だれかが移っても、ほかの人は動きません</li><li>同じ階層にいる人が見えます。地形はみんな同じで、毎日 4 時に新しくなります</li><li>ポーズメニューの「みんなの居場所」から、会いに行ったり、ミュートしたりできます</li><li>知らない人もいます。本名や住所など、自分のことは書かないでください</li></ul>
+      <div id="owNow"><div class="mpEmpty">読み込み中……</div></div>
+      <button id="owGo" class="mpGo">入る</button>
     </div>
     <div id="mpStatus"></div>
     <button id="mpClose" class="mpSub">閉じる [ESC]</button>
@@ -71,7 +77,19 @@
     }).join('');
   }
 
+  // 公開ワールド：いまいる人の数と、いる階層
+  async function owNow() {
+    const box = q('#owNow');
+    try {
+      await mpBackend.init();
+      const rows = await mpBackend.openList(`W${owDay()}-`), by = {};
+      for (const r of rows) { const n = owLabel(r.level) || 'LEVEL 0'; by[n] = (by[n] || 0) + 1; }
+      box.innerHTML = rows.length ? `<div class="mpNow">いま <b>${rows.length}</b> 人</div><div class="mpWhere">${Object.entries(by).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([n, c]) => `<span>${esc(n)}　${c} 人</span>`).join('')}</div>` : '<div class="mpEmpty">いまは、だれもいません。最初のひとりになれます。</div>';
+    } catch (e) { console.warn('[mp]', e); box.innerHTML = '<div class="mpEmpty">通信サーバーに接続できません。</div>'; }
+  }
+  let world = false;
   async function refresh() {
+    if (world) return owNow();
     const box = q('#mpRooms');
     try {
       await mpBackend.init();
@@ -113,6 +131,7 @@
     else if (b.dataset.resume) run(() => mpResume(myName(), b.dataset.resume));
     else if (b.dataset.forget) { if (b.dataset.sure) { mpForget(b.dataset.forget); kept(); } else { b.dataset.sure = 1; b.textContent = '記録を消す？'; } }
     else if (b.dataset.join) run(() => mpJoinById(myName(), b.dataset.join));
+    else if (b.id === 'owGo') run(() => owEnter(myName()));
     else if (b.id === 'mpRefresh') refresh();
     else if (b.id === 'mpCreate') run(() => mpCreateRoom(myName(), q('#mpRoomName').value.trim().slice(0, 20) || `${myName()} の部屋`, vis));
     else if (b.id === 'mpJoinId') {
@@ -129,14 +148,17 @@
   });
   addEventListener('keydown', e => { if (state === 'lobby' && e.key === 'Escape') mpCloseLobby(); });
 
-  window.mpOpenLobby = () => {
+  window.mpOpenLobby = mode => {
     if (state !== 'title') return;
     state = 'lobby';
     $('title').classList.remove('show');
     lobby.classList.add('show');
     status('');
-    kept();
-    tab('list');
+    world = mode === 'world';
+    q('#mpTitle').textContent = world ? 'OPEN WORLD' : 'MULTIPLAYER';
+    q('#mpSub').textContent = world ? `公開ワールド · ${OW.max} 人まで` : `最大 ${MP_CONF.maxMembers} 人 · WebRTC`;
+    lobby.classList.toggle('world', world);
+    if (world) { tab('world'); refresh(); } else { kept(); tab('list'); }
   };
   window.mpCloseLobby = () => {
     lobby.classList.remove('show');
@@ -144,7 +166,7 @@
       if (MP.active && !MP.started && !MP.isHost) mpLeave();
       state = 'title';
       $('title').classList.add('show');
-      openMenu('main', 2);
+      openMenu('main', world ? 3 : 2);
     }
   };
 

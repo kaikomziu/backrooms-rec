@@ -7,14 +7,15 @@ document.getElementById('ver').textContent = VERSION;
 let state = 'boot', menuMode = 'main', sel = 0, menuEl = document.getElementById('menu');
 const setMeter = (label, key, min, max, desc) => ({ label, desc, meter: [min, max], val: () => settings[key], set: v => settings[key] = Math.max(min, Math.min(max, v)), step(d) { this.set(settings[key] + d); } });
 const onOff = (label, key, desc) => ({ label, desc, val: () => settings[key] ? 'ON' : 'OFF', step: () => settings[key] = !settings[key] });
-const menuBack = () => menuMode === 'log' ? openMenu('settings', 6) : menuMode === 'comfort' ? openMenu('settings', 2) : state === 'pause' ? openMenu('pause', menuMode === 'controls' ? 2 : menuMode === 'history' ? 3 : menuMode === 'quit' ? 4 + (gcRedHas() ? 1 : 0) : 1) : openMenu('main', menuMode === 'history' ? 4 : 3);
+const menuBack = () => menuMode === 'who' ? openMenu('world') : menuMode === 'log' ? openMenu('settings', 6) : menuMode === 'comfort' ? openMenu('settings', 2) : state === 'pause' ? openMenu('pause', menuMode === 'controls' ? 2 : menuMode === 'history' ? 3 : menuMode === 'world' ? 4 : menuMode === 'quit' ? menus.pause().length - 1 : 1) : openMenu('main', menuMode === 'history' ? 5 : 4);
 const menus = {
   main: () => [
     { ic: '&#9654;', label: 'PLAY', note: 'TAPE 01', act: newTape },
     (s => s
       ? { ic: '&#9664;&#9664;', label: 'REWIND', note: LEVEL_LABEL[s.level], act: rewindTape }
       : { ic: '&#9664;&#9664;', label: 'REWIND', note: 'NO RECORDING', disabled: true })(loadSave()),
-    { ic: '&#8644;', label: 'MULTIPLAYER', note: 'ONLINE', act: () => mpOpenLobby() },
+    { ic: '&#8644;', label: 'MULTIPLAYER', note: '4 人まで', act: () => mpOpenLobby() },
+    { ic: '&#9673;', label: 'OPEN WORLD', note: 'だれでも', act: () => mpOpenLobby('world') },
     { ic: '&#9881;', label: 'SETUP', act: () => openMenu('settings') },
     { ic: '&#8801;', label: 'HISTORY', note: '更新履歴', act: () => openMenu('history') },
     { ic: '&#9167;', label: 'EJECT', act: eject },
@@ -24,6 +25,7 @@ const menus = {
     { ic: '&#9881;', label: '設定', act: () => openMenu('settings') },
     { ic: '?', label: '操作方法', act: () => openMenu('controls') },
     { ic: '&#8801;', label: '更新履歴', act: () => openMenu('history') },
+    ...(MP.open ? [{ ic: '&#9673;', label: 'みんなの居場所', note: `${MP.peers.size + 1} 人`, act: () => openMenu('world') }] : []),
     ...(gcRedHas() ? [{ ic: '&#9679;', label: '3999', note: '赤いボタン', act: gcRed }] : []),
     { ic: '&#9167;', label: 'タイトルへ戻る', act: () => openMenu('quit') },
   ],
@@ -72,7 +74,7 @@ const menuHead = {
   log: () => `<p class="s">エラーや階層の移動、動作の軽さの記録です。この端末の中にだけあり、どこにも送りません。名前・チャット・部屋 ID は入りません。</p><pre class="mLog">${LOG.lines.slice(-60).join('\n').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])}</pre>`,
   quit: () => {
     const s = loadSave();
-    return '<p>タイトルへ戻りますか？</p><p class="s">' + (MP.active ? 'マルチプレイの部屋から抜けます。ここまでの様子は残り、<br>MULTIPLAYER の「続きから」で、同じ部屋に戻れます。' : s ? `次は REWIND で、${LEVEL_LABEL[s.level]} の始めから続けられます。` : '') + '</p>';
+    return '<p>タイトルへ戻りますか？</p><p class="s">' + (MP.open ? '公開ワールドから抜けます。' : MP.active ? 'マルチプレイの部屋から抜けます。ここまでの様子は残り、<br>MULTIPLAYER の「続きから」で、同じ部屋に戻れます。' : s ? `次は REWIND で、${LEVEL_LABEL[s.level]} の始めから続けられます。` : '') + '</p>';
   },
 };
 // 更新履歴：CHANGELOG.md をそのまま読んで見せる（書く場所は 1 か所だけ）。いちばん新しい版だけ開いておく

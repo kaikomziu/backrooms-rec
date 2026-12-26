@@ -62,3 +62,10 @@ body.touch #mpInfo { top:calc(4vh + clamp(30px,6vh,42px) + env(safe-area-inset-t
 #mpMicBtn { right:calc(7vw + env(safe-area-inset-right)); top:calc(14vh + env(safe-area-inset-top)); }
 #mpChatBtn { right:calc(7vw + 6.5em + env(safe-area-inset-right)); top:calc(14vh + env(safe-area-inset-top)); }
 #mpMicBtn.ready { opacity:1; border-color:#ff8a7a; background:rgba(255,80,60,.22); }
+/* 公開ワールド */
+#mpLobby.world :is(.mpTabs, #mpKept) { display:none; }
+#mpLobby .mpList { margin:.4em 0 1em; padding-left:1.2em; font-size:.88em; line-height:1.7; opacity:.85; }
+#mpLobby .mpNow b { font-family:'VT323',monospace; font-size:1.5em; font-weight:normal; }
+#mpLobby .mpWhere { display:flex; flex-wrap:wrap; gap:.3em 1.2em; margin:.3em 0 .6em; font-size:.85em; opacity:.8; }
+#mpLog .sys { opacity:.75; }
+.mHead + ul:has(li:nth-child(8)) { max-height:46vh; overflow-y:auto; }

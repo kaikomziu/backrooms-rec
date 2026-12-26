@@ -109,10 +109,11 @@ function arriveLevel1(how) {
 }
 
 // ---------- 階層の乱数の種 ----------
+// 公開ワールドでは、日付・ワールドの番号・階層から決まる種を使う（net/openworld.js）
 // マルチプレイでは部屋の主と同じ種で作る（同じ地形になる）。forcedSeed に入れておくと次の 1 回だけそれを使う
 let forcedSeed = null, lastSeed = 0;
 function levelSeed() {
-  lastSeed = forcedSeed !== null ? forcedSeed : (Math.random() * 1e9) | 0;
+  lastSeed = forcedSeed !== null ? forcedSeed : typeof MP !== 'undefined' && MP.open && MP.seedKey ? owSeed(MP.seedKey) : (Math.random() * 1e9) | 0;
   forcedSeed = null;
   return lastSeed;
 }

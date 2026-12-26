@@ -4,6 +4,7 @@
 // ・位置は 0.1 秒ごとに送り合う。声は WebRTC の音声で、近いほど大きく、左右にも振り分けて聞こえる
 // ・文字のチャットは T キー（スマホは「チャット」ボタン）
 const MP = {
+  open: false, seedKey: '', near: 0,   // 公開ワールド（net/openworld.js）にいるか
   active: false, myId: '', name: '', roomId: '', isPublic: true, isHost: false, hostId: '',
   mesh: null, peers: new Map(), unsub: [], hb: null, sendT: 0, started: false, roomName: '', back: null, keepT: 0,
   cur: { key: '', seed: 0, at: 0 }, cellLog: {}, l2: null,
@@ -11,7 +12,7 @@ const MP = {
 };
 
 // ---------- 他のプレイヤーの姿：カメラを構えた人（服の色は人ごとに違う） ----------
-const MP_COLORS = [[70, 82, 104], [110, 70, 52], [64, 92, 70], [120, 108, 76]];
+const MP_COLORS = [[70, 82, 104], [110, 70, 52], [64, 92, 70], [120, 108, 76], [96, 72, 108], [58, 104, 108], [128, 84, 96], [88, 88, 90]];
 const mpSprites = MP_COLORS.map(([jr, jg, jb]) => makeSprite((x, y) => {
   const cx = 32, dx = x - cx;
   // 頭（髪・顔）
@@ -87,7 +88,9 @@ const MP_WORLDS = { level107n: () => level107n, level3999: () => level3999, leve
 function mpWrap(name, key) {
   const orig = window[name];
   window[name] = function (...args) {
-    const r = orig.apply(this, args);
+    let r; const outer = MP.seedKey;
+    if (MP.open) { MP.seedKey = key; if (key === 'level13' && forcedSeed === null) forcedSeed = owSeed(key); }   // 公開ワールド：だれが入っても、同じ地形
+    try { r = orig.apply(this, args); } finally { MP.seedKey = outer; }
     if (key !== 'manila') mpEntered(key, args[0]);
     else setTimeout(() => mpEntered('manila', args[0]), 450);   // Manila Room は少し遅れて切り替わる
     return r;
@@ -99,6 +102,7 @@ function mpEntered(key, how) {
   MP.cur = { key, seed, at: same ? MP.cur.at : performance.now() };
   if (!MP.active) return;
   mpCatchUp();
+  if (MP.open) return owMoved();            // 公開ワールドでは、ほかの人を連れて行かない
   if (same) return;
   mpSend({ t: 'go', key, seed, how, l0: level0 ? level0.seed : 0 });
   if (MP.isHost) mpBackend.updateRoom(MP.roomId, { level: key });
@@ -308,7 +312,7 @@ function mpKept() {
 function mpForget(id) { try { localStorage.setItem(MP_KEEP, JSON.stringify(mpKept().filter(r => r.id !== id))); } catch (e) { /* 残せなくても遊べる */ } }
 function mpKeep() {
   const { key, seed } = MP.cur;
-  if (!MP.active || !MP.started || !MP_LABEL[key]) return;
+  if (!MP.active || MP.open || !MP.started || !MP_LABEL[key]) return;
   const all = mpKept(), old = all.find(r => r.id === MP.roomId) || {}, same = old.key === key && old.seed === seed && old.v === VERSION;
   const l0 = level0 ? level0.seed : 0, cells = {};
   for (const k of [mpKey(), 'level0:' + l0]) if (MP.cellLog[k]) cells[k] = MP.cellLog[k];
@@ -450,12 +454,13 @@ function mpLeave() {
   MP.unsub = [];
   if (MP.mesh) MP.mesh.closeAll();
   for (const id of [...MP.peers.keys()]) mpRemovePeer(id);
-  mpBackend.removeMember(MP.myId);
+  if (MP.open) mpBackend.openLeave(MP.myId); else mpBackend.removeMember(MP.myId);
+  MP.open = false; MP.seedKey = ''; MP.mesh = null; MP.analyser = null;
   if (MP.mic) { MP.mic.getTracks().forEach(t => t.stop()); MP.mic = null; }
   MP.micOn = false;
   mpInfo();
 }
-addEventListener('pagehide', () => { if (MP.active) { mpKeep(); mpBackend.removeMemberNow(MP.myId); if (MP.mesh) MP.mesh.closeAll(); } });   // 通信も閉じるので、一緒にいる人の画面からもすぐ消える
+addEventListener('pagehide', () => { if (MP.active) { mpKeep(); if (MP.open) mpBackend.removeMemberNow(MP.myId, MP_CONF.open); else mpBackend.removeMemberNow(MP.myId); if (MP.mesh) MP.mesh.closeAll(); } });   // 通信も閉じるので、一緒にいる人の画面からもすぐ消える
 
 // タイトルに戻ったら部屋から抜ける
 {
@@ -471,7 +476,7 @@ function mpPeer(id) {
     tag.className = 'mpTag osd-text';
     $('screen').appendChild(tag);
     p = { id, name: '……', key: '', seed: 0, x: 0, y: 0, a: 0, tx: 0, ty: 0, ta: 0, light: 0, talk: 0,
-      sprite: { x: 0, y: 0, w: .34, h: .7, tex: mpSprites[MP.peers.size % mpSprites.length], mp: true }, spriteWorld: null, tag, audio: null };
+      sprite: { x: 0, y: 0, w: .34, h: .7, tex: mpSprites[MP.open ? owHash(id) % mpSprites.length : MP.peers.size % 4], mp: true }, spriteWorld: null, tag, audio: null };
     MP.peers.set(id, p);
   }
   return p;
@@ -483,6 +488,7 @@ function mpPeerOpen(id) {
 }
 function mpPeerClose(id) {
   const p = MP.peers.get(id);
+  if (MP.open) { if (p && MP.started && p.name !== '……') owLine(`${p.name} がいなくなった。`); mpRemovePeer(id); return mpInfo(); }
   if (p && MP.started) toast(`${p.name} との通信が途切れた。`, 3.5);
   if (MP.active) mpBackend.removeMember(id);                 // 急に閉じた人を人数に残さない（まだいる人なら、次の生存確認で戻る）
   mpRemovePeer(id);
@@ -612,13 +618,15 @@ function mpInfo() {
   if (!MP.active) { el.classList.remove('show'); $('mpTouch').classList.remove('show'); return; }
   el.classList.add('show');
   $('mpTouch').classList.toggle('show', IS_TOUCH);
-  el.textContent = `ROOM ${MP.roomId}${MP.isPublic ? '' : ' (PRIVATE)'}  ${MP.peers.size + 1}/${MP_CONF.maxMembers}  MIC ${MP.micOn ? 'ON' : 'OFF'}`;
+  if (MP.open) el.textContent = `OPEN WORLD ${owNo()}  ${MP.peers.size + 1}/${OW.max}  HERE ${(MP.near || 0) + 1}  MIC ${MP.micOn ? 'ON' : 'OFF'}`;
+  else el.textContent = `ROOM ${MP.roomId}${MP.isPublic ? '' : ' (PRIVATE)'}  ${MP.peers.size + 1}/${MP_CONF.maxMembers}  MIC ${MP.micOn ? 'ON' : 'OFF'}`;
   $('mpMicBtn').classList.toggle('ready', MP.micOn);
 }
 
 // ---------- 毎フレーム ----------
 function mpUpdate(dt) {
   if (!MP.active) return;
+  if (MP.open) { if (!MP.started) return; owUpdate(dt); }
   if (MP.back && MP.started && state === 'game' && !animFn) mpStepBack();
   if ((MP.keepT -= dt) < 0) { MP.keepT = 3; mpKeep(); }
   // 自分の声の大きさ（話しているか）
@@ -630,8 +638,8 @@ function mpUpdate(dt) {
   // 位置を送る
   MP.sendT -= dt;
   if (MP.sendT < 0 && MP.started && MP.cur.key) {
-    MP.sendT = .1;
-    mpSend({ t: 'p', x: mpRiding() ? -99 : +cam.x.toFixed(2), y: mpRiding() ? -99 : +cam.y.toFixed(2), a: +cam.a.toFixed(2), k: MP.cur.key, s: MP.cur.seed, l: vlight.on ? 1 : 0, m: MP.micLevel > 6 ? 1 : 0, z: mpHigh() ? +(cam.h - world.eye).toFixed(2) : undefined, zn: mpZone() });
+    MP.sendT = MP.open && !MP.near ? 1 : .1;               // 同じ階層にだれもいなければ、ゆっくり送る
+    if (MP.open) owSendPos(); else mpSend({ t: 'p', x: mpRiding() ? -99 : +cam.x.toFixed(2), y: mpRiding() ? -99 : +cam.y.toFixed(2), a: +cam.a.toFixed(2), k: MP.cur.key, s: MP.cur.seed, l: vlight.on ? 1 : 0, m: MP.micLevel > 6 ? 1 : 0, z: mpHigh() ? +(cam.h - world.eye).toFixed(2) : undefined, zn: mpZone() });
   }
   // 他のプレイヤーを動かして描く
   const rect = $('view').getBoundingClientRect(), sx = rect.width / W, sy = rect.height / H;
