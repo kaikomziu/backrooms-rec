@@ -28,6 +28,7 @@ const menus = {
   ],
   pause: () => [
     { ic: '&#9654;', label: '再開する', act: resumeGame },
+    { ic: '&#9673;', label: '写真を撮る', note: IS_TOUCH ? '' : 'P', act: shotOpen },
     { ic: '&#9998;', label: '探索ノート', note: '実績', to: 'note' },
     { ic: '&#9881;', label: '設定', to: 'settings' },
     { ic: '?', label: '操作方法', to: 'controls' },
@@ -73,7 +74,7 @@ const menuHead = {
   controls: () => {
     const rows = IS_TOUCH
       ? [['移動', '画面の左側でスティック'], ['走る', 'スティックを端まで倒す'], ['見回す', '画面の右側をなぞる'], ['調べる・ライト', '右下のボタン']]
-      : [['移動', 'W A S D ／ ↑ ↓'], ['見回す', 'マウス ／ ← →'], ['走る', 'Shift'], ['調べる', 'E'], ['ライト', 'F'], ['一時停止', 'Esc'], ['ログを保存', 'F8']];
+      : [['移動', 'W A S D ／ ↑ ↓'], ['見回す', 'マウス ／ ← →'], ['走る', 'Shift'], ['調べる', 'E'], ['ライト', 'F'], ['写真', 'P'], ['一時停止', 'Esc'], ['ログを保存', 'F8']];
     if (MP.active) rows.push(...(IS_TOUCH ? [['チャット・マイク', '画面のボタン']] : [['チャット', 'T'], ['マイク', 'V']]));
     return '<table>' + rows.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('') + '</table>';
   },

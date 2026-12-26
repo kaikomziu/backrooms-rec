@@ -602,7 +602,7 @@ function present(hh) {
   vctx.translate(vw / 2 + hh.jx, vh / 2 + hh.jy);
   const tl = world && world.tilt ? world.tilt * swayK() : 0, ro = hh.roll + tl;        // tilt：階層が付ける画面の傾き（Level !）
   vctx.rotate(ro);
-  const zs = tl ? Math.max(1.035, Math.cos(ro) + Math.abs(Math.sin(ro)) * Math.max(vw / vh, vh / vw) + .015) : 1.035;     // 傾きで端が見えない程度に
+  const zs = tl || SHOT.on ? Math.max(1.035, Math.cos(ro) + Math.abs(Math.sin(ro)) * Math.max(vw / vh, vh / vw) + .015) : 1.035;     // 傾きで端が見えない程度に
   vctx.scale(zs, zs);
   // 縦横比を保ったまま画面を覆うように拡大
   const s = Math.max(vw / W, vh / H), dw = W * s, dh = H * s;

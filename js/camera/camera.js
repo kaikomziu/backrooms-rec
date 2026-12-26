@@ -74,6 +74,7 @@ function updateCam(dt) {
 // 手持ちの揺れ（複数のサイン波で不規則に）
 const HAND_STILL = { yaw: 0, pitch: 0, roll: 0, jx: 0, jy: 0 };
 function handheld(t) {
+  if (SHOT.on) return { ...HAND_STILL, roll: SHOT.roll * Math.PI / 180 };   // 写真モード：手ぶれを止めて、決めた傾きだけ
   if (!settings.bob) return HAND_STILL;   // 画面の揺れ OFF：手ぶれも止める
   const w = .5 + walkAmt;
   return {

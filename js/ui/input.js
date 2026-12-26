@@ -5,11 +5,14 @@ addEventListener('keydown', e => {
   if (state === 'talk') { talkKey(e); return; }                // 会話（talk.js）
   if (state === 'msg') { if (msgClose) msgClose(); return; }
 
+  if (state === 'photo') { shotKey(e); return; }               // 写真モード（photo.js）
+
   // 本編
   if (state === 'game') {
     keys[e.code] = true;
     if (e.code === 'KeyE') interact();
     if (e.code === 'KeyF') toggleVideoLight();
+    if (e.code === 'KeyP' && !e.repeat) { shotOpen(); return; }
     if (MP.active && (e.code === 'KeyT' || e.code === 'Enter')) { e.preventDefault(); mpChatOpen(); }
     if (MP.active && e.code === 'KeyV') mpToggleMic();
     if (e.code === 'Escape') pauseGame();

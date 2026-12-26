@@ -1,0 +1,30 @@
+/* 写真モード（js/ui/photo.js） */
+#shot { position:absolute; inset:0; z-index:4; display:none; font-family:'BIZ UDGothic','MS Gothic',monospace; font-size:clamp(12px,2.2vh,15px); color:var(--osd); }
+#shot.show { display:block; }
+#shotCv { position:absolute; inset:0; width:100%; height:100%; cursor:grab; touch-action:none; }
+#shotCv:active { cursor:grabbing; }
+#shot .sBox { position:absolute; right:calc(2vw + env(safe-area-inset-right)); top:50%; transform:translateY(-50%); width:clamp(180px,24vw,250px); padding:1em; background:rgba(8,8,8,.8); border:1px solid rgba(242,240,226,.45); }
+#shot label { display:flex; align-items:center; justify-content:space-between; gap:.8em; margin-bottom:.7em; white-space:nowrap; }
+#shot input { flex:1; min-width:0; max-width:70%; height:1.8em; accent-color:var(--osd); touch-action:none; }
+#shot button { font:inherit; color:inherit; background:rgba(242,240,226,.08); border:1px solid rgba(242,240,226,.45); padding:.45em .3em; cursor:pointer; white-space:nowrap; }
+#shot button:hover { background:rgba(242,240,226,.2); }
+#shot .sRow { display:flex; gap:.5em; margin-top:.5em; }
+#shot .sRow button { flex:1; }
+#shot .sGo { position:absolute; left:50%; bottom:calc(4vh + 2.4em); width:58px; height:58px; margin-left:-29px; padding:5px; border-radius:50%; border:3px solid var(--osd); background:rgba(0,0,0,.35); }
+#shot .sGo i { display:block; width:100%; height:100%; border-radius:50%; background:var(--red); }
+#shot .sKeys { position:absolute; left:0; right:0; bottom:2.4vh; text-align:center; font-size:.85em; opacity:.8; text-shadow:0 0 4px #000,0 0 4px #000; pointer-events:none; }
+#shot .sPad { display:none; }
+body.touch #shot .sKeys { display:none; }
+body.touch #shot .sGo { bottom:4vh; }
+body.touch #shot .sPad { position:absolute; left:calc(3vw + env(safe-area-inset-left)); bottom:26vh; display:grid; grid-template-columns:repeat(3,44px); grid-template-rows:repeat(2,44px); gap:4px; }
+body.touch #shot .sPad button { touch-action:none; padding:0; }
+body.touch #shot .sPad button:first-child { grid-column:2; }
+body.touch #shot .sPad button:nth-child(2) { grid-area:2/1; }
+body.touch #shot .sPad button:nth-child(3) { grid-area:2/3; }
+body.touch #shot .sPad button:nth-child(4) { grid-area:2/2; }
+#shot.hide > :not(canvas) { display:none !important; }
+#shot::after { content:''; position:absolute; inset:0; background:#fff; opacity:0; pointer-events:none; }
+#shot.flash::after { animation:shotFlash .35s ease-out; }
+@keyframes shotFlash { from { opacity:.85; } to { opacity:0; } }
+/* 撮っているあいだは、ふだんの表示を隠す */
+body.shooting :is(#osd,#lvCard,#mpInfo,#mpLog,#mpTouch,#prompt,#cdot,#ach,.frame,.mpTag) { visibility:hidden !important; }

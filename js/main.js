@@ -22,12 +22,15 @@ function loop(t) {
   logTick(t);
   const dt = Math.min(.05, (t - lastT) / 1000); lastT = t;
 
+  const still = shotFrozen();   // 写真モード（photo.js）：階層の動きも、時計も、電池も止める
   if (scene === 'title') updateCam(dt);
   else if (state === 'game') updatePlayer(dt);
-  if (animFn) animFn(dt);
+  if (animFn && !still) animFn(dt);
+  shotTick(dt);
   n14Poster();                 // Level 14η への入口：階層に入ったとき、まれに壁へポスターを貼る
 
-  if (scene === 'manila') updateManila(dt);
+  if (still) { /* 止めておく */ }
+  else if (scene === 'manila') updateManila(dt);
   else if (scene === 'level1') updateLevel1(dt);
   else if (scene === 'hub') updateHub(dt);
   else if (scene === 'level2') updateLevel2(dt);
@@ -102,7 +105,7 @@ function loop(t) {
 
   // ときどきテープが傷んでいる箇所を通過する（コマ止まり＋横ずれ）
   nextTear -= dt;
-  if (nextTear < 0 && settings.vhs !== 'OFF' && !settings.calm && state !== 'boot') {
+  if (nextTear < 0 && settings.vhs !== 'OFF' && !settings.calm && state !== 'boot' && state !== 'photo') {
     freeze = .08 + rnd() * .15; glitch = Math.max(glitch, .2);
     if (actx) staticBurst(.15, .08);
     nextTear = 15 + rnd() * 25;
@@ -115,8 +118,8 @@ function loop(t) {
   updateComfort(dt);
   if (glitch > 0) glitch -= dt;
   if ((noiseFrame++ & 1) === 0) drawNoise(dt * 2);
-  if (state !== 'boot') updateOSD(dt);
-  updateVideoLight(dt);
+  if (state !== 'boot') updateOSD(still ? 0 : dt);
+  updateVideoLight(still ? 0 : dt);
   mpUpdate(dt);
   noteTick(dt);
   requestAnimationFrame(loop);
