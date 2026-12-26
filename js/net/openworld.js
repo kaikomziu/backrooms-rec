@@ -88,7 +88,7 @@ function owMessage(id, m) {
   const p = mpPeer(id), now = performance.now(), here = m.k === mpKey(); p.last = now;
   if (m.t === 'p') {
     if (!owNum(m.x) || !owNum(m.y) || !owNum(m.a) || !owNum(m.s, 1e16) || !owLabel(m.k) || !Object.hasOwn(MP_WORLDS, m.k) || m.z !== undefined && !owNum(m.z, 1e5) || m.zn !== undefined && String(m.zn).length > 24) return;
-    p.voice = !!m.v; const was = p.key; mpMessage(id, { t: 'p', x: m.x, y: m.y, a: m.a, k: m.k, s: m.s, l: m.l ? 1 : 0, m: m.m && !OW.mute.has(id) ? 1 : 0, z: m.z, zn: m.zn, b: m.b, lk: m.lk, g: m.g, c: m.c }); p.level = m.k;
+    p.voice = !!m.v; const was = p.key; mpMessage(id, { t: 'p', x: m.x, y: m.y, a: m.a, k: m.k, s: m.s, l: m.l ? 1 : 0, m: m.m && !OW.mute.has(id) ? 1 : 0, z: m.z, zn: m.zn, b: m.b, lk: m.lk, g: m.g, c: m.c, r: m.r }); p.level = m.k;
     if (was !== m.k && menuMode === 'world' && state === 'pause') openMenu('world', sel);
     return;
   }
@@ -138,7 +138,7 @@ function owUpdate(dt) {
   if ((OW.listT -= .5) <= 0) { OW.listT = 300; mpBackend.openList(MP.roomId).then(r => MP.active && MP.open && owRows(r)).catch(() => {}); }   // 知らせを聞きのがしたときのため
   mpInfo();
 }
-function owSilent(id) { const p = MP.peers.get(id); if (p && p.audio) { try { p.audio.src.disconnect(); p.audio.el.srcObject = null; } catch (e) { /* 無視 */ } p.audio = null; } }
+function owSilent(id) { const p = MP.peers.get(id); if (p && p.audio) { radioDrop(p.audio); try { p.audio.src.disconnect(); p.audio.el.srcObject = null; } catch (e) { /* 無視 */ } p.audio = null; } }
 // 案内の 1 行（チャットの欄に出す。画面の真ん中には出さない）
 function owLine(text) {
   const log = $('mpLog'), line = document.createElement('div'); line.className = 'sys'; line.textContent = text; log.appendChild(line);

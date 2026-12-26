@@ -17,6 +17,7 @@ addEventListener('keydown', e => {
     if (e.code === 'KeyP' && !e.repeat) { shotOpen(); return; }
     if (MP.active && (e.code === 'KeyT' || e.code === 'Enter')) { e.preventDefault(); mpChatOpen(); }
     if (MP.active && e.code === 'KeyV') mpToggleMic();
+    if (MP.active && e.code === 'KeyG' && !e.repeat) radioKey(true);
     if (e.code === 'Escape') pauseGame();
     if (e.code.startsWith('Arrow') || e.code === 'Space') e.preventDefault();
     return;
@@ -45,8 +46,8 @@ addEventListener('keydown', e => {
   else if (p && k === 'q') openMenu('quit');
   else if (p && k === 'l') { toggleLdm(); saveSettings(); blip(900, .03); buildMenu(); toast(`低負荷モード（LDM）：${settings.ldm ? 'ON' : 'OFF'}`, 2); }
 });
-addEventListener('keyup', e => { keys[e.code] = false; });
-addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+addEventListener('keyup', e => { keys[e.code] = false; if (e.code === 'KeyG') radioKey(false); });
+addEventListener('blur', () => { radioKey(false); for (const k in keys) keys[k] = false; });
 
 // マウスで視点を動かす（ポインターロック中のみ）
 addEventListener('mousemove', e => {

@@ -14,7 +14,7 @@ const PB = { a: 0, b: 1, x: 2, y: 3, l: 4, r: 5, lt: 6, rt: 7, back: 8, start: 9
 // 画面ごとの割り当て（[code, key]）。書いていないボタンは何もしない
 const K_ENTER = ['Enter', 'Enter'], K_ESC = ['Escape', 'Escape'], K_ARROW = { up: ['ArrowUp', 'ArrowUp'], down: ['ArrowDown', 'ArrowDown'], left: ['ArrowLeft', 'ArrowLeft'], right: ['ArrowRight', 'ArrowRight'] };
 const PAD_MAP = {
-  game: { a: ['KeyE', 'e'], x: ['KeyF', 'f'], b: ['KeyC', 'c'], y: ['Space', ' '], back: ['KeyP', 'p'], start: K_ESC, r3: ['KeyV', 'v'], up: ['Digit1', '1'], right: ['Digit2', '2'], left: ['Digit3', '3'] },
+  game: { a: ['KeyE', 'e'], x: ['KeyF', 'f'], b: ['KeyC', 'c'], y: ['Space', ' '], back: ['KeyP', 'p'], start: K_ESC, rt: ['KeyG', 'g'], r3: ['KeyV', 'v'], up: ['Digit1', '1'], right: ['Digit2', '2'], left: ['Digit3', '3'] },
   menu: { ...K_ARROW, a: K_ENTER, b: K_ESC, start: K_ESC },
   talk: { up: K_ARROW.up, down: K_ARROW.down, a: K_ENTER },
   reading: { left: K_ARROW.left, right: K_ARROW.right, l: K_ARROW.left, r: K_ARROW.right, a: K_ENTER, b: K_ESC, start: K_ESC },
@@ -116,6 +116,6 @@ menus.pad = () => [
 ];
 menuHead.pad = () => {
   const n = padName, rows = [['移動 ／ 見回す', '左 ／ 右スティック'], ['走る', `${n('l')} ／ 左スティック押し込み`], ['調べる・決定', n('a')], ['ライト', n('x')], ['しゃがむ・戻る', n('b')], ['写真 ／ 一時停止', `${n('back')} ／ ${n('start')}`],
-    ...(MP.active ? [['手を振る・指さす・合図', '十字ボタン 上・右・左'], ['マイク', '右スティック押し込み']] : [])];
+    ...(MP.active ? [['手を振る・指さす・合図', '十字ボタン 上・右・左'], ['マイク', '右スティック押し込み'], ['トランシーバー', `${n('rt')} を押しながら話す`]] : [])];
   return `<p class="s">${PAD.i >= 0 ? 'ゲームパッドにつながっています。' : 'ゲームパッドをつないで、どれかのボタンを押してください。'}</p><table>` + rows.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('') + '</table>';
 };

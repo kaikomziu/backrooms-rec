@@ -37,9 +37,9 @@
 .menu li.disabled { opacity:.35; cursor:default; }
 .menu li small { font-size:.6em; align-self:center; letter-spacing:.1em; }
 /* 設定・一時停止：日本語の項目。にじみを消して、行を広くとる */
-#menu[data-mode=settings], #menu:is([data-mode=history],[data-mode=log],[data-mode=note],[data-mode=noteLv],[data-mode=ach],[data-mode=look],[data-mode=pad]), #pauseMenu { font-family:'BIZ UDGothic','MS Gothic',monospace; letter-spacing:.04em; text-shadow:none; }
-#menu[data-mode=settings], #menu:is([data-mode=history],[data-mode=log],[data-mode=note],[data-mode=noteLv],[data-mode=ach],[data-mode=look],[data-mode=pad]) { width:min(620px,88vw); font-size:clamp(17px,1.8vw,24px); background:rgba(8,8,8,.85); padding:.7em; }
-#menu[data-mode=settings] li, #menu:is([data-mode=history],[data-mode=log],[data-mode=note],[data-mode=noteLv],[data-mode=ach],[data-mode=look],[data-mode=pad]) li, #pauseMenu li { padding:0 .7em; min-height:2.1em; }
+#menu:not([data-mode=main]), #pauseMenu { font-family:'BIZ UDGothic','MS Gothic',monospace; letter-spacing:.04em; text-shadow:none; }
+#menu:not([data-mode=main]) { width:min(620px,88vw); font-size:clamp(17px,1.8vw,24px); background:rgba(8,8,8,.85); padding:.7em; }
+#menu:not([data-mode=main]) li, #pauseMenu li { padding:0 .7em; min-height:2.1em; }
 .mVal { display:flex; align-items:center; justify-content:flex-end; gap:.3em; }
 .mVal em { font-style:normal; min-width:2.6em; text-align:center; font-weight:bold; }
 .mVal b { padding:.1em .5em; font-size:.8em; opacity:.6; }

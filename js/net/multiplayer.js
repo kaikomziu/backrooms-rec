@@ -14,7 +14,7 @@ const MP = {
 // 他のプレイヤーの姿と身ぶりは js/net/look.js
 
 // ---------- 送る ----------
-const mpBody = () => ({ lk: settings.look, g: GEST.g || undefined, c: GEST.low ? 1 : undefined });   // 見た目・身ぶり・しゃがみ
+const mpBody = () => ({ lk: settings.look, g: GEST.g || undefined, c: GEST.low ? 1 : undefined, r: RADIO.on ? 1 : undefined });   // 見た目・身ぶり・しゃがみ・無線
 function mpSend(obj) { if (MP.active && MP.mesh) MP.mesh.broadcast(obj); }
 const mpKey = () => MP.cur.key + ':' + MP.cur.seed;
 // 壁や扉の変化（鉄の扉を開けた など）を全員に。あとから来た人のために覚えておく
@@ -460,7 +460,7 @@ function mpLeave() {
   if (MP.open) mpBackend.openLeave(MP.myId); else mpBackend.removeMember(MP.myId);
   MP.open = false; MP.seedKey = ''; MP.mesh = null; MP.analyser = null;
   if (MP.mic) { MP.mic.getTracks().forEach(t => t.stop()); MP.mic = null; }
-  MP.micOn = false;
+  MP.micOn = false; RADIO.on = RADIO.own = false; findDraw([]);
   mpInfo();
 }
 addEventListener('pagehide', () => { if (MP.active) { mpKeep(); if (MP.open) mpBackend.removeMemberNow(MP.myId, MP_CONF.open); else mpBackend.removeMemberNow(MP.myId); if (MP.mesh) MP.mesh.closeAll(); } });   // 通信も閉じるので、一緒にいる人の画面からもすぐ消える
@@ -511,6 +511,7 @@ function mpRemovePeer(id) {
   if (!p) return;
   if (p.spriteWorld) { const i = p.spriteWorld.sprites.indexOf(p.sprite); if (i >= 0) p.spriteWorld.sprites.splice(i, 1); }
   p.tag.remove();
+  radioDrop(p.audio);
   if (p.audio) { try { p.audio.src.disconnect(); p.audio.el.srcObject = null; } catch (e) { /* 無視 */ } }
   MP.peers.delete(id);
 }
@@ -541,7 +542,7 @@ function mpMessage(id, m) {
     setTimeout(() => toast(`部屋 ${MP.roomId} に入った。T：チャット　V：マイク`, 6), 2600);
   } else if (m.t === 'p') {
     p.tx = m.x; p.ty = m.y; p.ta = m.a; p.key = m.k; p.seed = m.s; p.light = m.l; p.talk = m.m; p.tz = m.z; p.zn = m.zn; p.badge = badgeName(m.b);
-    p.look = lookParse(m.lk) ? m.lk : '00010'; p.g = [1, 2, 3].includes(m.g) ? m.g : 0; p.low = m.c === 1;
+    p.look = lookParse(m.lk) ? m.lk : '00010'; p.g = [1, 2, 3].includes(m.g) ? m.g : 0; p.low = m.c === 1; p.rd = m.r === 1;
     if (!p.seen) { p.x = m.x; p.y = m.y; p.a = m.a; p.seen = true; }
   } else if (m.t === 'go') {
     if (MP.started) mpGo(m, p.name);
@@ -630,6 +631,7 @@ function mpInfo() {
   if (MP.open) el.textContent = `OPEN WORLD ${owNo()}  ${mpCount()}/${OW.max}  HERE ${(MP.near || 0) + 1}  MIC ${MP.micOn ? 'ON' : 'OFF'}`;
   else el.textContent = `ROOM ${MP.roomId}${MP.isPublic ? '' : ' (PRIVATE)'}  ${mpCount()}/${MP_CONF.maxMembers}${wait > 0 ? `  CONNECTING ${wait}` : ''}  MIC ${MP.micOn ? 'ON' : 'OFF'}`;
   $('mpMicBtn').classList.toggle('ready', MP.micOn);
+  if (RADIO.on) el.textContent += '  RADIO';
 }
 
 // ---------- 毎フレーム ----------
@@ -651,6 +653,7 @@ function mpUpdate(dt) {
     if (MP.open) owSendPos(); else mpSend({ t: 'p', x: mpRiding() ? -99 : +cam.x.toFixed(2), y: mpRiding() ? -99 : +cam.y.toFixed(2), a: +cam.a.toFixed(2), k: MP.cur.key, s: MP.cur.seed, l: vlight.on ? 1 : 0, m: MP.micLevel > 6 ? 1 : 0, z: mpHigh() ? +(cam.h - world.eye).toFixed(2) : undefined, zn: mpZone(), b: noteBadge(), ...mpBody() });
   }
   // 他のプレイヤーを動かして描く
+  radioTick(); const find = [];
   const rect = $('view').getBoundingClientRect(), sx = rect.width / W, sy = rect.height / H;
   const dirX = Math.cos(cam.a), dirY = Math.sin(cam.a), fov = Math.tan(settings.fov * Math.PI / 360) / cam.zoom, F = (W / 2) / fov;
   const plX = -dirY * fov, plY = dirX * fov, det = dirX * plY - plX * dirY;
@@ -683,6 +686,7 @@ function mpUpdate(dt) {
       let rel = Math.atan2(dy, dx) - cam.a; rel = Math.atan2(Math.sin(rel), Math.cos(rel));
       p.audio.pan.pan.setTargetAtTime(Math.max(-1, Math.min(1, Math.sin(rel) * 1.2)) * (d > .5 ? 1 : d * 2), actx.currentTime, .08);
     }
+    radioPeer(p, here, d);
     // 名札：画面上の頭の位置に出す（壁の向こうなら出さない）
     let show = false;
     if (here && d < 16) {
@@ -698,8 +702,10 @@ function mpUpdate(dt) {
         }
       }
     }
-    const tagText = [p.badge ? '★ ' + p.badge : '', p.name + (p.talk ? ' ◀))' : '')];
+    const tagText = [p.badge ? '★ ' + p.badge : '', p.name + (p.air ? ' ((•))' : p.talk ? ' ◀))' : '')];
     tagText.forEach((t, i) => { const e = p.tag.children[i]; if (e.textContent !== t) e.textContent = t; });
     p.tag.style.display = show ? '' : 'none';
+    if (here && !show && d > 1.5) { let rel = Math.atan2(dy, dx) - cam.a; rel = Math.atan2(Math.sin(rel), Math.cos(rel)); find.push({ name: p.name, d, rel, dz: mpHigh() ? (s.z || 0) - (cam.h - world.eye) : 0, air: p.air }); }
   }
+  findDraw(find);
 }

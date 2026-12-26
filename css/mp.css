@@ -76,3 +76,11 @@ body.touch #mpInfo { top:calc(4vh + clamp(30px,6vh,42px) + env(safe-area-inset-t
 #mpLobby .mpWhere { display:flex; flex-wrap:wrap; gap:.3em 1.2em; margin:.3em 0 .6em; font-size:.85em; opacity:.8; }
 #mpLog .sys { opacity:.75; }
 .mHead + ul:has(li:nth-child(8)) { max-height:46vh; overflow-y:auto; scrollbar-width:thin; scrollbar-color:rgba(242,240,226,.5) transparent; }
+/* 仲間のいる方向（js/net/radio.js） */
+#mpFind { position:absolute; inset:0; z-index:2; pointer-events:none; overflow:hidden; font-family:'BIZ UDGothic','MS Gothic',monospace; font-size:clamp(11px,2.1vh,14px); letter-spacing:.04em; text-shadow:0 0 4px #000,0 0 3px #000; }
+#mpFind div { position:absolute; white-space:nowrap; opacity:.8; padding:.1em .5em; background:rgba(0,0,0,.35); }
+#mpFind .top { transform:translateX(-50%); }
+#mpFind .l { left:calc(1.5vw + env(safe-area-inset-left)) !important; }
+#mpFind .r { right:calc(1.5vw + env(safe-area-inset-right)); }
+#mpRadioBtn { right:calc(7vw + 19.8em + env(safe-area-inset-right)); top:calc(14vh + env(safe-area-inset-top)); }
+#mpRadioBtn.ready { opacity:1; border-color:#ffe9a6; background:rgba(255,220,120,.22); }

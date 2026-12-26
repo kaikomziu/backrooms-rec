@@ -43,7 +43,7 @@
     <div id="mpInfo" class="osd-text"></div>
     <div id="mpLog" class="osd-text"></div>
     <div id="mpChat" class="osd-text"><span>SAY:</span><input maxlength="120" autocomplete="off"></div>
-    <div id="mpTouch"><button id="mpMicBtn" class="osd-text" type="button">マイク</button><button id="mpChatBtn" class="osd-text" type="button">チャット</button><button id="mpGestBtn" class="osd-text" type="button">身ぶり</button>
+    <div id="mpTouch"><button id="mpMicBtn" class="osd-text" type="button">マイク</button><button id="mpChatBtn" class="osd-text" type="button">チャット</button><button id="mpGestBtn" class="osd-text" type="button">身ぶり</button><button id="mpRadioBtn" class="osd-text" type="button">無線</button>
       <div id="mpGest">${[1, 2, 3].map(n => `<button id="mpG${n}" type="button">${GEST_LIST[n].label}</button>`).join('')}</div></div>`;
   while (extra.firstElementChild) $('screen').appendChild(extra.firstElementChild);
 
@@ -192,5 +192,6 @@
   touchBtn('mpMicBtn', () => mpToggleMic());
   touchBtn('mpChatBtn', () => mpChatOpen());
   touchBtn('mpGestBtn', () => gestMenu());
+  touchBtn('mpRadioBtn', () => radioKey(!RADIO.on));
   for (const n of [1, 2, 3]) touchBtn('mpG' + n, () => gestDo(n));
 })();
