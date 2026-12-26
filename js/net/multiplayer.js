@@ -6,7 +6,7 @@
 const MP = {
   open: false, seedKey: '', near: 0,   // 公開ワールド（net/openworld.js）にいるか
   active: false, myId: '', name: '', roomId: '', isPublic: true, isHost: false, hostId: '',
-  mesh: null, peers: new Map(), unsub: [], hb: null, sendT: 0, started: false, roomName: '', back: null, keepT: 0,
+  mesh: null, peers: new Map(), rows: new Map(), gone: new Map(), unsub: [], hb: null, sendT: 0, started: false, roomName: '', back: null, keepT: 0,
   cur: { key: '', seed: 0, at: 0 }, cellLog: {}, l2: null,
   mic: null, micOn: false, micLevel: 0, analyser: null, joinWait: null,
 };
@@ -399,6 +399,7 @@ async function mpJoinById(name, code) {
   if (members.length >= (room.maxMembers || MP_CONF.maxMembers)) throw new Error('満員です（最大 4 人）');
   MP.myId = mpNewId(); MP.name = name;
   await mpJoin(room, false);
+  if (!MP.active) return;
   // 部屋の主から今の階層を教えてもらうまで待つ
   mpLobbyStatus('接続しています……');
   MP.joinWait = setTimeout(() => {
@@ -420,22 +421,33 @@ async function mpJoin(room, asHost) {
     getAudio: () => (MP.micOn && MP.mic ? MP.mic.getAudioTracks()[0] : null),
     on: { open: mpPeerOpen, message: mpMessage, close: mpPeerClose, stream: mpPeerStream },
   });
+  MP.rows = new Map(); MP.gone = new Map();
+  const me = MP.myId, mine = () => MP.active && MP.myId === me;
   MP.unsub.push(mpBackend.onSignals(MP.myId, async s => {
     mpBackend.deleteSignal(s.id);
     try { await MP.mesh.handle(s.from, s.payload); } catch (e) { console.warn('[mp] signal', e); }
   }));
   MP.unsub.push(mpBackend.onMembers((kind, m) => {
     if (!MP.active || m.roomId !== MP.roomId || m.peerId === MP.myId) return;
-    if (kind !== 'delete') MP.mesh.meet(m.peerId);
+    if (kind === 'delete') { MP.rows.delete(m.peerId); mpInfo(); return; }
+    mpRow(m); mpInfo(); MP.mesh.meet(m.peerId);
   }));
-  await mpBackend.upsertMember(MP.myId, { roomId: MP.roomId, name: MP.name });
-  const me = MP.myId;
+  await Promise.all(MP.unsub.map(u => u.ready));            // 受け取れるようになる前に知らせると、相手からの呼びかけを取りこぼす
+  if (!mine()) return;
+  await mpBackend.upsertMember(me, { roomId: MP.roomId, name: MP.name });
+  if (!asHost && mine()) {                                   // 同時に入って定員を超えたら、あとから入った方が抜ける
+    const all = (await mpBackend.listMembers(MP.roomId)).sort((a, b) => String(a.$createdAt).localeCompare(String(b.$createdAt)) || (a.peerId < b.peerId ? -1 : 1));
+    if (mine() && all.findIndex(m => m.peerId === me) >= MP_CONF.maxMembers) { mpLeave(); throw new Error('満員です（最大 4 人）'); }
+  }
+  if (!mine()) { mpBackend.removeMember(me); return; }
   const heartbeat = async () => {
     if (!MP.active || MP.myId !== me) return;
     try {
       await mpBackend.upsertMember(me, { roomId: MP.roomId, name: MP.name });
       if (!MP.active || MP.myId !== me) return mpBackend.removeMember(me);   // 送っているあいだに抜けていたら、書き戻してしまった自分を消す
-      for (const m of await mpBackend.listMembers(MP.roomId)) if (m.peerId !== MP.myId) MP.mesh.meet(m.peerId);
+      const list = await mpBackend.listMembers(MP.roomId); if (!mine()) return;
+      MP.rows.clear(); for (const m of list) if (m.peerId !== me) { mpRow(m); MP.mesh.meet(m.peerId); }
+      mpInfo();
       if (MP.isHost) mpBackend.updateRoom(MP.roomId, { hostId: MP.myId });
     } catch (e) { /* 次の回にやり直す */ }
   };
@@ -443,6 +455,17 @@ async function mpJoin(room, asHost) {
   heartbeat();
   mpBackend.sweep();
   mpInfo();
+}
+
+// ---------- 人数 ----------
+// 部屋：在室の記録にある人と、つながっている人を合わせて数える（だれの画面でも、部屋一覧でも、同じ人数になる）
+// 公開ワールド：SFU につながっている人を数える（落ちた人の記録が残っていても、数えない）
+function mpRow(m) { const at = Date.parse(m.$updatedAt) || m.seen; if (!(at <= MP.gone.get(m.peerId))) MP.rows.set(m.peerId, at); }   // 急に落ちた人は、次の生存確認が来るまで数えない
+function mpCount() {
+  const ids = new Set(MP.open ? [] : MP.rows.keys());
+  for (const p of MP.peers.values()) if (p.on) ids.add(p.id);
+  ids.delete(MP.myId);
+  return ids.size + 1;
 }
 
 function mpLeave() {
@@ -482,16 +505,17 @@ function mpPeer(id) {
   return p;
 }
 function mpPeerOpen(id) {
-  mpPeer(id);
+  mpPeer(id).on = true;
   MP.mesh.sendTo(id, { t: 'hello', n: MP.name, need: !MP.started && !MP.isHost, h: MP.isHost ? 1 : 0 });
   mpInfo();
 }
 function mpPeerClose(id) {
   const p = MP.peers.get(id);
-  if (MP.open) { if (p && MP.started && p.name !== '……') owLine(`${p.name} がいなくなった。`); mpRemovePeer(id); return mpInfo(); }
-  if (p && MP.started) toast(`${p.name} との通信が途切れた。`, 3.5);
-  if (MP.active) mpBackend.removeMember(id);                 // 急に閉じた人を人数に残さない（まだいる人なら、次の生存確認で戻る）
+  if (MP.open) { if (p) OW.gone.set(id, p.sid); if (p && p.on && MP.started && p.name !== '……') owLine(`${p.name} がいなくなった。`); mpRemovePeer(id); return mpInfo(); }
   mpRemovePeer(id);
+  if (!p || !p.on) return mpInfo();                          // つながる前に失敗しただけ。相手は部屋にいるので、人数はそのままで、かけ直す
+  if (MP.started) toast(`${p.name} との通信が途切れた。`, 3.5);
+  MP.gone.set(id, Date.now() + mpBackend.skew() + 500); MP.rows.delete(id);
   // 部屋の主がいなくなったら、残った中で ID がいちばん小さい人が引き継ぐ
   if (id === MP.hostId) {
     const ids = [MP.myId, ...MP.peers.keys()].sort();
@@ -618,8 +642,9 @@ function mpInfo() {
   if (!MP.active) { el.classList.remove('show'); $('mpTouch').classList.remove('show'); return; }
   el.classList.add('show');
   $('mpTouch').classList.toggle('show', IS_TOUCH);
-  if (MP.open) el.textContent = `OPEN WORLD ${owNo()}  ${MP.peers.size + 1}/${OW.max}  HERE ${(MP.near || 0) + 1}  MIC ${MP.micOn ? 'ON' : 'OFF'}`;
-  else el.textContent = `ROOM ${MP.roomId}${MP.isPublic ? '' : ' (PRIVATE)'}  ${MP.peers.size + 1}/${MP_CONF.maxMembers}  MIC ${MP.micOn ? 'ON' : 'OFF'}`;
+  const wait = mpCount() - 1 - [...MP.peers.values()].filter(p => p.on).length;   // 部屋にいるが、まだつながっていない人
+  if (MP.open) el.textContent = `OPEN WORLD ${owNo()}  ${mpCount()}/${OW.max}  HERE ${(MP.near || 0) + 1}  MIC ${MP.micOn ? 'ON' : 'OFF'}`;
+  else el.textContent = `ROOM ${MP.roomId}${MP.isPublic ? '' : ' (PRIVATE)'}  ${mpCount()}/${MP_CONF.maxMembers}${wait > 0 ? `  CONNECTING ${wait}` : ''}  MIC ${MP.micOn ? 'ON' : 'OFF'}`;
   $('mpMicBtn').classList.toggle('ready', MP.micOn);
 }
 

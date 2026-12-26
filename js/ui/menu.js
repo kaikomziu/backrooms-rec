@@ -25,7 +25,7 @@ const menus = {
     { ic: '&#9881;', label: '設定', act: () => openMenu('settings') },
     { ic: '?', label: '操作方法', act: () => openMenu('controls') },
     { ic: '&#8801;', label: '更新履歴', act: () => openMenu('history') },
-    ...(MP.open ? [{ ic: '&#9673;', label: 'みんなの居場所', note: `${MP.peers.size + 1} 人`, act: () => openMenu('world') }] : []),
+    ...(MP.open ? [{ ic: '&#9673;', label: 'みんなの居場所', note: `${mpCount()} 人`, act: () => openMenu('world') }] : []),
     ...(gcRedHas() ? [{ ic: '&#9679;', label: '3999', note: '赤いボタン', act: gcRed }] : []),
     { ic: '&#9167;', label: 'タイトルへ戻る', act: () => openMenu('quit') },
   ],

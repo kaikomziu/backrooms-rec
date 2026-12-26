@@ -63,7 +63,7 @@ function logTick(t) {
   is('set', JSON.stringify(settings), () => logAdd('設定', s.set));
   is('scene', scene + ':' + (MP.cur.key === scene ? MP.cur.seed : ''), () => logAdd('階層', `${scene}${MP.cur.key === scene ? `　種 ${MP.cur.seed}` : ''}　位置（${cam.x.toFixed(1)}, ${cam.y.toFixed(1)}）`));
   if (!['transition', 'chat'].includes(state)) is('state', state, () => logAdd('状態', state));
-  is('mp', MP.active ? `${MP.isHost ? '部屋の主' : '参加者'}　自分を入れて ${MP.peers.size + 1} 人${MP.started ? '' : '（接続中）'}` : '', old => { if (s.mp || old) logAdd('マルチ', s.mp || '部屋から抜けた'); });
+  is('mp', MP.active ? `${MP.isHost ? '部屋の主' : '参加者'}　自分を入れて ${mpCount()} 人${MP.started ? '' : '（接続中）'}` : '', old => { if (s.mp || old) logAdd('マルチ', s.mp || '部屋から抜けた'); });
   if (t - LOG.fpsT > 30000) {
     if (LOG.fpsT && LOG.n && scene !== 'title') logAdd('軽さ', `平均 ${(1000 * LOG.n / LOG.sum).toFixed(0)} fps　最長 ${LOG.worst.toFixed(0)} ms　${logWhere()}`);
     LOG.fpsT = t; LOG.n = LOG.sum = LOG.worst = 0;

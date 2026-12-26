@@ -16,8 +16,8 @@ const MP_CONF = {
 const mpBackend = (() => {
   let sdk = null, client, account, db, realtime;
   const T = MP_CONF.tables, DB = MP_CONF.db;
-  const isoAgo = sec => new Date(Date.now() - sec * 1000).toISOString();
-  const now = () => new Date().toISOString();
+  const isoAgo = sec => new Date(Date.now() + skew - sec * 1000).toISOString();   // 時計がずれた端末が、いる人の行まで片付けないように、サーバーの時計で数える
+  const now = () => new Date(Date.now() + skew).toISOString();
   // 「いる」の判定は、サーバーが付けた更新時刻（$updatedAt）で行う。書いた人の端末の時計がずれていても、閉じた人が残り続けない
   let skew = 0;                                              // サーバーの時計 − この端末の時計（ミリ秒）
   const clock = row => { if (row && row.$updatedAt) skew = Date.parse(row.$updatedAt) - Date.now(); return row; };
@@ -32,8 +32,16 @@ const mpBackend = (() => {
     db = new sdk.TablesDB(client);
     realtime = new sdk.Realtime(client);
     try { await account.get(); } catch (e) { await account.createAnonymousSession(); }
+    // 一覧を見るだけの人も正しく数えられるように、先にサーバーの時計を知っておく（自分の匿名アカウントを書きかえると、更新時刻が返ってくる）
+    try { clock(await account.updatePrefs({ prefs: { t: Date.now() } })); } catch (e) { /* わからなければ、この端末の時計で数える */ }
   }
   const Q = () => sdk.Query;
+  // 知らせを受け取る。返すのは「やめる」関数。受け取れるようになるまで少しかかるので、.ready を待ってから、いることを知らせる
+  function listen(table, fn) {
+    const p = realtime.subscribe(`tablesdb.${DB}.tables.${table}.rows`, fn), off = () => p.then(s => s.unsubscribe()).catch(() => {});
+    off.ready = Promise.race([p.catch(() => {}), new Promise(r => setTimeout(r, 5000))]);
+    return off;
+  }
 
   // 部屋の ID（6 文字。読み間違えやすい文字は使わない）
   function newCode() {
@@ -92,7 +100,7 @@ const mpBackend = (() => {
   }
   async function deleteSignal(id) { try { await db.deleteRow({ databaseId: DB, tableId: T.signals, rowId: id }); } catch (e) { /* 無視 */ } }
   function onSignals(peerId, handler) {
-    return realtime.subscribe(`tablesdb.${DB}.tables.${T.signals}.rows`, ev => {
+    return listen(T.signals, ev => {
       if (!ev.events.some(e => e.endsWith('.create'))) return;
       const row = ev.payload;
       if (row.to !== peerId) return;
@@ -101,12 +109,12 @@ const mpBackend = (() => {
     });
   }
   function onMembers(handler) {
-    return realtime.subscribe(`tablesdb.${DB}.tables.${T.members}.rows`, ev => {
+    return listen(T.members, ev => {
       const kind = (ev.events.find(e => /\.(create|update|delete|upsert)$/.test(e)) || '').split('.').pop();
       handler(kind, ev.payload);
     });
   }
-  function onRooms(handler) { return realtime.subscribe(`tablesdb.${DB}.tables.${T.rooms}.rows`, ev => handler(ev.payload)); }
+  function onRooms(handler) { return listen(T.rooms, ev => handler(ev.payload)); }
 
   // 古い行を少しずつ掃除（だれかが開いたついでに）
   async function sweep() {
@@ -127,7 +135,7 @@ const mpBackend = (() => {
   // 在室の行は、本人だけが直せる（消し忘れは Function が片付ける）
   let userId = '';
   async function openList(prefix) {
-    const r = await db.listRows({ databaseId: DB, tableId: MP_CONF.open, queries: [Q().startsWith('room', prefix), Q().greaterThan('$updatedAt', new Date(Date.now() + skew - 150000).toISOString()), Q().limit(200)] });
+    const r = await db.listRows({ databaseId: DB, tableId: MP_CONF.open, queries: [Q().startsWith('room', prefix), Q().greaterThan('$updatedAt', new Date(Date.now() + skew - OW.ttl * 1000).toISOString()), Q().limit(200)] });
     return prefix.endsWith('-') ? r.rows : r.rows.filter(x => x.room === prefix);
   }
   async function openUpsert(id, data) {
@@ -137,7 +145,7 @@ const mpBackend = (() => {
   }
   async function openLeave(id) { try { await db.deleteRow({ databaseId: DB, tableId: MP_CONF.open, rowId: id }); } catch (e) { /* 無視 */ } }
   function onOpen(handler) {
-    return realtime.subscribe(`tablesdb.${DB}.tables.${MP_CONF.open}.rows`, ev => {
+    return listen(MP_CONF.open, ev => {
       handler((ev.events.find(e => /\.(create|update|delete|upsert)$/.test(e)) || '').split('.').pop(), ev.payload);
     });
   }
@@ -148,6 +156,6 @@ const mpBackend = (() => {
     return r;
   }
 
-  return { openList, openUpsert, openLeave, onOpen, sfu, init, listPublicRooms, getRoom, createRoom, updateRoom, listMembers, upsertMember, removeMember, removeMemberNow,
+  return { skew: () => skew, openList, openUpsert, openLeave, onOpen, sfu, init, listPublicRooms, getRoom, createRoom, updateRoom, listMembers, upsertMember, removeMember, removeMemberNow,
     sendSignal, deleteSignal, onSignals, onMembers, onRooms, sweep };
 })();

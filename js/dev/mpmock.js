@@ -39,7 +39,7 @@
   });
   // 公開ワールド：在室の表と、SFU の代わり（タブの間でそのまま届ける）
   Object.assign(mpBackend, {
-    async openList(p) { return Object.values(load('open')).filter(r => p.endsWith('-') ? r.room.startsWith(p) : r.room === p).filter(r => r.at > Date.now() - 150000); },
+    async openList(p) { return Object.values(load('open')).filter(r => p.endsWith('-') ? r.room.startsWith(p) : r.room === p).filter(r => r.at > Date.now() - OW.ttl * 1000); },
     async openUpsert(id, d) { const o = load('open'); o[id] = { ...d, $id: id, at: Date.now() }; save('open', o); bc.postMessage({ kind: 'open', ev: 'update', row: o[id] }); },
     async openLeave(id) { const o = load('open'), row = o[id]; delete o[id]; save('open', o); if (row) bc.postMessage({ kind: 'open', ev: 'delete', row }); },
     onOpen(h) { openH.push(h); return () => openH.splice(openH.indexOf(h), 1); },
@@ -53,6 +53,7 @@
     async sync(l) { for (const { id, sid } of l) if (id !== this.myId && (this.peers.get(id) || {}).sid !== sid) { this.peers.set(id, { sid }); setTimeout(() => this.on.open(id), 50); } }
     broadcast(data) { if (sfus.has(this)) bc.postMessage({ kind: 'sfu', from: this.myId, sid: this.sid, data: JSON.parse(JSON.stringify(data)) }); }
     sendTo(id, o) { this.broadcast({ ...o, to: id }); }
+    has() { return false; }
     refreshAudio() {} hear(s) { this.heard = s; }
     drop(id, q) { if (this.peers.delete(id) && !q) this.on.close(id); }
     closeAll() { sfus.delete(this); this.peers.clear(); }

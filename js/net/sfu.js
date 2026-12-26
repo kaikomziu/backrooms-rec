@@ -28,6 +28,7 @@ let MpSfu = class {
     if (this.dead) { room.disconnect(false); throw new Error('closed'); }
     return this.sid = r.id;
   }
+  has(sid) { return !!this.room && this.room.remoteParticipants.has(sid); }   // いま SFU につながっているか
   _open(id) { const p = this.peers.get(id); if (!p || p.open) return; p.open = true; this.on.open(id); }
   // いる人の一覧 [{ id, sid }] に合わせる。ここにいない人から届いたものは、使わない
   async sync(list) {

@@ -3,10 +3,10 @@
 // ・地形は「日付・ワールドの番号・階層」から決まるので、別々に歩いて来ても同じ場所で会える。毎日 4 時に、地形が新しくなる
 // ・部屋の主はいない。通路の組み替えなどは、その階層にいる中で ID がいちばん小さい人が受け持つ（MP.isHost）
 // ・知らない人から届くものは、owMessage で形を確かめてから使う
-const OW = { max: 20, worlds: 5, idle: 600, beat: 60, ttl: 150, tick: 0, listT: 0, mute: new Set(), meet: null, askT: 0, asks: 0, pick: '', keep: null, retry: 0 };
+const OW = { max: 20, worlds: 5, idle: 600, beat: 30, ttl: 75, gone: new Map(), tick: 0, listT: 0, mute: new Set(), meet: null, askT: 0, asks: 0, pick: '', keep: null, retry: 0 };
 // 一人ずつ別の空間になる階層。行っても会えない
 const OW_ALONE = new Set(['level421', 'level06n', 'level521', 'frontrooms', 'level901n', 'level110', 'level18', 'levelrun']);
-const owDay = () => Math.floor((Date.now() + 5 * 36e5) / 864e5);   // 日本時間の 4 時に変わる
+const owDay = () => Math.floor((Date.now() + mpBackend.skew() + 5 * 36e5) / 864e5);   // 日本時間の 4 時に変わる
 const owHash = s => { let h = 2166136261; for (let i = 0; i < s.length; i++) h = Math.imul(h ^ s.charCodeAt(i), 16777619); h ^= h >>> 15; h = Math.imul(h, 2246822507); h ^= h >>> 13; return h >>> 0; };
 // 階層の種。入る関数の中（MP.seedKey がある間）だけ働く
 const owSeed = key => { const h = owHash(MP.roomId + '/' + key) % 1e9; return key === 'level13' ? (1 + h % 2e6) * 1000 + 1 : h; };   // Level 13 の下 3 桁は階数
@@ -22,13 +22,14 @@ async function owEnter(name) {
   const ids = Array.from({ length: OW.worlds }, (_, i) => `W${day}-${i + 1}`).filter(id => (n[id] || 0) < OW.max).sort((a, b) => (n[b] || 0) - (n[a] || 0) || a.localeCompare(b));
   if (!ids.length) throw new Error('いまは満員です。少し待ってから、もう一度ためしてください');
   Object.assign(MP, { active: true, open: true, started: false, roomId: ids[0], roomName: '公開ワールド', isPublic: true, isHost: false, hostId: '', myId: mpNewId(), name, cellLog: {}, l2: null, back: null, cur: { key: '', seed: 0, at: 0 } });
-  Object.assign(OW, { tick: 0, listT: 300, meet: null, asks: 0, retry: 0, mute: new Set() });
+  Object.assign(OW, { tick: 0, listT: 300, meet: null, asks: 0, retry: 0, mute: new Set(), gone: new Map() });
   const me = MP.myId, mine = () => MP.active && MP.open && MP.myId === me;
   await owConnect(); if (!mine()) return;
   MP.unsub.push(mpBackend.onOpen((kind, r) => {
     if (!mine() || r.room !== MP.roomId || r.$id === me) return;
     if (kind === 'delete') { if (MP.mesh.peers.has(r.$id)) MP.mesh.drop(r.$id); } else owRows([r]);
   }));
+  await Promise.all(MP.unsub.map(u => u.ready)); if (!mine()) return;
   await owBeat(); if (!mine()) return mpBackend.openLeave(me);
   owRows(await mpBackend.openList(MP.roomId)); if (!mine()) return;
   MP.hb = setInterval(() => mine() && owBeat().catch(() => {}), OW.beat * 1000);
@@ -38,13 +39,13 @@ async function owEnter(name) {
   MP.unsub.push(() => clearInterval(OW.keep));
   hub = null; level4 = null;                                   // 一人で遊んだときの地形を使い回さない
   MP.started = true; mpInfo(); mpCloseLobby(); startGame();
-  setTimeout(() => mine() && owLine(`公開ワールド ${owNo()} に入った。いまは自分を入れて ${MP.peers.size + 1} 人。移動は、ひとりずつ自由。`), 3000);
+  setTimeout(() => mine() && owLine(`公開ワールド ${owNo()} に入った。いまは自分を入れて ${mpCount()} 人。移動は、ひとりずつ自由。`), 3000);
 }
 const owNo = () => MP.roomId.split('-')[1];
 async function owConnect() {
   const old = MP.mesh, me = MP.myId, s = new MpSfu({
     myId: me, room: MP.roomId, call: (op, d) => mpBackend.sfu(op, d), getAudio: () => MP.mic && MP.micOn ? MP.mic.getAudioTracks()[0] : null,
-    on: { open: id => { mpPeer(id); mpInfo(); OW.asks = Math.min(OW.asks, 2); }, message: owMessage, close: mpPeerClose, stream: mpPeerStream, silent: owSilent, micFail: () => toast('マイクの声を、送れるようにできませんでした。', 4), lost: owLost },
+    on: { open: id => { const p = mpPeer(id), nw = !p.on; p.on = true; if (nw && MP.started && !OW.retrying) owLine(`${p.name} が入ってきた。`); mpInfo(); OW.asks = Math.min(OW.asks, 2); }, message: owMessage, close: mpPeerClose, stream: mpPeerStream, silent: owSilent, micFail: () => toast('マイクの声を、送れるようにできませんでした。', 4), lost: owLost },
   });
   if (old) old.closeAll(); MP.mesh = s;
   await s.start(); if (MP.mesh !== s) { s.closeAll(); return; }
@@ -70,8 +71,8 @@ function owLost() {
 }
 const owBeat = () => mpBackend.openUpsert(MP.myId, { room: MP.roomId, name: MP.name, sfu: MP.mesh.sid, level: MP.cur.key || 'level0' });
 function owRows(rows) {
-  const ok = rows.filter(r => r.$id !== MP.myId && r.room === MP.roomId && r.sfu).slice(0, OW.max + 4);
-  for (const r of ok) { const p = mpPeer(r.$id), nw = p.name === '……'; p.name = owName(r.name); p.level = r.level; p.rowAt = performance.now(); if (nw && MP.started) owLine(`${p.name} が入ってきた。`); }
+  const ok = rows.filter(r => r.$id !== MP.myId && r.room === MP.roomId && r.sfu && (OW.gone.get(r.$id) !== r.sfu || MP.mesh && MP.mesh.has(r.sfu))).slice(0, OW.max + 4);
+  for (const r of ok) { const p = mpPeer(r.$id); p.sid = r.sfu; p.born = p.born || performance.now(); p.name = owName(r.name); p.level = r.level; p.rowAt = performance.now(); }
   if (ok.length && MP.mesh) MP.mesh.sync(ok.map(r => ({ id: r.$id, sid: r.sfu }))).then(mpInfo);
 }
 const owName = s => String(s || '').replace(/[\u0000-\u001f\u007f\u200b-\u200f\u202a-\u202e\u2066-\u2069]/g, '').trim().slice(0, 12) || '???';
@@ -122,6 +123,7 @@ function owUpdate(dt) {
   if ((OW.tick -= dt) > 0) return; OW.tick = .5;
   const now = performance.now(), near = [];
   for (const p of [...MP.peers.values()]) {
+    if (!p.on && now - (p.born || now) > 12000) { OW.gone.set(p.id, p.sid); MP.mesh.drop(p.id, true); mpRemovePeer(p.id); continue; }   // 記録だけ残っている人
     if (p.seen && now - p.last > 15000) p.seen = false;                                         // しばらく届かない人は、隠す
     if (now - Math.max(p.last || 0, p.rowAt || 0) > OW.ttl * 1000) { if (MP.mesh.peers.has(p.id)) MP.mesh.drop(p.id); else mpRemovePeer(p.id); mpInfo(); continue; }
     if (owHere(p)) near.push(p);
@@ -164,10 +166,10 @@ function owBeside() {
 // ---------- ポーズメニュー「みんなの居場所」 ----------
 const owEsc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 menus.world = () => [
-  ...[...MP.peers.values()].sort((a, b) => owHere(b) - owHere(a) || a.name.localeCompare(b.name)).map(p => ({ ic: owHere(p) ? '&#9679;' : '&#9675;', label: owEsc(p.name) + (OW.mute.has(p.id) ? '（ミュート中）' : ''), note: owWhere(p), act: () => { OW.pick = p.id; openMenu('who'); } })),
+  ...[...MP.peers.values()].filter(p => p.on).sort((a, b) => owHere(b) - owHere(a) || a.name.localeCompare(b.name)).map(p => ({ ic: owHere(p) ? '&#9679;' : '&#9675;', label: owEsc(p.name) + (OW.mute.has(p.id) ? '（ミュート中）' : ''), note: owWhere(p), act: () => { OW.pick = p.id; openMenu('who'); } })),
   { ic: '&#8617;', label: '戻る', act: menuBack },
 ];
-menuHead.world = () => `<p>公開ワールド ${owNo()}　${MP.peers.size + 1} / ${OW.max} 人</p><p class="s">${MP.peers.size ? '名前を選ぶと、会いに行ったり、ミュートしたりできます。' : 'いまは、自分だけです。だれかが入ってくると、ここに出ます。'}</p>`;
+menuHead.world = () => `<p>公開ワールド ${owNo()}　${mpCount()} / ${OW.max} 人</p><p class="s">${MP.peers.size ? '名前を選ぶと、会いに行ったり、ミュートしたりできます。' : 'いまは、自分だけです。だれかが入ってくると、ここに出ます。'}</p>`;
 menus.who = () => {
   const p = MP.peers.get(OW.pick), back = { ic: '&#8617;', label: '戻る', act: menuBack }; if (!p) return [back]; const m = OW.mute.has(p.id), no = !p.seen || OW_ALONE.has(p.key);
   return [{ ic: '&#9654;', label: '会いに行く', note: no ? 'いまは会えない所' : owWhere(p), disabled: no, act: () => owMeet(p.id) },

@@ -9,12 +9,15 @@ class MpMesh {
   }
   has(id) { return this.peers.has(id); }
   async meet(id) {
-    if (id === this.myId || this.peers.has(id)) return;
-    if (this.myId < id) await this._call(id);
+    if (id === this.myId || this.myId > id) return;
+    const p = this.peers.get(id);
+    if (p && (p.dc && p.dc.readyState === 'open' || performance.now() - p.born < 14000)) return;
+    if (p) this.drop(id, true);                              // 呼びかけか返事が届かなかった：かけ直す
+    try { await this._call(id); } catch (e) { console.warn('[mp] call', e); }
   }
   _create(id) {
     const pc = new RTCPeerConnection({ iceServers: MP_CONF.ice });
-    const peer = { pc, dc: null, audioTx: null };
+    const peer = { pc, dc: null, audioTx: null, born: performance.now() };
     this.peers.set(id, peer);
     pc.ontrack = e => this.on.stream && this.on.stream(id, e.streams[0] || new MediaStream([e.track]));
     pc.ondatachannel = e => this._bind(id, e.channel);
