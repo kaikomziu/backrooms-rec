@@ -652,6 +652,7 @@ function mpUpdate(dt) {
     s.x = p.x; s.y = p.y; s.lit = p.light ? .5 : 0;
     if (mpHigh()) { s.z = here && p.tz !== undefined ? (s.z || p.tz) + (p.tz - (s.z || p.tz)) * k : 0; s.noShadow = true; } else if (s.noShadow) { s.z = 0; s.noShadow = false; }   // 空島は高さがばらばらなので、相手の高さも送る
     if (scene === 'expcity') s.z = cnDeck() ? CN.DECK : 0;   // 展望台の床は高い所にある
+    if (here && scene === 'level206') { s.z = n6At(world.neon.hf, p.x, p.y); s.noShadow = true; }   // Level -206 は階段で床の高さが変わる
     // 声：同じ階層にいて、近いほど大きい。左右にも振り分ける
     const dx = p.x - cam.x, dy = p.y - cam.y, d = Math.hypot(dx, dy, mpHigh() ? (s.z || 0) - (cam.h - world.eye) : 0);
     if (p.audio) {
