@@ -105,7 +105,7 @@ function ctGondola(w) {
   b([x - .46, C8.Y0 + .14, C8.HT - .16], [x + .46, C8.Y0 + .55, C8.HT - .09], T.steel, [110, 108, 120]); return K.Q;
 }
 // ---------- 建物の中の、黒い人影 ----------
-function ctShade(w, s) {
+function ctFigure(w, s) {
   const T = l188Tex(), K = l2Kit(w, [], () => .5), c = Math.cos(s.a), q = Math.sin(s.a), P = (f, l, z) => [s.x + c * f - q * l, s.y + q * f + c * l, z], k = [15, 15, 18], g = Math.sin(s.g) * .055 * s.v; const up = [0, 0, 1];
   for (const e of [-1, 1]) { K.tube([P(0, e * .05, .4), P(g * e * .6 + .01, e * .05, .22), P(g * e, e * .05, .02)], .034, T.cloth, k, 7, .03); K.tube([P(0, e * .1, .62), P(-g * e * .4, e * .135, .48), P(-g * e * .8 + .02, e * .13, .33)], .022, T.cloth, k, 6, .03); }
   K.lathe(P(0, 0, .37), up, [[0, 0], [.075, .02], [.08, .1], [.1, .24], [.085, .28], [.03, .3], [.027, .33], [0, .34]], T.cloth, k, 10); K.lathe(P(.008, 0, .69), up, [[0, 0], [.04, .015], [.054, .06], [.048, .1], [.025, .125], [0, .13]], T.cloth, k, 10); return K.Q;

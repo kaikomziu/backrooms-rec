@@ -94,7 +94,7 @@ function l188Shade(L, w, dt) {
     if (T > 6.5 && T < end) { const p = [cam.x, cam.y, cam.a, L.cover]; if (!S.base) S.base = p; else if (live && (Math.hypot(p[0] - S.base[0], p[1] - S.base[1]) > .16 || p[3] < S.base[3] || (!L.cover && Math.abs(p[2] - S.base[2]) > .3))) return l188React(L, S); if (Math.random() < dt * .9) heartbeat(.2); }
     if (T > end && S.k < .04) { S.m = 'rest'; S.t = 260; L.quiet = 0; toast('……足音が、遠ざかっていった。もう、いない。', 5); }
   } else if (S.m === 'rest' && S.t < 0) Object.assign(S, { m: 'wait', t: 40, said: 0 });
-  if (S.g && (S.m === 'far' || S.m === 'come') && S.k > .02) w.wraiths.push({ x: S.g.x, y: S.g.y, q: ctShade(w, S.g), k: S.k, tint: [.35, .35, .42] });
+  if (S.g && (S.m === 'far' || S.m === 'come') && S.k > .02) w.wraiths.push({ x: S.g.x, y: S.g.y, q: ctFigure(w, S.g), k: S.k, tint: [.35, .35, .42] });
 }
 // 反応してしまった：体の内側から、薄い刃が出てくる。設定の「血の色」が「なし」なら、暗転だけで終わる
 const L188_END = '反応してしまった。……影が、ひどく嬉しそうに、うなずいた。<br>胸の奥で、冷たくて硬いものが動く。';
