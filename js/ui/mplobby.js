@@ -4,7 +4,7 @@
   const html = `
   <div class="mpBox">
     <div class="mpHead"><span id="mpTitle"></span> <small id="mpSub"></small></div>
-    <label class="mpRow">名前 <input id="mpName" maxlength="12" autocomplete="off"></label>
+    <label class="mpRow">名前 <input id="mpName" maxlength="12" autocomplete="off"><button id="mpLook" type="button">見た目</button></label>
     <div id="mpKept"></div>
     <div class="mpTabs">
       <button data-tab="list" class="on">部屋一覧</button><button data-tab="create">部屋を作る</button><button data-tab="id">ID で参加</button>
@@ -43,7 +43,8 @@
     <div id="mpInfo" class="osd-text"></div>
     <div id="mpLog" class="osd-text"></div>
     <div id="mpChat" class="osd-text"><span>SAY:</span><input maxlength="120" autocomplete="off"></div>
-    <div id="mpTouch"><button id="mpMicBtn" class="osd-text" type="button">マイク</button><button id="mpChatBtn" class="osd-text" type="button">チャット</button></div>`;
+    <div id="mpTouch"><button id="mpMicBtn" class="osd-text" type="button">マイク</button><button id="mpChatBtn" class="osd-text" type="button">チャット</button><button id="mpGestBtn" class="osd-text" type="button">身ぶり</button>
+      <div id="mpGest">${[1, 2, 3].map(n => `<button id="mpG${n}" type="button">${GEST_LIST[n].label}</button>`).join('')}</div></div>`;
   while (extra.firstElementChild) $('screen').appendChild(extra.firstElementChild);
 
   const q = s => lobby.querySelector(s);
@@ -138,7 +139,8 @@
       const code = q('#mpCode').value.trim().toUpperCase();
       if (!/^[A-Z0-9]{6}$/.test(code)) { status('部屋 ID は 6 文字です', true); return; }
       run(() => mpJoinById(myName(), code));
-    } else if (b.id === 'mpClose') mpCloseLobby();
+    } else if (b.id === 'mpLook') { myName(); mpCloseLobby(); openMenu('look'); }
+    else if (b.id === 'mpClose') mpCloseLobby();
   });
   q('#mpCode').addEventListener('input', e => { e.target.value = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, ''); });
   lobby.addEventListener('keydown', e => {
@@ -189,4 +191,6 @@
   };
   touchBtn('mpMicBtn', () => mpToggleMic());
   touchBtn('mpChatBtn', () => mpChatOpen());
+  touchBtn('mpGestBtn', () => gestMenu());
+  for (const n of [1, 2, 3]) touchBtn('mpG' + n, () => gestDo(n));
 })();

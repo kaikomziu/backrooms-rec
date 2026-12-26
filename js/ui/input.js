@@ -12,6 +12,8 @@ addEventListener('keydown', e => {
     keys[e.code] = true;
     if (e.code === 'KeyE') interact();
     if (e.code === 'KeyF') toggleVideoLight();
+    if (e.code === 'KeyC' && !e.repeat) gestLow();
+    if (/^Digit[123]$/.test(e.code) && !e.repeat && scene !== 'level110') gestDo(+e.code[5]);   // Level 110η の数字は、エレベーターのボタン
     if (e.code === 'KeyP' && !e.repeat) { shotOpen(); return; }
     if (MP.active && (e.code === 'KeyT' || e.code === 'Enter')) { e.preventDefault(); mpChatOpen(); }
     if (MP.active && e.code === 'KeyV') mpToggleMic();

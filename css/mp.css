@@ -64,6 +64,10 @@ body.touch #mpInfo { top:calc(4vh + clamp(30px,6vh,42px) + env(safe-area-inset-t
   touch-action:none; -webkit-tap-highlight-color:transparent; }
 #mpMicBtn { right:calc(7vw + env(safe-area-inset-right)); top:calc(14vh + env(safe-area-inset-top)); }
 #mpChatBtn { right:calc(7vw + 6.5em + env(safe-area-inset-right)); top:calc(14vh + env(safe-area-inset-top)); }
+#mpGestBtn { right:calc(7vw + 13.8em + env(safe-area-inset-right)); top:calc(14vh + env(safe-area-inset-top)); }
+#mpGest { position:absolute; right:calc(7vw + 9em + env(safe-area-inset-right)); top:calc(14vh + 3.6em + env(safe-area-inset-top)); display:none; flex-direction:column; gap:.4em; }
+#mpGest.show { display:flex; }
+#mpTouch #mpGest button { position:static; opacity:.95; padding:.7em 1em; background:rgba(0,0,0,.6); }
 #mpMicBtn.ready { opacity:1; border-color:#ff8a7a; background:rgba(255,80,60,.22); }
 /* 公開ワールド */
 #mpLobby.world :is(.mpTabs, #mpKept) { display:none; }

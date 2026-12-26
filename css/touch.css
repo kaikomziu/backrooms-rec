@@ -25,6 +25,9 @@ body.touch { overscroll-behavior:none; }
 #tLight { right:calc(7vw + clamp(64px,13vh,96px) + 3vw + env(safe-area-inset-right)); bottom:calc(16vh + clamp(64px,13vh,96px) * .25);
   width:clamp(48px,9.5vh,70px); height:clamp(48px,9.5vh,70px); border-radius:50%; font-family:'BIZ UDGothic','MS Gothic',monospace;
   font-size:clamp(11px,2.3vh,14px); opacity:.5; }
+#touch #tLow { right:calc(7vw + env(safe-area-inset-right)); bottom:calc(16vh + clamp(64px,13vh,96px) + 3vh); width:clamp(48px,9.5vh,70px); height:clamp(48px,9.5vh,70px); border-radius:50%;
+  font-family:'BIZ UDGothic','MS Gothic',monospace; font-size:clamp(10px,1.9vh,13px); letter-spacing:0; white-space:nowrap; opacity:.5; padding:0; }
+#tLow.ready { opacity:1; border-color:var(--osd); background:rgba(242,240,226,.22); }
 #tLight.ready { opacity:1; border-color:#fff7d0; background:rgba(255,247,208,.22); }
 #tUse.ready { opacity:1; border-color:var(--osd); background:rgba(242,240,226,.15); }
 #tPause { left:50%; top:calc(4vh + env(safe-area-inset-top)); transform:translateX(-50%); padding:.1em .7em; font-size:clamp(16px,3.4vh,22px); opacity:.6; }
@@ -41,7 +44,7 @@ body.touch { overscroll-behavior:none; }
   :root { --size:clamp(14px,3.6vh,22px); }
   #menu { margin-top:1.5vh; font-size:clamp(18px,6vh,30px); }
   #title.setup .logo { font-size:clamp(24px,11vh,48px); }
-  #menu[data-mode=settings], #menu:is([data-mode=history],[data-mode=log],[data-mode=note],[data-mode=noteLv],[data-mode=ach]), #pauseMenu { font-size:clamp(14px,4.7vh,20px); }
+  #menu[data-mode=settings], #menu:is([data-mode=history],[data-mode=log],[data-mode=note],[data-mode=noteLv],[data-mode=ach],[data-mode=look]), #pauseMenu { font-size:clamp(14px,4.7vh,20px); }
   .mLog { height:17vh; }
   .menu .mDesc { margin-top:.3em; padding-top:.35em; }
   #pause .pBox { padding:1.6vh 18px; }
@@ -53,3 +56,6 @@ body.touch { overscroll-behavior:none; }
   #toast { bottom:8vh; font-size:clamp(11px,3vh,15px); }
   #reader .paper { max-height:88vh; padding:1.2em 1.6em 1em; font-size:14px; }
 }
+/* 指で、一時停止の箱と見た目の一覧を送れるように */
+:where(#pause .pBox), :where(#pause .pBox *) { touch-action:pan-y; }
+@media (max-height: 500px) { [data-mode=look] ul { max-height:38vh; overflow-y:auto; scrollbar-width:thin; } #lookCv { height:20vh; } }

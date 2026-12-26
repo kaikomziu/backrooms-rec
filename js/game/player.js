@@ -33,11 +33,11 @@ function updatePlayer(dt) {
   // キーボードと、タッチのスティック（倒した量に比例）を合わせる
   const fwd = (keys.KeyW || keys.ArrowUp ? 1 : 0) - (keys.KeyS || keys.ArrowDown ? 1 : 0) + touchMove.y;
   const str = (keys.KeyD ? 1 : 0) - (keys.KeyA ? 1 : 0) + touchMove.x;
-  const run = keys.ShiftLeft || keys.ShiftRight || touchMove.run;
+  const run = !GEST.low && (keys.ShiftLeft || keys.ShiftRight || touchMove.run);
   let moving = false;
   const len = Math.hypot(fwd, str);
   if (len > .01) {
-    const sp = (run ? RUN_SPEED : WALK_SPEED) * speedMul * moveMul * dt / Math.max(1, len);
+    const sp = (run ? RUN_SPEED : WALK_SPEED) * (GEST.low ? .5 : 1) * speedMul * moveMul * dt / Math.max(1, len);
     const dx = Math.cos(cam.a), dy = Math.sin(cam.a);
     const mx = (dx * fwd - dy * str) * sp, my = (dy * fwd + dx * str) * sp;
     const ox = cam.x, oy = cam.y;

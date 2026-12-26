@@ -11,31 +11,10 @@ const MP = {
   mic: null, micOn: false, micLevel: 0, analyser: null, joinWait: null,
 };
 
-// ---------- 他のプレイヤーの姿：カメラを構えた人（服の色は人ごとに違う） ----------
-const MP_COLORS = [[70, 82, 104], [110, 70, 52], [64, 92, 70], [120, 108, 76], [96, 72, 108], [58, 104, 108], [128, 84, 96], [88, 88, 90]];
-const mpSprites = MP_COLORS.map(([jr, jg, jb]) => makeSprite((x, y) => {
-  const cx = 32, dx = x - cx;
-  // 頭（髪・顔）
-  if (y >= 4 && y < 15 && Math.hypot(dx * .9, y - 9.5) < 5.8) return y < 8 || Math.abs(dx) > 4 ? [34, 28, 24] : [196, 160, 132];
-  // 顔の前に構えたビデオカメラと赤い録画ランプ
-  if (y >= 9 && y < 15 && dx >= 2 && dx < 12) return dx === 10 && y === 10 ? [230, 40, 30] : y === 12 && dx > 8 ? [90, 96, 110] : [28, 28, 30];
-  // 首・上着
-  if (y >= 15 && y < 17 && Math.abs(dx) < 3) return [180, 146, 120];
-  if (y >= 17 && y < 40) {
-    const half = 11 + Math.min(4, (y - 17) * .6);
-    if (Math.abs(dx) < half) {
-      const v = (Math.abs(dx) > half - 2 ? -18 : 0) + ((x * 7 + y * 3) % 5) - 2;
-      if (dx > 2 && y < 26 && Math.abs(dx - 6) < 3) return [40, 36, 34];                  // カメラを支える腕
-      return [jr + v, jg + v, jb + v];
-    }
-  }
-  // ズボン・靴
-  if (y >= 40 && y < 61 && (Math.abs(dx + 5) < 5 || Math.abs(dx - 5) < 5)) return [46 + ((y * 3) % 4), 46, 52];
-  if (y >= 61 && (Math.abs(dx + 6) < 6 || Math.abs(dx - 6) < 6)) return [22, 20, 20];
-  return null;
-}));
+// 他のプレイヤーの姿と身ぶりは js/net/look.js
 
 // ---------- 送る ----------
+const mpBody = () => ({ lk: settings.look, g: GEST.g || undefined, c: GEST.low ? 1 : undefined });   // 見た目・身ぶり・しゃがみ
 function mpSend(obj) { if (MP.active && MP.mesh) MP.mesh.broadcast(obj); }
 const mpKey = () => MP.cur.key + ':' + MP.cur.seed;
 // 壁や扉の変化（鉄の扉を開けた など）を全員に。あとから来た人のために覚えておく
@@ -501,7 +480,8 @@ function mpPeer(id) {
     tag.append(document.createElement('i'), document.createElement('span'));   // 上：選んだ実績　下：名前
     $('screen').appendChild(tag);
     p = { id, name: '……', key: '', seed: 0, x: 0, y: 0, a: 0, tx: 0, ty: 0, ta: 0, light: 0, talk: 0,
-      sprite: { x: 0, y: 0, w: .34, h: .7, tex: mpSprites[MP.open ? owHash(id) % mpSprites.length : MP.peers.size % 4], mp: true }, spriteWorld: null, tag, audio: null };
+      look: '00010', g: 0, low: false,
+      sprite: { x: 0, y: 0, w: LOOK_W, h: LOOK_H, tex: lookSprite('00010', 0, 'stand'), mp: true }, spriteWorld: null, tag, audio: null };
     MP.peers.set(id, p);
   }
   return p;
@@ -561,6 +541,7 @@ function mpMessage(id, m) {
     setTimeout(() => toast(`部屋 ${MP.roomId} に入った。T：チャット　V：マイク`, 6), 2600);
   } else if (m.t === 'p') {
     p.tx = m.x; p.ty = m.y; p.ta = m.a; p.key = m.k; p.seed = m.s; p.light = m.l; p.talk = m.m; p.tz = m.z; p.zn = m.zn; p.badge = badgeName(m.b);
+    p.look = lookParse(m.lk) ? m.lk : '00010'; p.g = [1, 2, 3].includes(m.g) ? m.g : 0; p.low = m.c === 1;
     if (!p.seen) { p.x = m.x; p.y = m.y; p.a = m.a; p.seen = true; }
   } else if (m.t === 'go') {
     if (MP.started) mpGo(m, p.name);
@@ -666,7 +647,7 @@ function mpUpdate(dt) {
   MP.sendT -= dt;
   if (MP.sendT < 0 && MP.started && MP.cur.key) {
     MP.sendT = MP.open && !MP.near ? 1 : .1;               // 同じ階層にだれもいなければ、ゆっくり送る
-    if (MP.open) owSendPos(); else mpSend({ t: 'p', x: mpRiding() ? -99 : +cam.x.toFixed(2), y: mpRiding() ? -99 : +cam.y.toFixed(2), a: +cam.a.toFixed(2), k: MP.cur.key, s: MP.cur.seed, l: vlight.on ? 1 : 0, m: MP.micLevel > 6 ? 1 : 0, z: mpHigh() ? +(cam.h - world.eye).toFixed(2) : undefined, zn: mpZone(), b: noteBadge() });
+    if (MP.open) owSendPos(); else mpSend({ t: 'p', x: mpRiding() ? -99 : +cam.x.toFixed(2), y: mpRiding() ? -99 : +cam.y.toFixed(2), a: +cam.a.toFixed(2), k: MP.cur.key, s: MP.cur.seed, l: vlight.on ? 1 : 0, m: MP.micLevel > 6 ? 1 : 0, z: mpHigh() ? +(cam.h - world.eye).toFixed(2) : undefined, zn: mpZone(), b: noteBadge(), ...mpBody() });
   }
   // 他のプレイヤーを動かして描く
   const rect = $('view').getBoundingClientRect(), sx = rect.width / W, sy = rect.height / H;
@@ -693,7 +674,8 @@ function mpUpdate(dt) {
     if (scene === 'expcity') s.z = cnDeck() ? CN.DECK : 0;   // 展望台の床は高い所にある
     if (here && scene === 'level206') { s.z = n6At(world.neon.hf, p.x, p.y); s.noShadow = true; }   // Level -206 は階段で床の高さが変わる
     // 声：同じ階層にいて、近いほど大きい。左右にも振り分ける
-    const dx = p.x - cam.x, dy = p.y - cam.y, d = Math.hypot(dx, dy, mpHigh() ? (s.z || 0) - (cam.h - world.eye) : 0);
+    const dx = p.x - cam.x, dy = p.y - cam.y; if (here) lookPeer(p, dt, dx, dy);
+    const d = Math.hypot(dx, dy, mpHigh() ? (s.z || 0) - (cam.h - world.eye) : 0);
     if (p.audio) {
       const vol = here ? Math.max(0, Math.min(1, 1.25 - d / 12)) : 0;
       p.audio.gain.gain.setTargetAtTime(vol * 1.4, actx.currentTime, .08);
@@ -708,7 +690,7 @@ function mpUpdate(dt) {
         const camX = (dirX * dy - dx * dirY) / det / depth, scrX = (camX + 1) * W / 2;
         const xi = Math.round(scrX);
         if (xi >= 0 && xi < W && depth < zbuf[xi] + .05) {
-          const horizon = H / 2 + cam.pitch * RK, top = horizon + F * (cam.h - (s.z || 0)) / depth - F * s.h / depth;
+          const horizon = H / 2 + cam.pitch * RK, top = horizon + F * (cam.h - gestEye() - (s.z || 0)) / depth - F * s.h * (p.low ? .77 : 1) / depth;
           p.tag.style.transform = `translate(${(scrX * sx).toFixed(0)}px, ${(top * sy - 4).toFixed(0)}px) translate(-50%, -100%)`;
           p.tag.style.opacity = Math.max(.25, 1 - d / 16).toFixed(2);
           show = true;

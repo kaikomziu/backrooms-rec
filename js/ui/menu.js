@@ -44,6 +44,7 @@ const menus = {
     { label: 'ビデオの効果', desc: '砂嵐・走査線・ぼけの強さ。OFF がいちばん見やすい', val: () => ({ OFF: 'OFF', LOW: '弱', HIGH: '強' })[settings.vhs], step: cycleVhs },
     { label: '低負荷モード', desc: 'LDM：映像を粗くして軽くする。動きが重いときに ON', val: () => settings.ldm ? 'ON' : 'OFF', step: toggleLdm },
     { label: '血の色', desc: '血が出る場面の色。「なし」にすると、血を描かない（文章には残る所がある）', val: bloodName, tint: () => BLOOD.off ? '' : BLOOD.rgb, step: cycleBlood },
+    { label: '見た目', desc: 'マルチプレイで、ほかの人から見える服や持ち物', to: 'look' },
     { label: 'ログ', desc: '動きがおかしいときの記録を、見る・書き出す', to: 'log' },
     { ic: '&#8617;', label: '戻る', act: menuBack },
   ],
@@ -73,9 +74,9 @@ const menus = {
 const menuHead = {
   controls: () => {
     const rows = IS_TOUCH
-      ? [['移動', '画面の左側でスティック'], ['走る', 'スティックを端まで倒す'], ['見回す', '画面の右側をなぞる'], ['調べる・ライト', '右下のボタン']]
-      : [['移動', 'W A S D ／ ↑ ↓'], ['見回す', 'マウス ／ ← →'], ['走る', 'Shift'], ['調べる', 'E'], ['ライト', 'F'], ['写真', 'P'], ['一時停止', 'Esc'], ['ログを保存', 'F8']];
-    if (MP.active) rows.push(...(IS_TOUCH ? [['チャット・マイク', '画面のボタン']] : [['チャット', 'T'], ['マイク', 'V']]));
+      ? [['移動', '画面の左側でスティック'], ['走る', 'スティックを端まで倒す'], ['見回す', '画面の右側をなぞる'], ['調べる・ライト・しゃがむ', '右下のボタン']]
+      : [['移動', 'W A S D ／ ↑ ↓'], ['見回す', 'マウス ／ ← →'], ['走る', 'Shift'], ['調べる', 'E'], ['ライト', 'F'], ['写真', 'P'], ['しゃがむ', 'C'], ['一時停止', 'Esc'], ['ログを保存', 'F8']];
+    if (MP.active) rows.push(...(IS_TOUCH ? [['チャット・マイク・身ぶり', '画面のボタン']] : [['チャット', 'T'], ['マイク', 'V'], ['手を振る・指さす・ライトで合図', '1 ・ 2 ・ 3']]));
     return '<table>' + rows.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('') + '</table>';
   },
   history: () => { loadHistory(); return `<div class="mHist">${histHtml || '<p>読み込んでいます……</p>'}</div>`; },

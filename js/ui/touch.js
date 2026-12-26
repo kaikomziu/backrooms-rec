@@ -30,6 +30,7 @@ if (IS_TOUCH) (() => {
     <div id="tStick"><i></i></div>
     <button id="tUse" class="osd-text" type="button">調べる</button>
     <button id="tLight" class="osd-text" type="button">ライト</button>
+    <button id="tLow" class="osd-text" type="button">しゃがむ</button>
     <button id="tPause" class="osd-text" type="button">&#10074;&#10074;</button>`;
   const screenEl = $('screen');
   guard('panel', () => {
@@ -126,6 +127,7 @@ if (IS_TOUCH) (() => {
     if (el) buttons.push({ el, fn, last: 0 });
   };
   addButton('tUse', () => { if (state === 'game') interact(); });
+  addButton('tLow', () => gestLow());
   addButton('tPause', () => pauseGame());
   addButton('tLight', () => toggleVideoLight());
   const buttonOf = target => buttons.find(b => b.el === target || (target && b.el.contains(target)));

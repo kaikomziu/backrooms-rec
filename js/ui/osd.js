@@ -72,6 +72,7 @@ function showLevelCard(name) {
 // 右下の階層名（＋左上のカード）
 const tapeLevels = new Set();   // このテープに映った階層（帰還の結末で、数を出す）
 function setLevelName(name) {
+  if (typeof GEST !== 'undefined') GEST.low = false;   // しゃがんだまま、次の階層へ行かない
   if (typeof moveMul !== 'undefined') moveMul = 1;   // 階層を移ったら、前の階層の足の重さ（泳ぎなど）を残さない
   if (typeof micLPNode !== 'undefined' && micLPNode) micLPNode.frequency.setTargetAtTime(6500, actx.currentTime, .1);   // 音質の劣化も残さない
   if (typeof l9Quiet === 'function' && name !== 'LEVEL 9') l9Quiet();   // Level 9 の雨と風の音も止める

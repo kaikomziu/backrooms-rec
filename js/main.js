@@ -113,13 +113,14 @@ function loop(t) {
 
   const hh = handheld(t / 1000);
   if (freeze > 0) freeze -= dt;
-  else { render(hh); present(hh); }
+  else { const low = gestEye(); cam.h -= low; render(hh); cam.h += low; present(hh); }   // しゃがんでいるあいだは、低い所から描く
   updateLens(dt);
   updateComfort(dt);
   if (glitch > 0) glitch -= dt;
   if ((noiseFrame++ & 1) === 0) drawNoise(dt * 2);
   if (state !== 'boot') updateOSD(still ? 0 : dt);
   updateVideoLight(still ? 0 : dt);
+  gestTick(dt);
   mpUpdate(dt);
   noteTick(dt);
   requestAnimationFrame(loop);
