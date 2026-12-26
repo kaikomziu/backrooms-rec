@@ -205,7 +205,7 @@ function render(hh) {
           if (fdk) { const ddx = fx - fdk.x, ddy = fy - fdk.y, q = (ddx * ddx * fdk.sx + ddy * ddy * fdk.sy) / (fdk.r * fdk.r); if (q < 1) dk = 1 - fdk.k * Math.min(1, (1 - q) * 1.6); }
           if (water) wmask[row + x] = 1 + ((1 - dk) * 254 | 0);   // 1 以上：水面（大きいほど、水の下の影で暗い）
           if (wet && inside && dist < 22) { const q = (sampleL(w, wet, fx, fy) + hsWetN[ti] - .5) * 5; if (q > 0) { wmask[row + x] = q > 1 ? 255 : q * 255; w.mirrorOn = true; dk = 1 - .35 * Math.min(1, q); } }
-          if (gloss && dist < 24 && wmask[row + x] < gloss) wmask[row + x] = gloss;
+          if (gloss && dist < 24) { const q = w.glossBy ? w.glossBy[fv] : gloss; if (wmask[row + x] < q) wmask[row + x] = q; }   // glossBy：床の種類ごとのつや（Level 3999）
           let c = shade(t.r[ti], t.g[ti], t.b[ti], (sampleL(w, w.fmap, fx, fy) * LL * .95 * (.42 + .58 * ao) + lamp) * dk, ff);
           // 水たまり：床で跳ね返った視線の先（天井）に点いた灯りがあれば、映り込ませる
           if (!LDM && fv === w.wetVar && puddleMask[ti]) {

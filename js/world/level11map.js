@@ -193,6 +193,8 @@ function l11Detail(w, c) {
   }
   // ---- ビルの隙間の奥にある、「!」と書かれた扉（→ Level !） ----
   const bg = l11Bang(w, c); if (bg) { const { x, y, n } = bg, o = { x, y, c: -n[1], s: n[0] }, B = l10Kit(o, Lt); c.used.push([x, y, 1.6]); B.box(-.57, 0, .57, .12, 0, 1.24, T.conc, { col: [168, 164, 156] }); B.box(-.29, -.03, .29, .01, 0, .93, T.metal, { col: [120, 116, 110] }); l11PicL(B, 0, -.032, .5, .01, .89, runTex().bang); B.box(.17, -.06, .2, -.03, .4, .45, T.metal); B.box(-.08, -.07, .08, 0, .98, 1.06, T.white, { emit: [1.5, .16, .1] }); c.items.push({ x, y, r: 1, q: B.Q, far: 40 }); c.solids.push({ x, y, r: .8, o, b: [-.57, -.06, .57, .12] }); l11Use(c, x + n[0] * .1, y + n[1] * .1, 'l11bang'); }
+  // ---- 紫に光る、不安定な壁（→ Level 3999） ----
+  const vw = l11Violet(w, c); if (vw) { const { x, y, n } = vw, o = { x, y, c: -n[1], s: n[0] }, B = l10Kit(o, Lt), N = 6; c.used.push([x, y, 1.8]); for (let j = 0; j < 5; j++) for (let i = 0; i < N; i++) { const X = u => -1.1 + 2.2 * u / N, Z = v => 2.6 * v / 5, D = (u, v) => .06 * Math.sin(u * 2.3 + v * 1.7); B.quad([[X(i), D(i, j + 1), Z(j + 1)], [X(i + 1), D(i + 1, j + 1), Z(j + 1)], [X(i + 1), D(i + 1, j), Z(j)], [X(i), D(i, j), Z(j)]], [i / N * .999, (1 - (j + 1) / 5) * .999, (i + 1) / N * .999, (1 - (j + 1) / 5) * .999, (i + 1) / N * .999, (1 - j / 5) * .999, i / N * .999, (1 - j / 5) * .999], [0, -1, 0], l11VioletTex(), { emit: [1.35, 1.35, 1.35], two: true }); } const it = { x, y, r: 1.4, q: B.Q, far: 80, violet: true }; c.items.push(it); (w.violets = w.violets || []).push({ x, y, q: B.Q, L: B.Q.map(q => Array.from(q.L)) }); c.solids.push({ x, y, r: 1.3, o, b: [-1.1, -.06, 1.1, .1] }); l11Use(c, x + n[0] * .1, y + n[1] * .1, 'l11violet'); }
   // ---- 袖看板 ----
   for (const b of c.boxes) { if (b.z0 || R() < .35) continue; const k = (R() * 4) | 0, n = L11_N[k], len = k < 2 ? b.x1 - b.x0 : b.y1 - b.y0; if (len < 3) continue; const t = (R() - .5) * (len - 1.6), x = (k < 2 ? (b.x0 + b.x1) / 2 + t : n[0] > 0 ? b.x1 : b.x0), y = (k < 2 ? (n[1] > 0 ? b.y1 : b.y0) : (b.y0 + b.y1) / 2 + t), h = Math.min(2.6, b.H - G - .4), a = pick1(L11_ADS), B = kit(x, y), z = G + .15, tx = l11Sign(a[0], a[1], a[2], Math.max(2, h / .42), true), ux = n[0] * .3, uy = n[1] * .3; if (h < 1) continue;
     for (const s of [1, -1]) l11Pic(B, ux + n[1] * s * .04, uy + n[0] * s * .04, n[1] * s, n[0] * s, .42, z, z + h, tx); l11Pic(B, n[0] * .51, n[1] * .51, n[0], n[1], .08, z, z + h, T.metal); c.items.push({ x, y, r: 1, q: B.Q, far: 55 }); }
@@ -233,6 +235,18 @@ function l11Gaps(c) {
 function l11Bang(w, c) {
   if (w.bang === undefined) { const { C0 } = L11; let m = 1e9; w.bang = null; for (let j = -4; j < 4; j++) for (let i = -4; i < 4; i++) for (const g of l11Gaps(l11Lay(w, C0 + i, C0 + j))) { const d = Math.hypot(g.x - w.spawn.x, g.y - w.spawn.y); if (d < m) { m = d; w.bang = { ...g, key: l11Key(C0 + i, C0 + j) }; } } }
   if (w.bang && w.bang.key === l11Key(c.cx, c.cy)) return w.bang; const L = l11Gaps(c); return L.length && l9Hash(w.seed, c.cx, c.cy, 31) < .07 ? L[l9Hash(w.seed, c.cx, c.cy, 32) * L.length | 0] : null;
+}
+// 紫の壁の絵：真ん中ほど明るく、煙のようなむらがある
+let l11VioT = null;
+function l11VioletTex() {
+  if (l11VioT) return l11VioT; const n = TS * TS, t = { r: new Uint8Array(n), g: new Uint8Array(n), b: new Uint8Array(n) }, f = makeFbm(5);
+  for (let y = 0; y < TS; y++) for (let x = 0; x < TS; x++) { const d = Math.hypot(x / TS - .5, y / TS - .5) * 1.5, q = Math.max(.12, Math.min(1.1, 1.05 - d + f(x, y) * .55)), k = y * TS + x; t.r[k] = Math.min(255, 150 * q + 70 * q * q * q); t.g[k] = Math.min(255, 34 * q + 90 * q * q * q * q); t.b[k] = Math.min(255, 240 * q + 14); }
+  return l11VioT = { near: t, far: t };
+}
+// 紫の壁は、街に 1 つだけ。着いた所から少し歩いた隙間（内側の街）
+function l11Violet(w, c) {
+  if (!l20Key('Level 3999')) return null; if (w.violet === undefined) { const { C0 } = L11; let m = 1e9; w.violet = null; l11Bang(w, c); for (let j = -4; j < 4; j++) for (let i = -4; i < 4; i++) for (const g of l11Gaps(l11Lay(w, C0 + i, C0 + j))) { const d = Math.hypot(g.x - w.spawn.x, g.y - w.spawn.y), q = Math.abs(d - 34 - l9Hash(w.seed, i, j, 41) * 16); if (q < m && !(w.bang && Math.hypot(g.x - w.bang.x, g.y - w.bang.y) < 4)) { m = q; w.violet = { ...g, key: l11Key(C0 + i, C0 + j) }; } } }
+  return w.violet && w.violet.key === l11Key(c.cx, c.cy) ? w.violet : null;
 }
 const sideTrue = c => c.sp !== 'house' && c.sp !== 'kyoto';
 // 自分の座標で、-y 側（s=1 なら +y 側）を向いた絵

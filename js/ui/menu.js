@@ -7,7 +7,7 @@ document.getElementById('ver').textContent = VERSION;
 let state = 'boot', menuMode = 'main', sel = 0, menuEl = document.getElementById('menu');
 const setMeter = (label, key, min, max, desc) => ({ label, desc, meter: [min, max], val: () => settings[key], set: v => settings[key] = Math.max(min, Math.min(max, v)), step(d) { this.set(settings[key] + d); } });
 const onOff = (label, key, desc) => ({ label, desc, val: () => settings[key] ? 'ON' : 'OFF', step: () => settings[key] = !settings[key] });
-const menuBack = () => menuMode === 'log' ? openMenu('settings', 6) : menuMode === 'comfort' ? openMenu('settings', 2) : state === 'pause' ? openMenu('pause', menuMode === 'controls' ? 2 : menuMode === 'history' ? 3 : menuMode === 'quit' ? 4 : 1) : openMenu('main', menuMode === 'history' ? 4 : 3);
+const menuBack = () => menuMode === 'log' ? openMenu('settings', 6) : menuMode === 'comfort' ? openMenu('settings', 2) : state === 'pause' ? openMenu('pause', menuMode === 'controls' ? 2 : menuMode === 'history' ? 3 : menuMode === 'quit' ? 4 + (gcRedHas() ? 1 : 0) : 1) : openMenu('main', menuMode === 'history' ? 4 : 3);
 const menus = {
   main: () => [
     { ic: '&#9654;', label: 'PLAY', note: 'TAPE 01', act: newTape },
@@ -24,6 +24,7 @@ const menus = {
     { ic: '&#9881;', label: '設定', act: () => openMenu('settings') },
     { ic: '?', label: '操作方法', act: () => openMenu('controls') },
     { ic: '&#8801;', label: '更新履歴', act: () => openMenu('history') },
+    ...(gcRedHas() ? [{ ic: '&#9679;', label: '3999', note: '赤いボタン', act: gcRed }] : []),
     { ic: '&#9167;', label: 'タイトルへ戻る', act: () => openMenu('quit') },
   ],
   settings: () => [

@@ -13,7 +13,7 @@
 <script>
 // 版番号。js/core/version.js と同じにする（node tools/version.mjs 番号 で両方変わる）。
 // 全部のファイル名に ?v=番号 を付けて読むので、ブラウザに残った前の版のファイルとは混ざらない
-const BUILD = '0.77.2';
+const BUILD = '0.78.0';
 function loadFiles(list) {
   document.write(list.trim().split(/\s+/).map(f => f.endsWith('.css') ? `<link rel="stylesheet" href="${f}?v=${BUILD}">` : `<script src="${f}?v=${BUILD}"><\/script>`
     // このページだけ前の版が残っていたら、1 度だけ取り直す
@@ -241,6 +241,7 @@ js/world/level188map.js
 js/world/level06nmap.js
 js/world/level01map.js
 js/world/level421map.js
+js/world/level3999map.js
 js/world/levelm15map.js
 js/world/levelboxmap.js
 js/world/levelrunmap.js
@@ -254,6 +255,7 @@ js/render/tulip.js
 js/render/sakura.js
 js/render/junk.js
 js/render/balls.js
+js/render/arcade.js
 js/render/yard.js
 js/render/court.js
 js/render/ruins.js
@@ -301,6 +303,8 @@ js/game/level188.js
 js/game/level06n.js
 js/game/level01.js
 js/game/level421.js
+js/game/arcadegames.js
+js/game/level3999.js
 js/game/levelm15.js
 js/game/levelbox.js
 js/game/levelrun.js

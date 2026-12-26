@@ -66,6 +66,8 @@ function updateLevel11(dt) {
   if (!l11) return;
   const w = level11;
   l11Stream(w);
+  // 紫に光る壁（Level 3999 へ）は、明るさが波打って、落ち着かない
+  if (w.violets && !w.under) for (const v of w.violets) { const d = Math.hypot(v.x - cam.x, v.y - cam.y); if (d > 60) continue; const t = performance.now() / 1000; v.q.forEach((q, i) => { const k = .84 + .1 * Math.sin(t * 2.3) + .07 * Math.sin(t * 7.1); for (let j = 0; j < 12; j++) q.L[j] = v.L[i][j] * k; }); if (d < 11 && !w.inB) l11Say('violet', 'ビルの隙間が、紫に光っている。……壁の形が、少しずつ揺れている。', 5); }
   const was = w.inB; w.inB = w.under ? null : l11RoomAt(w, cam.x, cam.y);
   if (w.inB !== was && w.inB) l11Enter(w.inB);
   // ---- 目の高さ：階段に合わせる ----
@@ -245,6 +247,8 @@ SPRITE_LABEL.l11back = '[E] 裏口を開ける';
 SPRITE_USE.l11back = () => { noiseHit(.12, 'bandpass', 1800, 4, .15, .005); l11Go('裏口の向こうから、古い音楽が聞こえてくる。', () => enterLevel61('back')); };
 SPRITE_LABEL.l11neon = '[E] 輝くマンホールを開けて、下りる';
 SPRITE_USE.l11neon = () => { noiseHit(.9, 'bandpass', 380, 5, .3, .1); setTimeout(() => thump(0), 700); l11Go('蓋は、思ったより軽かった。……はしごの下から、桃色の光が上がってくる。', () => enterLevel206('l11'), '#ff9ae4', 2); };
+SPRITE_LABEL.l11violet = '[E] 紫に光る壁に、体を預ける';
+SPRITE_USE.l11violet = () => { noiseHit(1.4, 'bandpass', 300, 2, .3, .3); [220, 330, 494].forEach((f, i) => setTimeout(() => blip(f, .7, 'sine', .04), i * 160)); l11Go('壁が、水のように波打った。……紫の光の中へ、体が外れ落ちていく。', () => enterLevel3999('l11'), '#5a18b0', 1.6); };
 SPRITE_LABEL.l11bang = '[E] 「!」と書かれた扉を開ける';
 SPRITE_USE.l11bang = () => { noiseHit(.3, 'bandpass', 620, 4, .3, .01); l11Go('取っ手は、生温かい。……開けたとたん、赤い光と警報が、路地にあふれた。', () => enterLevelrun('l11'), '#a00808', 1.2); };
 SPRITE_LABEL.l11fox = '[E] 床に寝転んで、眠る';
