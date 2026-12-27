@@ -162,6 +162,13 @@ LDM（Low Detail Mode：低負荷モード）を ON にすると、映像を粗�
 
 動きがおかしいときは、設定の「ログ」（パソコンは F8 でも可）から記録をファイルに保存できます。エラーや階層の移動、動作の軽さなどが入ります。記録は端末の中にだけあり、どこにも送りません。プレイヤーの名前・チャット・部屋 ID は入りません。
 
+## 階層の作り方
+
+新しい階層を足す手順は [LEVEL_GUIDE.md](LEVEL_GUIDE.md) にまとめています。ほかの AI に頼むときに、そのまま渡せます。
+
+- `node tools/new-level.mjs level72 "Level 72" "地下倉庫"`：動くひな形（`tools/level-template/`）を作り、必要な所へ全部登録する。登録する所を増やしたら、この道具と LEVEL_GUIDE.md の表も直す
+- `tools/three-obj.html`：Three.js で書いた物を見て、OBJ と MTL に書き出す（ゲーム本体は Three.js を使わない）
+
 ## まだ作っていない階層
 
 入口・出口として名前が出ているのに、まだ作っていない階層は [UNMADE_LEVELS.md](UNMADE_LEVELS.md) に、作る優先度の高い順でまとめています。行き方などのくわしい控えは [UNMADE_LEVELS_DETAIL.md](UNMADE_LEVELS_DETAIL.md) です。

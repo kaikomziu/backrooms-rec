@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Three.js → OBJ（Backrooms:REC の道具）</title>
+<!-- ============================================================
+  Three.js で書いた物を、その場で見て、OBJ と MTL に書き出す道具
+  ・使い方のくわしい説明は LEVEL_GUIDE.md の「Three.js で物を作る」
+  ・ゲーム本体は Three.js を使わない。ここで書き出した OBJ を models/ に入れ、objPut で置く
+  ・このページだけは、Three.js をインターネットから読む（オフラインでは動かない）
+============================================================ -->
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; height: 100vh; display: flex; background: #15160f; color: #ece6d0; font: 14px/1.6 "Yu Gothic UI","Hiragino Sans",sans-serif; }
+  #left { width: 46%; min-width: 320px; display: flex; flex-direction: column; padding: 14px; gap: 10px; }
+  h1 { margin: 0; font-size: 16px; }
+  textarea { flex: 1; min-height: 160px; resize: none; background: #0c0d09; color: #e8e4d0; border: 1px solid #45452f; padding: 10px; font: 13px/1.5 Consolas,monospace; tab-size: 2; }
+  .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  button, input { font: inherit; color: inherit; background: #2b2c1f; border: 1px solid #5d5d42; padding: 6px 14px; }
+  button { cursor: pointer; } button:hover { background: #3b3c2a; } button:disabled { opacity: .4; cursor: default; }
+  input { width: 130px; }
+  #info { white-space: pre-wrap; margin: 0; min-height: 5em; font-family: inherit; } #info.ng { color: #ff9a80; }
+  #view { flex: 1; min-width: 0; position: relative; } canvas { display: block; }
+  #hint { position: absolute; left: 12px; bottom: 10px; color: #b9b496; }
+  @media (max-width: 760px) { body { flex-direction: column; } #left { width: 100%; height: 60%; min-width: 0; } }
+</style>
+</head>
+<body>
+<div id="left">
+  <h1>Three.js のコードを貼る（最後に、作った物を return する）</h1>
+  <textarea id="code" spellcheck="false"></textarea>
+  <div class="row"><button id="run">表示する</button><label>名前 <input id="name" value="chair"></label><button id="save" disabled>OBJ と MTL を保存</button></div>
+  <pre id="info"></pre>
+</div>
+<div id="view"><div id="hint">ドラッグ：回す　ホイール：拡大　／　床の 1 マス = 1 m　棒 = 1.5 m（目の高さ）</div></div>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.180.0/build/three.module.js" } }</script>
+<script>
+  // Three.js が読めなかったときの案内（下の本体が動くと、書き換わる）
+  setTimeout(() => { if (!window.READY) { const e = document.getElementById('info'); e.className = 'ng'; e.textContent = 'Three.js を読み込めません。インターネットにつながっているか確かめてください。'; } }, 8000);
+</script>
+<script type="module">
+import * as THREE from 'three';
+window.READY = true;
+const $ = id => document.getElementById(id), MAX = 60000;      // MAX：ゲームが受け付ける面の数（js/world/obj.js の OBJ_MAX と同じ）
+$('code').value = `// 椅子。長さはメートル、y が上、床は y = 0
+const g = new THREE.Group();
+const wood = new THREE.MeshLambertMaterial({ color: 0x8a5a34 });
+const cloth = new THREE.MeshLambertMaterial({ color: 0x4a6a58 });
+function box(w, h, d, x, y, z, m) {
+  const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m);
+  o.position.set(x, y, z);
+  g.add(o);
+  return o;
+}
+box(0.44, 0.05, 0.44, 0, 0.45, 0, cloth);          // 座面
+box(0.44, 0.40, 0.04, 0, 0.72, -0.20, wood);       // 背もたれ
+for (const x of [-0.19, 0.19]) for (const z of [-0.19, 0.19]) box(0.04, 0.43, 0.04, x, 0.215, z, wood);   // 脚
+return g;`;
+
+// ---- 画面 ----
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x24261c);
+const cam = new THREE.PerspectiveCamera(45, 1, .01, 200), gl = new THREE.WebGLRenderer({ antialias: true }); $('view').prepend(gl.domElement);
+scene.add(new THREE.HemisphereLight(0xffffff, 0x807860, 2.2)); const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(3, 6, 4); scene.add(sun, new THREE.GridHelper(20, 20, 0x8a8a60, 0x484a36));
+const pole = new THREE.Mesh(new THREE.BoxGeometry(.03, 1.5, .03), new THREE.MeshBasicMaterial({ color: 0xd84a3a })); scene.add(pole);
+const orb = { a: .7, b: .45, d: 3, y: .5 }; let model = null, files = null;
+const draw = () => { const r = $('view'), w = r.clientWidth, h = r.clientHeight; gl.setPixelRatio(Math.min(2, devicePixelRatio)); gl.setSize(w, h); cam.aspect = w / h; cam.updateProjectionMatrix(); cam.position.set(Math.sin(orb.a) * Math.cos(orb.b) * orb.d, orb.y + Math.sin(orb.b) * orb.d, Math.cos(orb.a) * Math.cos(orb.b) * orb.d); cam.lookAt(0, orb.y, 0); gl.render(scene, cam); };
+addEventListener('resize', draw);
+gl.domElement.addEventListener('pointerdown', e => gl.domElement.setPointerCapture(e.pointerId));
+gl.domElement.addEventListener('pointermove', e => { if (!e.buttons) return; orb.a -= e.movementX * .01; orb.b = Math.max(-1.4, Math.min(1.5, orb.b + e.movementY * .01)); draw(); });
+gl.domElement.addEventListener('wheel', e => { e.preventDefault(); orb.d = Math.max(.3, Math.min(80, orb.d * Math.exp(e.deltaY * .001))); draw(); }, { passive: false });
+
+// ---- Three.js の物 → OBJ と MTL ----
+// 形・位置・色・透明度・発光だけを書き出す。貼り絵・影・動きは書き出さない
+function toObj(root, name) {
+  root.updateMatrixWorld(true);
+  const V = [], N = [], F = [], mats = new Map(), warn = new Set(), p = new THREE.Vector3(), nm = new THREE.Matrix3(), box = new THREE.Box3(); let last = null, tris = 0;
+  const f = v => +v.toFixed(5), rgb = c => { const o = {}; c.getRGB(o, THREE.SRGBColorSpace); return [o.r, o.g, o.b].map(v => +v.toFixed(4)).join(' '); };
+  const matName = m => {
+    const glow = m.isMeshBasicMaterial ? 1 : m.emissive ? Math.max(m.emissive.r, m.emissive.g, m.emissive.b) * (m.emissiveIntensity ?? 1) : 0, col = glow && m.emissive && !m.isMeshBasicMaterial ? m.emissive : m.color || new THREE.Color(.8, .8, .8);
+    if (m.map) warn.add('貼り絵（map）は書き出されません。色だけになります'); const k = [rgb(col), m.transparent ? m.opacity : 1, +Math.min(1.2, glow).toFixed(3)].join('|');
+    if (!mats.has(k)) mats.set(k, 'm' + mats.size); return mats.get(k);
+  };
+  const add = (g0, mat, mw) => {
+    const g = g0.index ? g0.toNonIndexed() : g0, P = g.attributes.position; if (!P) return; if (!g.attributes.normal) g.computeVertexNormals(); const Q = g.attributes.normal, flip = mw.determinant() < 0; nm.getNormalMatrix(mw);
+    const list = Array.isArray(mat) ? (g.groups.length ? g.groups : [{ start: 0, count: P.count, materialIndex: 0 }]) : [{ start: 0, count: P.count, materialIndex: 0 }];
+    for (const q of list) {
+      const m = Array.isArray(mat) ? mat[q.materialIndex] : mat; if (!m || m.visible === false) continue; const n = matName(m); if (n !== last) { F.push('usemtl ' + n); last = n; }
+      const end = Math.min(P.count, q.start + q.count);
+      for (let i = q.start; i + 2 < end; i += 3) {
+        const id = []; for (const j of flip ? [i, i + 2, i + 1] : [i, i + 1, i + 2]) { p.fromBufferAttribute(P, j).applyMatrix4(mw); if (![p.x, p.y, p.z].every(isFinite)) throw new Error('位置が数でない所があります（NaN）'); box.expandByPoint(p); V.push(`v ${f(p.x)} ${f(p.y)} ${f(p.z)}`); p.fromBufferAttribute(Q, j).applyMatrix3(nm).normalize(); N.push(`vn ${f(p.x)} ${f(p.y)} ${f(p.z)}`); id.push(V.length); }
+        F.push('f ' + id.map(k => `${k}//${k}`).join(' ')); tris++;
+      }
+    }
+  };
+  root.traverseVisible(o => {
+    if (o.isInstancedMesh) { const m = new THREE.Matrix4(); for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); m.premultiply(o.matrixWorld); add(o.geometry, o.material, m); } if (o.instanceColor) warn.add('InstancedMesh の 1 つずつの色は書き出されません'); }
+    else if (o.isSkinnedMesh) warn.add('骨のある物（SkinnedMesh）は書き出せません'); else if (o.isMesh) add(o.geometry, o.material, o.matrixWorld);
+    else if (o.isLine || o.isPoints || o.isSprite) warn.add('線・点・Sprite は書き出せません。細い箱などに変えてください');
+  });
+  if (!tris) throw new Error('形が 1 つもありません。最後に return していますか');
+  if (tris > MAX) throw new Error(`面が多すぎます（${tris} 面。${MAX} 面まで）。丸い物の分割の数を減らしてください`);
+  const mtl = [...mats].map(([k, n]) => { const [c, d, e] = k.split('|'); return `newmtl ${n}\nKd ${c}\nd ${d}\nKe ${e} ${e} ${e}\n`; }).join('\n');
+  return { obj: `mtllib ${name}.mtl\n${V.join('\n')}\n${N.join('\n')}\n${F.join('\n')}\n`, mtl, tris, mats: mats.size, box, warn: [...warn] };
+}
+const fileName = () => $('name').value.trim().toLowerCase().replace(/[^a-z0-9_-]/g, '') || 'model';
+function run() {
+  const say = (t, ng) => { $('info').textContent = t; $('info').className = ng ? 'ng' : ''; };
+  if (model) scene.remove(model); model = files = null; $('save').disabled = true;
+  try {
+    let m = new Function('THREE', $('code').value)(THREE); if (Array.isArray(m)) { const g = new THREE.Group(); g.add(...m); m = g; } if (!m || !m.isObject3D) throw new Error('最後に、作った物（Group か Mesh）を return してください');
+    files = toObj(m, fileName()); model = m; scene.add(m);
+    const s = files.box.getSize(new THREE.Vector3()), lo = files.box.min.y, w = files.warn; orb.y = (files.box.min.y + files.box.max.y) / 2; orb.d = Math.max(1.5, s.length() * 1.6); pole.position.set(files.box.max.x + .3, .75, 0);
+    if (Math.abs(lo) > .02) w.push(`いちばん下が y = ${lo.toFixed(2)} です。ゲームでは、いちばん下が床に付きます（浮かせるときは objPut の z）`);
+    if (s.y > 3) w.push('高さが 3 m を超えています。ふつうの階層では、天井を突き抜けます'); if (Math.max(s.x, s.y, s.z) < .05 || Math.max(s.x, s.z) > 60) w.push('大きさがおかしいかもしれません。長さはメートルで書きます'); if (files.tris > 6000) w.push('面が多めです。1 つの物は 3000 面くらいまでにすると軽くなります');
+    say(`大きさ：幅 ${s.x.toFixed(2)} m・高さ ${s.y.toFixed(2)} m・奥行き ${s.z.toFixed(2)} m\n面：${files.tris}　色：${files.mats}${w.length ? '\n注意：' + w.join('\n注意：') : '\n問題ありません'}`); $('save').disabled = false;
+  } catch (e) { model = null; files = null; say('エラー：' + e.message, true); }
+  draw();
+}
+const save = (name, text) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([text], { type: 'text/plain' })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000); };
+$('run').onclick = run;
+$('save').onclick = () => { run(); if (!files) return; const n = fileName(); save(n + '.obj', files.obj); setTimeout(() => save(n + '.mtl', files.mtl), 400); };
+window.exportNow = () => files;                                  // 自動で確かめるとき用
+run();
+</script>
+</body>
+</html>
