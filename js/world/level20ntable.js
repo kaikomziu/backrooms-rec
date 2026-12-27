@@ -42,7 +42,7 @@ const L20N_TABLE = [
 ];
 // 表の名前と、ゲームの中の表示名がちがう階層だけを、ここに書く（表の名前 → 階層のキー）
 // Level 0η は、Level 0 と同じ階層
-const L20N_ALIAS = { 'LEVEL 0η': 'level0', 'LEVEL -22η': 'level22n', 'THE VOID': 'void' };
+const L20N_ALIAS = { 'LEVEL 0η': 'level0', 'LEVEL -22η': 'level22n', 'THE VOID': 'void', 'LEVEL REDACTED': 'downrooms' };
 // 普通列車の行き先（運行表とは別に、設定の「出口」にあるもの）
 const L20N_LOCAL = {
   local6: ['Level 8 η', 'Level 26 η', 'Level 62 η', 'Level 64 η'],

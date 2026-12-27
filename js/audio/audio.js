@@ -115,6 +115,8 @@ function footstep() {
     g6Step();                                                        // 灰の積もったカーペット
   } else if (scene === 'level188') {
     l188Step();                                                      // 石・苔・木の板・建物の床
+  } else if (scene === 'downrooms') {
+    dnStep();                                                        // 湿ったじゅうたん・古い床板。亜階層 3 では鳴らない
   } else if (scene === 'level61n') {
     bfStep();                                                        // 磨いた木の床
   } else if (scene === 'level43n') {

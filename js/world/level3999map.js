@@ -181,7 +181,7 @@ function gcMake(w, o) {
   const lit = (p, v) => { const s = sampleL(w, w.lmap, p[0] + v[0] * .12, p[1] + v[1] * .12) * 1.15; let k = .5 + .16 * v[2]; for (const l of lamps) { const dx = l[0] - p[0], dy = l[1] - p[1], dz = .97 - p[2], d2 = dx * dx + dy * dy + dz * dz + .03, c = (dx * v[0] + dy * v[1] + dz * v[2]) / Math.sqrt(d2); if (c > 0) k += c * .55 / (1 + d2 * .35); } return s * k * (p[2] < .1 && v[2] < .5 ? .62 + p[2] * 3.8 : 1); };
   const P = (a, d, z) => [o.x + (n[0] * d + n[1] * a) * m, o.y + (n[1] * d - n[0] * a) * m, (z + z0) * m], V = (a, d, z) => [n[0] * d + n[1] * a, n[1] * d - n[0] * a, z], A = l2Kit(w, [], lit), Fi = l2Kit(w, [], lit), FIT = [0, 0, .999, 0, .999, .999, 0, .999], W3 = [200, 200, 200];
   const kit = K => {
-    const S = { T, o, V, FIT, H: (a, b = 0) => l2Hash(o.base * 1.7 + a * 7.31, w.seedK, b) };
+    const S = { T, o, V, FIT, P, K, w, H: (a, b = 0) => l2Hash(o.base * 1.7 + a * 7.31, w.seedK, b) };
     S.f = (p, U, v, t, col = W3, e, two) => { K.quad(p.map(q => P(...q)), U, v, t, col, null, e); if (two) K.Q[K.Q.length - 1].two = true; };
     S.b = (a, d, z, a2, d2, z2, t, col, skip = '', e) => {
       const h = (s, v, p) => { if (!skip.includes(s)) K.quad(p.map(q => P(...q)), [p[0][0] + p[0][1], -p[0][2], p[1][0] + p[1][1], -p[1][2], p[2][0] + p[2][1], -p[2][2], p[3][0] + p[3][1], -p[3][2]], v, t, col, null, e); };

@@ -50,6 +50,18 @@
 - 屋外は 96 マスでくり返す。物の座標は 0〜96 で持ち、描くときに、いちばん近い側へ置く
 - 続きからの場所は `brrec-gray` に残り、結末を見ると消える
 
+### ダウンルームズ（Level [REDACTED]）
+
+6 つの亜階層を 1 つの階層（scene `downrooms`）で受け持ちます。いまの亜階層は `dnL.sub`（0〜5）です。
+
+- 地形・絵・部品は `js/world/downroomsmap.js`、進み方は `js/game/downrooms.js`。くり返しと部品の仕組みは Level 3999 のもの（`gcMake`・`gcNear`・`gcBuild`）
+- マス目の壁は 1 マスの厚さなので、薄い壁・アーチ・窓は、通路のマスに部品（`thin`）を置いて作る。明るさは `wl` が、隣の壁と同じになるように計算する
+- 薄い壁（`solids` の `thin`）では、当たり判定の体を細くする。アーチの下では、自動でかがむ
+- 毎フレームの処理は `DN_UP`、触れるものは `DN_DO`、読み物は `DN_PAGE` に足す。`dnGo(番号)` で移る
+- 亜階層 1 の壁の変色は、`dnBrown(0〜1)` が絵そのものを書き換える（入り直すと戻る）
+- The Void の「ゆらぎ」（`dnFlux…`）も `downrooms.js` にある
+- 続きからの亜階層は `brrec-down` に残る
+
 ### エンディング集
 
 探索ノートの中にあります。結末の文は `js/ui/endings.js` の `ENDS` にまとめてあり、結末の場面からは `endShow(id, 記録, 閉じたあと)` を呼びます。結末を足すときは、`ENDS` に 1 つ足します。
@@ -190,7 +202,7 @@ main に push すると、`.github/workflows/itch.yml` がゲーム本体（`ind
 
 - 制作：かるわか
 - AI（Claude Code）で作成
-- 非公式のファンゲームです。The Backrooms と各階層（Level 0・The Manila Room・Level 0.1・Level 0.2・Level 0.3・Level 0.6η・Level 1・The Hub・Level 2・Level 3・Level 4・Level 5・Level 6・Level 6.1・Level 7・Level 8・Level 9・Level 10・Level 11・Level 12・Level 13・Level 14・以前の Level 14（The Military Hospital）・Level 17・Level 18・Level 28・Level 37・Level 71・TH3 SH4DY GR3Y・Level ZH 336・Level ZH 338・Level !・Level Fun・Level 421・Level 521・Level Fantasy・The Frontrooms・The Void・Level 1005η・Level 4η・Level 5η・Level 6.1η・Level 8η・Level 11.111η・Level 14η・Level 20η・Level 20.1η・Level 43η・Level 53η・Level 63η・Level 64η・Level 107η・Level 110η・Level 176η・Level 188・Level 245・Level 254η・Level 256η・Level 263η・Level 333η・Level 334η・Level 393η・Level 394η・Level 420η・Level 901η・Level 3008 η・Level 📦 η・Level 3645 η・Level 958・Level 3999・Level -206・Level -1η・Level -1.5η・Level -382η・Level ??? η・The Backrooms Expansion City η）の設定は、Backrooms Wiki（fandom、CC BY-SA）の記事を元にしています。文章・画像・音はすべてこのゲームのために作ったものです。
+- 非公式のファンゲームです。The Backrooms と各階層（Level 0・The Manila Room・Level 0.1・Level 0.2・Level 0.3・Level 0.6η・Level 1・The Hub・Level 2・Level 3・Level 4・Level 5・Level 6・Level 6.1・Level 7・Level 8・Level 9・Level 10・Level 11・Level 12・Level 13・Level 14・以前の Level 14（The Military Hospital）・Level 17・Level 18・Level 28・Level 37・Level 71・TH3 SH4DY GR3Y・Level ZH 336・Level ZH 338・Level !・Level Fun・Level 421・Level 521・Level Fantasy・The Frontrooms・The Void・Level [REDACTED]（The Downrooms）・Level 1005η・Level 4η・Level 5η・Level 6.1η・Level 8η・Level 11.111η・Level 14η・Level 20η・Level 20.1η・Level 43η・Level 53η・Level 63η・Level 64η・Level 107η・Level 110η・Level 176η・Level 188・Level 245・Level 254η・Level 256η・Level 263η・Level 333η・Level 334η・Level 393η・Level 394η・Level 420η・Level 901η・Level 3008 η・Level 📦 η・Level 3645 η・Level 958・Level 3999・Level -206・Level -1η・Level -1.5η・Level -382η・Level ??? η・The Backrooms Expansion City η）の設定は、Backrooms Wiki（fandom、CC BY-SA）の記事を元にしています。文章・画像・音はすべてこのゲームのために作ったものです。
 - 階層どうしのつながり方や見た目の一部は、Roblox のゲーム「Backrooms [REDACTED]」にリスペクトを受けています（このゲームとは関係のない非公式の作品で、素材は使っていません）。
 
 ## 手元で動かす

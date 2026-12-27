@@ -120,6 +120,7 @@
         'dev.level01()': 'Level 0.1（危険地帯）に直接行く。dev.level01("dark") で消灯の直前、("skin") で Skin-Stealer の前、("duct") で通気口',
         'dev.level06n()': 'Level 0.6η（グリッチロビー）に直接行く。dev.level06n("em") で電磁波、("slip") で不安定な床',
         'dev.level188()': 'Level 188（窓々の中庭）に直接行く。dev.level188("in") で建物の中',
+        'dev.downrooms()': 'Level [REDACTED]（The Downrooms）に直接行く。dev.downrooms(1) のように書くと、その亜階層（0〜5）へ',
         'dev.level61n()': 'Level 6.1η（万国ビュッフェ）に直接行く。dev.level61n(階) で、その階へ：-7〜-1（地下）・1〜5（地上）',
         'dev.level43n()': 'Level 43η（裏裏路地）に直接行く。dev.level43n(名前) で、その前へ：gap 隙間 / big 段ボール / park 公園 / ac 動く室外機 / graf 赤い門 / mind 赤い渦 / deep 底なしの水たまり / acid / man / woman / crow 案山子 / gang 武器を持つ者 / bird 広場 / cat 猫 / plane 紙飛行機 / box / blood',
         'dev.level176()': 'Level 176η（貸しコンテナの街）に直接行く',
@@ -416,6 +417,7 @@
     level01(k) { quickStart(); animFn = null; setPrompt(''); enterLevel01(k === 'duct' ? 'l0' : 'dev'); if (k === 'dark') l01.c = Z01C.lit - 2; if (k === 'skin') { const S = l01.skin; for (let i = 0; i < 80; i++) { const a = i * .7, x = S.x + Math.cos(a) * 4, y = S.y + Math.sin(a) * 4; if (!solid(x, y) && z01Clear(S.x, S.y, x, y)) { placePlayer({ x, y, a: a + Math.PI }); break; } } } log('Level 0.1 へ'); },
     level06n(k) { quickStart(); animFn = null; setPrompt(''); enterLevel06n('dev'); if (k === 'em') l06n.emT = 2; if (k === 'slip') l06n.slipT = 2; log('Level 0.6η へ'); },
     level188(at) { quickStart(); animFn = null; setPrompt(''); enterLevel188(at === 'l0' || at === 'hub' ? at : 'dev'); if (at === 'in') { const g = level188.floors[0].gate; placePlayer(g); l188.z = 'i'; } log('Level 188 へ'); },
+    downrooms(k) { quickStart(); animFn = null; setPrompt(''); enterDownrooms('dev:' + (k || 0)); log('Level [REDACTED]（The Downrooms）亜階層 ' + (k || 0) + ' へ移動した'); },
     level61n(f) { quickStart(); animFn = null; setPrompt(''); enterLevel61n(BF_F[f] ? 'f' + f : 'dev'); log('Level 6.1η の ' + bfNm(l61n.f) + ' へ'); },
     level43n(k) {
       quickStart(); animFn = null; setPrompt(''); enterLevel43n('dev'); const w = level43n, L = l43n, go = (x, y, a) => { placePlayer({ x: ydB(x) + YD.M, y: ydB(y) + YD.M, a }); L.px = cam.x; L.py = cam.y; L.zone = w.zoneAt(x, y); alBake(w, w.props.map(p => [n43D(p), p]).filter(e => e[0] < 10).sort((a, b) => a[0] - b[0]), 900); }, front = (o, d = .55) => go(o.x + o.n[0] * d, o.y + o.n[1] * d, Math.atan2(-o.n[1], -o.n[0]));

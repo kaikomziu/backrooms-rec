@@ -2,14 +2,15 @@
 // ・空気で満たされ、重力が一定の向きに働いているだけの、何も無い空間。危険度 6/5。底も、壁も、出口も無い
 // ・入った人は落ち続ける。見えるのは、入ってきた所の光が遠ざかっていく様子だけ。眠るたびに日が過ぎ、鞄の水と食べ物が尽きれば記録は終わる
 // ・出口は無い。ただ、眠って目を覚ましたとき、まれに Level 254η の廊下に倒れていることがある（どうして移ったのかは、分からない）
+//   もっとまれに、闇がゆらぐことがある（量子のゆらぎ）。触れるか、眠っている間に起きると、Level [REDACTED] へ外れ落ちる（downrooms.js の dnFlux…）
 // ・決まった行き先が無いので、ここは記録（REWIND）に残さない。巻き戻すと、来る前の階層から続く
-// ・入口：Level 0 の傷んだ床を踏み破った穴 / Level 11 の外側の街で壁へ外れ落ちる・白い両開きの扉 / Level 110η の壁を壊す / Level 1005η の黒い壁 / Level 333η の雲の動く壁
+// ・入口：Level 0 の傷んだ床を踏み破った穴 / Level 11 の外側の街で壁へ外れ落ちる・白い両開きの扉 / Level 110η の壁を壊す / Level 1005η の黒い壁 / Level 333η の雲の動く壁 / Level [REDACTED] で足を踏みはずす・その中心
 //   どこかで外れ落ちたとき、ごくまれにここへ来る（voidSlip）。Level 999 から落ちる道は未作成
 let theVoid = null, vd = null;
 // 入ってきた所の光：色（0〜1023）と、半分の幅・高さ
 const VD_HOLE = {
   floor: { c: [820, 730, 330], w: .3, h: .3, jag: true }, city: { c: [980, 1000, 960], w: .5, h: .5 }, elev: { c: [760, 780, 790], w: .34, h: .5 },
-  black: { c: [150, 230, 900], w: .5, h: .5 }, door: { c: [1000, 990, 960], w: .4, h: .62 }, noclip: null, l333: { c: [430, 700, 940], w: .5, h: .5 }, dev: { c: [900, 900, 900], w: .5, h: .5 },
+  black: { c: [150, 230, 900], w: .5, h: .5 }, door: { c: [1000, 990, 960], w: .4, h: .62 }, noclip: null, l333: { c: [430, 700, 940], w: .5, h: .5 }, down: { c: [900, 760, 520], w: .6, h: .6, jag: true }, dev: { c: [900, 900, 900], w: .5, h: .5 },
 };
 const voidSlip = () => Math.random() < .02;                  // 外れ落ちたとき、The Void へ来てしまう確率
 
@@ -23,7 +24,7 @@ function enterVoid(how) {
   world = theVoid; scene = 'void';
   animFn = null; fxFilter = ''; lightLevel = 1;
   setLevelName('THE VOID'); moveMul = .25;
-  vd = { how, t: 0, a, hole: how in VD_HOLE ? VD_HOLE[how] : VD_HOLE.dev, day: 0, life: 3, awake: 0, msg: 0, flap: 1, tape: counter, busy: false };
+  vd = { how, t: 0, a, hole: how in VD_HOLE ? VD_HOLE[how] : VD_HOLE.dev, day: 0, life: 3, awake: 0, msg: 0, flap: 1, tape: counter, busy: false, flux: dnFluxRoll() };
   placePlayer({ x: 2000, y: 2000, a }); cam.pitch = PH * .45;   // 仰向けに落ちながら、入ってきた所を見上げている
   vdAudio();
   if (humGain) humGain.gain.setTargetAtTime(0, actx.currentTime, .2);
@@ -34,7 +35,7 @@ function enterVoid(how) {
 // ---------- 描画：黒。入ってきた所の光だけが、小さくなっていく ----------
 function vdFallen(t) { return 1.1 + (t < 9 ? t * t * 1.1 : 89 + (t - 9) * 20); }
 function renderVoid(w, dirX, dirY, F, horizon, vd0 = vd) {   // vd0：Level 254η の幻覚からは、別の記録を渡す
-  buf.fill(0xff000000); dbuf.fill(1e9); zbuf.fill(1e9);
+  buf.fill(0xff000000); dbuf.fill(1e9); zbuf.fill(1e9); if (dnFluxOn()) dnFluxDraw(vd0.t, vd0.awake - vd0.flux);
   const vd = vd0, h = vd && vd.hole; if (!h || vd.t > 26) return;
   const y = vdFallen(vd.t), D = y * 1.15, ca = Math.cos(vd.a), sa = Math.sin(vd.a), z = D * (ca * dirX + sa * dirY), lat = D * (sa * dirX - ca * dirY);
   if (z < .1) return;
@@ -78,6 +79,7 @@ function updateVoid(dt) {
   const L = VD_LINES[Math.min(vd.day, VD_LINES.length - 1)];
   if (vd.msg < L.length && vd.awake > L[vd.msg][0]) { const s = L[vd.msg++][1]; if (vd.hole || !/光が/.test(s)) toast(s, 5); }
   if (vlight.on && !vd.lit && vd.t > 5) { vd.lit = true; toast('ライトを点けた。光は、何にも当たらなかった。', 4.5); }
+  dnFluxTick();
   if (vd.awake > 80) return vdSleep();                       // 起きていられるのも、限りがある
   setPrompt(useLabel());
 }
@@ -99,10 +101,10 @@ function vdSleep() {
   setTimeout(() => {
     if (scene !== 'void') return;
     vd.day++; counter += 86400 - 3600 * Math.random() * 5;   // テープは回り続けている
-    if (Math.random() < .3) return enterLevel254('void');    // 目を覚ますと、別の場所にいることがある
+    const r = Math.random(); if (r < .3) return enterLevel254('void'); if (r < .42) return enterDownrooms('void');   // 目を覚ますと、別の場所にいることがある
     if (vd.day >= vd.life) return vdEnd();
     toast(`${vd.day} 日が過ぎた。`, 2.6);
-    setTimeout(() => { if (scene !== 'void') return; vd.awake = 0; vd.msg = 0; vd.busy = false; state = 'game'; fadeTo(0, 1.6); }, 2400);
+    setTimeout(() => { if (scene !== 'void') return; vd.awake = 0; vd.msg = 0; vd.flux = dnFluxRoll(); vd.fluxed = false; vd.busy = false; state = 'game'; fadeTo(0, 1.6); }, 2400);
   }, 2100);
 }
 function vdEnd() {
