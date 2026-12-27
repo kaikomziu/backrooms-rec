@@ -12,14 +12,14 @@ const L11_SP = {
   l0: { name: 'ZERO BUILDING', bg: '#c8b04a', fg: '#2a2410', lv: 0 }, l1: { name: '第一倉庫', bg: '#5c6064', fg: '#f0f0ea', lv: 1 }, l2: { name: '第二配管所', bg: '#4a3226', fg: '#f2c27a', lv: 2 },
   l3: { name: '第三発電所', bg: '#6a2a22', fg: '#ffe9c8', lv: 3 }, l4: { name: 'OFFICE FOUR', bg: '#dcdcd4', fg: '#2c3840', lv: 4 }, l5: { name: 'HOTEL FIVE', bg: '#4a1420', fg: '#f0cf84', lv: 5 },
   snack: { name: 'スナック 裏口', bg: '#5a1c50', fg: '#ffb8d8' }, apart: { name: 'コーポ十三', bg: '#e4dcc8', fg: '#4a3a2a' }, fox: { name: 'FOX', bg: '#1d3c8c', fg: '#ffffff' },
-  lib: { name: '図書館', bg: '#3c5a44', fg: '#f4ecd0' }, sand: { name: '砂原ビル', bg: '#caa66a', fg: '#3a2a14' }, kyoto: { name: '京風の屋敷' }, house: { name: '日本風の民家' }, hole: { name: '穴のある広場' }, yuen: { name: '遊園地' }, void: { name: '白い扉の部屋' }, bow: { name: '弓具 まとば', bg: '#23324a', fg: '#f0e2b8' },
+  lib: { name: '図書館', bg: '#3c5a44', fg: '#f4ecd0' }, sand: { name: '砂原ビル', bg: '#caa66a', fg: '#3a2a14' }, kyoto: { name: '京風の屋敷' }, house: { name: '日本風の民家' }, hole: { name: '穴のある広場' }, yuen: { name: '遊園地' }, void: { name: '白い扉の部屋' }, buffet: { name: 'ビュッフェ', bg: '#7a2414', fg: '#ffe6b0' }, bow: { name: '弓具 まとば', bg: '#23324a', fg: '#f0e2b8' },
 };
 const L11_NEAR = ['store', 'metro', 'park', 'tower'], L11_MID = ['l0', 'l1', 'l2', 'l3', 'l4', 'l5', 'snack', 'apart', 'fox', 'lib', 'kyoto', 'house'], L11_FARSP = ['sand', 'hole', 'park', 'store', 'metro', 'park', 'hole', 'kyoto', 'yuen'];
 const L11_ANY = ['store', 'store', 'metro', 'l0', 'l1', 'l2', 'l3', 'l4', 'l5', 'snack', 'apart', 'apart', 'fox', 'lib', 'sand', 'kyoto', 'house', 'house', 'hole', 'hole', 'yuen'];
 function l11Ring(seed) {
   const R = mulberry32(seed + 77), m = new Map(), mix = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = (R() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
   const ring = k => { const o = []; for (let j = -k; j < k; j++) for (let i = -k; i < k; i++) if (Math.max(i < 0 ? -i : i + 1, j < 0 ? -j : j + 1) === k) o.push([i, j]); return o; };
-  [[1, L11_NEAR], [2, L11_MID], [3, L11_FARSP]].forEach(([k, l]) => { const c = mix(ring(k)); mix(l).forEach((s, i) => m.set(c[i][0] + ',' + c[i][1], s)); if (k === 3) { const v = c[l.length]; m.set(v[0] + ',' + v[1], 'void'); const b = c[l.length + 1]; m.set(b[0] + ',' + b[1], 'bow'); } });   // void：外側の街だけ（l11Kind）
+  [[1, L11_NEAR], [2, L11_MID], [3, L11_FARSP]].forEach(([k, l]) => { const c = mix(ring(k)); mix(l).forEach((s, i) => m.set(c[i][0] + ',' + c[i][1], s)); if (k === 3) { const v = c[l.length]; m.set(v[0] + ',' + v[1], 'void'); const b = c[l.length + 1]; m.set(b[0] + ',' + b[1], 'bow'); const u = c[l.length + 2]; m.set(u[0] + ',' + u[1], 'buffet'); } });   // void：外側の街だけ（l11Kind）
   return m;
 }
 // 出口のある街区の行き先。まだ無い階層のものは、ふつうのビルにする
@@ -280,7 +280,7 @@ const L11_IN = () => ({
   l0: [wallTex[0], floorTex, ceilTex[0], lightTex, [150, 132, 62]], l1: [level1WallTex[0], level1FloorTex[0], level1CeilTex, lightTex, [96, 100, 100]], l2: [l2WallTex[0], l2FloorTex[0], l2CeilTex[0], lightTex, [70, 48, 30]],
   l3: [l3WallTex[0], l3FloorTex[0], l3CeilTex[0], lightTex, [70, 40, 26]], l4: [l4WallTex[0], l4FloorTex[0], l4CeilTex[0], lightTex, [150, 154, 152]], l5: [l5WallTex[0], l5FloorTex[0], l5CeilTex[0], l5LightTex, [84, 48, 36]],
   fox: [fxWallTex[0], fxFloorTex[0], fxCeilTex[0], fxLightTex, [30, 44, 110]], sand: [L11T.plaster, L11T.sand, L11T.ceil, lightTex, [200, 176, 132]], lib: [l111WallTex, L11T.wood, L11T.ceil, lightTex, [120, 104, 80]],
-  void: [L11T.white, L11T.wood, L11T.white, null, [190, 190, 186]], bow: [L11T.plaster, L11T.wood, L11T.ceil, lightTex, [176, 160, 132]],
+  void: [L11T.white, L11T.wood, L11T.white, null, [190, 190, 186]], bow: [L11T.plaster, L11T.wood, L11T.ceil, lightTex, [176, 160, 132]], buffet: [L11T.plaster, L11T.wood, L11T.ceil, lightTex, [196, 176, 140]],
   store: [L11T.plaster, L11T.floor, L11T.ceil, lightTex, [190, 190, 180]], snack: [l61InWallTex[0], l61CheckerTex, l61CeilTex, null, [60, 30, 30]], apart: [L11T.conc, L11T.floor, L11T.ceil, lightTex, [120, 116, 108]], metro: [L11T.subtile, L11T.floor, L11T.ceil, lightTex, [90, 96, 100]],
 });
 const l11Dune = (x, y) => .02 + .2 * Math.max(0, Math.sin(x * .9 + y * .35) * .6 + Math.sin(y * .8 - x * .3) * .5) * Math.min(1, Math.abs(x) / 1.6) + .34 * Math.max(0, Math.abs(x) - 2.4) * .3;
@@ -350,6 +350,13 @@ function l11Room(w, c, o) {
     const y = B1 - .75, lit = { emit: [.7, 1.15, 1.3] }; I.cyl(0, y, 0, 'z', .55, .07, T.metal, T.metal, 18); I.cyl(0, y, .07, 'z', .44, .012, T.white, T.white, 18, lit);
     for (const s of [-1, 1]) { I.box(s * .66 - .07, y - .1, s * .66 + .07, y + .1, 0, .98, T.metal); I.box(s * .66 - .075, y - .11, s * .66 + .075, y - .1, .2, .8, T.dark); I.box(s * .66 - .02, y - .115, s * .66 + .02, y - .11, .24, .76, T.white, lit); sol(s * .66 - .07, y - .1, s * .66 + .07, y + .1); } I.box(-.73, y - .1, .73, y + .1, .98, 1.08, T.metal); I.box(-.5, y - .11, .5, y - .1, 1.0, 1.05, T.white, lit);
     use(0, y - .1, 'l11gate');
+  }
+  else if (type === 'buffet') {                                // 料理の台が 1 本と、奥の両開きの扉（→ Level 6.1η）
+    const x0 = -Math.min(2.6, rw - .3), y0 = F + 1.6, y1 = Math.min(B1 - 1.4, F + 4.4), dish = [[196, 92, 44], [226, 180, 70], [120, 150, 60], [214, 140, 60], [236, 226, 200]]; I.box(x0, y0, x0 + .55, y1, 0, .3, T.darkwood, { step: 40 }); I.box(x0 - .03, y0 - .03, x0 + .58, y1 + .03, .3, .325, T.wood, { step: 40 }); sol(x0 - .03, y0 - .03, x0 + .58, y1 + .03);
+    for (let k = 0, y = y0 + .25; y < y1 - .15; y += .42, k++) { I.cyl(x0 + .28, y, .325, 'z', .15, .05, T.metal, T.metal, 14); I.cyl(x0 + .28, y, .36, 'z', .125, .035, T.paint, T.paint, 12, { col: dish[k % 5] }); }
+    for (const [a, b] of [[1, F + 2], [1.6, F + 3.7]]) if (a < rw - .5 && b < B1 - 1) { I.cyl(a, b, .27, 'z', .32, .02, T.white, T.white, 16); I.cyl(a, b, 0, 'z', .05, .27, T.metal, T.metal, 8); sol(a - .3, b - .3, a + .3, b + .3); }
+    for (const s of [-1, 1]) { I.box(s > 0 ? .02 : -.4, B1 - .05, s > 0 ? .4 : -.02, B1, 0, .86, T.darkwood); I.box(s * .08 - .012, B1 - .08, s * .08 + .012, B1 - .05, .36, .5, T.metal); } for (const s of [-1, 1]) I.box(s * .43 - .03, B1 - .06, s * .43 + .03, B1, 0, .92, T.wood); I.box(-.46, B1 - .06, .46, B1, .86, .92, T.wood);
+    l11PicL(I, 0, B1 - .065, 1, .94, 1.1, l11Sign('お食事処', '#7a2414', '#ffe6b0', 5)); use(0, B1 - .1, 'l11buffet');
   }
   else if (type === 'metro') { l11PicL(I, 0, B1 - .012, 2.6, 0, H, T.down); }
   if (type === 'sand') { const q = I.wp(0, F + 9); o.sandUse = l11Use(c, q[0], q[1], 'l11sand'); }

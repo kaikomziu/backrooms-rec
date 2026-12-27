@@ -174,6 +174,11 @@ CELL_USE[T_L7EXIT] = {
     setTimeout(() => { moveMul = 1; enterLevel4('door'); }, 1500);
   },
 };
+// 部屋の「BUFFET」の扉：Level 6.1η へ
+CELL_USE[T_L7DINE] = {
+  label: () => scene === 'level7' && level7.zone[Math.floor(cam.y) * level7.MW + Math.floor(cam.x)] === 1 ? '[E] 「BUFFET」の扉を開ける' : '',
+  use: () => { state = 'transition'; setPrompt(''); toast('扉のすきまから、温かい匂いがする。……水は、敷居のところで止まっている。', 4); noiseHit(.15, 'bandpass', 1500, 3, .2, .005); setTimeout(() => noiseHit(.8, 'lowpass', 300, 1, .3, .05), 200); fadeTo(1, 1.3, '#fff'); setTimeout(() => { if (scene !== 'level7') return; moveMul = 1; enterLevel61n('l7'); }, 1800); },
+};
 // ベッドで眠る：Level 178（まだ無いあいだは、ベッドに「眠る」を出さない）
 SPRITE_LABEL.l7bed = '[E] ベッドで眠る';
 SPRITE_USE.l7bed = () => {

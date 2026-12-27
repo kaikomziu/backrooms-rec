@@ -349,6 +349,15 @@ CELL_USE[T_L5ELEV] = {
     setTimeout(() => { l5JazzStop(); enterLevel5('floor'); }, 3200);
   },
 };
+// 「レストランコーナー」の扉：Level 6.1η へ
+CELL_USE[T_L5DINE] = {
+  label: () => '[E] 「レストランコーナー」の扉を開ける',
+  use: () => {
+    state = 'transition'; setPrompt(''); toast('皿の触れ合う音がする。……このホテルの食堂は、もっと静かだったはずだ。', 4);
+    noiseHit(.12, 'bandpass', 1500, 4, .16, .005); setTimeout(() => noiseHit(.8, 'bandpass', 320, 3, .16, .08), 200); fadeTo(1, 1.4, '#fff');
+    setTimeout(() => { if (scene !== 'level5') return; l5JazzStop(); enterLevel61n('l5'); }, 1900);
+  },
+};
 CELL_USE[T_L5STAIRS] = {
   label: () => '[E] 階段を下りる',
   use: () => {

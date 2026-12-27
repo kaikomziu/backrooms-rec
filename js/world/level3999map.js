@@ -120,6 +120,8 @@ const GCO = {
   },
   bin(C) { const { b, T, lathe } = C; lathe([0, 0, 0], [0, 0, 1], [[.2, 0], [.22, .7], [.2, .74], [.08, .78], [0, .78]], T.metal, [130, 134, 140], 12); },
   sign(C, o) { const { b, T } = C, w = o.w || 1.3; b(-w / 2, .0, 0, w / 2, .08, .42, T.plain, [40, 36, 46]); C.pic(0, .083, w - .04, .02, .4, T[o.tex], undefined, [1.25, 1.2, 1.15]); },
+  // 「万国ビュッフェ」への扉（→ Level 6.1η）
+  bfdoor(C) { const { b, T } = C; for (const s of [-1, 1]) { b(s * .83 - .07, 0, 0, s * .83 + .07, .1, 2.2, T.metal, [120, 66, 40]); const x0 = s < 0 ? -.76 : .01, x1 = s < 0 ? -.01 : .76; b(x0, .01, 0, x1, .06, 2.1, T.plain, [128, 62, 38]); C.pic((x0 + x1) / 2, .062, .46, 1.0, 1.9, T.plain, [255, 214, 140], [1.25, 1.05, .72]); C.F.b(s * .08 - .015, .06, .9, s * .08 + .015, .1, 1.3, T.metal, [226, 184, 90]); } b(-.9, 0, 2.1, .9, .1, 2.2, T.metal, [120, 66, 40]); b(-.8, 0, 2.22, .8, .08, 2.62, T.plain, [90, 26, 16]); C.pic(0, .083, 1.54, 2.24, 2.6, bfSign('万国ビュッフェ', '#7a2414', '#ffe6b0', 'WORLD BUFFET', true), undefined, [1.25, 1.2, 1.15]); },
   poster(C, o) { const { b, T } = C; b(-.42, 0, 0, .42, .03, 1.16, T.metal, [60, 58, 66]); C.pic(0, .032, .78, .03, 1.13, o.tex ? T[o.tex] : T.poster[o.c % 3], undefined, [.86, .84, .82]); },
   // ---- ロビー ----
   // 行列用の柱と、伸びる帯
@@ -170,12 +172,12 @@ const G4 = c => [[200, 40, 50], [40, 90, 200], [230, 170, 40], [60, 150, 90]][c 
 // ぶつかる範囲：[横の半分, 奥, 手前]（メートル）
 const GC_SOL = { cab: [.36, -.42, .42], racer: [.44, -.76, .96], claw: [.52, -.47, .6], hockey: [1.17, -.62, .62], change: [.38, -.3, .3], vend: [.47, -.4, .4], table: [.5, -.5, .5], bin: [.22, -.22, .22], sofa: [.97, -.43, .44], chair: [.32, -.68, 1.06], sink: [.5, 0, .5] };
 // 調べられる物と、その位置（手前への距離・メートル）
-const GC_USE = { cab: .3, racer: .3, claw: .3, hockey: 0, change: .2, vend: .3, table: 0, sofa: .2, poster: .1, booth: 0, sink: .3, pc: 0, chair: .3 };
+const GC_USE = { bfdoor: .2, cab: .3, racer: .3, claw: .3, hockey: 0, change: .2, vend: .3, table: 0, sofa: .2, poster: .1, booth: 0, sink: .3, pc: 0, chair: .3 };
 const GC_RAD = { queue: 1.7, booth: 1.5, sash: 5, oval: .9, beam: 1.6, pool: 4.6, hockey: .5, pc: .4, table: .4, chair: .35 };
 
 // 部品 1 つ分の面を作る（q：いつも描く / fine：近くだけ）
 function gcMake(w, o) {
-  const T = gcTex(), m = GC.K, n = o.n, tint = w.tintAt(o.x, o.y), z0 = o.z || 0, lamps = w.lampsNear(o.x, o.y);
+  const T = w.kitTex || gcTex(), m = GC.K, n = o.n, tint = w.tintAt(o.x, o.y), z0 = o.z || 0, lamps = w.lampsNear(o.x, o.y);
   const lit = (p, v) => { const s = sampleL(w, w.lmap, p[0] + v[0] * .12, p[1] + v[1] * .12) * 1.15; let k = .5 + .16 * v[2]; for (const l of lamps) { const dx = l[0] - p[0], dy = l[1] - p[1], dz = .97 - p[2], d2 = dx * dx + dy * dy + dz * dz + .03, c = (dx * v[0] + dy * v[1] + dz * v[2]) / Math.sqrt(d2); if (c > 0) k += c * .55 / (1 + d2 * .35); } return s * k * (p[2] < .1 && v[2] < .5 ? .62 + p[2] * 3.8 : 1); };
   const P = (a, d, z) => [o.x + (n[0] * d + n[1] * a) * m, o.y + (n[1] * d - n[0] * a) * m, (z + z0) * m], V = (a, d, z) => [n[0] * d + n[1] * a, n[1] * d - n[0] * a, z], A = l2Kit(w, [], lit), Fi = l2Kit(w, [], lit), FIT = [0, 0, .999, 0, .999, .999, 0, .999], W3 = [200, 200, 200];
   const kit = K => {
@@ -197,7 +199,7 @@ function gcMake(w, o) {
     S.screen = (p, v, g, base, dead) => { S.f(p, FIT, v, T.plain, undefined, [1.12, 1.12, 1.12]); const q = K.Q[K.Q.length - 1]; q.scr = { g, base, dead }; };
     return S;
   };
-  const C = kit(A); C.F = kit(Fi); GCO[o.kind](C, o);
+  const C = kit(A); C.F = kit(Fi); (w.kitObj || GCO)[o.kind](C, o);      // kitTex・kitObj：Level 6.1 η のように、部品の表を別に持つ階層
   // 部屋の明かりの色を、光っていない面だけに付ける
   for (const Q of [A.Q, Fi.Q]) for (const q of Q) if (!q.glow && Math.abs(q.L[1] - q.L[0] * .97) < 1e-9 && Math.abs(q.L[2] - q.L[0] * .9) < 1e-9) for (let k = 0; k < 12; k++) q.L[k] *= tint[k % 3];
   return { q: A.Q, fine: Fi.Q };
@@ -255,7 +257,7 @@ function buildLevel3999(seed) {
       for (let s = 0; s < 4; s++) for (const [a, e] of free(b, s)) for (let k = a + .45; k < e - .3; k += .62) { if (!ch && e - a > 1) { ch = true; onWall('change', b, s, k, .32); } else if (e - a < 1.4) continue; else if (((k * 1.613) % 3 | 0) === 2) onWall('poster', b, s, k, 0, { z: .95 }); else onWall('claw', b, s, k, .5); } gN++;
       if (doom) { const c = objs.filter(o => o.kind === 'cab' && o.x > b.x && o.y > b.y)[0]; if (c && !objs.some(o => o.doom)) c.doom = true; }
     } else if (b.kind === 'food') {
-      let k2 = 0; for (let s = 0; s < 4; s++) { const f = free(b, s); for (const [a, e] of f) { const n = Math.floor((e - a - .3) / .34); if (n < 2) continue; const o = (e - a - (n - 1) * .34) / 2; for (let k = 0; k < n; k++) if (k % 7 !== 6) onWall('vend', b, s, a + o + k * .34, .42, { f: k2++ % 4 }); else onWall('bin', b, s, a + o + k * .34, .3); if (e - a > 3) onWall('sign', b, s, (a + e) / 2, .02, { tex: 'foodSign', z: 2.35, w: 3, free: true }); } }
+      let k2 = 0, bd = -1; for (let s = 0; s < 4; s++) { const f = free(b, s); for (const [a, e] of f) { if (bd < 0 && e - a > 3) { bd = a + .75; onWall('bfdoor', b, s, bd, 0); } else if (bd >= 0) bd = 99; const n = Math.floor((e - a - .3) / .34); if (n < 2) continue; const o = (e - a - (n - 1) * .34) / 2; for (let k = 0; k < n; k++) if (Math.abs(a + o + k * .34 - bd) < .42) continue; else if (k % 7 !== 6) onWall('vend', b, s, a + o + k * .34, .42, { f: k2++ % 4 }); else onWall('bin', b, s, a + o + k * .34, .3); if (e - a > 3) onWall('sign', b, s, (a + e) / 2, .02, { tex: 'foodSign', z: 2.35, w: 3, free: true }); } }
       for (let j = 0; j < 3; j++) for (let i = 0; i < 4; i++) put('table', b.x + 2.1 + i * 2.27, b.y + 2.6 + j * 2.9, [0, 1], { food: R() < .3 });
     } else if (b.kind === 'pool') {
       const p = b.pool; put('pool', (p.x0 + p.x1) / 2, (p.y0 + p.y1) / 2, [0, 1], { hw: (p.x1 - p.x0) / 2 / K, hd: (p.y1 - p.y0) / 2 / K }); for (let s = 0; s < 4; s++) for (const [a, e] of free(b, s)) for (let k = a + .7; k < e - .4; k += 1.3) onWall('chair', b, s, k, 1.0);

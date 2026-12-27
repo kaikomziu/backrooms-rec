@@ -7,7 +7,7 @@
 // ・出口：主要道へ出る隙間 → 拡張都市 η ／ 大きな段ボール → 📦η ／ 公園のベンチで眠る → 176η
 //   行き先を作ると現れる：隙間 → 339η・段ボールの寝床 → 17η・雷鳴のときの壁のひび → 113η・病院の裏口 → 44η・屋上のはしごと空の歪み → 995η・灰の缶のある室外機 → UNDERGROUND η
 let level43n = null, l43n = null;
-const N43_OUT = { gap: 'The Backrooms Expansion City η', gap2: 'Level 339 η', big: 'Level 📦 η', bench: 'Level 176 η', bed: 'Level 17 η', crack: 'Level 113 η', hosp: 'Level 44 η', rung: 'Level 995 η', ash: 'Level UNDERGROUND η' };
+const N43_OUT = { gap: 'The Backrooms Expansion City η', gap2: 'Level 339 η', big: 'Level 📦 η', bench: 'Level 176 η', bed: 'Level 17 η', crack: 'Level 113 η', hosp: 'Level 44 η', rung: 'Level 995 η', ash: 'Level UNDERGROUND η', dine: 'Level 6.1 η' };
 const n43On = L => scene === 'level43n' && l43n === L, n43X = () => cam.x - YD.M, n43Y = () => cam.y - YD.M, n43D = o => Math.hypot(ydW(o.x - n43X()), ydW(o.y - n43Y())), n43Ang = o => Math.atan2(ydW(o.y - n43Y()), ydW(o.x - n43X()));
 const n43Later = (L, ms, f) => setTimeout(() => { if (n43On(L)) f(); }, ms), n43Say = (id, s, sec = 5) => { const L = l43n; if (L.msg[id] || L.quiet > L.t) return false; L.msg[id] = 1; L.quiet = L.t + sec + 1.5; toast(s, sec); return true; }, n43Note = (s, sec = 4) => { const L = l43n; L.quiet = L.t + sec + 1; toast(s, sec); };
 const n43Turn = (b, a, k) => { b.a += Math.atan2(Math.sin(a - b.a), Math.cos(a - b.a)) * k; }, n43Cell = (x, y) => (Math.floor(ydB(y)) & 63) * 64 + (Math.floor(ydB(x)) & 63);
@@ -79,6 +79,7 @@ const N43_MAT = ['段ボール箱', '竹の箱', '鉄の箱'];
 function n43Label(u) {
   const L = l43n; switch (u.id) {
     case 'gap': return l20Has(N43_OUT.gap, N43_OUT.gap2) ? '[E] すき間を抜けて、大きな通りへ出る' : ''; case 'big': return l20Has(N43_OUT.big) ? '[E] 段ボールの中へもぐる' : ''; case 'bench': return '[E] ベンチに座る';
+    case 'dine': return '[E] 食堂ののれんをくぐる';
     case 'bed': return '[E] 段ボールの寝床で眠る'; case 'crack': return L.roar > 0 ? '[E] 光るひびへ、体を押しこむ' : ''; case 'hosp': return '[E] 病院の裏口を、体当たりでこわす'; case 'rung': return '[E] はしごを上る'; case 'ash': return '[E] 缶の灰を、室外機に入れる';
     case 'box': return u.o.op ? '' : `[E] ${N43_MAT[u.o.mat]}を開ける`; case 'mag': return '[E] 雑誌を見る'; case 'vend': return L.got[u.o.base] ? '' : '[E] 自動販売機のボタンを押す'; case 'plane': return '[E] 紙飛行機をひらく'; case 'cat': return level43n.cat && level43n.cat.st !== 'go' ? '[E] 猫をなでる' : '';
   } return '';
@@ -89,6 +90,7 @@ function n43Use(u) {
   const L = l43n, w = level43n, o = u.o; switch (u.id) {
     case 'gap': return n43Out(l20Has(N43_OUT.gap2) && (u.k % 2 || !l20Has(N43_OUT.gap)) ? 'gap2' : 'gap', '体を横にして、すき間へ入る。……光が、強くなる。人の声が、すぐそこにある。', 2, '#fff2dc');
     case 'big': rustle(); return n43Out('big', '頭から、もぐりこむ。……底に、手がつかない。段ボールが、どこまでも続いている。', 1.9);
+    case 'dine': noiseHit(.6, 'bandpass', 700, 5, .14, .06); return n43Out('dine', '戸を引くと、明かりと、湯気と、大勢の声があふれてきた。', 1.8, '#fff');
     case 'bench': return n43Bench(); case 'bed': return n43Out('bed', '横になると、段ボールは、思ったより温かかった。……まぶたが、重い。', 2.6); case 'crack': return n43Out('crack', '雷鳴と同時に、壁が、体をすり抜けた。……落ちていく。', 1.6); case 'hosp': noiseHit(.5, 'lowpass', 300, 1, .7, .004); return n43Out('hosp', '三度目で、鍵がこわれた。……消毒液の匂いがする。', 1.8); case 'rung': return n43Out('rung', '屋上の空に、ゆがんだ所がある。……手を伸ばすと、体が、浮いた。', 2, '#0a0c18'); case 'ash': return n43Out('ash', '灰を吸いこんだ室外機が、低くうなり始めた。……足もとが、下へ、動いている。', 2);
     case 'box': return n43BoxOpen(u, L, w); case 'mag': return n43Mag(u, L);
     case 'vend': L.got[o.base] = 1; blip(1250, .06, 'square', .05); return n43Later(L, 700, () => { noiseHit(.3, 'lowpass', 380, 2, .6, .004); noiseHit(.16, 'bandpass', 1500, 4, .25, .004); l110s.bagW++; l110Save(); n43Note(`お金は入れていないのに、缶が落ちてきた。……アーモンドウォーターと書いてある。${l36Bag()}`, 4.5); });

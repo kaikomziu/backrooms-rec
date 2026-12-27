@@ -61,6 +61,7 @@ const L9T = {}, L9B = {};
   T('door0', door(122, 46, 38)); T('door1', door(46, 70, 58)); T('door2', door(92, 66, 44)); T('door3', door(188, 184, 172));
   // 「Fantasy」と書かれた扉（Level Fantasy へ）。暗い中でも読めるように、板を白く塗ってある
   L9T.doorF = withMip(canvasTex(makeTex(door(70, 104, 150)), g => { g.fillStyle = '#f4efdc'; g.fillRect(8, 40, 112, 30); g.strokeStyle = '#c8a24a'; g.lineWidth = 2; g.strokeRect(9, 41, 110, 28); g.fillStyle = '#28406e'; g.font = 'italic bold 27px Georgia, serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText('Fantasy', 64, 56, 104); }));
+  L9T.doorD = withMip(canvasTex(makeTex(door(120, 62, 40)), g => { g.fillStyle = '#23386a'; g.fillRect(4, 6, 120, 46); g.fillStyle = '#16244a'; for (const x of [33, 63, 93]) g.fillRect(x, 14, 2, 38); g.fillStyle = '#f6efdc'; g.font = 'bold 26px "Yu Mincho",serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; [...'大衆食堂'].forEach((c, i) => g.fillText(c, 19 + i * 30, 30)); g.fillStyle = '#ffd890'; g.fillRect(24, 60, 80, 24); g.fillStyle = '#5a2c1a'; g.fillRect(62, 60, 4, 24); }));
   // 窓：暗いガラスと白い枠。横木の入り方が家ごとに違う
   [[2, 2], [1, 2], [3, 3], [1, 1]].forEach(([nx, ny], k) => T('glass' + k, (x, y) => {
     const fx = (x / TS * nx) % 1 * TS / nx, fy = (y / TS * ny) % 1 * TS / ny;

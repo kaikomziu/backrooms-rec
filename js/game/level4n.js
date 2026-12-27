@@ -5,7 +5,7 @@
 // ・天井に風船のたまった体育館で、迷い込んだこどもたちと、帰り道を探す有志の人が暮らしている
 // ・入口：Level 8η のピンク色のドア（ほかの入口は、どれも未作成の階層）
 // ・使っていない壁の 2 か所に、灰色にちらつく所がある。飛び込むと Level 0.6η（g6Put4n）
-// ・出口：ものおきのはしご → Level 4 ／ 二礼二拍一礼 → Level 5η ／ 暗い通路 → Level 8η ／ 騒がしい声の聞こえる扉 → Level 258η（作ると現れる）
+// ・出口：ものおきのはしご → Level 4 ／ 二礼二拍一礼 → Level 5η ／ 暗い通路 → Level 8η ／ 騒がしい声の聞こえる扉 → Level 6.1η（258η を作ると、どちらか）
 let level4n = null, l4n = null;
 
 function enterLevel4n(how) {
@@ -66,7 +66,7 @@ function l4nOpen(d) {
 const l4nSlide = o => { noiseHit(.42, 'bandpass', o ? 620 : 520, 2.2, .16, .08); setTimeout(() => { if (scene === 'level4n') noiseHit(.08, 'lowpass', 240, 1, .3, .004); }, 380); };
 function l4nLeaf(e) { for (const d of [e.da, e.db]) if (d) { const s = e.open * .94, b = d.leaf, q = d.ns; b.x0 = d.lx[0] + (q ? s : 0); b.x1 = d.lx[1] + (q ? s : 0); b.y0 = d.lx[2] + (q ? 0 : s); b.y1 = d.lx[3] + (q ? 0 : s); b.solid = !b.hidden && e.open < .8; } }
 function l4nDoors(dt) {
-  const L = l4n, w = level4n, e = w.link; if (!e) return; const d = e.da.r === w.cur ? e.da : e.db, p = l4nAt(d), far = Math.hypot(p[0] - cam.x, p[1] - cam.y);
+  const L = l4n, w = level4n, e = w.link; if (!e) return; const d = e.da.r === w.cur || !e.db ? e.da : e.db, p = l4nAt(d), far = Math.hypot(p[0] - cam.x, p[1] - cam.y);
   if (e.want && !L.busy && far > 2.4 && e.open > .95) { e.want = 0; l4nSlide(false); }
   if (e.open !== e.want) { e.open = e.want ? Math.min(1, e.open + dt * 2.8) : Math.max(0, e.open - dt * 2.4); l4nLeaf(e); }
   if (!e.want && !e.open) { w.link = null; if (d.to) { l4nMount(w, [w.cur]); } l4nLeaf(e); return; }
@@ -81,7 +81,7 @@ SPRITE_LABEL.l4ndoor = s => l4n.busy || s.door.e.want ? '' : s.door.e.noisy ? '[
 SPRITE_USE.l4ndoor = s => { if (!s.door.e.want) l4nOpen(s.door); };
 function l4nNoisy(d) {
   const L = l4n, w = level4n, p = l4nAt(d); w.link = d.e; d.e.want = 1; l4nSlide(true); state = 'transition'; setPrompt(''); for (let k = 0; k < 14; k++) setTimeout(() => { if (scene === 'level4n') { noiseHit(.2, 'bandpass', 400 + Math.random() * 900, 4, .16, .03); if (k % 4 === 0) l4nLaugh(.05); } }, k * 130);
-  L.busy = L.msg.noisy = true; setTimeout(() => { if (scene !== 'level4n' || l4n !== L) return; L.busy = false; const r = d.r; l4nOut('Level 258 η', '扉を開けると、まぶしい光と、大勢の声があふれてきた。', { r, x: p[0] - r.px - d.dir[0] * 1.9, y: p[1] - r.py - d.dir[1] * 1.9, a: Math.atan2(-d.dir[1], -d.dir[0]), door: d }, 1.6, '……開けたままにしておいた扉から、戻ってこられた。'); }, 700);
+  L.busy = L.msg.noisy = true; setTimeout(() => { if (scene !== 'level4n' || l4n !== L) return; L.busy = false; const r = d.r; l4nOut(['Level 258 η', 'Level 6.1 η'].filter(n => l20Has(n)).sort(() => Math.random() - .5)[0], '扉を開けると、まぶしい光と、大勢の声があふれてきた。', { r, x: p[0] - r.px - d.dir[0] * 1.9, y: p[1] - r.py - d.dir[1] * 1.9, a: Math.atan2(-d.dir[1], -d.dir[0]), door: d }, 1.6, '……開けたままにしておいた扉から、戻ってこられた。'); }, 700);
 }
 
 // ================= 出口 =================

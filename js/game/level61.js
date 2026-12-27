@@ -119,6 +119,8 @@ function updateLevel61(dt) {
     if (cam.x > 18 && cam.y < 6) l61Say('cellar', '酒瓶と木箱の物置だ。……奥のアーチの下から、桃色と水色の光が漏れている。', 5);
     if (hall && L.msg.in && cam.y < 7.6) l61Say('temp', '壁の温度計は 22℃、湿度計は 60% を指している。', 4);
   }
+  // 歩き回っていると、まれに、店の匂いが変わる（→ Level 6.1η）
+  if (!L.angry && !L.cooking && !L.busy) { const m = Math.hypot(cam.x - (L.px0 ?? cam.x), cam.y - (L.py0 ?? cam.y)); L.px0 = cam.x; L.py0 = cam.y; if (m < 1 && (L.roam = (L.roam || 0) + m) > 45) { L.roam -= 8; if (Math.random() < .08) { toast('……カウンターが、さっきより長い。煙の匂いが、揚げものの匂いに変わっている。', 4.5); l61Go(2.2, '#fff', () => enterLevel61n('l61')); return; } } }
   // 料理ができあがる
   if (L.cooking) { L.cooking.t -= dt; if (L.cooking.t <= 0) l61Serve(); }
 }

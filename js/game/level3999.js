@@ -16,7 +16,7 @@ function enterLevel3999(how) {
   const L = l3999 = { how, t: 0, msg: {}, quiet: 0, busy: false, walk: 0, px: 0, py: 0, play: null, wet: 0, met: 16 + Math.random() * 14, falls: [], amb: 1, note: 0, room: '', seen: {}, scr: gcScreens(), first: !gcSave.red };
   setLevelName('LEVEL 3999'); saveProgress('level3999'); placePlayer(w.spawn); L.px = cam.x; L.py = cam.y; gcNear(w); gcBuild(w, 60); if (humGain) humGain.gain.setTargetAtTime(.02, actx.currentTime, .5);
   state = 'transition'; doGlitch(how === 'l11' ? .5 : .25); fadeTo(0, 2.2); gcLater(L, 1000, () => { if (state === 'transition' && !L.busy) state = 'game'; }); if (!gcSave.red) { gcSave.red = 1; gcStore(); }
-  gcLater(L, 1500, () => { L.quiet = L.t + 7; toast(how === 'red' ? '赤いボタンを押した指先に、夕日が当たっている。……戻ってきた。' : how === 'rewind' ? '……テープはここから続いている。どこかで、ゲームの音がする。' : how === 'l11' ? '紫の光が消えると、夕日の差すロビーに立っていた。……どこかで、ゲームの音がする。' : '夕日の差す、広いロビーだ。……どこかで、ゲームの音がする。', 6); });
+  gcLater(L, 1500, () => { L.quiet = L.t + 7; toast(how === 'red' ? '赤いボタンを押した指先に、夕日が当たっている。……戻ってきた。' : how === 'rewind' ? '……テープはここから続いている。どこかで、ゲームの音がする。' : how === 'l61n' ? 'ガラスの扉を抜けると、ゲームの音が押し寄せてきた。……ポケットに、紙ナプキンが入っている。' : how === 'l11' ? '紫の光が消えると、夕日の差すロビーに立っていた。……どこかで、ゲームの音がする。' : '夕日の差す、広いロビーだ。……どこかで、ゲームの音がする。', 6); });
   if (L.first) gcLater(L, 9500, () => { L.quiet = L.t + 8; blip(880, .1, 'square', .03); setTimeout(() => blip(1320, .2, 'square', .03), 130); toast(IS_TOUCH ? 'スマホに、名前の無いはずのアプリが増えている。「3999」。\n……ポーズメニューの「3999」から、いつでもここへ戻れる。' : '手の中に、小さな赤いボタンがある。……捨てても、戻ってくる。\nポーズメニューの「3999」から、いつでもここへ戻れる。', 7); });
 }
 // 足音：タイル・絨毯・水の中
@@ -103,11 +103,12 @@ function gcPick() { const fx = Math.cos(cam.a), fy = Math.sin(cam.a); let best =
 SPRITE_LABEL.gcobj = () => {
   const L = l3999; if (!L || L.busy) return ''; if (L.play) return L.play.t > .5 ? '[E] やめる' : ''; if (gcWindow()) return FLOOR_USE.map(f => f.label()).find(l => l) || ''; const o = gcPick(); if (!o) return '';
   if (o.kind === 'cab') { if (o.doom) return '[E] 赤い画面の、撃ち合いのゲーム'; if (o.dead) return '[E] 止まった筐体を見る'; const G = GG_LIST[o.g]; return `[E] ${G.name} ${gcSave.g[G.name] ? '（続きから）' : `（こいん 1 / 手持ち ${gcSave.coins}）`}`; }
-  return { racer: '[E] 運転席をのぞく', claw: `[E] クレーンゲーム（こいん 1 / 手持ち ${gcSave.coins}）`, hockey: '[E] 円盤を打つ', change: '[E] 両替機を使う', vend: `[E] ${(GC_FOOD[o.f] || {}).name}を買う`, table: o.food ? '[E] ポテトをつまむ' : '[E] テーブルにさわる', sofa: '[E] ソファをなでる', poster: o.tex ? '[E] 貼り紙を読む' : '[E] ポスターを見る', booth: '[E] 売り場に声をかける', sink: '[E] 手を洗う', pc: '[E] 個室のパソコンを使う', chair: '[E] 寝いすにさわる' }[o.kind] || '';
+  return { bfdoor: '[E] 「万国ビュッフェ」の扉を開ける', racer: '[E] 運転席をのぞく', claw: `[E] クレーンゲーム（こいん 1 / 手持ち ${gcSave.coins}）`, hockey: '[E] 円盤を打つ', change: '[E] 両替機を使う', vend: `[E] ${(GC_FOOD[o.f] || {}).name}を買う`, table: o.food ? '[E] ポテトをつまむ' : '[E] テーブルにさわる', sofa: '[E] ソファをなでる', poster: o.tex ? '[E] 貼り紙を読む' : '[E] ポスターを見る', booth: '[E] 売り場に声をかける', sink: '[E] 手を洗う', pc: '[E] 個室のパソコンを使う', chair: '[E] 寝いすにさわる' }[o.kind] || '';
 };
 SPRITE_USE.gcobj = () => { const L = l3999; if (!L || L.busy) return; if (L.play) return gcStop(); if (gcWindow()) return gcLeave(); const o = gcPick(); if (o && GC_DO[o.kind]) GC_DO[o.kind](o, L); };
 const gcAsk = async (L, list, text) => { talkOpen(); const c = await ask(list, '', text); if (!gcOn(L)) return -1; talkClose(); return c; };
 const GC_DO = {
+  bfdoor(o, L) { L.busy = true; state = 'transition'; setPrompt(''); noiseHit(.12, 'bandpass', 1500, 4, .15, .005); toast('扉の向こうから、温かい匂いと、知らない言葉の笑い声がする。', 4); fadeTo(1, 1.5, '#fff'); gcLater(L, 2100, () => { animFn = null; moveMul = 1; fxFilter = ''; cam.pitch = 0; enterLevel61n('l3999'); }); },
   async cab(o, L) {
     if (o.doom) { L.busy = true; state = 'transition'; setPrompt(''); toast('銃を構えた手が、画面いっぱいに映った。……操作しているのは、自分の手だ。', 3.5); fadeTo(1, 1.6, '#500'); return gcLater(L, 2100, () => l20Go('Level 522', 'l3999')); }
     if (!o.dead) return gcStart(L, o, GG_LIST[o.g], false); const c = await gcAsk(L, ['そっとしておく', '台をたたいてみる'], '画面が、青いまま止まっている。……横に「おねがい」の紙が貼ってある。'); if (c === 1) gcFaint('こぶしが台に触れた瞬間、目の前が暗くなった。'); else if (!c) toast('待っていれば、そのうち直るだろう。', 3);

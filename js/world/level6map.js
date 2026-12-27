@@ -3,7 +3,8 @@
 // ・つながり方は変わらない（いつ来ても同じ地形。変わるのは、どこに着くかだけ）
 // ・床のところどころに穴が開いている（落ちると Level 8）
 // ・上り階段（先は Level 5）と、潮の匂いのする扉（先は Level 7）がどこかにある
-const T_L6STAIRS = 56, T_L6SEA = 57;
+const T_L6STAIRS = 56, T_L6SEA = 57, T_L6DINE = 211;   // T_L6DINE：騒々しい声が聞こえるドア（Level 6.1η へ）
+const l6DineTex = (() => { let t; return () => t ||= withMip(canvasTex(l6Walls[1], g => { g.fillStyle = '#1c1a18'; g.fillRect(28, 14, 72, 114); g.fillStyle = '#463426'; g.fillRect(32, 18, 64, 110); g.strokeStyle = '#2a1e16'; g.lineWidth = 3; g.strokeRect(40, 28, 48, 36); g.strokeRect(40, 76, 48, 42); g.fillStyle = '#b89a5c'; g.fillRect(86, 68, 5, 7); g.fillStyle = '#8a7048'; g.fillRect(33, 125, 62, 3); })); })();
 const L6_SEED = 60606;          // 地形は固定
 
 function buildLevel6(seed) {
@@ -57,8 +58,9 @@ function buildLevel6(seed) {
   for (let k = walls.length - 1; k > 0; k--) { const j = (R() * (k + 1)) | 0; [walls[k], walls[j]] = [walls[j], walls[k]]; }
   const stairs = walls.find(w => w.x < 20 && w.y > 44);
   const sea = walls.find(w => w.x > 44 && w.y < 20);
+  const dine = walls.find(w => w.x > 40 && w.y > 40 && w !== stairs && w !== sea);
   map[stairs.i] = T_L6STAIRS;
-  map[sea.i] = T_L6SEA;
+  map[sea.i] = T_L6SEA; if (dine) map[dine.i] = T_L6DINE;
 
   // ---- 落ちているメモ（固定の場所。前にここへ来た人の走り書き） ----
   const sprites = [], notes = [];
@@ -76,7 +78,7 @@ function buildLevel6(seed) {
     name: 'level6', MW, MH, map, rand: R, LR: 2, fogK: .07, eye: .5, fog: [0, 0, 0], ambient: .025, damp: 0,
     lightRadius: 1, lightPower: 0, wallVarRate: [.6, .85], ceilStainRate: .15,
     tex: { walls: l6WallTex, floor: l6FloorTex[0], floors: l6FloorTex, ceil: l6CeilTex, light: l6DeadLightTex, deadLight: l6DeadLightTex,
-      doors: { [T_L6STAIRS]: l6StairsTex, [T_L6SEA]: l6SeaDoorTex } },
+      doors: { [T_L6STAIRS]: l6StairsTex, [T_L6SEA]: l6SeaDoorTex, [T_L6DINE]: l6DineTex() } },
     // 床のところどころに、コードや配線が転がっている（列か行ごと、間隔をあけて）
     floorVarFn: (x, y) => ((y % 7 === 3 && (x * 5 + y) % 11 < 6) || (x % 9 === 4 && (y * 3 + x) % 13 < 5)) ? 2 : Math.sin(x * .9 + 3) * Math.sin(y * .8) > .7 ? 1 : 0,
     panelFn: (cx, cy) => cx % 3 === 1 && cy % 2 === 1 ? 1 : 0,
@@ -87,6 +89,7 @@ function buildLevel6(seed) {
   w.stairs = stairs; w.sea = sea;
   w.stairsDist = bfs(w, stairs.x + stairs.nx, stairs.y + stairs.ny);
   w.seaDist = bfs(w, sea.x + sea.nx, sea.y + sea.ny);
+  w.dine = dine; w.dineDist = dine ? bfs(w, dine.x + dine.nx, dine.y + dine.ny) : null;
   w.baseFogK = w.fogK;
   // 床に開いた穴（先は Level 8）：まわりが広く空いている所だけに、離して開ける。場所は固定
   const RH = mulberry32(L6_SEED + 8);

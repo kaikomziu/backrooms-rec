@@ -195,6 +195,10 @@ function updateLevel6(dt) {
     if (sd >= 0 && sd < 20) { l6Waves(sd); if (!l6.seaMsg && sd < 12) { l6.seaMsg = true; toast('……潮の匂いがする。どこかで、波の音。', 5); } }
   }
 
+  // 騒々しい声が聞こえるドア
+  const dd = w.dineDist ? w.dineDist[ci] : -1; l6.dineT = (l6.dineT || 0) - dt;
+  if (l6.dineT < 0) { l6.dineT = .35 + Math.random() * .6; if (dd >= 0 && dd < 15) { const a = Math.atan2(w.dine.y + .5 - cam.y, w.dine.x + .5 - cam.x) - cam.a; l5Voice(Math.sin(a) * .8, .07 * Math.pow(1 - dd / 15, 1.5), .4 + Math.random() * .8, Math.random() < .5); if (!l6.dineMsg && dd < 9) { l6.dineMsg = true; toast('……大勢の話し声と、笑い声が聞こえる。すぐ近くの、壁の向こうだ。', 5); } } }
+
   // 不安：暗闇にいるだけで募っていく。立ち止まる・ライトを消している と速い。壁のそばでは少しゆっくり
   if (state === 'game') {
     l6.still = walkAmt > .1 ? 0 : l6.still + dt;
@@ -302,6 +306,13 @@ CELL_USE[T_L6STAIRS] = {
     fadeTo(1, 1.4);
     for (let k = 0; k < 8; k++) setTimeout(() => stairStep(k), k * 260);
     setTimeout(() => { lightLevel = 1; moveMul = 1; enterLevel5('up'); }, 2300);
+  },
+};
+CELL_USE[T_L6DINE] = {
+  label: () => '[E] 騒々しい声が聞こえるドアを開ける',
+  use: () => {
+    state = 'transition'; setPrompt(''); noiseHit(.12, 'bandpass', 1500, 4, .16, .005); for (let k = 0; k < 12; k++) setTimeout(() => l5Voice(Math.random() * 1.6 - .8, .05, .5 + Math.random(), Math.random() < .5), k * 110);
+    fadeTo(1, 1.2, '#fff'); setTimeout(() => { if (scene !== 'level6') return; lightLevel = 1; moveMul = 1; enterLevel61n('l6'); }, 1700);
   },
 };
 CELL_USE[T_L6SEA] = {

@@ -4,13 +4,13 @@
 
 行き方やゲーム中の文章は [UNMADE_LEVELS_DETAIL.md](UNMADE_LEVELS_DETAIL.md) にあります。
 
-最終更新：v0.98.0（2026-12-27 19:08）
+最終更新：v0.99.0（2026-12-27 21:50）
 
 | 優先度 | どんな階層か | 数 |
 |---|---|---|
 | [最優先](#最優先) | 作らないと、先へ進めない階層がある | 0 |
 | [高](#高) | 行き止まりから出る道か、行けない階層へ入る道になる | 0 |
-| [中](#中) | いくつもの階層とつながるか、2 つ目の出口になる | 54 |
+| [中](#中) | いくつもの階層とつながるか、2 つ目の出口になる | 53 |
 | [低](#低) | 作らなくても、遊ぶのに困らない | 残り全部 |
 
 ## 最優先
@@ -29,27 +29,29 @@ Level 334η の出口には The T4g G 4M3 η もありますが、今は作ら�
 
 | 作る階層 | どこから行けるか |
 |---|---|
-| **Level 6.1η** | Level 3008η、Level 8η、Level 5η、Level 420η、Level 64η |
 | **Level 17η** | Level 5η、Level 14η、Level 20η、Level 53η、Level 43η |
+| **Level 178η** | Level 3008η、Level 8η、Level 53η、Level 420η、Level 6.1η |
+| **Level -753η** | Level 8η、Level 3008η、Level 420η、Level 64η、Level 6.1η |
 
 ### 4 つの階層から行ける
 
 | 作る階層 | どこから行けるか |
 |---|---|
-| **Level 178η** | Level 3008η、Level 8η、Level 53η、Level 420η |
 | **Level 6η** | Level 8η、Level 5η、Level 53η、Level 20η |
-| **Level -753η** | Level 8η、Level 3008η、Level 420η、Level 64η |
+| **Level 200η** | Level 8η、Level ??? η、Level 420η、Level 6.1η |
+| **Level 519η** | Level 8η、Level 420η、Level 176η、Level 6.1η |
+| **Level 23η** | Level 8η、Level 5η、Level 107η、Level 6.1η |
 
 ### 3 つの階層から行ける
 
 | 作る階層 | どこから行けるか |
 |---|---|
-| **Level 519η** | Level 8η、Level 420η、Level 176η |
-| **Level 200η** | Level 8η、Level ??? η、Level 420η |
 | **Level 9η** | Level 8η、Level 53η、Level 256η |
 | **Level 569η** | Level 3008η、Level 8η、The Backrooms Expansion City η |
 | **Level 69η** | Level 9、Level 20η、Level 64η |
-| **Level 23η** | Level 8η、Level 5η、Level 107η |
+| **Level 13η** | Level 8η、Level 5η、Level 6.1η |
+| **Level 966η** | Level 8η、Level 64η、Level 6.1η |
+| **Level 66η** | Level 8η、Level -1η、Level 6.1η |
 
 ### 2 つの階層から行ける
 
@@ -57,11 +59,9 @@ Level 334η の出口には The T4g G 4M3 η もありますが、今は作ら�
 |---|---|
 | **Level 3η** | Level 8η、Level 53η |
 | **Level 723η** | Level 3008η、Level 8η |
-| **Level 13η** | Level 8η、Level 5η |
 | **Level 16η** | Level 8η、Level 14η |
 | **Level 23.1η** | Level 8η、Level 5η |
 | **Level 4049η** | Level 8η、Level 420η |
-| **Level 966η** | Level 8η、Level 64η |
 | **Level 335η** | Level 8η、Level 334η |
 | **Level 1216η** | Level 333η、Level 420η |
 | **Level 93η** | Level 14η、Level 420η |
@@ -75,18 +75,19 @@ Level 334η の出口には The T4g G 4M3 η もありますが、今は作ら�
 | **The ηrooms** | Level 256η、The Backrooms Expansion City η |
 | **Level 696η** | Level 5η、The Backrooms Expansion City η |
 | **Level -25η** | Level 14、Level -1.5η |
-| **Level 66η** | Level 8η、Level -1η |
 | **Level -3η** | Level 254η、Level -1η |
 | **Level 1.5η** | Level -1.5η、Level 107η |
 | **Level 995η** | Level 420η、Level 43η |
+| **Level 339η** | Level 43η、Level 6.1η |
+| **Level 77η** | Level 8η、Level 6.1η |
+| **Level 420.1η** | Level 14η、Level 6.1η |
 
 ### 出口が 1 つしか無い階層の、2 つ目の出口になる
 
 | 出口が 1 つの階層 | 作る階層（どれでも） |
 |---|---|
 | Level 0.1 | **Level 0.7**、**Level 1.1** |
-| Level 3999 | **Level 4000**、**Level 522** |
-| Level 14η | **Level 721η**、**Level 420.1η** |
+| Level 14η | **Level 721η**（「2 つの階層から行ける」の Level 420.1η も） |
 | Level 254η | **Level 146η**、**Level 379η**、**Level 254.1η**（「2 つの階層から行ける」の Level -3η も） |
 | Level 263η | **Level 204η**、**Level 612η**、**Level 140η** |
 | Level 333η | **Level 123η**（「2 つの階層から行ける」の Level 1216η も） |
@@ -99,7 +100,7 @@ Level 334η の出口には The T4g G 4M3 η もありますが、今は作ら�
 
 ### ゲームに名前が出てくる
 
-- **Level 8η** から：-200η 〜 -300η、-193η、-27η、30η、35η、48η、61η、68η、75η、77η、77.01η、264η、294η、295η、353η、670η、1165η、1250η、5963η
+- **Level 8η** から：-200η 〜 -300η、-193η、-27η、30η、35η、48η、61η、68η、75η、77.01η、264η、294η、295η、353η、670η、1165η、1250η、5963η
 - **The Backrooms Expansion City η** から：19η、26η、36、226η、375η、386η、545η、555η、695η、810η、999η、Level ∞、Fantastic Ruins η
 - **Level 420η** から：28η、40η、46η（ほかに、上の 995η）
 - **Level 3008η** から：1η、100η
@@ -110,7 +111,8 @@ Level 334η の出口には The T4g G 4M3 η もありますが、今は作ら�
 - **Level 0.6η** から：33
 - **Level 421** から：729
 - **TH3 SH4DY GR3Y** から：195
-- **Level 3999** から：（上の 4000 と 522）
+- **Level 3999** から：4000、522
+- **Level 6.1η** から：41η、77.1η、178.1η、11.5、118、450、980、4848、Level REDACTED（ほかに、上の 13η・23η・66η・77η・178η・200η・339η・420.1η・519η・966η・-753η）
 - **以前の Level 14** から：16、312、359、409
 - **Level 11** から：48、63、478η、1660
 - **Level ZH 336** から：68、Level ZH 337、Level ZH 336.1
@@ -126,7 +128,7 @@ Level 334η の出口には The T4g G 4M3 η もありますが、今は作ら�
 - **Level 9** から：364η
 - **Level 53η** から：Level → η
 - **Level 4η** から：258η
-- **Level 43η** から：44η、113η、339η、Level UNDERGROUND η（ほかに、上の 17η と 995η）
+- **Level 43η** から：44η、113η、Level UNDERGROUND η（ほかに、上の 17η・339η・995η）
 - **Level 176η** から：-2η、500η、977η
 - **Level -1η** から：6210η、190η、-8η、480η、-7η、1.1η
 - **Level -1.5η** から：Level F η（ほかに、上の 1.5η と -25η）

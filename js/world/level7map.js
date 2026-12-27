@@ -3,7 +3,8 @@
 // ・ときどき家が浮かんでいる。中はほとんど浸水していて、家具が半分沈んでいる
 // ・ときどき青緑の鍾乳洞がある。奥の入口の先は Level 37、水の無い横穴の先は Level 8
 // ・ある家の部屋には「EXIT」と書かれた扉があり、先は Level 4。部屋のベッドで眠ると Level 178（作るまでは、眠れない）
-const T_L7EXIT = 61, T_L7HOLE = 62;
+const T_L7EXIT = 61, T_L7HOLE = 62, T_L7DINE = 212;   // T_L7DINE：部屋の「BUFFET」の扉（Level 6.1η へ）
+const l7DineTex = (() => { let t; return () => t ||= withEmit(bfDoorTex(l7InWall[0], 'BUFFET', '#0a2230', '#ffe08a', true), (x, y, r, g, b) => (r > 240 && g > 200 ? 200 : 0)); })();
 
 function buildLevel7(seed) {
   const R = mulberry32(seed);
@@ -61,6 +62,8 @@ function buildLevel7(seed) {
         const cand = rest.find(([x, y]) => !win.has(y * MW + x));
         if (cand) { map[cand[1] * MW + cand[0]] = T_L7EXIT; house.exit = { x: cand[0], y: cand[1], nx: cand[2], ny: cand[3] }; }
       }
+      // 「BUFFET」の扉（3 軒に 1 軒。EXIT の扉とは別の壁）
+      if (houses.length % 3 === 1) { const c = rest.find(([x, y]) => !win.has(y * MW + x) && map[y * MW + x] === T_WALL); if (c) { map[c[1] * MW + c[0]] = T_L7DINE; house.dine = { x: c[0], y: c[1], nx: c[2], ny: c[3] }; } }
       // 面ごとの絵
       for (let y = hy; y <= hy + h; y++) for (let x = hx; x <= hx + w; x++) {
         const i0 = y * MW + x;
@@ -70,6 +73,7 @@ function buildLevel7(seed) {
           const into = inside(nx, ny);
           let t;
           if (map[i0] === T_L7EXIT) t = into ? l7ExitTex : l7ClapTex;
+          else if (map[i0] === T_L7DINE) t = into ? l7DineTex() : l7ClapTex;
           else if (win.has(i0)) t = into ? l7WinInTex : l7WinOutTex;
           else if (into) t = R() < .12 ? l7FrameTex : l7InWallTex[(x + y) % 2];
           else t = l7ClapTex;
@@ -86,7 +90,7 @@ function buildLevel7(seed) {
 
       // 家具（半分沈んでいる）
       const rooms = part > 0 ? [[hx + 1, part - 1], [part + 1, hx + w - 1]] : [[hx + 1, hx + w - 1]];
-      const taken = [];
+      const taken = [house.exit, house.dine].filter(Boolean).flatMap(d => [1, -1].map(k => [d.x + d.nx * k, d.y + d.ny * k, d.x + d.nx * k + 1, d.y + d.ny * k + 1]));   // 扉の前は空けておく
       const free = (x0, y0, x1, y1) => taken.every(b => x1 < b[0] - .2 || x0 > b[2] + .2 || y1 < b[1] - .2 || y0 > b[3] + .2);
       const place = (rx0, rx1, wdt, dep) => {
         for (let t = 0; t < 20; t++) {
@@ -199,7 +203,7 @@ function buildLevel7(seed) {
     name: 'level7', MW, MH, map, rand: R, LR: 2, fogK: .035, eye: .3, fog: [14, 15, 15], ambient: .9,
     lightRadius: 1, lightPower: 0, wallVarRate: [1, 1], ceilStainRate: 0,
     tex: { walls: [l7HazeTex, l7HazeTex, l7HazeTex], floor: l7WaterTex[0], floors: [l7WaterTex[0]], ceil: [l7CeilTex, l7CaveCeilTex],
-      light: l7CeilTex, deadLight: l7CeilTex, doors: { [T_L7EXIT]: l7ExitTex, [T_L7HOLE]: l7HoleTex, [T_L7DRY]: l7DryTex } },
+      light: l7CeilTex, deadLight: l7CeilTex, doors: { [T_L7EXIT]: l7ExitTex, [T_L7HOLE]: l7HoleTex, [T_L7DINE]: l7DineTex(), [T_L7DRY]: l7DryTex } },
     floorVarFn: () => 0,
     panelFn: () => 0,
   });
