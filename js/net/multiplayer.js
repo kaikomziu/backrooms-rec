@@ -264,7 +264,7 @@ const MP_LABEL = { level107n: 'LEVEL 107η', level3999: 'LEVEL 3999', level01: '
 // 高さのちがう所に立てる階層（空島・観覧車の上・駅のホームと電車の床）では、相手の高さも送る
 // 1 つの階層の中が、いくつかの場所に分かれているとき、いまいる場所の名前（同じ場所の人だけが見える）
 const mpZone = () => scene === 'expcity' && cnL ? (cnDeck() ? 'deck' : cnL.zone) : scene === 'levelm15' && lm15 ? 'b' + lm15.f : undefined;
-const mpHigh = () => scene === 'level107n' || scene === 'level188' || scene === 'levelm1' || scene === 'level63' || scene === 'fantasy' || scene === 'level393' || scene === 'level256' || scene === 'level254' || scene === 'level22n' || scene === 'level20n' || scene === 'level201n';
+const mpHigh = () => scene === 'level8' || scene === 'level107n' || scene === 'level188' || scene === 'levelm1' || scene === 'level63' || scene === 'fantasy' || scene === 'level393' || scene === 'level256' || scene === 'level254' || scene === 'level22n' || scene === 'level20n' || scene === 'level201n';
 // 二月駅の電車で走っているあいだは別の場所にいるので、駅に残った人とは互いに見えない（-99 は「ここにはいない」の印）
 const mpRiding = () => scene === 'level421' || scene === 'level06n' || scene === 'level521' || scene === 'frontrooms' || scene === 'level901n' || (scene === 'level201n' && !!(l21n && l21n.riding)) || scene === 'level20n' && !!(l20n && l20n.ride && l20n.ride.away);
 
