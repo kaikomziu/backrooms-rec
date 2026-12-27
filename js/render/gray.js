@@ -65,11 +65,13 @@ function grMirror(S, horizon, t) {
 let grFireC = null;
 function grFire(S, horizon, eye, F, t) {
   if (!grFireC) grFireC = Uint32Array.from({ length: 256 }, (_, i) => { const v = i / 255, r = Math.min(1, v * 2.5), g = Math.max(0, Math.min(1, (v - .46) * 1.75)), b = Math.max(0, Math.min(1, (v - .78) * 4)) * .85; return 0xff000000 | (b * 255) << 16 | (g * 255) << 8 | r * 255 | 0; });
-  const nz = grNoise(), k = S.heat, C = grFireC; dbuf.fill(1e9);
+  const nz = grNoise(), k = S.heat, C = grFireC, B = S.burn || 0; dbuf.fill(1e9);
   for (let x = 0; x < W; x++) { const az = grAz[x] * 81.4873, ln = grLn[x]; for (let y = 0, i = x; y < H; y++, i += W) {
     const e = (horizon - y) * ln; let v;
     if (e > -.05) { const s = e * 70, w = nz[((s * .5 + t * 34 & TM) * TS) + (az * .5 + 40 & TM)] * 9, a = nz[((s + t * 62 & TM) * TS) + (az + w & TM)], b = nz[((s * 2.2 + t * 118 & TM) * TS) + (az * 2 + w * 1.6 & TM)]; v = .5 + a * .34 + b * .16 - Math.max(0, e) * .3; }
     else { const d = eye / -e, u = az / 81.4873, X = (cam.x + Math.cos(u) * d) * 30, Y = (cam.y + Math.sin(u) * d) * 30, a = nz[((Y & TM) * TS) + (X & TM)], b = nz[((Y * 3 + t * 9 & TM) * TS) + (X * 3 & TM)]; v = Math.abs(a) < .13 ? .82 - Math.abs(a) * 2 : .1 + b * .07; v += Math.min(.34, d * .02); dbuf[i] = d; }
+    // 自分の体から上がる炎：画面の下から、視界をなめるように立ちのぼる
+    if (B) { const h = y / H, X = x / W, w = nz[((h * 40 + t * 46 & TM) * TS) + (X * 46 & TM)] * 7, a = nz[((h * 62 + t * 104 & TM) * TS) + (X * 84 + w + 17 & TM)], b = nz[((h * 130 + t * 190 & TM) * TS) + (X * 190 + w * 2 & TM)], q = (h - 1 + B) * 1.5 + a * .42 + b * .16; if (q > .04) { const m = Math.min(1, (q - .04) * 5); v += (Math.min(.93, .5 + a * .5 + b * .34 + Math.max(0, B - .9) * .7) - v) * m; } }
     v = v * k * 255 | 0; buf[i] = C[v < 0 ? 0 : v > 255 ? 255 : v];
   } }
 }

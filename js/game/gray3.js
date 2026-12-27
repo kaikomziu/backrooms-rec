@@ -94,15 +94,16 @@ GR_UP.far = {
 // ================= TH3 3ND と、結末 =================
 const GR_LAST = [['TH3 3ND へ、ようこそ。', 5, 1], ['お前の魂は、死んでいる。燃えている。\n地獄の炎は全てを裁く。出られない。\n陰りゆく灰の中へと消えてゆく。', 8], ['虚空に溶けゆく。\nお前の罪は、お前を焼く。\n地下室に、行ってはならない。\nここから出ることは、出来ない。', 8.5], ['私は虚空と一つである。', 4.5, 1], ['私たちは一つである。', 4.5, 1], ['現実は消えてゆく。地獄は崩れていく。\n陰りゆく灰になりゆく。\n陰りゆく灰の中へと消えてゆく。', 8]];
 GR_BUILD.end = grEnd;
-GR_IN.end = L => { L.n = -1; L.next = 2.4; };
+GR_IN.end = L => { L.n = -1; L.next = 2.4; L.burn = .5; };
 GR_UP.end = {
-  any(dt, L, w) { const S = w.shady; S.heat = L.over ? Math.max(0, S.heat - dt * .24) : 1 + Math.sin(L.t * 2.1) * .06 + Math.sin(L.t * 5.3) * .03; },
+  any(dt, L, w) { const S = w.shady; L.burn = Math.min(L.over ? 1.3 : .85, L.burn + dt * (L.over ? .2 : .0075)); S.burn = L.burn + Math.sin(L.t * 1.7) * .035 + Math.sin(L.t * 4.3) * .02; S.heat = 1 + Math.sin(L.t * 2.1) * .06 + Math.sin(L.t * 5.3) * .03; },
   run(dt, L, w) {
-    moveMul = .55; fxFilter = ''; if ((L.amb -= dt) < 0) { L.amb = 1.1; noiseHit(1.9, 'lowpass', 340, .7, .26, .4); noiseHit(.12, 'highpass', 2600, 1, .1, .002); setTimeout(() => grOn(L) && noiseHit(.05, 'highpass', 3200, 1, .12, .001), 300 + Math.random() * 500); }
+    moveMul = 0; fxFilter = '';   // 一歩も動けない。見回すことだけができて、ずっと燃やされている
+    if ((L.amb -= dt) < 0) { L.amb = 1.1; noiseHit(1.9, 'lowpass', 340, .7, .26, .4); noiseHit(.12, 'highpass', 2600, 1, .1, .002); setTimeout(() => grOn(L) && noiseHit(.05, 'highpass', 3200, 1, .12, .001), 300 + Math.random() * 500); }
     if ((L.next -= dt) < 0) { L.n++; if (L.n >= GR_LAST.length) return grFinish(L, w), true; const [s, sec, big] = GR_LAST[L.n]; L.next = sec + 1.4; grText(s, { sec, big, flip: L.n % 2 === 0 && L.n > 0 }); blip(44, 2.6, 'sine', .24); }
     return false;
   } };
-// 炎が消えて、灰だけが残る。……ここで、結末「TH3 SH4DY GR3Y」
+// 炎は最後まで消えず、視界をおおっていく。……ここで、結末「TH3 SH4DY GR3Y」
 function grFinish(L, w) {
   L.busy = L.over = true; state = 'transition'; setPrompt(''); grText(''); noiseHit(4, 'highpass', 1800, .5, .16, .6); setTimeout(() => grOn(L) && fadeTo(1, 2.6), 1500);
   setTimeout(() => { if (!grOn(L)) return; localStorage.removeItem(GR_SAVE); grClean(); unlockMouse(); endShow('gray', { time: $('counter').textContent, n: tapeLevels.size }, () => { if (grOn(L)) backToTitle(); }); }, 4600);
