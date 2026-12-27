@@ -19,11 +19,11 @@ function enterExpcity(how) {
   const seed = levelSeed(), h = String(how || ''), dev = h.startsWith('dev:') ? h.slice(4).split('/') : null;
   const L = cnL = { how, seed, t: 0, zone: '', deck: false, clock: MP.active ? cnClockNow() : CN_DAY * 21 / 24, msg: {}, quiet: 0, busy: false, walk: 0, px: 0, py: 0, W: {}, lit: -1, rain: 0, rainT: 150 + Math.random() * 120, men: [], cars: [], sx: 1e9, sy: 1e9, rest: 0, heal: 40, kind: 0, wallet: 0, lost: 0, got: {}, said: {}, pa: 25, scope: false, seat: null };
   scene = 'expcity'; animFn = null; fxFilter = ''; moveMul = 1; lightLevel = 1; setLevelName('EXPANSION CITY η'); saveProgress('expcity');
-  const at = dev ? [dev[0] || 'top', dev[1]] : { l256: ['mall', 'hatch'], l11: ['mall', 'l11'], train: ['civic', 'metro'], l3645: ['top', 'deck'] }[h] || ['top', 'deck'];
+  const at = dev ? [dev[0] || 'top', dev[1]] : { l256: ['mall', 'hatch'], l11: ['mall', 'l11'], train: ['civic', 'metro'], l3645: ['top', 'deck'], l43n: ['top', 'mall'] }[h] || ['top', 'deck'];
   if (at[0] === 'deck') { at[0] = 'top'; at[1] = 'deck'; } else if (at[0] === 'top' && !at[1]) at[1] = 'mall';
   cnPlace(at[0], at[1]); lastSeed = seed; if (humGain) humGain.gain.setTargetAtTime(0, actx.currentTime, .4); cnAudio();
   state = 'transition'; doGlitch(.25); fadeTo(0, 2.8); setTimeout(() => { if (cnOn(L) && state === 'transition' && !L.busy) state = 'game'; }, 1000);
-  const m = { l256: '長いはしごを下りると、にぎやかな地下街に出た。……人だ。人が、たくさんいる。', l11: '通路の先が、急に明るくなった。……人の声がする。', train: '電車が着いたのは、明るい地下鉄のホームだった。……人が、降りてくる。', l3645: '落ちたはずなのに、高い所に立っていた。……窓の下に、街の灯りが、地平線まで続いている。', rewind: '……テープはここから続いている。窓の下に、街の灯りが、地平線まで続いている。' };
+  const m = { l43n: 'すき間を抜けると、大きな通りだった。……人が、車が、ふつうに行き来している。だれも、こちらを見ない。', l256: '長いはしごを下りると、にぎやかな地下街に出た。……人だ。人が、たくさんいる。', l11: '通路の先が、急に明るくなった。……人の声がする。', train: '電車が着いたのは、明るい地下鉄のホームだった。……人が、降りてくる。', l3645: '落ちたはずなのに、高い所に立っていた。……窓の下に、街の灯りが、地平線まで続いている。', rewind: '……テープはここから続いている。窓の下に、街の灯りが、地平線まで続いている。' };
   setTimeout(() => { if (cnOn(L)) { L.quiet = L.t + 7; toast(m[h] || (L.zone === 'top' && L.deck ? m.l3645.slice(m.l3645.indexOf('窓')) : '街のざわめきが聞こえる。……ここは、' + CN_PLACE[L.zone] + 'だ。'), 6); } }, 1700);
 }
 const cnSay = (id, s, sec = 5) => { const L = cnL; if (L.msg[id] || L.quiet > L.t) return false; L.msg[id] = true; L.quiet = L.t + sec + 2.5; toast(s, sec); return true; };

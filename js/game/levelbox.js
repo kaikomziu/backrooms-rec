@@ -19,7 +19,7 @@ function enterLevelbox(how) {
   L.k = Math.floor(lbClock(L) / LBE.per); lbApply(w, MP.active ? lbMakePlan(w, L.k) : null);
   setLevelName('LEVEL 📦η'); saveProgress('levelbox'); placePlayer(w.spawn); L.px = cam.x; L.py = cam.y; lbLamps(L, w); lbItems(L, w); lbSee(w); if (humGain) humGain.gain.setTargetAtTime(0, actx.currentTime, .5);
   state = 'transition'; doGlitch(.3); fadeTo(0, 2.4); setTimeout(() => { if (lbOn(L) && state === 'transition' && !L.busy) state = 'game'; }, 1000);
-  const m = { l3n: '空洞を抜けた。……振り返っても、来た道は無い。上も下も、段ボールだ。', rewind: '……テープはここから続いている。段ボールの、箱の中だ。' };
+  const m = { l43n: '段ボールの中は、外から見るより、ずっと広かった。……振り返っても、路地の空は、もう無い。', l3n: '空洞を抜けた。……振り返っても、来た道は無い。上も下も、段ボールだ。', rewind: '……テープはここから続いている。段ボールの、箱の中だ。' };
   setTimeout(() => { if (lbOn(L)) { L.quiet = L.t + 7; toast(m[how] || '段ボールで出来た、低い部屋だ。……明かりは、床に落ちている懐中電灯だけ。', 5.5); } }, 1700);
 }
 function lbStep() { noiseHit(.1, 'lowpass', 210, 1.6, .24, .004); noiseHit(.05, 'bandpass', 720 + Math.random() * 240, 1.6, .07, .003); if (Math.random() < .3) noiseHit(.12, 'bandpass', 1700, 1, .02, .02); }

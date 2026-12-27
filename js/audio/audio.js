@@ -115,6 +115,8 @@ function footstep() {
     g6Step();                                                        // 灰の積もったカーペット
   } else if (scene === 'level188') {
     l188Step();                                                      // 石・苔・木の板・建物の床
+  } else if (scene === 'level43n') {
+    n43Step();                                                       // ひびの入ったコンクリート・水たまり
   } else if (scene === 'level176') {
     y176Step();                                                      // アスファルト・鉄の階段
   } else if (scene === 'level263') {

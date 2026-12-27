@@ -4,7 +4,7 @@
 // ・中身：衣服・家具・毒の入った瓶・傷んだ食料・頭の無いマネキン。まれに、水・食料・部品・工具・発煙筒
 // ・はじめから開いている扉と、音のする扉は罠：中へ入った者は、危険な階層へ落ちる（Y176_BAD）
 // ・街灯の消えた一帯に、夜だけ、四本足の獣が 1 頭いる。うなり声が合図。明るい所までは追ってこない。発煙筒か、ビデオライトを向けると、ひるんで逃げる
-// ・入口：Level 43η・115η・339η（どれも未作成。今は CheatMenu から）
+// ・入口：Level 43η の公園のベンチで眠る。115η・339η（未作成）からも来られるようにする
 // ・出口：石の遺跡のポスター（三角の印の扉の中） → Level 263η ／ 行き先を作ると現れる： 的に石を投げる → 519η・くり抜かれたコンテナ → 977η・ゆがんだ建物 → -2η・顔の無いマネキン → 500η
 let level176 = null, y176 = null;
 const Y176_OUT = { poster: 'Level 263 η', target: 'Level 519 η', tunnel: 'Level 977 η', house: 'Level -2 η', doll: 'Level 500 η' }, Y176_BAD = ['Level 6', 'Level 9', 'Level 5', 'Level 333 η', 'Level 3'], Y176_DAY = 900;
@@ -15,7 +15,7 @@ function enterLevel176(how) {
   const L = y176 = { how, t: 0, msg: {}, quiet: 0, walk: 0, busy: false, hp: 3, hurtT: 0, fl: 1, code: false, day0: .52, rain: .5, rainT: 80 + Math.random() * 80, amb: 0, knock: 5, growl: 0, bT: 9, anim: null, warp: 0, rest: 0 };
   w.blockFn = y176Block; w.wrapP = YD.P; setLevelName('LEVEL 176η'); saveProgress('level176'); placePlayer(w.spawn); w.feet = 0; L.px = cam.x; L.py = cam.y; y176Time(0); w.rain = L.rain; w.wet = 1; yaBake(w, yaNear(w, cam.x - YD.M, cam.y - YD.M).filter(e => e[0] < 34), 700); if (humGain) humGain.gain.setTargetAtTime(0, actx.currentTime, .5);
   state = 'transition'; doGlitch(.3); fadeTo(0, 2.2); setTimeout(() => { if (y176On(L) && state === 'transition' && !L.busy) state = 'game'; }, 1000);
-  setTimeout(() => { if (y176On(L)) { L.quiet = L.t + 7; toast(how === 'rewind' ? '……テープはここから続いている。白いコンテナと、黄色い扉の並ぶ中庭だ。' : '濡れたアスファルトの匂い。……白いコンテナが、二段、三段と積まれている。黄色い扉が、どこまでも並んでいた。', 5.5); } }, 1700);
+  setTimeout(() => { if (y176On(L)) { L.quiet = L.t + 7; toast(how === 'rewind' ? '……テープはここから続いている。白いコンテナと、黄色い扉の並ぶ中庭だ。' : how === 'l43n' ? '目を開けると、ベンチは無かった。……濡れた地面に、横になっている。白いコンテナが、二段、三段と積まれていた。' : '濡れたアスファルトの匂い。……白いコンテナが、二段、三段と積まれている。黄色い扉が、どこまでも並んでいた。', 5.5); } }, 1700);
 }
 // 一日は 15 分。昼 8 : 夜 12 の割合。w.on：街灯の明るさ
 function y176Time(dt) {

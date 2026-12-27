@@ -127,6 +127,7 @@ function render(hh) {
   else if (w.steppe) renderSteppe(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 古代の草原（Level 420η）
   else if (w.tulip) renderTulip(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   else if (w.court && w.court.on) renderCourt(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 窓々の中庭（Level 188）
+  else if (w.alley) renderAlley(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 裏裏路地（Level 43η）
   else if (w.yard) renderYard(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 貸しコンテナの街（Level 176η）
   else if (w.ruins) renderRuins(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 肉喰石殿（Level 263η）
   else if (w.fantasy) renderFantasy(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // Level Fantasy と、The Frontrooms
