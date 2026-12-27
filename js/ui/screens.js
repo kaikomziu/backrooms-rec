@@ -47,6 +47,7 @@ function showTitle() {
   $('recInd').textContent = 'STBY';
   recording = false;
   setTimeout(() => {
+    burnTitle();
     $('title').classList.add('show');
     openMenu('main');
     state = 'title';
@@ -75,7 +76,7 @@ function showMsg(html, onClose) {
 let msgClose = null;
 
 // PLAY：本編（Level 0）へ
-function newTape() { startGame(); }
+function newTape() { if (burnHas()) burnTape(); else startGame(); }
 
 function eject() {
   $('title').classList.remove('show');

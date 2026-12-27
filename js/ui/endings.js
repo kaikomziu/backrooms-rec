@@ -9,11 +9,23 @@ const ENDS = {
   keep: { kind: 'ENDING', name: 'ここで暮らす', big: 'ここで暮らす', hint: '帰らないことを選べる場所がある。……ひとりではない所だ。', after: '砦の石碑の前に立つと、物語をはじめから見直せます（Level 28）。',
     text: d => 'テープの最後には、だれかが、うれしそうに自分の名前を練習する声が<br>残っていた。' + (d.name ? `――「${noteEsc(d.name)}」` : '') },
   true: { kind: 'THE TRUE ENDING', name: '本当の終わり', big: '本 当 の 終 わ り', text: endTape, hint: '遊び尽くした先に、もう 1 つの窓がある。', walk: 'l3999' },
-  gray: { kind: 'ENDING', name: 'TH3 SH4DY GR3Y', big: 'TH3 SH4DY GR3Y', hint: '奈落の地下室の、変な扉。……その先の、いちばん下。',
-    text: d => '陰りゆく灰の中へと消えてゆく。<br><br>テープはここで終わっている。残りは、すべて灰色だ。' + (d.time ? `<br>――録画 ${d.time}` : '') },
+  gray: { kind: 'ENDING', name: 'TH3 SH4DY GR3Y', big: '<i class="moji" translate="no">TH3 ・H4繝Y G縺3Y</i>', hint: '奈落の地下室の、変な扉。……その先の、いちばん下。',
+    // 文字化けした画面。読めるのは、最後の一言だけ
+    broken: true, text: () => '<span class="moji" translate="no">髯ｰ繧翫ｆ縺冗・ｰ縺ｮ荳ｭ縺ｸ縺ｨ豸医∴縺ｦ繧・縺上・・</span><br><br><span class="moji" translate="no">繝・繝ｼ繝励・ｯ縺薙％縺ｧ邨ゅｏ縺｣縺ｦ縺・繧九・・</span><br><span class="moji" translate="no">谿九ｊ縺ｯ縲√☆縺ｹ縺ｦ轣ｰ濶ｲ縺・縲・</span><br><br><span class="one">私たちと一つになろう。</span>' },
 };
 const endData = k => { const d = (NOTE.d || {})[k] || {}; return k === 'keep' && !d.name ? { ...d, name: k28Load().name } : d; };
-function endCard(k, d, done) { const o = ENDS[k]; showMsg(`<div>${o.kind}</div><div class="jp">「 ${o.big} 」<br><br>${o.text(d)}</div><div class="k">${END_FOOT}<br><br>PRESS ENTER</div>`, done); }
+function endCard(k, d, done) {
+  const o = ENDS[k]; if (o.broken) return endBroken(o, d, done); showMsg(`<div>${o.kind}</div><div class="jp">「 ${o.big} 」<br><br>${o.text(d)}</div><div class="k">${END_FOOT}<br><br>PRESS ENTER</div>`, done);
+}
+// 文字化けした結末の画面：文字は少しずつ化け続け、最後の一言だけが、おくれて浮かぶ。制作の表記は読めるままにする
+const MOJI = '縺繧繝譁蟄怜喧髯ｰ轣ｰ荳霑郢ｧ郢晢ｽ螟ｱ隱ｭ▒░■□?�';
+function mojiTick(root, k = .05) { for (const e of root.querySelectorAll('.moji')) { e.o = e.o || [...e.textContent]; e.textContent = e.o.map(c => c !== ' ' && Math.random() < k ? MOJI[Math.random() * MOJI.length | 0] : c).join(''); } }
+function endBroken(o, d, done) {
+  showMsg(`<div><i class="moji" translate="no">E縺DIN・</i></div><div class="jp">「 ${o.big} 」<br><br>${o.text(d)}</div><div class="k">${END_FOOT}<br><br>PRESS ENTER</div>`, done);
+  const m = $('msg'), box = m.firstElementChild, t0 = Date.now(), close = msgClose; m.classList.add('broken'); m.classList.remove('oneNow');
+  const iv = setInterval(() => { if (!box.isConnected || !m.classList.contains('show') || !m.classList.contains('broken')) { clearInterval(iv); m.classList.remove('broken', 'oneNow'); return; } mojiTick(m); }, settings.calm ? 420 : 130);
+  msgClose = () => { if (Date.now() - t0 < 4500 && !m.classList.contains('oneNow')) { m.classList.add('oneNow'); return; } close(); };   // 早く閉じようとしたら、先に一言を見せる
+}
 function endShow(k, d, done) { NOTE.d = NOTE.d || {}; NOTE.d[k] = NOTE.d[k] || d; noteEnd(k); endCard(k, d, done); }   // 残すのは、はじめて見たときの記録
 
 let endPick = 'home';

@@ -45,7 +45,7 @@
 
 8 つの場所を 1 つの階層（scene `gray`）で受け持ちます。いまの場所は `grL.sub`（`zero`・`one`・`two`・`three`・`four`・`lost`・`far`・`end`）です。
 
-- 地形は `js/world/graymap.js`〜`graymap3.js`、動きは `js/game/gray.js`〜`gray3.js`、屋外の描画と灰色の仕上げは `js/render/gray.js`
+- 地形は `js/world/graymap.js`〜`graymap3.js`、動きは `js/game/gray.js`〜`gray3.js`、結末のあとのタイトルと「燃えたまま始まる」は `gray4.js`、屋外の描画と灰色の仕上げは `js/render/gray.js`
 - 場所を足すときは、`GR_BUILD`（作る）・`GR_IN`（着いたとき）・`GR_UP`（毎フレーム。`run` は必ず書く）に 1 つずつ足し、`grGo('名前')` で移る
 - 屋外は 96 マスでくり返す。物の座標は 0〜96 で持ち、描くときに、いちばん近い側へ置く
 - 続きからの場所は `brrec-gray` に残り、結末を見ると消える

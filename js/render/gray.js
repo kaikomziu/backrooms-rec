@@ -79,12 +79,17 @@ function grFire(S, horizon, eye, F, t) {
 // ---------- 最後の色の処理：灰色にして、調子を付ける ----------
 let grRow = null;
 function grPost(w) {
-  const S = w.shady; if (S.fire) return; if (S.wx) grWeather(S); const n = W * H, lut = S.lut, inv = S.inv > 0 ? 255 : 0;
+  const S = w.shady; if (S.fire && !(S.ash > 0)) return; if (S.fire) return grAsh(S); if (S.wx) grWeather(S); const n = W * H, lut = S.lut, inv = S.inv > 0 ? 255 : 0;
   for (let i = 0; i < n; i++) { const c = buf[i], v = lut[((c & 255) * 77 + (c >> 8 & 255) * 151 + (c >> 16 & 255) * 28) >> 8] ^ inv; buf[i] = 0xff000000 | v << 16 | v << 8 | v; }
   const t = performance.now() / 1000, calm = settings.calm ? .35 : 1;
   if (S.wob) { if (!grRow || grRow.length !== W) grRow = new buf.constructor(W); for (let y = 0; y < H; y++) { const s = (Math.sin(y * .05 / RK + t * 1.7) * 3 + Math.sin(y * .13 / RK - t * 2.6) * 1.6) * S.wob * calm * RK | 0; if (!s) continue; const r = y * W; grRow.set(buf.subarray(r, r + W)); for (let x = 0; x < W; x++) buf[r + x] = grRow[Math.max(0, Math.min(W - 1, x + s))]; } }
   if (S.tear > 0) for (let k = 0; k < 5; k++) { const h = l2Hash(k, t * 9 | 0), y0 = h * H | 0, hh = (4 + l2Hash(k, 3, t * 9 | 0) * 16) * RK | 0, s = (l2Hash(k, 7, t * 9 | 0) - .5) * 60 * S.tear * calm * RK | 0; if (!grRow || grRow.length !== W) grRow = new buf.constructor(W); for (let y = y0; y < Math.min(H, y0 + hh); y++) { const r = y * W; grRow.set(buf.subarray(r, r + W)); for (let x = 0; x < W; x++) buf[r + x] = grRow[((x + s) % W + W) % W]; } }
-  // 体が、粒になって浮き上がっていく
-  if (S.dis > .01) { const T = t * 14, z = LDM ? 1 : 2; for (let y = 0; y < H - 1; y++) { const q = S.dis * (.15 + .85 * y / H) * .5; for (let x = 0; x < W; x++) { const h = l2HashI(x / z | 0, (y + T * (1 + (x / z & 3)) * .5) / z | 0); if (h < q) buf[y * W + x] = h < q * .5 ? 0xffffffff : 0xff000000; } } }
+  if (S.dis > .01) grDust(S);
+}
+// 炎の色が抜けて、灰になる
+function grAsh(S) { const k = Math.min(256, S.ash * 256 | 0), j = 256 - k, n = W * H; for (let i = 0; i < n; i++) { const c = buf[i], r = c & 255, g = c >> 8 & 255, b = c >> 16 & 255, v = 34 + ((r * 77 + g * 151 + b * 28) >> 8) * .62; buf[i] = 0xff000000 | (b * j + v * k >> 8) << 16 | (g * j + v * k >> 8) << 8 | (r * j + v * k >> 8); } if (S.dis > .01) grDust(S); }
+// 体が、粒になって浮き上がっていく
+function grDust(S) {
+  const T = performance.now() / 1000 * 14, z = LDM ? 1 : 2; for (let y = 0; y < H - 1; y++) { const q = S.dis * (.15 + .85 * y / H) * .5; for (let x = 0; x < W; x++) { const h = l2HashI(x / z | 0, (y + T * (1 + (x / z & 3)) * .5) / z | 0); if (h < q) buf[y * W + x] = h < q * .5 ? 0xffffffff : 0xff000000; } }
 }
 const l2HashI = (a, b) => { let h = Math.imul(a, 374761393) + Math.imul(b, 668265263) | 0; h = Math.imul(h ^ h >>> 13, 1274126177); return ((h ^ h >>> 16) >>> 0) / 4294967296; };

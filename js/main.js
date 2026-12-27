@@ -24,7 +24,8 @@ function loop(t) {
 
   padTick(dt);                 // ゲームパッド（pad.js）
   const still = shotFrozen();   // 写真モード（photo.js）：階層の動きも、時計も、電池も止める
-  if (scene === 'title') updateCam(dt);
+  if (burnNow()) burnTitleTick(dt);
+  else if (scene === 'title') updateCam(dt);
   else if (state === 'game') updatePlayer(dt);
   if (animFn && !still) animFn(dt);
   if (!still) pfNear(dt);       // Level Fun の入口のそばの音（levelfun.js）
@@ -105,7 +106,7 @@ function loop(t) {
   else if (scene === 'level206') updateLevel206(dt);
   else if (scene === 'level336') updateLevel336(dt);
   else if (scene === 'level110') updateLevel110(dt);
-  else updateFlicker(dt);
+  else if (!burnNow()) updateFlicker(dt);
   if (scene === 'level0' && state === 'game') updateLevel0(dt);
 
   // ときどきテープが傷んでいる箇所を通過する（コマ止まり＋横ずれ）

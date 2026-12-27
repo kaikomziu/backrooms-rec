@@ -80,13 +80,15 @@ function startGame() {
   lockMouse(); // クリック・キー入力の直後でないと許可されない
   resetVideoLight();
   l110Reset(); clearSins();   // 新しいテープ：過ちも白紙に戻る
-  setTimeout(() => {
-    enterLevel0(true);
-    placePlayer(level0.spawn);
-    toast(IS_TOUCH ? '左：移動（端まで倒すと走る）　　右をドラッグ：視点　　調べる・ライト：ボタン'
-      : `${['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(keyName).join('')} / ↑↓：移動　　マウス / ←→：視点　　${keyName('ShiftLeft')}：走る　　${keyName('KeyE')}：調べる　　${keyName('KeyF')}：ライト　　ESC：一時停止`, 8);
-    state = 'game';
-  }, 500);
+  setTimeout(tapeBegin, 500);
+}
+// Level 0 から始まる
+function tapeBegin() {
+  enterLevel0(true);
+  placePlayer(level0.spawn);
+  toast(IS_TOUCH ? '左：移動（端まで倒すと走る）　　右をドラッグ：視点　　調べる・ライト：ボタン'
+    : `${['KeyW', 'KeyA', 'KeyS', 'KeyD'].map(keyName).join('')} / ↑↓：移動　　マウス / ←→：視点　　${keyName('ShiftLeft')}：走る　　${keyName('KeyE')}：調べる　　${keyName('KeyF')}：ライト　　ESC：一時停止`, 8);
+  state = 'game';
 }
 
 function backToTitle() {
@@ -96,7 +98,7 @@ function backToTitle() {
   $('pause').classList.remove('show');
   world = titleWorld; scene = 'title';
   resetTitleCam(); lightLevel = 1;
-  setLevelName('LEVEL 0');
+  setLevelName('LEVEL 0'); burnTitle();
   fadeTo(0, .6);
   doGlitch(.4);
   $('title').classList.add('show');

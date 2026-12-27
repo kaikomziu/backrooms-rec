@@ -23,6 +23,10 @@
 .logo .rec { color:var(--red); text-shadow:0 0 20px rgba(255,20,20,.7),3px 0 rgba(255,140,0,.4); }
 .sub { margin-top:1.4vh; font-size:clamp(11px,1.6vw,22px); letter-spacing:.45em; text-align:center; padding:0 4vw; opacity:.7; }
 
+/* TH3 SH4DY GR3Y の結末のあと：背景は炎。文字が読めるように、うしろを少し暗くする（gray4.js） */
+#title.burnt { background:radial-gradient(ellipse at 50% 55%,rgba(0,0,0,.66),rgba(0,0,0,.28) 75%); }
+#title.burnt .logo .main { text-shadow:4px 0 rgba(255,60,0,.7),-4px 0 rgba(255,190,0,.4),0 0 28px rgba(255,90,0,.6); }
+
 /* 制作・バージョン表記 */
 #title .credit { position:absolute; bottom:6vh; right:0; left:0; text-align:center; font-family:'BIZ UDGothic','MS Gothic',monospace;
   font-size:clamp(10px,1.1vw,13px); letter-spacing:.12em; opacity:.45; text-shadow:none; }
