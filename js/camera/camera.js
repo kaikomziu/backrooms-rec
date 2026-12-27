@@ -71,18 +71,48 @@ function updateCam(dt) {
   walkAmt += ((moving ? 1 : 0) - walkAmt) * (1 - Math.exp(-dt * 3));
 }
 
-// 手持ちの揺れ（複数のサイン波で不規則に）
+// 手持ちの揺れ。ゆっくり漂う揺れ（複数のサイン波）に、人が持っている感じの小さな動きを足す：
+//   足を着いた衝撃 / 振り向いて止めたときの行き過ぎ / 走ったあとの息づかい / 立ち止まっているとき、たまに持ち直す
+// 足す動きは「ばね」で作る（つつくと少し揺れて、すぐ収まる）。狙う向き cam.a は変えず、見え方だけを揺らす
 const HAND_STILL = { yaw: 0, pitch: 0, roll: 0, jx: 0, jy: 0 };
+const HAND = { t: 0, a: 0, v: 0, step: 0, breath: 0, grip: 6, yaw: [0, 0], pitch: [0, 0], roll: [0, 0] };   // ばねは [ずれ, 速さ]
+function handSpring(s, w, dt, max) {     // w：揺れの速さ
+  for (let n = 0; n < 2; n++) { s[1] += (-w * w * s[0] - .7 * w * s[1]) * dt / 2; s[0] += s[1] * dt / 2; }
+  s[0] = Math.max(-max, Math.min(max, s[0]));
+  return s[0];
+}
+function handMove(t) {
+  const m = HAND, dt = Math.max(0, Math.min(.05, t - m.t)); m.t = t;
+  let d = Math.atan2(Math.sin(cam.a - m.a), Math.cos(cam.a - m.a)); m.a = cam.a;
+  if (Math.abs(d) > .5) d = 0;                                   // 場所を移ったときなどの、急な向きの変化は数えない
+  if (!dt) return;
+  // 振り向き：手は少し遅れて動き、止めると少し行き過ぎる
+  const v0 = m.v; m.v += (Math.max(-5, Math.min(5, d / dt)) - m.v) * (1 - Math.exp(-dt * 14));
+  m.yaw[1] -= (m.v - v0) * .04; m.roll[1] += (m.v - v0) * .018;
+  // 足を着いた衝撃：左右の足で、傾く向きが変わる
+  const st = Math.floor(cam.phase / Math.PI);
+  if (st !== m.step) { m.step = st; if (walkAmt > .25) { m.pitch[1] += 30 * walkAmt; m.roll[1] += (st & 1 ? 1 : -1) * .035 * walkAmt; } }
+  // 息づかい：走ると上がり、止まるとゆっくり落ち着く
+  m.breath += ((walkAmt > 1.2 ? 1 : 0) - m.breath) * (1 - Math.exp(-dt * (walkAmt > 1.2 ? .5 : .28)));
+  // 持ち直し
+  if (walkAmt > .3) m.grip = Math.max(m.grip, 3); else if ((m.grip -= dt) < 0) {
+    m.grip = 7 + Math.random() * 9; const k = .6 + Math.random() * .6;
+    m.yaw[1] += (Math.random() < .5 ? -1 : 1) * .09 * k; m.pitch[1] += (Math.random() - .35) * 60 * k; m.roll[1] += (Math.random() - .5) * .1 * k;
+  }
+  handSpring(m.yaw, 10, dt, .02); handSpring(m.pitch, 15, dt, 6); handSpring(m.roll, 11, dt, .008);
+}
 function handheld(t) {
   if (SHOT.on) return { ...HAND_STILL, roll: SHOT.roll * Math.PI / 180 };   // 写真モード：手ぶれを止めて、決めた傾きだけ
   if (!settings.bob) return HAND_STILL;   // 画面の揺れ OFF：手ぶれも止める
-  const w = .5 + walkAmt;
+  handMove(t);
+  const w = .6 + walkAmt, m = HAND, j = 1.6 * (1 + walkAmt * .35);
   return {
     yaw: (Math.sin(t * .71) * .6 + Math.sin(t * 1.93 + 1) * .3 + Math.sin(t * 3.7) * .1) * .012 * w
-         + Math.cos(cam.phase * .5) * .012 * walkAmt,
-    pitch: (Math.sin(t * .93 + 2) * .6 + Math.sin(t * 2.31) * .4) * 3.3 * w,
-    roll: (Math.sin(t * .53) * .7 + Math.sin(t * 1.31 + .5) * .3) * .008 * w,
-    jx: (Math.sin(t * 13.1) * .5 + Math.sin(t * 23.7) * .3) * 1.6,
-    jy: (Math.sin(t * 11.3 + 1) * .5 + Math.sin(t * 19.9) * .3) * 1.6,
+         + Math.cos(cam.phase * .5) * .012 * walkAmt + Math.sin(t * 7.9) * Math.sin(t * 1.17) * .0011 * w + m.yaw[0],
+    pitch: (Math.sin(t * .93 + 2) * .6 + Math.sin(t * 2.31) * .4) * 3.3 * w
+         + Math.sin(t * 8.7 + 1) * Math.sin(t * .83) * .45 * w + Math.sin(t * 4.4) * 2.4 * m.breath + m.pitch[0],
+    roll: (Math.sin(t * .53) * .7 + Math.sin(t * 1.31 + .5) * .3) * .008 * w + m.roll[0],
+    jx: (Math.sin(t * 13.1) * .5 + Math.sin(t * 23.7) * .3) * j,
+    jy: (Math.sin(t * 11.3 + 1) * .5 + Math.sin(t * 19.9) * .3) * j,
   };
 }
