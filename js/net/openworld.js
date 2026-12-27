@@ -118,7 +118,7 @@ function owCells(c) {
 // ---------- 毎フレーム（mpUpdate から） ----------
 function owSendPos() {
   if (!MP.cur.key || !MP.mesh) return; MP.sentAt = performance.now(); const far = mpRiding();
-  MP.mesh.broadcast({ t: 'p', x: far ? -99 : +cam.x.toFixed(2), y: far ? -99 : +cam.y.toFixed(2), a: +cam.a.toFixed(2), k: MP.cur.key, s: MP.cur.seed, l: vlight.on ? 1 : 0, m: MP.micLevel > 6 ? 1 : 0, v: MP.micOn ? 1 : 0, z: mpHigh() ? +(cam.h - world.eye).toFixed(2) : undefined, zn: mpZone(), b: noteBadge(), ...mpBody() });
+  MP.mesh.broadcast({ t: 'p', x: far ? -99 : +cam.x.toFixed(2), y: far ? -99 : +mpPosY().toFixed(2), a: +cam.a.toFixed(2), k: MP.cur.key, s: MP.cur.seed, l: vlight.on ? 1 : 0, m: MP.micLevel > 6 ? 1 : 0, v: MP.micOn ? 1 : 0, z: mpHigh() ? +(cam.h - world.eye).toFixed(2) : undefined, zn: mpZone(), b: noteBadge(), ...mpBody() });
 }
 function owUpdate(dt) {
   if (OW.meet) owBeside();

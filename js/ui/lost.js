@@ -10,7 +10,7 @@ const LOST = { ring: [], at: 0, n: 0, wait: 0, black: 0, noise: null, run: 0 };
 // 途切れ方。cut：横ずれ（ふつう） / water：水に揺れる / heat：熱で揺らぐ / cold：端から霜 / sleep：まぶたが閉じる / burn：フィルムが焼ける / dark：まわりから暗くなる / fall：縦に流れる / fade：色が抜ける / smile：笑顔が描かれる
 const LOST_KIND = {
   level7: 'water', level17: 'water', level2: 'heat', level03: 'cold', level338: 'cold', level3008n: 'dark', level245: 'sleep', level254: 'sleep', level18: 'sleep', level333: 'fade', level22n: 'fade', level901n: 'fade', level5: 'fade',
-  level3: 'burn', level28: 'burn', level263: 'burn', level6: 'dark', level61: 'dark', level01: 'dark', level1005: 'dark', level256: 'dark', level8: 'dark', level14: 'dark', level421: 'fall', void: 'fall', levelfun: 'smile',
+  level3: 'burn', level28: 'burn', level263: 'burn', level6: 'dark', level61: 'dark', level01: 'dark', level71: 'dark', level1005: 'dark', level256: 'dark', level8: 'dark', level14: 'dark', level421: 'fall', void: 'fall', levelfun: 'smile',
 };
 const LOST_LEN = 3.3, lostCalm = () => settings.calm || matchMedia('(prefers-reduced-motion: reduce)').matches;
 
