@@ -118,11 +118,11 @@ function sbQuad(q, env) {
   const P = q.P, cx = cam.x, cy = cam.y, { dirX, dirY, F, horizon, eye, VL } = env;
   if (!q.two && (cx - P[0]) * q.nx + (cy - P[1]) * q.ny + (eye - P[2]) * q.nz <= 0) return;
   // カメラから見た座標：0 横 / 1 奥行き / 2 高さ / 3,4 絵 / 5〜7 光
-  let nn = 0, minD = 1e9, l = 0, r = 0;
+  let nn = 0, minD = 1e9, l = 0, r = 0; const am = q.em ? 1 : env.amb ?? 1;   // amb：まわりの光の倍率（陰りゆく灰の昼と夜）。em：自分で光る面
   for (let k = 0; k < 4; k++) {
     const rx = P[k * 3] - cx, ry = P[k * 3 + 1] - cy, a = sbA[k];
     const lat = ry * dirX - rx * dirY, d = rx * dirX + ry * dirY;
-    a[0] = lat; a[1] = d; a[2] = P[k * 3 + 2]; a[3] = q.U[k * 2]; a[4] = q.U[k * 2 + 1]; a[5] = q.L[k * 3]; a[6] = q.L[k * 3 + 1]; a[7] = q.L[k * 3 + 2];
+    a[0] = lat; a[1] = d; a[2] = P[k * 3 + 2]; a[3] = q.U[k * 2]; a[4] = q.U[k * 2 + 1]; a[5] = q.L[k * 3] * am; a[6] = q.L[k * 3 + 1] * am; a[7] = q.L[k * 3 + 2] * am;
     if (d < minD) minD = d; if (d < BX_NEAR) nn++;
     const m = d * (W / 2 / F) * 1.02; if (lat < -m) l++; else if (lat > m) r++;
   }

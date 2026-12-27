@@ -45,3 +45,14 @@ body.touch #pause .pKeys { display:none; }
 #caps div { padding:.2em .6em; background:rgba(0,0,0,.6); white-space:nowrap; }
 #caps i { display:inline-block; margin-right:.3em; font-style:normal; font-weight:bold; }
 #caps i:empty { display:none; }
+
+/* TH3 SH4DY GR3Y の、画面いっぱいの文字 */
+#grtext { position:absolute; left:50%; top:46%; transform:translate(-50%,-50%); width:86vw; text-align:center; pointer-events:none; opacity:0; color:#fff; font-family:'BIZ UDMincho','Yu Mincho','MS Mincho',serif; font-size:clamp(17px,2.5vw,36px); line-height:1.9; letter-spacing:.14em; text-shadow:0 0 14px #000, 0 0 3px #000; transition:opacity 1.4s; }
+#grtext.show { opacity:1; }
+#grtext.out { opacity:0; }
+#grtext.flip { transform:translate(-50%,-50%) rotate(180deg); }
+#grtext.big { font-size:clamp(24px,4.6vw,66px); }
+#grtext span { display:inline-block; white-space:pre; opacity:0; animation:grin .5s forwards, grshake 2.3s infinite linear; }
+@keyframes grin { to { opacity:1; } }
+@keyframes grshake { 0%,100% { transform:none; } 20% { transform:translate(.03em,-.04em) rotate(.8deg); } 45% { transform:translate(-.04em,.03em) rotate(-1deg); } 47% { transform:translate(.3em,0) skewX(24deg); } 49% { transform:none; } 75% { transform:translate(.02em,.05em) rotate(.6deg); } }
+@media (prefers-reduced-motion: reduce) { #grtext span { animation:grin .5s forwards; } }

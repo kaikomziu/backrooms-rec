@@ -102,7 +102,7 @@ function render(hh) {
   const LL = lightLevel * 1.25;
   // absorb：光を吸う空気（Level 6）。ビデオライトが近くしか照らさない
   const absorb = w.lightAbsorb || 0, noCeil = !!w.noCeil;
-  const useD = !!(w.corr || w.tube || w.neon || w.cave || w.suburb || w.field || w.city || w.isVoid || w.white || w.apart || w.forest || w.keep || w.pool || w.sky256 || w.memory || w.park22 || w.hosp || w.ship || (w.tun8n && w.tun8n.on) || (w.boxes && w.boxes.length) || (w.objs && w.objs.length)), cmask = w.ceilMask;
+  const useD = !!(w.shady || w.corr || w.tube || w.neon || w.cave || w.suburb || w.field || w.city || w.isVoid || w.white || w.apart || w.forest || w.keep || w.pool || w.sky256 || w.memory || w.park22 || w.hosp || w.ship || (w.tun8n && w.tun8n.on) || (w.boxes && w.boxes.length) || (w.objs && w.objs.length)), cmask = w.ceilMask;
   // water：床はすべて水面。sky：天井の無い所は空の色（[r,g,b] 0〜1023 の明るさ）。floorDark：水の下を通る大きな影
   const water = !!w.water, sky = w.sky, fdk = w.floorDark;
   const wet = (w.hosp || w.ship) && !LDM ? w.wet : null, gloss = (w.hosp || w.ship) && !LDM && w.gloss ? w.gloss * 255 | 0 : 0;   // wet：水たまりの深さの地図（軍事病院） / gloss：床全体のつや（Level ZH 338）。濃さを wmask に残し、あとで映り込みを重ねる
@@ -155,6 +155,7 @@ function render(hh) {
   else if (w.pool) renderPool(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL);
   // 地下室（Level 71）の階段の上：マス目は描かず、黒から始める
   else if (w.base71 && w.base71.on) v71Clear();
+  else if (w.shady && w.shady.out) renderGray(w, dirX, dirY, plX, plY, F, horizon, eye, VL, fogK);   // 陰りゆく灰の、屋外の亜階層
   // 何も無い（The Void）
   else if (w.isVoid) renderVoid(w, dirX, dirY, F, horizon);
   else if (w.memory) renderMemory(w, dirX, dirY, plX, plY, F, horizon, eye, VL);
@@ -256,7 +257,7 @@ function render(hh) {
 
   // 壁（昼の谷あいは、地図の端の壁を描かない。端は山肌が隠す）
   if (w.vale) zbuf.fill(1e9);
-  if (!w.corr && !w.tube && !w.neon && !w.cave && !w.suburb && !w.field && !w.city && !w.isVoid && !w.white && !w.apart && !w.forest && !w.keep && !w.pool && !w.sky256 && !w.memory && !w.park22 && !w.vale && !(w.court && w.court.on) && !(w.base71 && w.base71.on)) for (let x = 0; x < W; x++) {
+  if (!w.corr && !w.tube && !w.neon && !w.cave && !w.suburb && !w.field && !w.city && !w.isVoid && !w.white && !w.apart && !w.forest && !w.keep && !w.pool && !w.sky256 && !w.memory && !w.park22 && !w.vale && !(w.court && w.court.on) && !(w.base71 && w.base71.on) && !(w.shady && w.shady.out)) for (let x = 0; x < W; x++) {
     const camX = 2 * x / W - 1;
     const rdx = dirX + plX * camX, rdy = dirY + plY * camX;
     let mx = Math.floor(cam.x), my = Math.floor(cam.y);
@@ -422,6 +423,7 @@ function render(hh) {
   if (w.berry) berryPost();   // 画面全体を、青紫の濃淡にそろえる（Level 334η）
   if (w.red01) z01Post(w);    // 暗い所は赤、明るい所は橙から黄に（Level 0.1）
   if (w.base71) v71Post(w);   // 色が抜ける（Level 71）
+  if (w.shady) grPost(w);     // 灰色の調子（TH3 SH4DY GR3Y）
   if (w.grey6) g6Post(w);     // 灰色の一面に、輪郭だけを白と黒で浮かせる（Level 0.6η）
   if (settings.vhs !== 'OFF' && film('VHS') && !LDM) tapeDamage();
   lctx.putImageData(img, 0, 0);

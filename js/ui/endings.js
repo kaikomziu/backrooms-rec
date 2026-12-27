@@ -9,6 +9,8 @@ const ENDS = {
   keep: { kind: 'ENDING', name: 'ここで暮らす', big: 'ここで暮らす', hint: '帰らないことを選べる場所がある。……ひとりではない所だ。', after: '砦の石碑の前に立つと、物語をはじめから見直せます（Level 28）。',
     text: d => 'テープの最後には、だれかが、うれしそうに自分の名前を練習する声が<br>残っていた。' + (d.name ? `――「${noteEsc(d.name)}」` : '') },
   true: { kind: 'THE TRUE ENDING', name: '本当の終わり', big: '本 当 の 終 わ り', text: endTape, hint: '遊び尽くした先に、もう 1 つの窓がある。', walk: 'l3999' },
+  gray: { kind: 'ENDING', name: 'TH3 SH4DY GR3Y', big: 'TH3 SH4DY GR3Y', hint: '奈落の地下室の、変な扉。……その先の、いちばん下。',
+    text: d => '陰りゆく灰の中へと消えてゆく。<br><br>テープはここで終わっている。残りは、すべて灰色だ。' + (d.time ? `<br>――録画 ${d.time}` : '') },
 };
 const endData = k => { const d = (NOTE.d || {})[k] || {}; return k === 'keep' && !d.name ? { ...d, name: k28Load().name } : d; };
 function endCard(k, d, done) { const o = ENDS[k]; showMsg(`<div>${o.kind}</div><div class="jp">「 ${o.big} 」<br><br>${o.text(d)}</div><div class="k">${END_FOOT}<br><br>PRESS ENTER</div>`, done); }

@@ -432,7 +432,6 @@
 - 設定：Level 66η のエレベーターから Level -1η の地下 3 階へ（`enterLevelm1('l66n')`）
 - ほかに出てくる所：Level 20η の電車
 
-
 #### Level -3η
 
 - 理由：2 つの階層（Level 254η・-1η）の行き先。Level 254η は、使える出口が Level 256η の 1 つだけ
@@ -491,12 +490,6 @@
 - **Level 63η** から：焼却炉の炎に呑まれる（約 20%。残りは SIGNAL LOST）
   - 見え方：炎が、視界いっぱいに広がった
 - ほかに出てくる所：Level 20η の電車
-
-#### TH3 SH4DY GR3Y
-
-- 理由：Level 71 の出口が、今は 1 つ（Level 4 への階段）しか無い
-- **Level 71** から：地下室のどこかに立つ、変な扉を開ける（作ると扉が現れる）
-- 設定：いくつもの亜階層（Level 0Zero から）でできている。最後は結末になる
 
 #### Level 0.7
 
@@ -922,6 +915,11 @@
 - **Level 245** から：深く積もった雪に、体をうずめる
   - 見え方：雪の中へ沈んでいく。冷たさが、いつまでたっても底に着かない
 
+#### Level 195
+
+- **TH3 SH4DY GR3Y** から：3three の海に浮かぶ、数字の時計に触れる（作ると、時計ごと現れる）
+  - 見え方：数字が、すべて 0 になった。
+
 #### Level 238
 
 - **Level 245** から：団地の、はがれた壁に手をつく
@@ -999,7 +997,6 @@
 
 - **Level -1.5η** から：地下 1 階の、雪原の映る窓がある古い階段を上る（封鎖されている。作ると自動で現れる）
   - 見え方：一段ごとに寒くなり、窓の中の雪が吹き込んでくる
-
 
 #### Level 6210η
 
@@ -1386,7 +1383,8 @@
 | Level 63η | **1** | Level 64η | いいえ | 建物から 34〜60 マス離れた所にある、ゆがんだフェンス（4 枚） → 64η。崩落・焼却炉・ガス・人型で終わると SIGNAL LOST |
 | Level 64η | 2 | Level 8η・Level 20η | いいえ | 扉を開けると、まれに（4 回目から約 6%、開けるたびに約 1% ずつ上がる） → 8η ／ 駅のホームのベンチに座って眠る → 20η |
 | Level 110η | 4 | Level 0・Level 4・Level 11・Level 8η | いいえ | 1 階 → 0 ／ 2 階・そのまま降りる → 4 ／ 3 階 → 11 ／ 非常用ボタン（階を押す前だけ） → 8η。壁を壊すと The Void |
-| Level 71 | **1** | Level 4 | いいえ | 壁をたどった先の、上りの階段 → 4。変な扉 → TH3 SH4DY GR3Y は、行き先を作ると現れる |
+| Level 71 | 2 | Level 4・TH3 SH4DY GR3Y | いいえ | 壁をたどった先の、上りの階段 → 4 ／ 変な扉 → TH3 SH4DY GR3Y（戻れない） |
+| TH3 SH4DY GR3Y | 0 | なし（結末） | いいえ | いちばん下の TH3 3ND で、結末「TH3 SH4DY GR3Y」になる。3three の数字の時計 → Level 195 は、行き先を作ると現れる |
 | Level 188 | 8 | Level 0・The Hub・Level 1・Level 4・Level 5・Level 10・Level 37・Level Fun | いいえ | 来た窓 → 前の階層（Level 0 か The Hub） ／ 別の景色が見える窓 → それぞれの階層（窓が閉じている間は通れない） |
 | Level 245 | 11 | Level 6・Level 1・Level 4・Level 9・Level 10・Level 11・Level 13・Level 37・Level 3645η・Level 420η・Level 521 | いいえ | 底の見えない穴 → 6 ／ 階層の鍵で、団地の閉じた入口を開ける → 残りの 9 つのどれか ／ 眠って目を覚ましたとき、約 12% で、同じ 9 つのどれか（マルチプレイでは起きない） ／ 団地の錆びた扉 → 521 |
 | Level Fun | 2 | Level 0・Level 1 | いいえ | 道の模様がずれた床を 5 回踏む → 0・1（1 か所ずつ。もとの設定では、確かな出口は不明） |
@@ -1427,7 +1425,7 @@
 
 ### 作った階層の一覧
 
-Level 0 ・ The Manila Room ・ Level 0.1 ・ Level 0.2 ・ Level 0.3 ・ Level 0.6η ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 17 ・ Level 18 ・ Level 28 ・ Level 37 ・ Level 71 ・ Level ZH 336 ・ Level ZH 338 ・ Level ! ・ Level Fun ・ Level 421 ・ Level 3999 ・ Level 521 ・ Level Fantasy ・ The Frontrooms ・ The Void ・ Level 1005η ・ Level 4η ・ Level 5η ・ Level 8η ・ Level 11.111η ・ Level 14η ・ Level 20η ・ Level 20.1η ・ Level 53η ・ Level 63η ・ Level 64η ・ Level 107η ・ Level -1η ・ Level -1.5η ・ Level 110η ・ Level 176η（入口なし） ・ Level 188 ・ Level 245 ・ Level 254η ・ Level 256η ・ Level 263η ・ Level 333η ・ Level 334η ・ Level 393η ・ Level 394η ・ Level 420η ・ Level 901η ・ Level 3008η ・ Level 📦η ・ Level 3645η ・ Level 958 ・ Level -206 ・ Level -382η ・ Level ??? η ・ The Backrooms Expansion City η
+Level 0 ・ The Manila Room ・ Level 0.1 ・ Level 0.2 ・ Level 0.3 ・ Level 0.6η ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 17 ・ Level 18 ・ Level 28 ・ Level 37 ・ Level 71 ・ TH3 SH4DY GR3Y ・ Level ZH 336 ・ Level ZH 338 ・ Level ! ・ Level Fun ・ Level 421 ・ Level 3999 ・ Level 521 ・ Level Fantasy ・ The Frontrooms ・ The Void ・ Level 1005η ・ Level 4η ・ Level 5η ・ Level 8η ・ Level 11.111η ・ Level 14η ・ Level 20η ・ Level 20.1η ・ Level 53η ・ Level 63η ・ Level 64η ・ Level 107η ・ Level -1η ・ Level -1.5η ・ Level 110η ・ Level 176η（入口なし） ・ Level 188 ・ Level 245 ・ Level 254η ・ Level 256η ・ Level 263η ・ Level 333η ・ Level 334η ・ Level 393η ・ Level 394η ・ Level 420η ・ Level 901η ・ Level 3008η ・ Level 📦η ・ Level 3645η ・ Level 958 ・ Level -206 ・ Level -382η ・ Level ??? η ・ The Backrooms Expansion City η
 
 ## 電車の行き先と地下通路の入口
 

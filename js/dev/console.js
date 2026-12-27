@@ -114,6 +114,7 @@
         'dev.level3999()': 'Level 3999（ゲームセンター）に直接行く。dev.level3999("arcade") などで、その部屋（arcade・food・pool・split・lobby）へ',
         'dev.level107n()': 'Level 107η（クッキーの世界）に直接行く。dev.level107n("tel") で入口の電話の前（Level 3008η）',
         'dev.level421()': 'Level 421（ボールの海）に直接行く。dev.level421("hand") で掴まれる直前、("mass") で塊の手前',
+        'dev.gray()': 'TH3 SH4DY GR3Y（陰りゆく灰）に直接行く。dev.gray("one") のように書くと、その亜階層から（zero / one / two / three / four / lost / far / end）',
         'dev.level71()': 'Level 71（奈落の地下室）に直接行く。dev.level71("in") で階段の下、("skin") で皮をまとったものの前、("dog") で犬のようなものの前、("camp") でランタンの前、("exit") で出口の階段の前、("boom") で響く音の直前、("l4") で Level 4 の入口の前',
         'dev.levelfun()': 'Level Fun（=)）に直接行く。dev.levelfun("goer") で Partygoer の前、("table") で長いテーブルの前、("thin") で模様のずれた床の上、("cake") でおかしなケーキの前、("l1") で Level 1 の入口、("l7") で Level 7 のアヒルの前',
         'dev.level01()': 'Level 0.1（危険地帯）に直接行く。dev.level01("dark") で消灯の直前、("skin") で Skin-Stealer の前、("duct") で通気口',
@@ -395,6 +396,7 @@
     level3999(k) { quickStart(); animFn = null; setPrompt(''); enterLevel3999('dev'); const w = level3999, b = k && w.blocks.find(b => b.kind === k && b.i); if (b) { placePlayer({ x: b.x + GC.M + 5.5, y: b.y + GC.M + (k === 'pool' ? 1.5 : k === 'split' ? 2.6 : 1.4), a: 1.2 }); gcNear(w); gcBuild(w, 80); } log('Level 3999 へ'); },
     level107n(k) { quickStart(); animFn = null; setPrompt(''); if (k === 'tel') { enterLevel3008n('dev'); const s = level3008n.sprites.find(s => s.id === 'l3tel'); if (s) { cam.x = s.x + .75; cam.y = s.y; cam.a = Math.PI; } } else enterLevel107n('dev'); log('Level 107η へ'); },
     level421(k) { quickStart(); animFn = null; setPrompt(''); enterLevel421('dev'); if (k === 'hand') l421.th = P421_TH[4] - 3; if (k === 'mass') { const m = level421.first, a = Math.atan2(m.y - cam.y, m.x - cam.x); placePlayer({ x: m.x - Math.cos(a) * 1.5, y: m.y - Math.sin(a) * 1.5, a }); p421Near(level421, cam.x, cam.y); } log('Level 421 へ'); },
+    gray(k) { quickStart(); animFn = null; setPrompt(''); enterGray('dev:' + (k || 'zero')); log('TH3 SH4DY GR3Y（' + (GR_TITLE[k || 'zero'] || k) + '）へ'); },
     level71(k) {
       quickStart(); animFn = null; setPrompt(''); if (k === 'l4') { enterLevel4('dev'); const s = level4.sprites.find(s => s.use === 'base71'); if (s) placePlayer({ x: s.x + s.o.n[0] * .9, y: s.y + s.o.n[1] * .9, a: Math.atan2(-s.o.n[1], -s.o.n[0]) }); return log('Level 4 の、板でふさがれた扉へ'); }
       enterLevel71('dev'); const w = level71, L = l71, go = (x, y, a) => { placePlayer({ x, y, a }); L.h = w.eye; L.px = x; L.py = y; v71Height(L, w, 1); }; if (k) { go(w.entry.c, V71.WY + 1.2, 1.57); L.t = 30; }

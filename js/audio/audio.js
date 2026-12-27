@@ -105,6 +105,8 @@ function footstep() {
     c107Step();                                                      // クッキーを踏む音
   } else if (scene === 'levelfun') {
     pfStepSnd();                                                     // 薄いじゅうたん
+  } else if (scene === 'gray') {
+    grStep();                                                        // 落ち葉・雪・屋敷の床など（亜階層ごと）
   } else if (scene === 'level71') {
     v71Step();                                                       // 欠けた段・埃の積もった床
   } else if (scene === 'level01') {
