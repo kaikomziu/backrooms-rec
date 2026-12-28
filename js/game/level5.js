@@ -358,6 +358,13 @@ CELL_USE[T_L5DINE] = {
     setTimeout(() => { if (scene !== 'level5') return; l5JazzStop(); enterLevel61n('l5'); }, 1900);
   },
 };
+CELL_USE[T_L5FUSUMA] = {
+  label: () => '[E] 襖を開ける',
+  use: () => {
+    state = 'transition'; setPrompt(''); toast('ホテルの壁に、一枚だけ襖がある。……引くと、畳の匂いがした。', 4); noiseHit(.5, 'bandpass', 620, 2, .2, .08); fadeTo(1, 1.5);
+    setTimeout(() => { if (scene !== 'level5') return; l5JazzStop(); l20Go('Level 178 η', 'l5'); }, 2200);
+  },
+};
 CELL_USE[T_L5STAIRS] = {
   label: () => '[E] 階段を下りる',
   use: () => {

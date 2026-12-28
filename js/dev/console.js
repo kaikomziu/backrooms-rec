@@ -107,6 +107,7 @@
         'dev.levelm10000()': 'Level -10000η（特異点）に直接行く',
         'dev.leveltag()': 'The T4g G 4M3η（鬼ごっこ）に直接行く',
         'dev.level17n()': 'Level 17η（静寂、あるいは喧騒の森）に直接行く',
+        'dev.level178n()': 'Level 178η（京都の夢）に直接行く',
         'dev.level111()': 'Level 11.111η（活字欠乏恐怖症）に直接行く',
         'dev.level20n()': 'Level 20η（二月駅）に直接行く',
         'dev.level201n()': 'Level 20.1η（二月駅地下ホーム）に直接行く',
@@ -371,6 +372,7 @@
     levelm10000() { quickStart(); animFn = null; setPrompt(''); enterLevelm10000('dev'); log('Level -10000η へ'); },
     leveltag() { quickStart(); animFn = null; setPrompt(''); enterLeveltag('dev'); log('The T4g G 4M3η へ'); },
     level17n() { quickStart(); animFn = null; setPrompt(''); enterLevel17n('dev'); log('Level 17η へ'); },
+    level178n() { quickStart(); animFn = null; setPrompt(''); enterLevel178n('dev'); log('Level 178η へ'); },
     level111() { quickStart(); animFn = null; setPrompt(''); enterLevel111('dev'); log('Level 11.111η へ'); },
     level382(how = 'dev') { quickStart(); animFn = null; setPrompt(''); enterLevel382(how); log('Level -382η へ'); },
     level18(z) {

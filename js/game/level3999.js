@@ -103,12 +103,12 @@ function gcPick() { const fx = Math.cos(cam.a), fy = Math.sin(cam.a); let best =
 SPRITE_LABEL.gcobj = () => {
   const L = l3999; if (!L || L.busy) return ''; if (L.play) return L.play.t > .5 ? '[E] やめる' : ''; if (gcWindow()) return FLOOR_USE.map(f => f.label()).find(l => l) || ''; const o = gcPick(); if (!o) return '';
   if (o.kind === 'cab') { if (o.doom) return '[E] 赤い画面の、撃ち合いのゲーム'; if (o.dead) return '[E] 止まった筐体を見る'; const G = GG_LIST[o.g]; return `[E] ${G.name} ${gcSave.g[G.name] ? '（続きから）' : `（こいん 1 / 手持ち ${gcSave.coins}）`}`; }
-  return { bfdoor: '[E] 「万国ビュッフェ」の扉を開ける', racer: '[E] 運転席をのぞく', claw: `[E] クレーンゲーム（こいん 1 / 手持ち ${gcSave.coins}）`, hockey: '[E] 円盤を打つ', change: '[E] 両替機を使う', vend: `[E] ${(GC_FOOD[o.f] || {}).name}を買う`, table: o.food ? '[E] ポテトをつまむ' : '[E] テーブルにさわる', sofa: '[E] ソファをなでる', poster: o.tex ? '[E] 貼り紙を読む' : '[E] ポスターを見る', booth: '[E] 売り場に声をかける', sink: '[E] 手を洗う', pc: '[E] 個室のパソコンを使う', chair: '[E] 寝いすにさわる' }[o.kind] || '';
+  return { bfdoor: o.kyo ? '[E] 「御宿」の扉を開ける' : '[E] 「万国ビュッフェ」の扉を開ける', racer: '[E] 運転席をのぞく', claw: `[E] クレーンゲーム（こいん 1 / 手持ち ${gcSave.coins}）`, hockey: '[E] 円盤を打つ', change: '[E] 両替機を使う', vend: `[E] ${(GC_FOOD[o.f] || {}).name}を買う`, table: o.food ? '[E] ポテトをつまむ' : '[E] テーブルにさわる', sofa: '[E] ソファをなでる', poster: o.tex ? '[E] 貼り紙を読む' : '[E] ポスターを見る', booth: '[E] 売り場に声をかける', sink: '[E] 手を洗う', pc: '[E] 個室のパソコンを使う', chair: '[E] 寝いすにさわる' }[o.kind] || '';
 };
 SPRITE_USE.gcobj = () => { const L = l3999; if (!L || L.busy) return; if (L.play) return gcStop(); if (gcWindow()) return gcLeave(); const o = gcPick(); if (o && GC_DO[o.kind]) GC_DO[o.kind](o, L); };
 const gcAsk = async (L, list, text) => { talkOpen(); const c = await ask(list, '', text); if (!gcOn(L)) return -1; talkClose(); return c; };
 const GC_DO = {
-  bfdoor(o, L) { L.busy = true; state = 'transition'; setPrompt(''); noiseHit(.12, 'bandpass', 1500, 4, .15, .005); toast('扉の向こうから、温かい匂いと、知らない言葉の笑い声がする。', 4); fadeTo(1, 1.5, '#fff'); gcLater(L, 2100, () => { animFn = null; moveMul = 1; fxFilter = ''; cam.pitch = 0; enterLevel61n('l3999'); }); },
+  bfdoor(o, L) { L.busy = true; state = 'transition'; setPrompt(''); noiseHit(.12, 'bandpass', 1500, 4, .15, .005); toast(o.kyo ? '扉の向こうは、磨かれた板の廊下だ。……電子音が、遠くなる。' : '扉の向こうから、温かい匂いと、知らない言葉の笑い声がする。', 4); fadeTo(1, 1.5, o.kyo ? '#000' : '#fff'); gcLater(L, 2100, () => { animFn = null; moveMul = 1; fxFilter = ''; cam.pitch = 0; if (o.kyo) l20Go('Level 178 η', 'l3999'); else enterLevel61n('l3999'); }); },
   async cab(o, L) {
     if (o.doom) { L.busy = true; state = 'transition'; setPrompt(''); toast('銃を構えた手が、画面いっぱいに映った。……操作しているのは、自分の手だ。', 3.5); fadeTo(1, 1.6, '#500'); return gcLater(L, 2100, () => l20Go('Level 522', 'l3999')); }
     if (!o.dead) return gcStart(L, o, GG_LIST[o.g], false); const c = await gcAsk(L, ['そっとしておく', '台をたたいてみる'], '画面が、青いまま止まっている。……横に「おねがい」の紙が貼ってある。'); if (c === 1) gcFaint('こぶしが台に触れた瞬間、目の前が暗くなった。'); else if (!c) toast('待っていれば、そのうち直るだろう。', 3);

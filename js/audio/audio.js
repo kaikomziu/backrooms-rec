@@ -153,6 +153,8 @@ function footstep() {
     pg63Step();                                                       // 泥・鉄くず・格子の床・動く帯
   } else if (scene === 'level393') {
     l93Step();                                                       // 舗装・草・川原・浅い水
+  } else if (scene === 'level178n') {
+    r178Step();                                                       // 畳・板・砂利・水
   } else if (scene === 'level17n') {
     w17Step();                                                       // 落ち葉・石段・雪・ぬかるみ・小屋の床
   } else if (scene === 'level3645') {

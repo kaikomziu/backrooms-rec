@@ -146,7 +146,7 @@ function l420Station() {
 function l420Out(id, back, sec = 1.5) {
   const L = l420, E = L420_OUT[id], w = level420, none = id === 'force' && !l420Can(id); if (L.busy) return; L.busy = true; state = 'transition'; setPrompt(''); const name = E.to.find(l20Key) || pick(E.to), B = back || { x: cam.x, y: cam.y, a: cam.a + Math.PI }; fadeTo(1, sec, id === 'white' ? '#fff' : '#000'); toast(E.x, 4.5);
   setTimeout(() => {
-    if (scene !== 'level420' || l420 !== L) return; animFn = null; moveMul = 1; fxFilter = ''; if (l20Go(name, 'l420')) return; if (!none) unlockMouse();
+    if (scene !== 'level420' || l420 !== L) return; animFn = null; moveMul = 1; fxFilter = ''; if (l20Go(name, id === 'yu' ? 'yu' : 'l420')) return; if (!none) unlockMouse();
     const show = none ? (_, f) => f() : showMsg; show(`<div>${l20Name(name)}</div><div class="jp">${E.x}<br>この先（${name}）は……まだ作られていません。</div><div class="k">PRESS ENTER</div>`, () => {
       if (scene !== 'level420' || l420 !== L) return; const q = l420Free(B.x, B.y); placePlayer({ ...q, a: B.a }); L.px = cam.x; L.py = cam.y; L.h = w.eye; L.busy = false; if (id === 'force') { L.dom = 0; l420Grim(false); } l420Near(w); state = 'game'; fadeTo(0, 1.6);
       toast(id === 'force' ? '……気がつくと、草原に戻っていた。風だけが、何ごともなかったように吹いている。' : pick(['……気がつくと、草の上に立っていた。', '……風の音が戻ってきた。もとの草原だ。']), 5);
