@@ -843,11 +843,15 @@
 - **Level 110η** から：5 階のボタン（5 か月。水と食べ物が 5 つずつ要る）
   - 見え方：知らない空気が入ってくる
 
-#### The T4g G 4M3 η
+#### Level 6η
 
-- 今は作らないことになっている
-- **Level 334η** から：気持ちが底まで落ちたまま、1 分ほど過ごす
-  - 見え方：笑い声がした。……自分の声だった。だれかが、数を数えはじめている
+- **The T4g G 4M3 η** への入口（まだつながっていない）
+- 設定：床や壁にチョークで描かれた、人の形の印に触れると The T4g G 4M3 η へ
+
+#### Level 4635η
+
+- **The T4g G 4M3 η** への入口（まだつながっていない）
+- 設定：複数人で遊ぶゲームに参加すると The T4g G 4M3 η へ
 
 #### Level Electric Light η
 
@@ -1449,7 +1453,7 @@
 | Level 3 | 2 | Level 4・Level 421 | いいえ | 電気室を 3 つ点けると、非常口が開く → 4 ／ 通路のくぼみのボールプール → 421 |
 | Level 4 | 7 | Level 5・Level 6・Level 110η・Level 20η・Level 14η・Level 521・Level 71 | いいえ | エレベーター → 5（70%）・6（30%） ／ 扉の開いたエレベーター → 110η ／ 地下鉄のロゴの扉 → 20η ／ ポスター → 14η（まれ） ／ 壁の広告の招待カード → 521 ／ 板でふさがれた扉 → 71 |
 | Level 5 | 4 | Level 6・Level 28・Level 14η・Level 6.1η | いいえ | 下りの階段 → 6 ／ 青い田園の絵 → 28 ／ ポスター → 14η（まれ）。エレベーターは同じ Level 5 の別の階。ロビーに入ると終わり ／ 「レストランコーナー」の扉 → 6.1η |
-| Level 6 | 6 | Level 5・Level 7・Level 8・Level 9・Level 6.1・Level 6.1η | いいえ | 階段 → 5 ／ 潮の扉 → 7 ／ 床の穴 → 8 ／ 沈む壁 → 9（約 2% は The Void） ／ コードで転ぶ → 6.1（35%） ／ 騒々しい声が聞こえるドア → 6.1η |
+| Level 6 | 7 | Level 5・Level 7・Level 8・Level 9・Level 6.1・Level 6.1η・The T4g G 4M3 η | いいえ | 階段 → 5 ／ 潮の扉 → 7 ／ 床の穴 → 8 ／ 沈む壁 → 9（約 2% は The Void） ／ コードで転ぶ → 6.1（35%） ／ 騒々しい声が聞こえるドア → 6.1η ／ 自分の声の幻聴に返事をする → The T4g G 4M3 η |
 | Level 6.1 | 3 | Level 11・Level -206・Level 6.1η | いいえ | 表の扉・裏口 → 11 ／ 物置の階段 → -206 ／ 店の中をさまよっていると、まれに → 6.1η |
 | Level 7 | 5 | Level 4・Level 37・Level 8・Level Fun・Level 6.1η | いいえ | 「EXIT」の扉 → 4 ／ 洞窟の奥 → 37 ／ 乾いた横穴 → 8 ／ 黄色いアヒルに 3 回話しかける → Level Fun ／ 「BUFFET」の扉 → 6.1η |
 | Level 8 | 3 | Level 10・Level 9・Level 7 | いいえ | 明るい「出口」 → 10 ／ コンクリートの通路 → 9 ／ 水の底の横穴 → 7 |
@@ -1498,7 +1502,7 @@
 | Level 176η | 6 | Level 263η・Level 6・Level 9・Level 5・Level 333η・Level 3 | いいえ | 丸と三角の印の扉（1111）の奥の、遺跡のポスター → 263η ／ はじめから開いている扉・音のする扉 → 6・9・5・333η・3 のどれか（扉ごとに決まっている） |
 | Level 263η | **1** | Level 333η | いいえ | 古いベビーカーに触れる → 333η |
 | Level 333η | **1** | Level 334η | いいえ | 壁紙で隠された扉 → 334η。雲が動いている壁に手をつくと The Void |
-| Level 334η | 2 | Level 63η・Level 333η | いいえ | 書斎の祈る場所で祈る → 63η ／ 光のもれる四角い継ぎ目 → 333η（設定には無い。閉じ込められないように、ゲームとして足した扉）。設定では、怪我をすると拡張都市 η の病院へ行ける（まだ入れていない） |
+| Level 334η | 3 | Level 63η・Level 333η・The T4g G 4M3 η | いいえ | 書斎の祈る場所で祈る → 63η ／ 気持ちが底まで落ちたまま、1 分ほど過ごす → The T4g G 4M3 η ／ 光のもれる四角い継ぎ目 → 333η（設定には無い。閉じ込められないように、ゲームとして足した扉）。設定では、怪我をすると拡張都市 η の病院へ行ける（まだ入れていない） |
 | Level 393η | 3 | Level 3645η・Level 394η・Level 10 | いいえ | 川べりの花びらの渦 → 3645η ／ 田んぼに入って抜け落ちる → 394η か 10（約 15% で The Void） |
 | Level 394η | **1** | Level 420η | いいえ | 風車の隣の小屋に長くいる |
 | Level 420η | 4 | Level 3008η・Level 20η・The Frontrooms・Level 6.1η | いいえ | 光る枠 → 3008η ／ 7 分ほどいると、まれに現れる駅 → 20η ／ 湖の丸太で故郷を思い出す（2 回目から約 16%） → The Frontrooms ／ 食堂を建てて、みんなと食べる（まれ） → 6.1η の地上 2 階か地下 4 階 |
@@ -1513,6 +1517,7 @@
 | Level -206 | 2 | Level 11・Level 6.1 | いいえ | 地上への梯子 → 11 ／ 上り階段の廊下 → 6.1 |
 | Level -1η | 15 | Level -1.5η・Level 2・Level 3・Level 5・Level 6・Level 7・Level 8・Level 14・以前の Level 14・Level 17・Level !・Level ZH 338・Level 3008η・Level 254η・Level -10000η | いいえ | 地下 3 階の『🛅🛅🛅』の扉 → -1.5η ／ 地下 1 階のエレベーター・通路の突き当たりの扉 → 危険な階層のどれか（選べない。約 20% で、似た別の階層へずれる。エレベーターは約 4% で 254η） ／ 踊り場の磨かれた手すり → -10000η（-999η が無いあいだの、この作品だけの行き先） |
 | Level -10000η | 1 | Level 0 | いいえ | 巨大な目に触れる → The Void ／ いちばん下の深部に 70 秒ほどいる → Level 0。壁を外れ落ちる → 10000η は、行き先を作ると現れる |
+| The T4g G 4M3 η | 6 | Level 11・Level 37・Level 107η・Level 393η・Level 3645η・Level -382η | いいえ | 逃げるものを全員倒す → 6 つのどれか（設定の「比較的安全な階層」） ／ マンホール → The Void |
 | Level -1.5η | 2 | Level -382η・Level -1η | いいえ | 地下 2 階の『Cheese Pudding』の扉 → -382η ／ 地下 1 階の『Basements Lobby』の扉 → -1η |
 | Level -382η | 2 | Level 3645η・Level -1.5η | いいえ | 白いチーズプリンの部屋の、森と月の扉 → 3645η ／ 大広間の西の壁の扉 → -1.5η |
 | Level ??? η | 2 | Level 37・Level Fun | いいえ | 水たまり → 37 ／ 黄色の観覧車 → Level Fun |
@@ -1525,7 +1530,7 @@
 
 ### 作った階層の一覧
 
-Level 0 ・ The Manila Room ・ Level 0.1 ・ Level 0.2 ・ Level 0.3 ・ Level 0.6η ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 17 ・ Level 18 ・ Level 28 ・ Level 37 ・ Level 71 ・ Level 72 ・ TH3 SH4DY GR3Y ・ Level ZH 336 ・ Level ZH 338 ・ Level ! ・ Level Fun ・ Level 421 ・ Level 3999 ・ Level 521 ・ Level Fantasy ・ The Frontrooms ・ The Void ・ Level [REDACTED]（The Downrooms） ・ Level 1005η ・ Level 4η ・ Level 5η ・ Level 6.1η ・ Level 8η ・ Level 11.111η ・ Level 14η ・ Level 20η ・ Level 20.1η ・ Level 43η ・ Level 53η ・ Level 63η ・ Level 64η ・ Level 107η ・ Level -1η ・ Level -1.5η ・ Level 110η ・ Level 176η ・ Level 188 ・ Level 245 ・ Level 254η ・ Level 256η ・ Level 263η ・ Level 333η ・ Level 334η ・ Level 393η ・ Level 394η ・ Level 420η ・ Level 901η ・ Level 3008η ・ Level 📦η ・ Level 3645η ・ Level 958 ・ Level -206 ・ Level -382η ・ Level -10000η ・ Level ??? η ・ The Backrooms Expansion City η
+Level 0 ・ The Manila Room ・ Level 0.1 ・ Level 0.2 ・ Level 0.3 ・ Level 0.6η ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 17 ・ Level 18 ・ Level 28 ・ Level 37 ・ Level 71 ・ Level 72 ・ TH3 SH4DY GR3Y ・ Level ZH 336 ・ Level ZH 338 ・ Level ! ・ Level Fun ・ Level 421 ・ Level 3999 ・ Level 521 ・ Level Fantasy ・ The Frontrooms ・ The Void ・ Level [REDACTED]（The Downrooms） ・ Level 1005η ・ Level 4η ・ Level 5η ・ Level 6.1η ・ Level 8η ・ Level 11.111η ・ Level 14η ・ Level 20η ・ Level 20.1η ・ Level 43η ・ Level 53η ・ Level 63η ・ Level 64η ・ Level 107η ・ Level -1η ・ Level -1.5η ・ Level 110η ・ Level 176η ・ Level 188 ・ Level 245 ・ Level 254η ・ Level 256η ・ Level 263η ・ Level 333η ・ Level 334η ・ Level 393η ・ Level 394η ・ Level 420η ・ Level 901η ・ Level 3008η ・ Level 📦η ・ Level 3645η ・ Level 958 ・ Level -206 ・ Level -382η ・ Level -10000η ・ Level ??? η ・ The T4g G 4M3 η ・ The Backrooms Expansion City η
 
 ## 電車の行き先と地下通路の入口
 

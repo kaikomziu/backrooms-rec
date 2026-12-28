@@ -90,6 +90,7 @@ function l6Call() {
   });
 }
 function l6Hallucinate() {
+  l6.hallN = (l6.hallN || 0) + 1; if (l6.hallN > 3 && Math.random() < .1 && tgVoice()) return;      // 自分の声（The T4g G 4M3 η への入口。leveltag.js）
   const r = Math.random();
   if (r < .3) { l5Voice(Math.random() * 2 - 1, .03 + Math.random() * .03, 1 + Math.random()); if (Math.random() < .3) toast(pick(['すぐ耳元で、誰かが囁いた。', '囁き声。何を言っているのかは分からない。']), 3.5); }
   else if (r < .5) { l6Crawl(); if (Math.random() < .35) toast(pick(['何かが、床を這っている音がする。', 'カリ、カリ……爪で床を引っかくような音。']), 3.5); }
