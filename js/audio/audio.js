@@ -101,6 +101,8 @@ function footstep() {
     gcStep();                                                        // タイル・絨毯・プール
   } else if (scene === 'level421') {
     p421Stroke();                                                    // ボールをかき分ける音
+  } else if (scene === 'levelm10000') {
+    snStep();                                                        // すべる床・音を吸う深部
   } else if (scene === 'level72') {
     v72Step();                                                       // 草・タイル・水・砂
   } else if (scene === 'level107n') {

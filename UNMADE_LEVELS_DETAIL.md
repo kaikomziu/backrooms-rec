@@ -1119,7 +1119,19 @@
 - **Level 72** から：庭園の外の、彫刻の影に触れる（作ると、[E] が現れる。彫刻は、もう立っている）
   - 見え方：影に触れた指が、そのまま、影の中へ入っていった
 
+#### Level 10000η（Level -10000η から）
+
+- **Level -10000η** から：勢いよく壁に当たったとき、まれに外れ落ちる（作ると自動でつながる。今は、何も起きない）
+  - 見え方：壁に、当たらなかった。体が、白と黒のあいだを、すり抜けていく
+- 設定：Level 10000η の側からも、外れ落ちると Level -10000η に着く
+- 設定：地下への階段から、拡張都市 η の裏都市へ
+
 ### 低（設定に名前があるだけ）
+
+#### Level -999η
+
+- 設定：手すりを、最下階まで滑り下りると Level -10000η へ
+- 今は、代わりに Level -1η の階段の踊り場の手すりから行ける（この作品だけの入口。Level -999η を登録すると、自動で消える）
 
 #### Level 35
 
@@ -1252,10 +1264,6 @@
 #### Level 25000η
 
 - 設定：「City」行きの地下鉄で、拡張都市 η へ
-
-#### Level 10000η
-
-- 設定：地下への階段から、拡張都市 η の裏都市へ
 
 #### Level 44.4η
 
@@ -1503,7 +1511,8 @@
 | The Backrooms Expansion City η | 4 | Level 11・Level 3645η・Level 3999・The Frontrooms | いいえ | 地下街の東の通路 → 11 の地下街 ／ 地下鉄 → 3645η ／ 空港の便 → 3999・The Frontrooms |
 | Level 958 | 3 | Level 10・Level 3645η・Level 20.1η | **はい** | 着いた所から遠くまで歩くと、来る前の階層へ戻る（この 3 つのうち、来た所だけ） |
 | Level -206 | 2 | Level 11・Level 6.1 | いいえ | 地上への梯子 → 11 ／ 上り階段の廊下 → 6.1 |
-| Level -1η | 14 | Level -1.5η・Level 2・Level 3・Level 5・Level 6・Level 7・Level 8・Level 14・以前の Level 14・Level 17・Level !・Level ZH 338・Level 3008η・Level 254η | いいえ | 地下 3 階の『🛅🛅🛅』の扉 → -1.5η ／ 地下 1 階のエレベーター・通路の突き当たりの扉 → 危険な階層のどれか（選べない。約 20% で、似た別の階層へずれる。エレベーターは約 4% で 254η） |
+| Level -1η | 15 | Level -1.5η・Level 2・Level 3・Level 5・Level 6・Level 7・Level 8・Level 14・以前の Level 14・Level 17・Level !・Level ZH 338・Level 3008η・Level 254η・Level -10000η | いいえ | 地下 3 階の『🛅🛅🛅』の扉 → -1.5η ／ 地下 1 階のエレベーター・通路の突き当たりの扉 → 危険な階層のどれか（選べない。約 20% で、似た別の階層へずれる。エレベーターは約 4% で 254η） ／ 踊り場の磨かれた手すり → -10000η（-999η が無いあいだの、この作品だけの行き先） |
+| Level -10000η | 1 | Level 0 | いいえ | 巨大な目に触れる → The Void ／ いちばん下の深部に 70 秒ほどいる → Level 0。壁を外れ落ちる → 10000η は、行き先を作ると現れる |
 | Level -1.5η | 2 | Level -382η・Level -1η | いいえ | 地下 2 階の『Cheese Pudding』の扉 → -382η ／ 地下 1 階の『Basements Lobby』の扉 → -1η |
 | Level -382η | 2 | Level 3645η・Level -1.5η | いいえ | 白いチーズプリンの部屋の、森と月の扉 → 3645η ／ 大広間の西の壁の扉 → -1.5η |
 | Level ??? η | 2 | Level 37・Level Fun | いいえ | 水たまり → 37 ／ 黄色の観覧車 → Level Fun |
@@ -1516,7 +1525,7 @@
 
 ### 作った階層の一覧
 
-Level 0 ・ The Manila Room ・ Level 0.1 ・ Level 0.2 ・ Level 0.3 ・ Level 0.6η ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 17 ・ Level 18 ・ Level 28 ・ Level 37 ・ Level 71 ・ Level 72 ・ TH3 SH4DY GR3Y ・ Level ZH 336 ・ Level ZH 338 ・ Level ! ・ Level Fun ・ Level 421 ・ Level 3999 ・ Level 521 ・ Level Fantasy ・ The Frontrooms ・ The Void ・ Level [REDACTED]（The Downrooms） ・ Level 1005η ・ Level 4η ・ Level 5η ・ Level 6.1η ・ Level 8η ・ Level 11.111η ・ Level 14η ・ Level 20η ・ Level 20.1η ・ Level 43η ・ Level 53η ・ Level 63η ・ Level 64η ・ Level 107η ・ Level -1η ・ Level -1.5η ・ Level 110η ・ Level 176η ・ Level 188 ・ Level 245 ・ Level 254η ・ Level 256η ・ Level 263η ・ Level 333η ・ Level 334η ・ Level 393η ・ Level 394η ・ Level 420η ・ Level 901η ・ Level 3008η ・ Level 📦η ・ Level 3645η ・ Level 958 ・ Level -206 ・ Level -382η ・ Level ??? η ・ The Backrooms Expansion City η
+Level 0 ・ The Manila Room ・ Level 0.1 ・ Level 0.2 ・ Level 0.3 ・ Level 0.6η ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 17 ・ Level 18 ・ Level 28 ・ Level 37 ・ Level 71 ・ Level 72 ・ TH3 SH4DY GR3Y ・ Level ZH 336 ・ Level ZH 338 ・ Level ! ・ Level Fun ・ Level 421 ・ Level 3999 ・ Level 521 ・ Level Fantasy ・ The Frontrooms ・ The Void ・ Level [REDACTED]（The Downrooms） ・ Level 1005η ・ Level 4η ・ Level 5η ・ Level 6.1η ・ Level 8η ・ Level 11.111η ・ Level 14η ・ Level 20η ・ Level 20.1η ・ Level 43η ・ Level 53η ・ Level 63η ・ Level 64η ・ Level 107η ・ Level -1η ・ Level -1.5η ・ Level 110η ・ Level 176η ・ Level 188 ・ Level 245 ・ Level 254η ・ Level 256η ・ Level 263η ・ Level 333η ・ Level 334η ・ Level 393η ・ Level 394η ・ Level 420η ・ Level 901η ・ Level 3008η ・ Level 📦η ・ Level 3645η ・ Level 958 ・ Level -206 ・ Level -382η ・ Level -10000η ・ Level ??? η ・ The Backrooms Expansion City η
 
 ## 電車の行き先と地下通路の入口
 

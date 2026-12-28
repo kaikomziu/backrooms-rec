@@ -102,7 +102,7 @@ function render(hh) {
   const LL = lightLevel * 1.25;
   // absorb：光を吸う空気（Level 6）。ビデオライトが近くしか照らさない
   const absorb = w.lightAbsorb || 0, noCeil = !!w.noCeil;
-  const useD = !!(w.shady || w.corr || w.tube || w.neon || w.cave || w.suburb || w.field || w.city || w.isVoid || w.white || w.apart || w.forest || w.keep || w.pool || w.sky256 || w.memory || w.park22 || w.hosp || w.ship || (w.tun8n && w.tun8n.on) || (w.boxes && w.boxes.length) || (w.objs && w.objs.length)), cmask = w.ceilMask;
+  const useD = !!(w.singular || w.shady || w.corr || w.tube || w.neon || w.cave || w.suburb || w.field || w.city || w.isVoid || w.white || w.apart || w.forest || w.keep || w.pool || w.sky256 || w.memory || w.park22 || w.hosp || w.ship || (w.tun8n && w.tun8n.on) || (w.boxes && w.boxes.length) || (w.objs && w.objs.length)), cmask = w.ceilMask;
   // water：床はすべて水面。sky：天井の無い所は空の色（[r,g,b] 0〜1023 の明るさ）。floorDark：水の下を通る大きな影
   const water = !!w.water, sky = w.sky, fdk = w.floorDark;
   const wet = (w.hosp || w.ship) && !LDM ? w.wet : null, gloss = (w.hosp || w.ship) && !LDM && w.gloss ? w.gloss * 255 | 0 : 0;   // wet：水たまりの深さの地図（軍事病院） / gloss：床全体のつや（Level ZH 338）。濃さを wmask に残し、あとで映り込みを重ねる
@@ -133,6 +133,7 @@ function render(hh) {
   else if (w.fantasy) renderFantasy(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // Level Fantasy と、The Frontrooms
   else if (w.balls) renderBalls(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL);   // ボールの海（Level 421）
   else if (w.daydream) renderDaydream(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 白昼夢（Level 72）
+  else if (w.singular) renderSingular(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 特異点（Level -10000η）
   else if (w.cookie) renderCookie(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // クッキーの世界（Level 107η）
   else if (w.junk) renderJunk(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // ゴミの山と処理場（Level 63η）
   else if (w.sakura) renderSakura(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 桜並木（Level 393η）
@@ -259,7 +260,7 @@ function render(hh) {
 
   // 壁（昼の谷あいは、地図の端の壁を描かない。端は山肌が隠す）
   if (w.vale) zbuf.fill(1e9);
-  if (!w.corr && !w.tube && !w.neon && !w.cave && !w.suburb && !w.field && !w.city && !w.isVoid && !w.white && !w.apart && !w.forest && !w.keep && !w.pool && !w.sky256 && !w.memory && !w.park22 && !w.vale && !(w.court && w.court.on) && !(w.base71 && w.base71.on) && !(w.shady && w.shady.out)) for (let x = 0; x < W; x++) {
+  if (!w.singular && !w.corr && !w.tube && !w.neon && !w.cave && !w.suburb && !w.field && !w.city && !w.isVoid && !w.white && !w.apart && !w.forest && !w.keep && !w.pool && !w.sky256 && !w.memory && !w.park22 && !w.vale && !(w.court && w.court.on) && !(w.base71 && w.base71.on) && !(w.shady && w.shady.out)) for (let x = 0; x < W; x++) {
     const camX = 2 * x / W - 1;
     const rdx = dirX + plX * camX, rdy = dirY + plY * camX;
     let mx = Math.floor(cam.x), my = Math.floor(cam.y);

@@ -3,6 +3,7 @@
 // ・階の行き来は、連絡階段を歩く。段の途中で、同じ形の吹き抜けの写しへ移す（m1Climb）
 // ・地下 1 階のエレベーターは安全そうに見えるが、着くのは危険な階層だけ。まれに、似た別の階層へずれる（M1_LIFTS）
 // ・出口：エレベーター・通路の突き当たりの扉 → 作ってある危険な階層 ／ -1.5η・66η・6210η・190η・-8η・480η・-3η・-7η・1.1η は、行き先を作って登録すると現れる
+// ・出口（この作品だけ）：踊り場の磨かれた手すりを滑り下りる → Level -10000η
 // ・入口：-1.5η の扉 → 地下 2 階と 3 階の間の踊り場。0η・15η・66η・-61η は未作成（着く場所だけ用意してある：M1_IN）
 let levelm1 = null, lm1 = null;
 const M1_IN = { m15: 'm2', l0n: 'b2', l15n: 'b1', l66n: 'b3', lm61: 'm1' }, lm1On = L => scene === 'levelm1' && lm1 === L;
@@ -121,3 +122,8 @@ const M1_DO = {
   bump(s, L) { L.busy = true; state = 'transition'; setPrompt(''); const h = cam.h; let t = 0; animFn = dt => { t += dt; cam.h = Math.min(.92, h + Math.sin(Math.min(1, t / .28) * 1.57) * .42); if (t < .28) return; animFn = null; noiseHit(.2, 'lowpass', 160, 2, .6, .002); doGlitch(.5); L.busy = false; lm1Out('頭を、思いきりぶつけた。……目の前が、白くなる。', 1.1, '#fff', 'Level 480 η'); }; },
 };
 SPRITE_USE.m1obj = s => { const L = lm1; if (!L || L.busy) return; const c = lm1Cell(); if (c) return c.use(); if (lm1See(s)) M1_DO[s.src.kind](s, L); };
+
+// ---------- 踊り場の手すり → Level -10000η ----------
+// 記事では「Level -999η の手すりを、最下階まで滑り下りる」と着く。その -999η が未作成なので、それまでの代わり（この作品だけの入口）。-999η を登録すると、ここは消える
+const lm1Rail = () => { if (scene !== 'levelm1' || !lm1 || lm1.busy || state !== 'game' || l20Has('Level -999 η') || !l20Has('Level -10000 η')) return false; const pl = levelm1.plateAt.get(lm1I()); if (!pl || pl.id % 2 === 0) return false; const { u, v } = m1UV(pl, cam.x, cam.y), o = pl.S.o; return u > M1.U1 - .15 && Math.abs(v - 1) < .5 && Math.cos(cam.a) * o[0] + Math.sin(cam.a) * o[1] < -.6; };
+FLOOR_USE.push({ label: () => { if (!lm1Rail()) return ''; lm1Say('rail', '手すりが、そこだけ、鏡のように磨かれている。……映っているのは、白と黒の、市松模様だ。', 5.5); return '[E] 手すりに腰かけて、滑り下りる'; }, use: () => { if (!lm1Rail()) return; noiseHit(1.6, 'bandpass', 900, .8, .16, .3); const L = lm1, z = cam.h; lm1Out('手すりに腰かけて、手を離した。……下の階を過ぎても、止まらない。', 2, '#000', 'Level -10000 η'); let t = 0; animFn = dt => { if (!lm1On(L)) { animFn = null; return; } t += dt; cam.h = Math.max(.12, z - t * t * .3); }; } });
