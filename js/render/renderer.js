@@ -140,6 +140,7 @@ function render(hh) {
   else if (w.grove) renderGrove(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 安らぎの森（Level 3645η）
   else if (w.stars958) renderStars(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 天体観測（Level 958）
   else if (w.jungle) renderJungle(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
+  else if (w.nightwood) renderNightwood(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);   // 静寂、あるいは喧騒の森（Level 17η）
   else if (w.field) renderField(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
   // 晴れた街（Level 11）
   else if (w.city === 'cn') renderCityN(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL);   // 拡張都市 η
@@ -347,6 +348,7 @@ function render(hh) {
 
   // 立体の箱（机・カウンター・椅子・人の体など）
   if (useD && w.boxes && !w.corr) drawBoxes(w, dirX, dirY, F, horizon, eye, LL, VL, fogK, absorb);
+  if (w.nightwood) w17Fall(w, dirX, dirY, plX, plY, F, horizon, eye);   // 雨・雪・花びら
   // Level 0 の、白いパネルの通路（Level 8η へ）
   if (w.tun8n && w.tun8n.on) l0TunDraw(w, dirX, dirY, F, horizon, eye, VL, fogK);
   // OBJ から読み込んだモデル（js/world/obj.js の objPut で置く）

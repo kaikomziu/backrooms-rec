@@ -1,0 +1,108 @@
+// ---------- Level 17η（静寂、あるいは喧騒の森）の地形 ----------
+// ・どの向きも 96 マスで一周する、起伏のある夜の森。区画の座標は 0〜96、世界の座標は +32（一周の計算は Level 14η の n14B・n14W・n14I・n14Near を使う）
+// ・高さは w.hm（1 マスを 6 個に分けた格子）。地面の種類は w.kind：0 落ち葉 / 1 小道 / 2 草地 / 3 岩 / 4 雪 / 5 水 / 6 濡れた土
+// ・はじめの所：茂みの中を上る石段と、丸太の手すり。上った先に、丸太小屋が 1 軒
+// ・建物は、丸太小屋 3 軒とテント 4 つだけ（w.homes）。どれも扉を閉めて固定でき、中に電池・水・ピスタチオがある
+// ・場所：満開の桜 / 雪 / 岩肌 / 霧雨 / 樫の木 / 滝のある谷（w.zone）
+const N17Z = { sakura: { x: 70, y: 20, r: 5 }, snow: { x: 77, y: 64, r: 9 }, rock: { x: 48, y: 82, r: 8 }, rain: { x: 13, y: 74, r: 11 }, oak: { x: 45, y: 15, r: 4.5 }, fall: { x: 54, y: 52, r: 4 } };
+const N17S = { x: 22, y0: 37, y1: 31, n: 20, up: 1.8 };       // 石段：下の端・上の端・段の数・上る高さ
+let n17T = null;
+function n17Tex() {
+  if (n17T) return n17T; n14Tex(); const B = n36Tex(), R = mulberry32(1717), tint = (c, f) => { const n = c.w * c.h, o = { w: c.w, h: c.h, a: c.a, r: new Uint8Array(n), g: new Uint8Array(n), b: new Uint8Array(n) }; for (let i = 0; i < n; i++) { const v = f(c.r[i], c.g[i], c.b[i], (i / c.w | 0) / c.h); o.r[i] = Math.min(255, v[0]); o.g[i] = Math.min(255, v[1]); o.b[i] = Math.min(255, v[2]); } return o; };
+  const draw = (w, h, f) => { const c = document.createElement('canvas'); c.width = w; c.height = h; const q = c.getContext('2d', { willReadFrequently: true }); f(q); const d = q.getImageData(0, 0, w, h).data, n = w * h, o = { w, h, r: new Uint8Array(n), g: new Uint8Array(n), b: new Uint8Array(n), a: new Uint8Array(n) }; for (let i = 0; i < n; i++) { o.r[i] = d[i * 4]; o.g[i] = d[i * 4 + 1]; o.b[i] = d[i * 4 + 2]; o.a[i] = d[i * 4 + 3] > 110 ? 1 : 0; } return o; };
+  const leafy = (r, g, b) => g > r && g > b * 1.2;
+  return n17T = {
+    ...B, pink: B.tree.map(t => tint(t, (r, g, b) => leafy(r, g, b) ? [172 + g * .7, 104 + g * .66, 112 + g * .6] : [r * .8, g * .7, b * .7])), snowy: B.tree.map(t => tint(t, (r, g, b, y) => leafy(r, g, b) && g > 92 ? [196 + g * .3, 196 + g * .3, 188 + g * .3] : [r * .8, g * .85, b * .95])),
+    // 滝：白い筋を、時間でずらして 4 枚
+    fall: [0, 1, 2, 3].map(k => draw(64, 128, q => { const S = mulberry32(5); for (let i = 0; i < 90; i++) { const x = 6 + S() * 52, l = 18 + S() * 40, y = (S() * 128 + k * 32) % 128, v = 150 + S() * 105 | 0; q.strokeStyle = `rgb(${v - 14},${v - 4},${v})`; q.lineWidth = 1 + S() * 2; for (const o of [0, -128]) { q.beginPath(); q.moveTo(x, y + o); q.lineTo(x + (S() - .5) * 3, y + o + l); q.stroke(); } } })),
+    // 人の形の影。テントの外を通る
+    shade: draw(60, 130, q => { q.fillStyle = '#fff'; q.beginPath(); q.ellipse(30, 17, 11, 14, 0, 0, 7); q.fill(); q.fillRect(25, 26, 10, 10); q.beginPath(); q.moveTo(12, 38); q.quadraticCurveTo(30, 28, 48, 38); q.lineTo(51, 84); q.lineTo(45, 84); q.lineTo(43, 52); q.lineTo(42, 130); q.lineTo(32, 130); q.lineTo(30, 86); q.lineTo(28, 130); q.lineTo(18, 130); q.lineTo(17, 52); q.lineTo(15, 84); q.lineTo(9, 84); q.fill(); }),
+    R, stone: (t => { const n = t.r.length, o = { r: new Uint8Array(n), g: new Uint8Array(n), b: new Uint8Array(n) }; for (let i = 0; i < n; i++) { const g = t.g[i], m = Math.max(0, g - t.r[i]) * .8; o.r[i] = Math.min(255, t.r[i] + m * .8); o.g[i] = g - m * .2; o.b[i] = Math.min(255, t.b[i] + m * .45); } return o; })(B.stone),      // 苔の緑を、くすませた石
+  };
+}
+// 高さを、なめらかに読む（区画の座標）
+function n17H(w, x, y) {
+  const S = N14.P * N14.N, u = n14B(x) * N14.N, v = n14B(y) * N14.N, i = Math.floor(u), j = Math.floor(v), a = u - i, b = v - j, i0 = i % S, i1 = (i + 1) % S, k = j % S * S, l = (j + 1) % S * S, A = w.hm;
+  return (A[k + i0] * (1 - a) + A[k + i1] * a) * (1 - b) + (A[l + i0] * (1 - a) + A[l + i1] * a) * b;
+}
+// 歩く高さ：石段の上では、段の高さ
+const n17Step = (x, y) => { const s = N17S, X = n14B(x), Y = n14B(y); return Math.abs(X - s.x) < .85 && Y < s.y0 && Y > s.y1 ? Math.floor((s.y0 - Y) / (s.y0 - s.y1) * s.n) + 1 : 0; };
+const n17Floor = (w, x, y) => { const k = n17Step(x, y); return k ? w.z0 + k / N17S.n * N17S.up : n17H(w, x, y); };
+
+function buildLevel17n(seed) {
+  const T = n17Tex(), TJ = N14T, R = mulberry32(seed + 1700), { P, M, MW, N } = N14, S = P * N, K = l20Kit(), { BOX, use, boxes, sprites } = K, rr = (a, b) => a + R() * (b - a), pk = a => a[R() * a.length | 0], sm = l20Sm, tau = 6.2831853 / P, Z = N17Z;
+  const hm = new Float32Array(S * S), kind = new Uint8Array(S * S), rgb = new Uint8Array(S * S * 3), clear = new Float32Array(P * P * 4).fill(9), dap = new Float32Array(S * S), meshes = [], cards = [], buck = new Map(), homes = [], lamps = [];
+  const nz = (x, y, per, s) => { x *= per / P; y *= per / P; const X = Math.floor(x), Y = Math.floor(y), u = x - X, v = y - Y, a = u * u * (3 - 2 * u), b = v * v * (3 - 2 * v), m = q => ((q % per) + per) % per, h = (i, j) => l9Hash(m(i), m(j), per * 31 + s), p = h(X, Y), q = h(X + 1, Y), r = h(X, Y + 1), t = h(X + 1, Y + 1); return p + (q - p) * a + (r + (t - r) * a - p - (q - p) * a) * b; };
+  const p1 = R() * 6, p2 = R() * 6, W2 = (x, y, o) => Math.hypot(n14W(x - o.x), n14W(y - o.y)), river = x => 56 + Math.sin(x * tau + p1) * 2 + Math.sin(x * tau * 3 + p2) * 1.2; Z.fall.y = river(54) - 4.4;
+  // ================= 高さ =================
+  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const x = (i + .5) / N, y = (j + .5) / N; hm[j * S + i] = (nz(x, y, 8, seed & 63) - .5) * 3.4 + (nz(x, y, 20, 7) - .5) * 1.3 + (nz(x, y, 96, 9) - .5) * .14; }
+  const flat = (x, y, r, soft, z) => { if (z === undefined) z = hm[n14I(x, y)]; const c = Math.ceil((r + soft) * N), X = x * N | 0, Y = y * N | 0; for (let j = -c; j <= c; j++) for (let i = -c; i <= c; i++) { const k = 1 - sm(r, r + soft, Math.hypot(i, j) / N); if (k > 0) { const o = ((Y + j + S) % S) * S + (X + i + S) % S; hm[o] += (z - hm[o]) * k; } } return z; };
+  { const c = Z.rock; for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const d = W2((i + .5) / N, (j + .5) / N, c); if (d < c.r + 3) hm[j * S + i] += (1 - sm(c.r * .3, c.r + 3, d)) * (1.7 + Math.floor(nz(i / N, j / N, 48, 4) * 5) * .16); } }
+  const z0 = -.2, s = N17S; flat(s.x, 23, 6.8, 6, z0 + s.up); flat(s.x, 41, 3.6, 3, z0);
+  for (let j = (s.y1 - 1) * N; j < (s.y0 + 1) * N; j++) for (let i = (s.x - 6) * N; i < (s.x + 6) * N; i++) { const x = (i + .5) / N, y = (j + .5) / N, t = Math.max(0, Math.min(1, (s.y0 - y) / (s.y0 - s.y1))), k = 1 - sm(1, 5.5, Math.abs(x - s.x)), z = z0 + t * s.up - (Math.abs(x - s.x) < .8 ? .09 : -.05 * Math.sin(x * 5)); hm[j * S + i] += (z - hm[j * S + i]) * k; }
+  // ================= 道・川・地面の色 =================
+  const HM = [[22, 23, 0], [62, 43, 0], [84, 86, 0], [38, 48, 1], [89, 36, 1], [31, 91, 1], [61, 68, 1]], open = [{ x: s.x, y: 40.5, r: 1.7 }, ...HM.map(([x, y, t]) => ({ x, y, r: t ? 2.3 : 3.2 })), { ...Z.sakura, r: 5.6 }, { ...Z.oak, r: 4.4 }, { x: s.x, y: 19.5, r: 4.6 }];
+  for (const [x, y, t] of HM.slice(1)) flat(x, y, t ? 1.9 : 2.7, 3.4);
+  const near = new Float32Array(S * S).fill(9), stamp = (x, y, w0) => { const c = 10, X = x * N | 0, Y = y * N | 0; for (let j = -c; j <= c; j++) for (let i = -c; i <= c; i++) { const o = ((Y + j + S) % S) * S + ((X + i) % S + S) % S, d = Math.hypot(i, j) / N - w0; if (d < near[o]) near[o] = d; } };
+  const trail = (a, b, wob) => { const dx = n14W(b[0] - a[0]), dy = n14W(b[1] - a[1]), L = Math.hypot(dx, dy); for (let i = 0, m = Math.ceil(L * 3); i <= m; i++) { const t = i / m, o = Math.sin(t * 3.1416) * wob * Math.sin(t * 6 + .8); stamp(n14B(a[0] + dx * t - dy / L * o), n14B(a[1] + dy * t + dx / L * o), .32); } };
+  trail([s.x, 30.4], [22, 24.6], 0); trail([s.x, 37], [38, 50], 2.6); trail([38, 50], [61, 45], 3); trail([22, 20], [45, 15], 3); trail([45, 15], [70, 20], 2.4); trail([61, 45], [89, 38], 3); trail([61, 45], [61, 70], 2.6); trail([61, 70], [84, 88], 3.4); trail([38, 50], [13, 74], 3); trail([13, 74], [31, 93], 2.4); trail([31, 93], [48, 82], 2); trail([48, 82], [61, 70], 2);
+  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) {
+    const x = (i + .5) / N, y = (j + .5) / N, o = j * S + i, a = nz(x, y, 48, 1), b = nz(x, y, 192, 2), v = b * .5 + l9Hash(i, j, 3) * .5, dr = Math.abs(n14W(y - river(x))) - .55 - .15 * Math.sin(x * tau * 5); let d0 = 9; for (const q of open) d0 = Math.min(d0, W2(x, y, q) - q.r); let k = d0 + (a - .5) * 1.4 < 0 ? 2 : 0;
+    hm[o] -= .55 * (1 - sm(-.2, 2.6, dr)); if (near[o] + (b - .5) * .3 < 0) k = 1; const W = z => 1 - sm(z.r * .72, z.r, W2(x, y, z) + (a - .5) * 2.4), sn = W(Z.snow), rk = W(Z.rock), wt = W(Z.rain); if (rk > .5 && k !== 1) k = 3; if (sn > .5) k = 4; if (wt > .5) k = 6; if (dr < .1 && dr > -.02) k = 3; if (dr < 0) k = 5;
+    const C = k === 1 ? [104 + v * 34, 88 + v * 28, 66 + v * 22] : k === 2 ? [66 + v * 32, 88 + v * 34, 46 + v * 20] : k === 3 ? [106 + v * 60, 106 + v * 58, 100 + v * 54] : k === 4 ? [206 + v * 40, 212 + v * 38, 224 + v * 30] : k === 6 ? [58 + v * 26, 56 + v * 24, 44 + v * 18] : [82 + v * 48, 68 + v * 38, 46 + v * 26]; if (W2(x, y, Z.sakura) < 3.2 + a * 2 && l9Hash(i, j, 8) < .55) { C[0] = 214; C[1] = 168; C[2] = 184; }
+    kind[o] = k; for (let q = 0; q < 3; q++) rgb[o * 3 + q] = C[q]; const e = nz(x, y, 192, 5) * .6 + nz(x, y, 96, 6) * .4; dap[o] = .42 + 1.9 * sm(.52, .72, e + (k === 2 ? .12 : k === 1 ? .05 : 0) + (sn + wt) * .08);
+    if (i % 3 === 1 && j % 3 === 1) clear[(j / 3 | 0) * P * 2 + (i / 3 | 0)] = Math.min(d0, near[o] - .15, dr - .2, Math.abs(x - s.x) < 1.1 && y > s.y1 - 1 && y < s.y0 + 1 ? -1 : 9);
+  }
+  { const f = Z.fall; flat(f.x, f.y, 3, .75, hm[n14I(f.x, river(f.x))] + 2.7); }
+  const cl = (x, y) => clear[(n14B(y) * 2 | 0) * P * 2 + (n14B(x) * 2 | 0)], w = { name: 'level17n', open: true, field: true, nightwood: true, noCeil: true, wrapP: P, MW, MH: MW, map: new Uint8Array(0), nmask: new Uint8Array(1), LR: 1, fogK: .05, eye: .55, fog: [10, 13, 20], tex: {}, floor: new Uint8Array(0), floorVar: new Uint8Array(0), seed, hm, kind, rgb, clear, dap, z0, all: boxes, boxes: [], props: sprites, sprites, boxFar: 30, boxMin: 1.4, meshes, cards, buck, homes, near: [], ml: .2, t: 0, moon: { az: -Math.PI / 2 + .1, el: .72, ph: .5 }, cloud: .3, rain: 0, flash: 0, zone: Z, river };
+  const H = (x, y) => n17H(w, x, y), kit = (x, y, r, far = 44) => { const B = l2Kit(w, [], (p, n) => .74 + .2 * n[2] + .1 * n[0]), m = { x, y, r, far, q: B.Q }; meshes.push(m); return Object.assign(B, { m }); };
+  // ================= 石段と、丸太の手すり =================
+  { const dy = (s.y0 - s.y1) / s.n; for (let k = 0; k < s.n; k++) { const y = s.y0 - (k + 1) * dy, z = z0 + (k + 1) / s.n * s.up; let x = s.x - .82; while (x < s.x + .7) { const l = Math.min(s.x + .84 - x, rr(.38, .8)), c = rr(.8, 1.12); BOX(x + .008, y - .02, x + l - .008, y + dy, z - .13, z - R() * .012, { tex: T.stone, k: c, far: 30 }); x += l; } }
+    for (const [sx, a, b] of [[-1.02, 0, 1], [1.02, .45, 1]]) { const B = kit(s.x + sx, (s.y0 + s.y1) / 2, 3.4), at = t => [s.x + sx, s.y0 - t * (s.y0 - s.y1), z0 + t * s.up], n = Math.round((b - a) * 6), wob = () => (R() - .5) * .05; for (let k = 0; k <= n; k++) { const q = at(a + (b - a) * k / n); B.tube([[q[0], q[1], q[2] - .1], [q[0] + wob(), q[1] + wob(), q[2] + .46]], .045, T.log, [200, 192, 182], 8); } for (const h of [.2, .4]) for (let k = 0; k < n; k++) { const p = at(a + (b - a) * k / n), q = at(a + (b - a) * (k + 1) / n); B.tube([[p[0] + .03, p[1] + .1, p[2] + h + wob()], [q[0] + .03, q[1] - .1, q[2] + h + wob()]], .032, T.log, [210, 202, 190], 8); } }
+  }
+  // ================= 丸太小屋とテント。正面は、どれも南（y の大きい側） =================
+  const goods = (h, x, y, z) => {      // 電池と懐中電灯・水・ピスタチオ
+    const z1 = z + .001, put = (id, dx, dy, bs) => { const B = bs.map(([a, b, c, d, e, f, col, o]) => BOX(x + dx + a, y + dy + b, x + dx + c, y + dy + d, z1 + e, z1 + f, { col, far: 9, ...o })), u = use(x + dx, y + dy, 'w17obj', { o: id, h: .3 }); u.boxes = B; u.home = h; };
+    put('cell', -.3, 0, [[-.09, -.02, .05, .02, 0, .04, [44, 46, 50]], [.05, -.03, .09, .03, 0, .06, [70, 72, 78]], [-.06, .06, -.03, .1, 0, .07, [196, 150, 60]], [0, .06, .03, .1, 0, .07, [196, 150, 60]]]); put('water', 0, .02, [[-.03, -.03, .03, .03, 0, .14, [222, 206, 172]], [-.031, -.031, .031, .031, .04, .09, [250, 246, 236]], [-.015, -.015, .015, .015, .14, .17, [86, 120, 160]]]); put('nuts', .3, 0, [[-.09, -.07, .09, .07, 0, .13, [164, 136, 96]], [-.07, -.05, .07, .05, .13, .17, [150, 122, 84]], [-.04, -.03, .04, .03, .17, .18, [168, 178, 112]]]);
+  };
+  for (const [x, y, tent] of HM) {
+    const z = H(x, y), h = { x, y, z, tent: !!tent, shut: false, n: homes.length, leaf: [], got: {} }; homes.push(h);
+    if (!tent) {
+      const hx = 1.35, hy = 1.1, L = { tex: T.log, solid: true, far: 44 }, B = (a, b, c, d, e, f, o) => BOX(x + a, y + b, x + c, y + d, z + e, z + f, o); h.hx = hx; h.hy = hy; h.fy = y + hy;
+      B(-hx, -hy - .06, hx, -hy + .06, -.3, 1, L); for (const q of [-1, 1]) { B(q * hx - .06, -hy, q * hx + .06, hy, -.3, 1, L); B(q > 0 ? .3 : -hx, hy - .06, q > 0 ? hx : -.3, hy + .06, -.3, 1, L); for (const v of [-1, 1]) B(q * hx - .1, v * hy - .1, q * hx + .1, v * hy + .1, -.3, 1.02, { tex: T.log, far: 34 }); } B(-.3, hy - .06, .3, hy + .06, .84, 1, { tex: T.log, far: 44 }); B(-hx, -hy, hx, hy, -.05, .012, { tex: T.plank });
+      for (const q of [-.85, .85]) B(q - .2, hy - .075, q + .2, hy + .075, .42, .76, { tex: T.window, fit: true, far: 44 });
+      h.open = B(.3, hy + .06, .36, hy + .64, .012, .83, { tex: T.door, fit: true, far: 24 }); h.leaf = [B(-.3, hy - .035, .3, hy + .035, .012, .84, { tex: T.door, fit: true, far: 30 }), B(-.36, hy - .11, .36, hy - .06, .4, .47, { tex: T.log, far: 14 }), B(-.24, hy - .3, .2, hy - .12, .012, .2, { tex: T.plank, far: 14 })];
+      const Q = kit(x, y, 2.4), e = .42, zr = z + 1.75; for (const q of [-1, 1]) { const ex = q * (hx + .35), dz = .75 / hx, zE = z + 1 - .35 * dz + .06, l = Math.hypot(1.75 - 1, hx); for (const v of [1, -1]) Q.quad([[x, y - hy - e, zr], [x, y + hy + e, zr], [x + ex, y + hy + e, zE], [x + ex, y - hy - e, zE]], [0, 0, 2.6, 0, 2.6, 2, 0, 2], [q * .75 / l * v, 0, hx / l * v], v > 0 ? T.shingle : T.plank, v > 0 ? [190, 186, 180] : [120, 112, 100]); }
+      for (const q of [-1, 1]) for (const v of [1, -1]) Q.quad([[x, y + q * hy, zr - .05], [x, y + q * hy, zr - .05], [x + hx, y + q * hy, z + .98], [x - hx, y + q * hy, z + .98]], [.5, 0, .5, 0, 1.4, .8, 0, .8], [0, q * v, 0], T.log);
+      B(-1.27, -1, -.55, -.35, .012, .2, { tex: T.plank, solid: true, far: 18 }); B(-1.25, -.98, -.57, -.37, .2, .26, { tex: T.cloth, far: 18 }); B(-1.24, -.95, -1.04, -.42, .26, .31, { col: [222, 218, 204], far: 14 }); B(.3, -1, 1.24, -.6, .33, .36, { tex: T.plank, solid: true, far: 18 }); for (const a of [.34, 1.18]) for (const b of [-.97, -.65]) B(a, b, a + .04, b + .04, 0, .33, { tex: T.plank, far: 14 });
+      goods(h, x + .72, y - .78, z + .36); const lx = 1.12; B(lx - .035, -.95, lx + .035, -.88, .36, .37, { col: [50, 50, 52] }); B(lx - .028, -.943, lx + .028, -.887, .37, .45, { col: [255, 214, 140], emit: .9 }); B(lx - .035, -.95, lx + .035, -.88, .45, .47, { col: [50, 50, 52] }); lamps.push([x + .6, y - .4, .55, 2.1]);
+      const b = use(x - .9, y - .62, 'w17obj', { o: 'bed' }), d = use(x, y + hy, 'w17obj', { o: 'door', reach: 1.1 }); b.home = d.home = h;
+    } else {
+      const hw = 1, l = 1.15, zt = 1.2, C = [T.canvas, T.canvasB][h.n & 1], Q = kit(x, y, 1.7), F = kit(x, y, 1.7), k = 1 / Math.hypot(zt, hw); h.hx = .8; h.hy = l; h.fy = y + l; h.C = C;
+      for (const q of [-1, 1]) for (const v of [1, -1]) Q.quad([[x, y - l, z + zt], [x, y + l, z + zt], [x + q * hw, y + l, z], [x + q * hw, y - l, z]], [0, 0, 2, 0, 2, 1.3, 0, 1.3], [q * zt * k * v, 0, hw * k * v], C, v > 0 ? [200, 200, 200] : [150, 150, 150]);
+      for (const v of [1, -1]) { Q.quad([[x, y - l, z + zt], [x, y - l, z + zt], [x + hw, y - l, z], [x - hw, y - l, z]], [.5, 0, .5, 0, 1.5, 1.3, 0, 1.3], [0, -v, 0], C, [170, 170, 170]); F.quad([[x, y + l, z + zt], [x, y + l, z + zt], [x + hw, y + l, z], [x - hw, y + l, z]], [.5, 0, .5, 0, 1.5, 1.3, 0, 1.3], [0, v, 0], C, [170, 170, 170]); for (const q of [-1, 1]) Q.quad([[x + q * .02, y + l, z + zt], [x + q * .02, y + l, z + zt], [x + q * hw, y + l, z], [x + q * .42, y + l + .1, z]], [.5, 0, .5, 0, 1.2, 1.3, .7, 1.3], [0, v, 0], C, [160, 160, 160]); }
+      F.m.off = true; h.flap = F.m; for (const q of [-1, 1]) { for (const v of [-1, 1]) Q.tube([[x + v * (hw + .02), y + q * (l + .03), z], [x - v * .05, y + q * (l + .03), z + zt + .07]], .018, T.log, [180, 170, 150], 6); Q.tube([[x, y + q * l, z + zt], [x, y + q * (l + .8), z]], .006, T.log, [200, 196, 180], 4); BOX(x + q * .86 - .05, y - l, x + q * .86 + .05, y + l, z, z + .5, { hidden: true, solid: true }); } BOX(x - .9, y - l - .05, x + .9, y - l + .05, z, z + .5, { hidden: true, solid: true });
+      BOX(x - .74, y - l + .04, x + .74, y + l - .06, z, z + .012, { col: [92, 84, 70], far: 20 }); BOX(x - .7, y - .95, x - .16, y + .55, z + .012, z + .07, { tex: T.cloth, far: 18 }); BOX(x - .62, y - .93, x - .24, y - .68, z + .07, z + .12, { col: [214, 210, 196], far: 14 }); h.leaf = [BOX(x - .6, y + l - .04, x + .6, y + l + .04, z, z + .5, { hidden: true }), BOX(x - .3, y + l - .3, x + .3, y + l - .08, z + .012, z + .16, { tex: T.stone, far: 14 })]; h.leaf[0].ghost = true;
+      goods(h, x + .4, y - .8, z + .012); lamps.push([x + .2, y - .2, .8, 1.5]); BOX(x + .02, y - .42, x + .08, y - .36, z + .012, z + .1, { col: [255, 214, 140], emit: .8 }); const b = use(x - .4, y - .2, 'w17obj', { o: 'bed' }), d = use(x, y + l, 'w17obj', { o: 'door', reach: 1.1 }); b.home = d.home = h;
+    }
+    n17Shut(h, false);
+  }
+  // ================= 滝・桜・樫・岩 =================
+  { const f = Z.fall, y = f.y + 3.5, z = H(f.x, y + .3); w.falls = [-.45, 0, .45].map((d, k) => { const c = { x: f.x + d, y: y + Math.abs(d) * .3, z: z - .1, h: 2.85, w: .8, t: T.fall[k], k: 1.5, far: 40, s: k }; cards.push(c); return c; }); }
+  const trunk = (x, y, r) => { const k = (n14B(y) | 0) * P + (n14B(x) | 0); if (!buck.has(k)) buck.set(k, []); buck.get(k).push([n14B(x), n14B(y), r]); }, tree = (x, y, h, set, o = {}) => { x = n14B(x); y = n14B(y); cards.push({ x, y, z: H(x, y) - .06, h, w: h * .676, t: pk(set), k: rr(.75, 1.15), f: R() < .5, far: 40, tree: true, ...o }); trunk(x, y, .12 + h * .012); };
+  tree(Z.sakura.x, Z.sakura.y, 5.6, T.pink, { k: 1.7, w: 5.4, glow: .05 }); tree(Z.oak.x, Z.oak.y, 8.4, [T.tree[2]], { w: 8.2, k: 1.1 }); for (const [k, r] of [['sakura', 1.3], ['oak', 1.4]]) use(Z[k].x, Z[k].y + .3, 'w17obj', { o: k, reach: r });
+  for (let k = 0; k < 46; k++) { const a = R() * 6.28, d = Math.sqrt(R()) * Z.rock.r, x = Z.rock.x + Math.cos(a) * d, y = Z.rock.y + Math.sin(a) * d, r = rr(.12, .5), z = H(x, y); if (cl(x, y) < .5) continue; const c = rr(120, 160); BOX(x - r, y - r * .8, x + r, y + r * .8, z - .3, z + r * .9, { tex: T.stone, solid: r > .2, far: 30 }); BOX(x - r * .6, y - r * .9, x + r * .7, y + r * .6, z - .3, z + r * 1.2, { tex: T.stone, far: 30, col: [c, c, c] }); }
+  // ================= 木と下草 =================
+  const inHome = (x, y, r) => homes.some(h => Math.abs(n14W(x - h.x)) < 1.6 + r && Math.abs(n14W(y - h.y)) < 1.6 + r), zoneOf = (x, y, k) => W2(x, y, Z[k]) < Z[k].r * .86;
+  for (let y = 0; y < P; y += 1.92) for (let x = 0; x < P; x += 1.92) { const X = x + .96 + rr(-.8, .8), Y = y + .96 + rr(-.8, .8), d = cl(X, Y), sn = zoneOf(X, Y, 'snow'), rk = zoneOf(X, Y, 'rock'); if (d < .35 || inHome(X, Y, .3) || R() < (rk ? .8 : sn ? .62 : nz(X, Y, 8, 77) > .62 ? .6 : .06) || W2(X, Y, Z.fall) < 3.6) continue; tree(X, Y, rr(5.6, 9), sn ? T.snowy : T.tree); }
+  for (let k = 0; k < 6800; k++) { const X = R() * P, Y = R() * P, d = cl(X, Y), q = R(); if (d < .08 || (Math.abs(X - s.x) < 2.3 && Math.abs(Y - 36) < 6) || inHome(X, Y, .1) || zoneOf(X, Y, 'snow') || (zoneOf(X, Y, 'rock') && q > .2)) continue; const add = (h, t, far) => cards.push({ x: X, y: Y, z: H(X, Y) - .03, h, w: h * t.w / t.h, t, k: .8 + R() * .5, f: R() < .5, far }); if (q < .4) add(rr(.4, 1.1), pk(T.bush), 20); else if (q < .5) add(rr(1.4, 2.8), pk(T.sap), 24); else add(rr(.25, .5), pk(T.fern), 13); }
+  // 写真のとおり、石段の両わきは、こんもりした茂み。葉に月明かりが当たる
+  for (let k = 0; k < 74; k++) { const e = R() < .5 ? -1 : 1, y = rr(s.y1 - 1, s.y0 + 1.4), t = pk(R() < .7 ? T.bush : T.fern), h = rr(.4, 1.2), x = s.x + e * (1.2 + h * t.w / t.h * .5 + rr(0, 1.9)); cards.push({ x, y, z: H(x, y) - .04, h, w: h * t.w / t.h, t, k: rr(.7, 1.9), f: R() < .5, far: 24 }); } for (const [x, y, h] of [[-2.5, 36, 7], [2.7, 35, 7.6], [-3.2, 32.6, 8], [2.9, 31.8, 7], [-2.3, 38.9, 6.4], [3.4, 38.4, 7.4]]) tree(s.x + x, y, h, T.tree);
+  // ================= 灯り。区画の座標から、世界の座標へ =================
+  const LG = 3, ln = P * LG, lg = new Float32Array(ln * ln); for (const [a, b, p, r] of lamps) for (let y = Math.floor((b - r) * LG); y < (b + r) * LG; y++) for (let x = Math.floor((a - r) * LG); x < (a + r) * LG; x++) { const d = Math.hypot(x / LG - a, y / LG - b) / r; if (d < 1) lg[((y % ln) + ln) % ln * ln + ((x % ln) + ln) % ln] += p * (1 - d) ** 1.4; }
+  w.lampAt = (x, y) => lg[Math.min(ln - 1, y * LG | 0) * ln + Math.min(ln - 1, x * LG | 0)]; w.sampleFn = (x, y) => Math.min(1, w.ml * 1.25 + w.flash * .6 + w.lampAt(n14B(x - M), n14B(y - M)));
+  for (const b of boxes) { b.x0 += M; b.x1 += M; b.y0 += M; b.y1 += M; if (b.far === undefined) b.far = 26; } for (const q of sprites) { q.x += M; q.y += M; } for (const m of meshes) { m.x += M; m.y += M; for (const q of m.q) { if (q.tex.r) q.tex = q.tex.pair || (q.tex.pair = { near: q.tex, far: q.tex }); for (let k = 0; k < 4; k++) { q.P[k * 3] += M; q.P[k * 3 + 1] += M; } } }
+  w.spawn = { x: s.x + M, y: 40.6 + M, a: -Math.PI / 2 }; return w;
+}
+// 扉・幕を閉めて、固定する
+function n17Shut(h, on) { h.shut = on; if (h.open) h.open.hidden = on; if (h.flap) h.flap.off = !on; h.leaf.forEach((b, k) => { b.hidden = !on || !!b.ghost; b.solid = on && k === 0; }); }

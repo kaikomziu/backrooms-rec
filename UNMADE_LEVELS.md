@@ -4,7 +4,7 @@
 
 行き方やゲーム中の文章は [UNMADE_LEVELS_DETAIL.md](UNMADE_LEVELS_DETAIL.md) にあります。
 
-最終更新：v0.103.0（2026-12-28 13:21）
+最終更新：v0.104.0（2026-12-28 13:42）
 
 | 優先度 | どんな階層か | 数 |
 |---|---|---|
@@ -27,7 +27,6 @@
 
 | 作る階層 | どこから行けるか |
 |---|---|
-| **Level 17η** | Level 5η、Level 14η、Level 20η、Level 53η、Level 43η |
 | **Level 178η** | Level 3008η、Level 8η、Level 53η、Level 420η、Level 6.1η |
 | **Level -753η** | Level 8η、Level 3008η、Level 420η、Level 64η、Level 6.1η |
 
@@ -36,6 +35,8 @@
 | 作る階層 | どこから行けるか |
 |---|---|
 | **Level 6η** | Level 8η、Level 5η、Level 53η、Level 20η |
+| **Level 9η** | Level 8η、Level 53η、Level 256η、Level 17η |
+| **Level 13η** | Level 8η、Level 5η、Level 6.1η、Level 17η |
 | **Level 200η** | Level 8η、Level ??? η、Level 420η、Level 6.1η |
 | **Level 519η** | Level 8η、Level 420η、Level 176η、Level 6.1η |
 | **Level 23η** | Level 8η、Level 5η、Level 107η、Level 6.1η |
@@ -44,10 +45,8 @@
 
 | 作る階層 | どこから行けるか |
 |---|---|
-| **Level 9η** | Level 8η、Level 53η、Level 256η |
 | **Level 569η** | Level 3008η、Level 8η、The Backrooms Expansion City η |
 | **Level 69η** | Level 9、Level 20η、Level 64η |
-| **Level 13η** | Level 8η、Level 5η、Level 6.1η |
 | **Level 966η** | Level 8η、Level 64η、Level 6.1η |
 | **Level 66η** | Level 8η、Level -1η、Level 6.1η |
 
@@ -127,7 +126,8 @@
 - **Level 72** から：7.1、73、1036、1039、3004
 - **Level 53η** から：Level → η
 - **Level 4η** から：258η
-- **Level 43η** から：44η、113η、Level UNDERGROUND η（ほかに、上の 17η・339η・995η）
+- **Level 43η** から：44η、113η、Level UNDERGROUND η（ほかに、上の 339η・995η）
+- **Level 17η** から：11η、15η、42η、51η、55η、370η（ほかに、上の 9η・13η）
 - **Level 176η** から：-2η、500η、977η
 - **Level -1η** から：6210η、190η、-8η、480η、-7η、1.1η
 - **Level -10000η** から：10000η（ほかに、入口の -999η）
