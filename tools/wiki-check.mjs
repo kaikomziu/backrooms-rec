@@ -18,7 +18,7 @@ if (by.size !== L.length) ng('id が重なっている');
 for (const l of L) {
   for (const k of ['no', 'name', 'ja', 'cat', 'safe', 'sum']) if (!l[k]) ng(l.id, k, 'が無い');
   for (const k of ['traits', 'solve', 'tips']) if (!l[k]?.length) ng(l.id, k, 'が無い');
-  if (!l.out.length && !['void', 'frontrooms'].includes(l.id)) ng(l.id, '出口が無い');
+  if (!l.out.length && !['void', 'frontrooms', 'levelfinal'].includes(l.id)) ng(l.id, '出口が無い');
   if (!Object.values(M).some(m => m.lv === l.id)) ng(l.id, '地図が無い');
   const from = L.filter(f => f.out.some(o => o.to === l.id)); if (!from.length && !l.noIn) ng(l.id, '入口が無い'); if (from.length && l.noIn) ng(l.id, '入口があるのに noIn が付いている');
   for (const o of l.out) { if (typeof o.to === 'string' ? !by.has(o.to) : !o.to?.none) ng(l.id, '行き先が分からない', JSON.stringify(o)); if (!o.how) ng(l.id, '行き方が無い'); }

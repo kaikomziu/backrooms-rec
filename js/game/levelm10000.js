@@ -63,7 +63,7 @@ function updateLevelm10000(dt) {
   // すべる音・風
   if (!deep && (L.hiss -= dt) < 0) { L.hiss = .22; if (sp > .5) noiseHit(.5, 'bandpass', 900 + sp * 260, .7, Math.min(.09, sp * .014), .12); if (sp > 2.4) noiseHit(.6, 'lowpass', 380, .6, Math.min(.16, sp * .022), .16); }
   if (!deep && (L.br = (L.br || 5) - dt) < 0) { L.br = 5 + Math.random() * 3; noiseHit(.8, 'bandpass', 1000, 1.2, .045, .3); }       // 白い息
-  snHoles(L, w); if (L.busy) return; snRopes(L, w); snGun(dt, L, w); if (L.busy) return; snDeep(dt, L, w); if (L.busy) return;
+  snHoles(L, w); if (L.busy) return; snRopes(L, w); snGun(dt, L, w); if (L.busy) return; snDeep(dt, L, w); if (L.busy) return; snEdge(dt, L, w, sp, deep); if (L.busy) return;
   L.hurt += dt; if (L.hurt > 4) L.hp = Math.min(1, L.hp + dt * .035); snFx(L); snTalk(L, w, sp, deep);
   if (L.wall && sp > 3 && l20Has(SNTO.clip) && !L.clip && (L.clip = 1) && Math.random() < .04) return snLeave(SNTO.clip, '壁に、当たらなかった。……体が、白と黒のあいだを、すり抜けていく。', 'm10000'); if (!L.wall) L.clip = 0;
   setPrompt(useLabel());
@@ -74,6 +74,20 @@ function snTalk(L, w, sp, deep) {
   if (x > w.chutes[0].x0 - 1) snSay('chute', '床が、ふいに落ちこんでいる。……止まれない。', 4); if (h > 0 && x < w.halls[h].x1) { const o = w.holes[h - 1]; if (o && o.x > x && o.x - x < 9) snSay('hole', '曲がり角の手前に、穴がある。……縁だけが、白い。', 4.5); }
   if (h === 3 && x > w.chutes[3].x0) snSay('last', '下のほうが、暗い。……この空間で、初めて見る暗さだ。', 5);
 }
+// ================= 端のくり返し（→ 本当の最終階層） =================
+// 管の端（壁ぎわ）を滑りつづけると、同じ所をくり返し、階層の数字がおかしくなって、あふれる
+const SN_OVER = 'Level 9223372036854775807', SN_NUM = ['-10000', '-10000', '-10001', '-20002', '-99999999', '-2147483648', '-4294967296', '-9223372036854775807', '-9223372036854775808', '9223372036854775807'];
+function snEdge(dt, L, w, sp, deep) {
+  if (!l20Has(SN_OVER)) return; const half = snSide(w, cam.x), e = (cam.y - snAt(w.cy, cam.x)) / half;
+  if (deep || Math.abs(e) < .55 || sp < .4 || cam.x < w.halls[0].x0 + 12) { if ((L.edge = Math.max(0, (L.edge || 0) - dt * 2)) === 0 && L.loop) { L.loop = 0; setLevelName('LEVEL -10000η'); } return; }
+  if (!L.edge) L.ax = cam.x;
+  L.edge = (L.edge || 0) + dt; if (L.edge < (L.loop ? 4 : 5.5)) return; L.edge = 2.4;
+  const n = L.loop = (L.loop || 0) + 1, vx = L.vx, vy = L.vy; snPlace(L, w, L.ax, e * .97); L.vx = vx; L.vy = vy; w.man.on = false;
+  setLevelName(`LEVEL ${SN_NUM[n]}${n < SN_NUM.length - 1 ? 'η' : ''}`); staticBurst(.12 + n * .02, .1); if (!settings.calm && settings.optic === 'full') doGlitch(.1 + n * .06);
+  if (n === 1) toast('……今の模様は、さっきも通った。', 3.5); else if (n === 3) toast('同じ所を、回っている。……画面の隅の数字が、おかしい。', 4); else if (n === 6) toast('テープの不具合だろうか。……数字だけが、増えつづける。', 4);
+  if (n === SN_NUM.length - 1) snLeave(SN_OVER, '数字が、下の端を突き抜けた。……いちばん小さい数の次は、いちばん大きい数だった。', 'm10000');
+}
+
 // 暗転して、次の階層へ
 function snLeave(to, text, how) { const L = snL; if (L.busy) return; L.busy = true; state = 'transition'; setPrompt(''); toast(text, 4.5); fadeTo(1, 2); snLater(L, 2900, () => { animFn = null; fxFilter = ''; moveMul = 1; lightLevel = 1; cam.pitch = 0; levelm10000.man.on = false; l20Go(to, how); }); }
 
