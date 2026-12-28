@@ -103,6 +103,7 @@
         'dev.level1005()': 'Level 1005η（Foxrooms）に直接行く',
         'dev.foxOn()': 'Level 1005η を活性化させる',
         'dev.blueRoom()': 'Level 0 の青い光の部屋へ移動する',
+        'dev.level72()': 'Level 72（白昼夢）に直接行く',
         'dev.level111()': 'Level 11.111η（活字欠乏恐怖症）に直接行く',
         'dev.level20n()': 'Level 20η（二月駅）に直接行く',
         'dev.level201n()': 'Level 20.1η（二月駅地下ホーム）に直接行く',
@@ -363,6 +364,7 @@
       if (k === 'open' || k === 'home') w.map[f.i] = f.o = 1; const d = k === 'home' ? f.s * .5 : -f.s * .5; placePlayer({ x: L.OX + f.x + d, y: L.OY + f.y, a: f.s > 0 ? 0 : Math.PI }); l13.px = cam.x; l13.py = cam.y; log('移動した');
     },
     l13t(t = 170) { l13C.t = t; log(t + ' 秒'); },
+    level72() { quickStart(); animFn = null; setPrompt(''); enterLevel72('dev'); log('Level 72 へ'); },
     level111() { quickStart(); animFn = null; setPrompt(''); enterLevel111('dev'); log('Level 11.111η へ'); },
     level382(how = 'dev') { quickStart(); animFn = null; setPrompt(''); enterLevel382(how); log('Level -382η へ'); },
     level18(z) {

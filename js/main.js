@@ -61,6 +61,7 @@ function loop(t) {
   else if (scene === 'level382') updateLevel382(dt);
   else if (scene === 'void') updateVoid(dt);
   else if (scene === 'level1005') updateLevel1005(dt);
+  else if (scene === 'level72') updateLevel72(dt);
   else if (scene === 'level111') updateLevel111(dt);
   else if (scene === 'level53') updateLevel53(dt);
   else if (scene === 'level20n') updateLevel20n(dt);

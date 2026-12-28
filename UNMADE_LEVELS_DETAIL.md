@@ -1094,7 +1094,40 @@
 - **Level 107η** から：まっすぐ高く積まれたクッキーに触れる（作ると、[E] が現れる。塔は、もう立っている）
   - 見え方：積まれたクッキーが、上から順に、静かに消えていった
 
+#### Level 73
+
+- **Level 72** から：白い庭園の、花の土に手をつく（99%。3004 が無いあいだは、いつも 73。作ると、行き先が Level 3645η から自動で変わる）
+  - 見え方：手をついた土が、水のように沈んだ。花の匂いが、体ごと包みこんでくる
+- Level 72 の絵の 5 枚目（白い部屋・円い柱・長いカーテン・日の差す出入り口・黄色い花）が、73 への出口の見た目
+
+#### Level 3004
+
+- **Level 72** から：白い庭園の、花の土に手をつく（1%。73 が無いあいだに 3004 だけを作ると、いつも 3004 になる）
+
+#### Level 1036
+
+- **Level 72** から：深さ約 3 m より深いプールに潜る（作ると、行き先が Level 37 から自動で変わる）
+  - 見え方：底は、見えない。それなのに、下のほうが明るい
+
+#### Level 1039
+
+- **Level 72** から：足のつかないプールに 80 秒ほどいて、溺れる（作ると自動でつながる。今は、プールのふちで目を覚ます）
+  - 見え方：水が、口まで来た。苦しくは、なかった
+
+#### Level 7.1
+
+- **Level 72** から：庭園の外の、彫刻の影に触れる（作ると、[E] が現れる。彫刻は、もう立っている）
+  - 見え方：影に触れた指が、そのまま、影の中へ入っていった
+
 ### 低（設定に名前があるだけ）
+
+#### Level 35
+
+- 設定：地下ダムの 301 番の扉を開けると Level 72 へ
+
+#### Level 86・276・730・2240・2787
+
+- 設定：どれも Level 72 への入口がある
 
 #### Level 115η
 
@@ -1392,7 +1425,7 @@
 
 ## 作った階層の出口
 
-コードから数えたもの（v0.42.0 の処理を確認。v0.45.0 の Level 3645η、v0.46.0 の Level 958 も足した。v0.48.0 の拡張都市 η、v0.50.0 の Level 254η、v0.51.0 の Level 245、v0.53.0 の Level 17、v0.54.0 の Level 18、v0.59.0 の Level 393η、v0.60.0 の Level 333η、v0.61.0 の Level 263η、v0.62.0 の Level 334η、v0.63.0 の Level 64η、v0.64.0 の Level 📦η、v0.65.0 の Level !、v0.66.0 の Level Fantasy と The Frontrooms、v0.67.0 の Level 521、v0.68.0 の Level 63η、v0.70.0 の Level 176η、v0.71.0 の Level -1.5η、v0.72.0 の Level -1η、v0.73.0 の Level 188、v0.98.0 の Level 43η も足した。v0.43.1 で直した Level 0 への 2 つの出口も入れた）。行き先が作成済みで、ふつうに遊んでたどり着けるものだけを、行き先の階層の数で数えます。The Void へ落ちる道は、先へ進む出口とは言いにくいので、数に入れません。
+コードから数えたもの（v0.42.0 の処理を確認。v0.45.0 の Level 3645η、v0.46.0 の Level 958 も足した。v0.48.0 の拡張都市 η、v0.50.0 の Level 254η、v0.51.0 の Level 245、v0.53.0 の Level 17、v0.54.0 の Level 18、v0.59.0 の Level 393η、v0.60.0 の Level 333η、v0.61.0 の Level 263η、v0.62.0 の Level 334η、v0.63.0 の Level 64η、v0.64.0 の Level 📦η、v0.65.0 の Level !、v0.66.0 の Level Fantasy と The Frontrooms、v0.67.0 の Level 521、v0.68.0 の Level 63η、v0.70.0 の Level 176η、v0.71.0 の Level -1.5η、v0.72.0 の Level -1η、v0.73.0 の Level 188、v0.98.0 の Level 43η、v0.101.0 の Level 72 も足した。v0.43.1 で直した Level 0 への 2 つの出口も入れた）。行き先が作成済みで、ふつうに遊んでたどり着けるものだけを、行き先の階層の数で数えます。The Void へ落ちる道は、先へ進む出口とは言いにくいので、数に入れません。
 
 | 階層 | 数 | 行き先 | 来た所へ戻るだけか | 行き方・メモ |
 |---|---|---|---|---|
@@ -1443,7 +1476,8 @@
 | Level 63η | **1** | Level 64η | いいえ | 建物から 34〜60 マス離れた所にある、ゆがんだフェンス（4 枚） → 64η。崩落・焼却炉・ガス・人型で終わると SIGNAL LOST |
 | Level 64η | 3 | Level 8η・Level 20η・Level 6.1η | いいえ | 扉を開けると、まれに（4 回目から約 6%、開けるたびに約 1% ずつ上がる） → 8η ／ 駅のホームのベンチに座って眠る → 20η ／ 「レストラン」の看板の扉 → 6.1η の地上のどこか |
 | Level 110η | 4 | Level 0・Level 4・Level 11・Level 8η | いいえ | 1 階 → 0 ／ 2 階・そのまま降りる → 4 ／ 3 階 → 11 ／ 非常用ボタン（階を押す前だけ） → 8η。壁を壊すと The Void |
-| Level 71 | 2 | Level 4・TH3 SH4DY GR3Y | いいえ | 壁をたどった先の、上りの階段 → 4 ／ 変な扉 → TH3 SH4DY GR3Y（戻れない） |
+| Level 71 | 3 | Level 4・TH3 SH4DY GR3Y・Level 72 | いいえ | 壁をたどった先の、上りの階段 → 4 ／ 変な扉 → TH3 SH4DY GR3Y（戻れない） ／ 草の生えたコンクリートのすき間 → 72 |
+| Level 72 | 2 | Level 3645η・Level 37 | いいえ | 白い庭園の花の土 → 3645η ／ 深いプールに潜る → 37。どちらも、もとの設定の行き先（73・3004 と 1036）が無いあいだの、この作品だけの行き先。溺れる → 1039、彫刻の影 → 7.1 は、行き先を作ると現れる |
 | TH3 SH4DY GR3Y | 0 | なし（結末） | いいえ | いちばん下の TH3 3ND で、結末「TH3 SH4DY GR3Y」になる。3three の数字の時計 → Level 195 は、行き先を作ると現れる |
 | Level 188 | 8 | Level 0・The Hub・Level 1・Level 4・Level 5・Level 10・Level 37・Level Fun | いいえ | 来た窓 → 前の階層（Level 0 か The Hub） ／ 別の景色が見える窓 → それぞれの階層（窓が閉じている間は通れない） |
 | Level 245 | 11 | Level 6・Level 1・Level 4・Level 9・Level 10・Level 11・Level 13・Level 37・Level 3645η・Level 420η・Level 521 | いいえ | 底の見えない穴 → 6 ／ 階層の鍵で、団地の閉じた入口を開ける → 残りの 9 つのどれか ／ 眠って目を覚ましたとき、約 12% で、同じ 9 つのどれか（マルチプレイでは起きない） ／ 団地の錆びた扉 → 521 |
@@ -1482,7 +1516,7 @@
 
 ### 作った階層の一覧
 
-Level 0 ・ The Manila Room ・ Level 0.1 ・ Level 0.2 ・ Level 0.3 ・ Level 0.6η ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 17 ・ Level 18 ・ Level 28 ・ Level 37 ・ Level 71 ・ TH3 SH4DY GR3Y ・ Level ZH 336 ・ Level ZH 338 ・ Level ! ・ Level Fun ・ Level 421 ・ Level 3999 ・ Level 521 ・ Level Fantasy ・ The Frontrooms ・ The Void ・ Level [REDACTED]（The Downrooms） ・ Level 1005η ・ Level 4η ・ Level 5η ・ Level 6.1η ・ Level 8η ・ Level 11.111η ・ Level 14η ・ Level 20η ・ Level 20.1η ・ Level 43η ・ Level 53η ・ Level 63η ・ Level 64η ・ Level 107η ・ Level -1η ・ Level -1.5η ・ Level 110η ・ Level 176η ・ Level 188 ・ Level 245 ・ Level 254η ・ Level 256η ・ Level 263η ・ Level 333η ・ Level 334η ・ Level 393η ・ Level 394η ・ Level 420η ・ Level 901η ・ Level 3008η ・ Level 📦η ・ Level 3645η ・ Level 958 ・ Level -206 ・ Level -382η ・ Level ??? η ・ The Backrooms Expansion City η
+Level 0 ・ The Manila Room ・ Level 0.1 ・ Level 0.2 ・ Level 0.3 ・ Level 0.6η ・ Level 1 ・ The Hub ・ Level 2 ・ Level 3 ・ Level 4 ・ Level 5 ・ Level 6 ・ Level 6.1 ・ Level 7 ・ Level 8 ・ Level 9 ・ Level 10 ・ Level 11 ・ Level 12 ・ Level 13 ・ Level 14 ・ 以前の Level 14（The Military Hospital） ・ Level 17 ・ Level 18 ・ Level 28 ・ Level 37 ・ Level 71 ・ Level 72 ・ TH3 SH4DY GR3Y ・ Level ZH 336 ・ Level ZH 338 ・ Level ! ・ Level Fun ・ Level 421 ・ Level 3999 ・ Level 521 ・ Level Fantasy ・ The Frontrooms ・ The Void ・ Level [REDACTED]（The Downrooms） ・ Level 1005η ・ Level 4η ・ Level 5η ・ Level 6.1η ・ Level 8η ・ Level 11.111η ・ Level 14η ・ Level 20η ・ Level 20.1η ・ Level 43η ・ Level 53η ・ Level 63η ・ Level 64η ・ Level 107η ・ Level -1η ・ Level -1.5η ・ Level 110η ・ Level 176η ・ Level 188 ・ Level 245 ・ Level 254η ・ Level 256η ・ Level 263η ・ Level 333η ・ Level 334η ・ Level 393η ・ Level 394η ・ Level 420η ・ Level 901η ・ Level 3008η ・ Level 📦η ・ Level 3645η ・ Level 958 ・ Level -206 ・ Level -382η ・ Level ??? η ・ The Backrooms Expansion City η
 
 ## 電車の行き先と地下通路の入口
 

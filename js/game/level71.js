@@ -1,7 +1,7 @@
 // ---------- Level 71（Void Basement：奈落の地下室） ----------
 // ・階段を下りて地下室へ出ると、視界が白黒になる（v71Post）。離れると、来た階段は消えて、壁だけが残る（v71Seal）
 // ・明かりは無い。頼りは、カメラのライトと、先に来た人のランタン。電池は、階段の下の箱と、ランタンのそばにある
-// ・出口：壁を、右か左へたどった先の階段（遠いほうへ行っても、一周して着く）→ Level 4 ／ 何も無い所に立つ、変な扉 → 陰りゆく灰（作ると現れる）
+// ・出口：壁を、右か左へたどった先の階段（遠いほうへ行っても、一周して着く）→ Level 4 ／ 何も無い所に立つ、変な扉 → 陰りゆく灰（作ると現れる） ／ 壁から離れた所の、草の生えた暗がり → Level 72
 // ・いるものは 2 体だけ。どちらも、壁から離れた所を歩き回っている
 //   皮をまとったもの（v71Skin）：明かりに寄ってくる。明かりを消して離れると、見失う。歩くより速く、走るより遅い
 //   犬のようなもの（v71Dog）：足音を聞いて寄ってくる。走ると気付かれる。止まるか、ライトを向ければよい
@@ -41,7 +41,7 @@ function updateLevel71(dt) {
   const L = l71, w = level71; if (!L || !w) return; L.t += dt; v71Height(L, w, dt); w.bw = L.bw = Math.max(0, Math.min(1, L.bw + dt * (cam.y > V71.WY - .15 ? .55 : -.8))); v71Build(w, 2); if (state !== 'game' || L.busy) return;
   const st = cam.y < V71.BOT; moveMul = st ? .72 : 1; const mv = Math.hypot(cam.x - L.px, cam.y - L.py); L.walk += mv; L.sp = (L.sp || 0) + (mv / Math.max(dt, .001) - (L.sp || 0)) * Math.min(1, dt * 6); v71Wrap(L, w); L.px = cam.x; L.py = cam.y;
   if (!L.in && cam.y > V71.WY + .25) { L.in = true; L.quiet = 0; noiseHit(1.6, 'lowpass', 120, 1, .16, .5); v71Say('in', '戸口を抜けたとたん、色が消えた。……カメラの故障ではない。自分の手も、灰色だ。', 5.5); }
-  v71Shut(L, w); L.hitT -= dt; L.hp = Math.min(1, L.hp + dt * .016); if (L.in && (v71Skin(dt, L, w) || v71Dog(dt, L, w))) return; v71Sound(dt, L, w); v71Hints(dt, L, w);
+  v71Shut(L, w); L.hitT -= dt; L.hp = Math.min(1, L.hp + dt * .016); if (L.in && (v71Skin(dt, L, w) || v71Dog(dt, L, w))) return; v71Sound(dt, L, w); if (w.nook && w.sprites.some(o => o.use === 'v71nook' && Math.hypot(o.x - cam.x, o.y - cam.y) < 7)) v71Say('nook', '……草の匂いがする。コンクリートの地下に、草なんて、あるはずがないのに。', 5); v71Hints(dt, L, w);
   fxFilter = L.hp < .8 ? `brightness(${(.62 + L.hp * .45).toFixed(2)})` : ''; setPrompt(useLabel());
 }
 // 目の高さ：階段の段に合わせる。天井より高いあいだは、マス目の部屋を描かない
@@ -136,7 +136,7 @@ function v71Hints(dt, L, w) {
 
 // ================= 触れるもの =================
 const v71Ok = () => scene === 'level71' && l71 && !l71.busy;
-const V71_NOTE = ['「皮をかぶったものは、明かりを見て寄ってくる。見られたら、明かりを消して、静かに離れろ」', '「犬のようなものは、足音を聞いている。走るな。近くに来たら、止まるか、ライトを向けろ」', '「十四時間から十六時間おきに、床が鳴る。どこから響いているのか、だれも突き止めていない」', '「遠くに、Level -1 で見たものと同じ影が立っていた……と思う。自信は、無い」'];
+const V71_NOTE = ['「壁から離れた所に、倒れかかった板のすき間がある。コンクリートなのに、草が生えている。奥から、風が来る」', '「皮をかぶったものは、明かりを見て寄ってくる。見られたら、明かりを消して、静かに離れろ」', '「犬のようなものは、足音を聞いている。走るな。近くに来たら、止まるか、ライトを向けろ」', '「十四時間から十六時間おきに、床が鳴る。どこから響いているのか、だれも突き止めていない」', '「遠くに、Level -1 で見たものと同じ影が立っていた……と思う。自信は、無い」'];
 SPRITE_LABEL.v71box = s => v71Ok() && cam.y > V71.WY ? s.g.took ? '[E] 箱の貼り紙を読む' : '[E] 箱の電池をもらう' : '';
 SPRITE_USE.v71box = s => { const L = l71; if (!v71Ok()) return; L.quiet = L.t + 5; if (!s.g.took) { addBattery(1); v71Took(level71, s.g); noiseHit(.12, 'bandpass', 1400, 3, .2, .004); toast('電池を入れ替えた。……箱に、貼り紙がある。\n「電池を置いていく。壁を右か左へ、ずっとたどれ。離れるな」', 6); } else { rustle(); toast('「電池を置いていく。壁を右か左へ、ずっとたどれ。離れるな」', 5); } };
 SPRITE_LABEL.v71camp = s => v71Ok() ? s.g.took ? '[E] 手帳を読む' : '[E] 残された荷物を調べる' : '';
@@ -145,6 +145,8 @@ SPRITE_LABEL.v71in = () => v71Ok() && cam.y < V71.LAND + .35 && !l71.in ? '[E] �
 SPRITE_USE.v71in = () => { if (!v71Ok()) return; noiseHit(.2, 'bandpass', 420, 4, .35, .003); toast('びくともしない。……向こう側から、板を打ちつける音がする。', 4.5); };
 SPRITE_LABEL.v71up = () => v71Ok() && cam.y < V71.LAND + .35 ? '[E] 扉を開ける' : '';
 SPRITE_USE.v71up = () => { if (!v71Ok()) return; noiseHit(.3, 'bandpass', 480, 4, .3, .005); v71Out('扉を押し開けた。……白い光と、忘れていた色が、いっぺんに目に飛びこんでくる。', '#fff', () => { v71Clean(); enterLevel4('l71'); }); };
+SPRITE_LABEL.v71nook = () => v71Ok() ? '[E] 暗がりに、身をかがめて入る' : '';
+SPRITE_USE.v71nook = () => { if (!v71Ok()) return; rustle(); v71Out('コンクリートのすき間へ、身をかがめて入った。……奥に、草の匂いがする。', '#000', () => { v71Clean(); enterLevel72('l71'); }); };
 SPRITE_LABEL.v71gray = () => v71Ok() ? '[E] 変な扉を開ける' : '';
 SPRITE_USE.v71gray = () => { if (!v71Ok()) return; noiseHit(.9, 'bandpass', 300, 6, .2, .2); const tx = '壁も無い所に立つ、扉を開けた。……向こうは、ここよりも、もっと深い灰色だ。', L = l71; v71Out(tx, '#6a6a6a', () => l20Gate(V71_GRAY, tx, () => { if (!v71On(L)) return; L.busy = false; state = 'game'; fadeTo(0, 1); }, 'l71', v71Clean)); };
 function v71Out(text, col, f) { const L = l71; L.busy = true; state = 'transition'; setPrompt(''); toast(text, 4.5); fadeTo(1, 1.6, col); setTimeout(() => { if (v71On(L)) f(); }, 2300); }
