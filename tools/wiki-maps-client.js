@@ -270,6 +270,10 @@ const MAPS = [
   { id: 'levelfinal', lv: 'levelfinal', seed: 807, go: () => dev.levelfinal(), t: '階段のまわり', fix: 'まわりは、どこまでも同じ平らな床。階段の形はいつも同じ。', draw(w, m) {
     m.view(22, 22, 42, 42, 800); m.rect(20, 20, 44, 44, '#8e8e8c'); m.disc(32, 32, F807.R1, '#c9c9c6'); m.disc(32, 32, F807.R0, '#4c4c4a'); for (let k = 0; k < 34; k++) { const a = -Math.PI * .98 + (k + .5) * Math.PI * .96 / 34; m.disc(32 + Math.cos(a) * 3.3, 32 + Math.sin(a) * 3.3, .14, '#565654'); }
     m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('key', '階段の 1 段目', 32 - .2, 33); m.mark('exit', '29 段目の先の「終わり」', 32 + Math.cos(F807.A0 + 29.8 * F807.D), 32 + Math.sin(F807.A0 + 29.8 * F807.D)); } },
+  { id: 'level162n', lv: 'level162n', seed: 162, go: () => dev.level162n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [38, 14, 30]; return [[120, 56, 84], [190, 50, 80], [150, 112, 120], [150, 60, 150], [120, 160, 210]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['カラオケ', 40, 40], ['大小の部屋', 56, 40], ['大広間', 39, 56], ['カラオケ', 56, 56], ['階段', 46, 52], ['トイレ', 46, 59]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '番号の扉', 59.5, 45.5); m.mark('exit', '紫の継ぎ目 → Level 0・0.1・1', 48, 40.4); m.mark('key', '案内の人', 49.6, 46.6); } },
   { id: 'level399', lv: 'level399', seed: 399, go: () => dev.level399(), t: '全体（左がホテル、右がプール、下がアーケード）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(0, 2, 66, 44, 1100); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [40, 24, 52]; if (w.sea[i]) return [198, 130, 190]; const f = w.floorVar[i]; return [[196, 96, 166], [140, 72, 170], [56, 70, 140], [70, 170, 230], [240, 180, 220], [46, 34, 66], [150, 104, 158], [30, 110, 52], [198, 130, 190]][f]; });
     for (const [t, x, y] of [['ロビー', 9, 19], ['紫の廊下', 31, 19], ['客室', 31.5, 13], ['雲の海', 9.5, 39], ['プール', 54, 15], ['アーケード', 33, 33]]) m.text(t, x, y, 15);

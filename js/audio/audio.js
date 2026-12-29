@@ -153,6 +153,8 @@ function footstep() {
     pg63Step();                                                       // 泥・鉄くず・格子の床・動く帯
   } else if (scene === 'level393') {
     l93Step();                                                       // 舗装・草・川原・浅い水
+  } else if (scene === 'level162n') {
+    noiseHit(.09, 'lowpass', 460 + Math.random() * 100, 1, .15);          // 黒い床
   } else if (scene === 'level399') {
     noiseHit(.1, 'lowpass', 520 + Math.random() * 120, 1, .16);          // 磨かれた床
   } else if (scene === 'levelfinal') {

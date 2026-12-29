@@ -151,7 +151,8 @@ function buildLevel0(seed) {
   w.reach = bfs(w, sx, sy);
   if (typeof l20PlaceDoor === 'function') l20PlaceDoor(w, T_20DOWN, l20DownTex, seed, 12, 70);   // 駅の入口（Level 20η へ）
   if (typeof l188Put0 === 'function') l188Put0(w, seed);   // 壁の窓（Level 188 へ）
-  if (typeof z01Put0 === 'function') z01Put0(w, seed);   // 壁の通気口（Level 0.1 へ）
+  if (typeof z01Put0 === 'function') z01Put0(w, seed);
+  if (typeof r162Put0 === 'function') r162Put0(w, seed);   // ネオンに照らされた扉（Level 162η へ）   // 壁の通気口（Level 0.1 へ）
   l0Furnish(w, R, { lin, cells, clear, free8, sx, sy, region });
   if (typeof g6Put0 === 'function') g6Put0(w, seed, { cells, clear, free8 });   // 水のたまったバケツ（Level 0.6η へ）
   if (typeof p421Put0 === 'function') p421Put0(w, seed, { cells, clear, free8 });   // ボールプール（Level 421 へ）

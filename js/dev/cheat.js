@@ -179,6 +179,7 @@
       ['6.1η', '万国ビュッフェ', () => dev.level61n(), 'level61n'], ['107η', 'クッキー', () => dev.level107n(), 'level107n'], ['421', 'ボールの海', () => dev.level421(), 'level421'], ['3999', 'ゲームセンター', () => dev.level3999(), 'level3999'], ['521', '改修中の地下室', () => dev.level521(), 'level521'], ['0.6η', 'グリッチロビー', () => dev.level06n(), 'level06n'], ['1005η', '青い部屋', () => dev.level1005(), 'level1005'], ['-382η', 'チーズプリン', () => dev.level382(), 'level382'], ['-1.5η', '生存可能地階', () => dev.levelm15(), 'levelm15'], ['??? η', '遊園地', () => dev.level22n(), 'level22n'], ['3008η', 'ホームセンター', () => dev.level3008n(), 'level3008n'], ['📦η', '段ボール', () => dev.levelbox(), 'levelbox'], ['43η', '裏裏路地', () => dev.level43n(), 'level43n'], ['176η', '貸しコンテナの街', () => dev.level176(), 'level176'], ['263η', '石の遺跡', () => dev.level263(), 'level263'], ['63η', '人工の煉獄', () => dev.level63(), 'level63'], ['333η', '青空の子供部屋', () => dev.level333(), 'level333'], ['-1η', '無人地階', () => dev.levelm1(), 'levelm1'], ['64η', '放浪路', () => dev.level64(), 'level64'], ['334η', '青いガムの部屋', () => dev.level334(), 'level334'], ['393η', '桜並木', () => dev.level393(), 'level393'], ['3645η', '安らぎの森', () => dev.level3645(), 'level3645'],
     ]],
     ['そのほかの階層', [
+      ['162η', 'ネオンパラダイス', () => dev.level162n(), 'level162n'],
       ['399', 'ネオン色の楽園', () => dev.level399(), 'level399'],
       ['9223372036854775807', '本当の最終階層', () => dev.levelfinal(), 'levelfinal'],
       ['178η', '京都の夢', () => dev.level178n(), 'level178n'],
@@ -197,6 +198,13 @@
       ['901η', 'フェーズ 2', () => dev.level901n(2)], ['901η', 'フェーズ 3', () => dev.level901n(3)], ['901η', 'フェーズ 4', () => dev.level901n(4)], ['901η', 'フェーズ 5', () => dev.level901n(5)],
     ]],
   ];
+  // 上の 3 つのまとまりは、書いた場所に関係なく、番号の形で振り分けて番号順に並べ直す（階層を足すときは、どこに 1 行足してもよい）
+  // 数字で始まって η で終わる → η の階層 ／ 数字だけで始まる → 番号の階層 ／ それ以外（名前の階層） → そのほか。マイナスの階層はうしろ
+  {
+    const all = GROUPS.splice(0, 3).flatMap(g => g[1]), kind = w => !/^-?\d/.test(w[0]) ? 2 : /η$/.test(w[0]) ? 1 : 0;
+    const rank = w => { const n = parseFloat(w[0]); return n >= 0 ? n : 1e30 - n; };
+    GROUPS.unshift(...['番号の階層', 'η の階層', 'そのほかの階層'].map((t, k) => [t, all.filter(w => kind(w) === k).sort((a, b) => k < 2 ? rank(a) - rank(b) : 0)]));
+  }
   const L5EV = ['whisper', 'tap', 'face', 'voices', 'item', 'corner', 'phone', 'pa', 'machine'];
   let exitN = 0;
   const inGame = () => state === 'game';
