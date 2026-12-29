@@ -109,6 +109,7 @@
         'dev.level17n()': 'Level 17η（静寂、あるいは喧騒の森）に直接行く',
         'dev.level178n()': 'Level 178η（京都の夢）に直接行く',
         'dev.levelfinal()': 'Level 9223372036854775807（本当の最終階層）に直接行く',
+        'dev.level399()': 'Level 399（ネオン色の楽園）に直接行く',
         'dev.level111()': 'Level 11.111η（活字欠乏恐怖症）に直接行く',
         'dev.level20n()': 'Level 20η（二月駅）に直接行く',
         'dev.level201n()': 'Level 20.1η（二月駅地下ホーム）に直接行く',
@@ -375,6 +376,7 @@
     level17n() { quickStart(); animFn = null; setPrompt(''); enterLevel17n('dev'); log('Level 17η へ'); },
     level178n() { quickStart(); animFn = null; setPrompt(''); enterLevel178n('dev'); log('Level 178η へ'); },
     levelfinal() { quickStart(); animFn = null; setPrompt(''); enterLevelfinal('dev'); log('Level 9223372036854775807 へ'); },
+    level399() { quickStart(); animFn = null; setPrompt(''); enterLevel399('dev'); log('Level 399 へ'); },
     level111() { quickStart(); animFn = null; setPrompt(''); enterLevel111('dev'); log('Level 11.111η へ'); },
     level382(how = 'dev') { quickStart(); animFn = null; setPrompt(''); enterLevel382(how); log('Level -382η へ'); },
     level18(z) {

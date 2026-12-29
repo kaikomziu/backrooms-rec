@@ -251,7 +251,7 @@ SPRITE_USE.l11back = () => { noiseHit(.12, 'bandpass', 1800, 4, .15, .005); l11G
 SPRITE_LABEL.l11neon = '[E] 輝くマンホールを開けて、下りる';
 SPRITE_USE.l11neon = () => { noiseHit(.9, 'bandpass', 380, 5, .3, .1); setTimeout(() => thump(0), 700); l11Go('蓋は、思ったより軽かった。……はしごの下から、桃色の光が上がってくる。', () => enterLevel206('l11'), '#ff9ae4', 2); };
 SPRITE_LABEL.l11violet = '[E] 紫に光る壁に、体を預ける';
-SPRITE_USE.l11violet = () => { noiseHit(1.4, 'bandpass', 300, 2, .3, .3); [220, 330, 494].forEach((f, i) => setTimeout(() => blip(f, .7, 'sine', .04), i * 160)); l11Go('壁が、水のように波打った。……紫の光の中へ、体が外れ落ちていく。', () => enterLevel3999('l11'), '#5a18b0', 1.6); };
+SPRITE_USE.l11violet = () => { noiseHit(1.4, 'bandpass', 300, 2, .3, .3); [220, 330, 494].forEach((f, i) => setTimeout(() => blip(f, .7, 'sine', .04), i * 160)); Math.random() < .25 && l20Has('Level 399') ? l11Go('壁が、大きく波打った。……向こうに、ネオンの帯が流れている。', () => l20Go('Level 399', 'l11')) : l11Go('壁が、水のように波打った。……紫の光の中へ、体が外れ落ちていく。', () => enterLevel3999('l11'), '#5a18b0', 1.6); };
 SPRITE_LABEL.l11bang = '[E] 「!」と書かれた扉を開ける';
 SPRITE_USE.l11bang = () => { noiseHit(.3, 'bandpass', 620, 4, .3, .01); l11Go('取っ手は、生温かい。……開けたとたん、赤い光と警報が、路地にあふれた。', () => enterLevelrun('l11'), '#a00808', 1.2); };
 SPRITE_LABEL.l11fox = '[E] 床に寝転んで、眠る';

@@ -1489,7 +1489,7 @@
 | Level 8 | 3 | Level 10・Level 9・Level 7 | いいえ | 明るい「出口」 → 10 ／ コンクリートの通路 → 9 ／ 水の底の横穴 → 7 |
 | Level 9 | 5 | Level 10・Level 11・Level 20η・Level Fantasy・Level 6.1η | いいえ | 野原 → 10 ／ 矢印の標識に従い続ける → 11 ／ 踏切の線路をたどる → 20η ／ 「Fantasy」と書かれた扉の家 → Level Fantasy ／ 「大衆食堂」の家 → 6.1η |
 | Level 10 | 2 | Level 11・Level 958 | いいえ | 延べ 100 km（遊んで約 5 分）歩くと街が現れる → 11 ／ 彷徨っていると、まれに → 958（出ると Level 10 へ戻る） |
-| Level 11 | 21 | Level 0・Level 1・Level 2・Level 3・Level 4・Level 5・Level 6.1・Level 12・Level 13・Level 20η・Level -206・Level 1005η・Level 11.111η・Level ??? η・Level !・Level Fantasy・The Backrooms Expansion City η・Level 521・Level 3999・Level 6.1η・Level 178η | いいえ | ビルの奥 → 0〜5 ／ ビルの隙間の、紫に光る壁 → 3999 ／ 裏口 → 6.1 ／ 内側の街の壁 → 12 ／ マンション → 13 ／ 郊外・車 → 20η ／ 輝くマンホール → -206 ／ 青い床で眠る → 1005η ／ 個室ブース → 11.111η ／ 遊園地の門 → ??? η ／ 地下街の明るい通路 → 拡張都市 η ／ ビルの隙間の「!」の扉 → Level ! ／ 弓具店で弓を 2 つ持ち、転送装置に入る → Level Fantasy ／ 案内図の近くの広告の招待カード → 521。白い両開きの扉・外側の街の壁は The Void ／ 「ビュッフェ」の建物の奥の扉 → 6.1η ／ 京風の屋敷 → 178η |
+| Level 11 | 22 | Level 0・Level 1・Level 2・Level 3・Level 4・Level 5・Level 6.1・Level 12・Level 13・Level 20η・Level -206・Level 1005η・Level 11.111η・Level ??? η・Level !・Level Fantasy・The Backrooms Expansion City η・Level 521・Level 3999・Level 6.1η・Level 178η・Level 399 | いいえ | ビルの奥 → 0〜5 ／ ビルの隙間の、紫に光る壁 → 3999 ／ 裏口 → 6.1 ／ 内側の街の壁 → 12 ／ マンション → 13 ／ 郊外・車 → 20η ／ 輝くマンホール → -206 ／ 青い床で眠る → 1005η ／ 個室ブース → 11.111η ／ 遊園地の門 → ??? η ／ 地下街の明るい通路 → 拡張都市 η ／ ビルの隙間の「!」の扉 → Level ! ／ 弓具店で弓を 2 つ持ち、転送装置に入る → Level Fantasy ／ 案内図の近くの広告の招待カード → 521。白い両開きの扉・外側の街の壁は The Void ／ 「ビュッフェ」の建物の奥の扉 → 6.1η ／ 京風の屋敷 → 178η ／ 紫に光る壁から、まれに → 399 |
 | Level 12 | **1** | Level 13 | いいえ | 約 1 時間（ゲーム内）たつと、自動で移る |
 | Level 13 | 8 | Level 0・Level 1・Level 2・Level 3・Level 4・Level 5・Level 14・Level ! | いいえ | エレベーター → 0〜5 のどれか ／ パイプ → 3 ／ 床へ外れ落ちる → 14 ／ 非常口 → Level ! |
 | Level ! | 12 | Level 0・Level 1・Level 2・Level 4・Level 6・Level 9・Level 10・Level 11・Level 13・Level 17・Level 37・Level Fantasy | いいえ | 廊下の端の扉 → Level Fantasy のほかのどれか（選べない。約 55% は 0） ／ 「Fantasy」と書かれた壁 → Level Fantasy |
@@ -1500,7 +1500,8 @@
 | Level 17 | 4 | Level 245・Level 2・Level 7・Level 18 | いいえ | ロシア語の扉 → 245 ／ 揺らいで見える管 → 2 ／ 水につかった廊下に約 30 秒いる・船倉の外への扉 → 7 ／ 客室のベッドで眠る → 18 |
 | Level 18 | 2 | Level 17・Level ??? η | いいえ | 虚空へ落ちる → 17 ／ 遊園地の切符売り場 → ??? η |
 | Level 28 | **1** | Level ZH 338 | ZH 338 の通気口から来たときだけ、はい | 物語を進めて騎士と約束し、カビの生えたパンを食べる。**条件が長い** |
-| Level 37 | 4 | Level 4・Level 7・Level -206・Level 178η | いいえ | 長い廊下 → 4 ／ 底の無い穴に潜る → 7 ／ 「-206」の扉 → -206 ／ 底の無い穴に潜って、まれに → 178η |
+| Level 399 | 2 | Level 37・Level 11 | いいえ | 青緑に輝く水 → 37 ／ 回転扉 → 来る前の階層（CheatMenu などからは 11）。外れ落ちる先の Level Critical・399.1 は、作ると現れる |
+| Level 37 | 5 | Level 4・Level 7・Level -206・Level 178η・Level 399 | いいえ | 長い廊下 → 4 ／ 底の無い穴に潜る → 7 ／ 「-206」の扉 → -206 ／ 底の無い穴に潜って、まれに → 178η ／ 底の無い穴に潜って、まれに → 399 |
 | Level ZH 336 | 3 | Level ZH 338・Level 13・Level 0 | いいえ | 「258258」の扉 → ZH 338 か 13 ／ 閉まった売店 → ZH 338。山の透けた岩肌 → 0。後日星へ歩くと The Void |
 | Level ZH 338 | 3 | Level 28・Level ZH 336・Level 17 | いいえ | 通気口 → 28 ／ 水につかった通気口 → 17 ／ 「11111」の扉・白い駅の果て → ZH 336 |
 | The Void | 2 | Level 254η・Level [REDACTED] | いいえ | 眠って目を覚ましたとき、約 30% で 254η の廊下、約 12% で [REDACTED] にいる ／ 落ちている途中で、まれに起きる闇のゆらぎに触れる → [REDACTED]。いつでも選べる出口は無い |

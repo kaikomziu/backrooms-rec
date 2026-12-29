@@ -591,12 +591,14 @@ const bloomA = document.createElement('canvas'); bloomA.width = W / 4; bloomA.he
 const bA = bloomA.getContext('2d', { willReadFrequently: true });
 const bloomB = document.createElement('canvas'); bloomB.width = W / 12; bloomB.height = H / 12;
 const bB = bloomB.getContext('2d');
-function makeBloom() {
+function makeBloom(neon) {
   bA.drawImage(low, 0, 0, bloomA.width, bloomA.height);
   const d = bA.getImageData(0, 0, bloomA.width, bloomA.height), p = d.data;
   for (let i = 0; i < p.length; i += 4) {
     const lum = p[i] * .3 + p[i + 1] * .59 + p[i + 2] * .11;
-    const m = lum > 175 ? (lum - 175) / 80 : 0;
+    // neon：明るさではなく、いちばん強い色で拾う（紫や赤の光も、にじむように）
+    const mx = neon ? Math.max(p[i], p[i + 1], p[i + 2]) : 0;
+    const m = neon ? (mx > 150 ? Math.min(1, (mx - 150) / 85) : 0) : lum > 175 ? (lum - 175) / 80 : 0;
     p[i] *= m; p[i + 1] *= m; p[i + 2] *= m * .85;
   }
   bA.putImageData(d, 0, 0);
@@ -629,8 +631,14 @@ function present(hh) {
     vctx.drawImage(low, 0, 0, dw, dh);
   }
   if (LDM) { vctx.globalAlpha = 1; return; }   // にじみは、描いた絵を読み戻すので重い
-  makeBloom();
+  const neon = !!(world && world.neonGlow);
+  makeBloom(neon);
   vctx.globalCompositeOperation = 'lighter';
+  if (neon) {                                   // ネオンの階層：芯の近くの光と、遠くまで広がる光を、ぼかして重ねる
+    vctx.filter = `blur(${Math.max(2, dw / 260) | 0}px)`; vctx.globalAlpha = .55; vctx.drawImage(bloomA, 0, 0, dw, dh);
+    vctx.filter = `blur(${Math.max(6, dw / 70) | 0}px)`; vctx.globalAlpha = .72; vctx.drawImage(bloomB, 0, 0, dw, dh);
+    vctx.filter = 'none'; vctx.globalCompositeOperation = 'source-over'; vctx.globalAlpha = 1; return;
+  }
   vctx.globalAlpha = .22; vctx.drawImage(bloomA, 0, 0, dw, dh);
   vctx.globalAlpha = .3; vctx.drawImage(bloomB, 0, 0, dw, dh);
   vctx.globalCompositeOperation = 'source-over';

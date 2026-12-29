@@ -67,7 +67,7 @@ FLOOR_USE.push({ label: () => l37CanDive() ? '[E] 深いところへ潜る' : ''
   const L = l37, c = p37Cell(level37, cam.x, cam.y), h0 = cam.h, x0 = cam.x, y0 = cam.y; L.busy = true; state = 'transition'; setPrompt(''); l37Splash(.4); toast('息を止めて、頭まで沈んだ。……階段は、どこまでも下へ続いている。', 4); let t = 0;
   animFn = dt => { t += dt; const q = Math.min(1, t / 1.5); cam.x = x0 + (c.cx - x0) * q * .8; cam.y = y0 + (c.cy - y0) * q * .8; cam.h = Math.max(c.hole.wl + .03, h0 - t * .3); cam.pitch += (-95 - cam.pitch) * dt * 1.5; }; fadeTo(1, 1.5, '#02201a');
   setTimeout(() => { if (scene === 'level37' && l37 === L) toast('どれだけ沈んだだろう。……ふいに、水の重さが消えた。底が、抜けている。', 4.5); }, 3600);
-  setTimeout(() => { if (scene === 'level37' && l37 === L) { animFn = null; moveMul = 1; if (l20Has('Level 178 η') && Math.random() < .2) l20Go('Level 178 η', 'l37'); else enterLevel7('sky'); } }, 6800);   // まれに、温泉へ
+  setTimeout(() => { if (scene === 'level37' && l37 === L) { animFn = null; moveMul = 1; if (l20Has('Level 399') && Math.random() < .2) l20Go('Level 399', 'l37'); else if (l20Has('Level 178 η') && Math.random() < .2) l20Go('Level 178 η', 'l37'); else enterLevel7('sky'); } }, 6800);   // まれに、温泉へ
 } });
 
 // ---------- まだ無い階層への出口 ----------
