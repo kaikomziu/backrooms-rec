@@ -50,6 +50,7 @@ const menus = {
     { label: '操作', desc: '視点の速さ、キー割り当て、ゲームパッド', to: 'input' },
     { label: '酔い対策', note: comfortState(), desc: '画面の揺れ・映像の乱れ・視野の広さなど、酔いにくくする設定', to: 'comfort' },
     { label: 'マルチプレイ', desc: '見た目、仲間のいる方向の表示、トランシーバー', to: 'mpset' },
+    onOff('コンパス', 'compass', '近くの出口や調べられる所の方向を、画面の上にうっすら出す。迷ったとき用'),
     onOff('まれに起きる異変', 'odd', '歩いていると、ごくたまに、説明のつかないことが起きる。敵は出ない'),
     ...(appCan() ? [{ label: 'アプリのように入れる', desc: 'ホーム画面やアプリの一覧から、全画面で開けるようにする', to: 'app' }] : []),
     { label: 'Language / 言語', desc: settings.lang === 'en' ? 'Menus and the levels up to Level 6 are in English. Later levels, the wiki and the changelog are still in Japanese' : '画面の文を英語に切り替える（階層の文は、いまは Level 6 まで）', val: () => settings.lang === 'en' ? 'ENGLISH' : '日本語', step: () => { settings.lang = settings.lang === 'en' ? 'ja' : 'en'; langApply(); } },

@@ -7,7 +7,7 @@
 // 辞書の書き方：'日本語': 'English'。文の途中に入る値は {0} {1}。<br> などのタグの所で分けた、文字だけのひとまとまりが 1 つの鍵
 const LANG = { dict: new Map(), pats: [], heads: new Map(), memo: new Map(), nodes: new Map(), load: null, obs: null };
 const JA = /[ぁ-んァ-ヶ一-龠々]/, langOn = () => settings.lang === 'en' && LANG.dict.size > 0;
-const LANG_FILES = ['ui', 'a'];                                  // ui：画面まわり / a：The Hub・Level 0.1〜6。階層の訳を足したら、ここにも足す
+const LANG_FILES = ['ui', 'a', 'c'];                                  // ui：画面まわり / a：The Hub・Level 0.1〜6。階層の訳を足したら、ここにも足す
 function langAdd(o) {                                          // 辞書のファイルから呼ばれる
   const esc = s => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   for (const k in o) {

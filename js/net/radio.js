@@ -35,8 +35,11 @@ function radioPeer(p, here, d) {
   const on = !!p.rd && settings.radio && p.seen && !(MP.open && (OW.mute.has(p.id) || !owHere(p))); p.air = on;
   if (on !== !!p.airOld) { p.airOld = on; if (scene !== 'title') radioClick(on, .6); } if (!p.audio || !on && !p.audio.radio) return;
   const R = radioPath(p), t = actx.currentTime, far = here ? Math.min(1, d / RADIO_FAR) : .8, near = here ? Math.max(0, Math.min(1, (d - 4) / 4)) : 1;   // すぐ近くなら、もとの声だけで足りる
-  const v = on && near > 0, crack = v && Math.random() < far * .05 ? .25 : 1;                          // 遠いと、ときどき途切れる
-  R.g.gain.setTargetAtTime(v ? .85 * near * crack : 0, t, .03); R.hs.gain.setTargetAtTime(v ? .012 + far * .05 : 0, t, .04); R.lp.frequency.setTargetAtTime(2900 - far * 900, t, .1);
+  const v = on && near > 0, now = performance.now();
+  // はぐれるほど、声が途切れる：ときどき 0.3～2 秒、雑音だけになる
+  if (v && far > .2 && !(now < p.cutUntil) && Math.random() < (far - .2) * .03) p.cutUntil = now + 300 + Math.random() * 1700 * far;
+  const crack = v && now < p.cutUntil ? .04 : v && Math.random() < far * .05 ? .25 : 1;
+  R.g.gain.setTargetAtTime(v ? .85 * near * crack : 0, t, .03); R.hs.gain.setTargetAtTime(v ? .012 + far * .05 + (crack < .1 ? .05 : 0) : 0, t, .04); R.lp.frequency.setTargetAtTime(2900 - far * 900, t, .1);
 }
 const radioDrop = a => { if (a && a.radio) try { a.radio.ns.stop(); a.radio.g.disconnect(); a.radio.hs.disconnect(); } catch (e) { /* もう止まっている */ } };
 function radioTick() { if (RADIO.on && (!MP.active || state !== 'game' && state !== 'chat')) { RADIO.want = false; radioTalk(false); } }

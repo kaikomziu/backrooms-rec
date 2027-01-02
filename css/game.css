@@ -56,3 +56,38 @@ body.touch #pause .pKeys { display:none; }
 @keyframes grin { to { opacity:1; } }
 @keyframes grshake { 0%,100% { transform:none; } 20% { transform:translate(.03em,-.04em) rotate(.8deg); } 45% { transform:translate(-.04em,.03em) rotate(-1deg); } 47% { transform:translate(.3em,0) skewX(24deg); } 49% { transform:none; } 75% { transform:translate(.02em,.05em) rotate(.6deg); } }
 @media (prefers-reduced-motion: reduce) { #grtext span { animation:grin .5s forwards; } }
+
+/* ---------- コンパス・仕掛け・アルバム・ビデオ鑑賞・手紙・かくれんぼ ---------- */
+#jyComp { position:absolute; left:50%; top:9vh; transform:translateX(-50%); display:none; pointer-events:none; white-space:nowrap; font-size:clamp(13px,1.4vw,18px); opacity:.55; z-index:1; }
+#jyComp.show { display:block; }
+#jyComp i { display:inline-block; font-style:normal; margin-right:.6em; }
+#gimFx { position:absolute; inset:0; pointer-events:none; opacity:0; }
+#gimFx.rain { background:repeating-linear-gradient(101deg, transparent 0 22px, rgba(200,220,240,.16) 22px 23px, transparent 23px 51px); background-size:100% 100%; animation:gimRain .35s linear infinite; }
+#gimFx.cold { background:radial-gradient(ellipse at center, transparent 38%, rgba(205,230,255,.75) 100%); }
+@keyframes gimRain { from { background-position:0 0; } to { background-position:-18px 90px; } }
+body.ldm #gimFx.rain { animation:none; }
+.album { display:grid; grid-template-columns:repeat(auto-fill,minmax(110px,1fr)); gap:8px; max-height:34vh; overflow:auto; }
+.album figure { margin:0; }
+.album img { width:100%; display:block; }
+.album figcaption { font-size:.6em; opacity:.8; }
+#tv, #ltBox { position:fixed; inset:0; display:none; z-index:40; align-items:center; justify-content:center; flex-direction:column; }
+#tv.show, #ltBox.show { display:flex; }
+#tv { background:radial-gradient(ellipse at 50% 45%, #2a231a 0%, #070605 70%); }
+.tvSet { display:flex; gap:14px; padding:22px; background:linear-gradient(#6b4a2e,#3d2919); border-radius:18px; box-shadow:0 30px 60px rgba(0,0,0,.8); }
+.tvScr { position:relative; width:min(640px,72vw); aspect-ratio:4/3; background:#0b0d0c; border-radius:26px / 22px; overflow:hidden; box-shadow:inset 0 0 40px #000; }
+.tvScr img { width:100%; height:100%; object-fit:contain; filter:sepia(.25) contrast(1.05) brightness(.95); }
+.tvScr::after { content:''; position:absolute; inset:0; background:repeating-linear-gradient(transparent 0 2px, rgba(0,0,0,.28) 2px 3px); box-shadow:inset 0 0 60px #000; }
+.tvScr.sw img { animation:tvSw .4s ease-out; }
+@keyframes tvSw { from { filter:brightness(2.4) blur(4px); transform:scaleY(.04); } }
+.tvCap { position:absolute; left:18px; bottom:14px; z-index:1; font-size:clamp(13px,1.8vw,20px); text-shadow:2px 0 rgba(255,0,60,.6), -2px 0 rgba(0,200,255,.5); }
+.tvKnob { display:flex; flex-direction:column; gap:14px; padding-top:20px; }
+.tvKnob i { width:26px; height:26px; border-radius:50%; background:radial-gradient(#ddd,#666); }
+.tvBtn { margin-top:18px; display:flex; gap:12px; }
+.tvBtn button, #ltBox button { font:inherit; color:inherit; background:rgba(242,240,226,.1); border:1px solid rgba(242,240,226,.5); padding:.4em 1.2em; cursor:pointer; }
+#ltBox { background:rgba(0,0,0,.65); }
+#ltBox form { width:min(520px,88vw); text-align:center; }
+#ltBox input { width:100%; box-sizing:border-box; font:inherit; color:inherit; background:#111; border:1px solid rgba(242,240,226,.5); padding:.5em; }
+#ltBox form div { margin-top:12px; display:flex; gap:12px; justify-content:center; }
+#hsEl { position:absolute; left:0; right:0; top:14vh; display:none; text-align:center; pointer-events:none; font-size:clamp(16px,2vw,26px); z-index:2; }
+#hsEl.show { display:block; }
+#hsEl.blind { top:0; bottom:0; background:#000; padding-top:44vh; }
