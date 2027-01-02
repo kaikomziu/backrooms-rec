@@ -123,9 +123,17 @@ SPRITE_USE.l12table = s => {
   if (l12.wiped) { l12.wiped = false; toast(l12Text('さっき付けた印が、消えている。机は、真っ白なままだ。……もう一度、線を引いた。'), 5.5); }
   else if (n === 1) toast(l12Text('白い天板に、線を一本引いた。……ここにいた、という印。'), 4.5);
 };
+// 白い椅子の下に残された日記
+const L12_DIARY = [
+  '椅子の下に、日記が落ちていた。\n「机に印を付けた。椅子が動くたびに、一つ。」',
+  '「印は、途中で数えるのをやめた。白い。音がしない。時計の進み方が、分からない。」',
+  '「ここに来る前の、自分の顔を思い出せない。誰かが待っていた気もする。」',
+  '「今日、椅子に座ったら、立つ理由が見つからなかった。」',
+  '「これを拾った人は、まだ立てるうちに、立ってください。」\nその下は、白紙だった。',
+];
 SPRITE_LABEL.l12chair = '[E] 椅子に座る';
 SPRITE_USE.l12chair = () => {
-  if (l12.sat >= 2 && !l12.despair && l20Has('Level 666 η')) { l12.despair = true; return ask({ name: '白い椅子', text: '何時間たったのか分からない。この白い部屋から出るには、自分で終わらせるしかない気がする。', choices: ['考えをふり払う', '自決する'] }).then(i => { if (i === 1) l20Go('Level 666 η', 'l12'); }); }
+  if (l12.sat >= 2 && !l12.despair && l20Has('Level 666 η')) { l12.despair = true; rustle(); return readDiary('椅子の下の日記', L12_DIARY).then(() => ask({ name: '白い椅子', text: '何時間たったのか分からない。この白い部屋から出るには、自分で終わらせるしかない気がする。', choices: ['考えをふり払う', '自決する'] }).then(i => { if (i === 1) l20Go('Level 666 η', 'l12'); })); }
   const w = level12, s = usableNear(), from = { x: cam.x, y: cam.y, a: cam.a, h: cam.h }, O = WT.C, x = O + s.i * WT.P + w.ch.x, y = O + s.j * WT.P + w.ch.y;
   let da = w.ch.a - cam.a; da = Math.atan2(Math.sin(da), Math.cos(da));
   state = 'transition'; setPrompt(''); rustle(); setTimeout(() => noiseHit(.1, 'bandpass', 900, 5, .1, .005), 700);

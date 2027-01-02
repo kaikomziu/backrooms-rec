@@ -20,6 +20,11 @@ function say(who, text, voice = who) {
   });
 }
 // text を渡すと、言い終わったところで選択肢が出る
+// 残された日記を 1 頁ずつ読む。途中で閉じられる
+function readDiary(name, pages, i = 0) {
+  const more = i < pages.length - 1;
+  return ask({ name, text: pages[i], choices: more ? ['次の頁をめくる', '閉じる'] : ['閉じる'] }).then(c => (more && c === 0 ? readDiary(name, pages, i + 1) : undefined));
+}
 function ask(list, who, text) {
   // { name, text, choices } の形でも呼べる（会話を開いて、選んだら閉じる）
   if (!Array.isArray(list)) { const o = list; if (!TALK.on) talkOpen(); return ask(o.choices || o.options, o.name || o.title || '', o.text).then(i => { talkClose(); return i; }); }

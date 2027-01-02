@@ -50,7 +50,15 @@ function updateLevel6n(dt) {
 }
 
 // ---------- 触れる物 ----------
-const L6N_LABEL = { despair: '[E] 石のそばに座りこむ', manhole: '[E] マンホールに耳を当てる', restaurant: '[E] レストランの扉を開ける', basement: '[E] 地下への階段を下りる', apart: '[E] アパートに入る', veranda: '[E] ベランダに出る', church: '[E] 教会の扉を開ける', cafe: '[E] 喫茶店に入る', jump: '[E] 上の階から飛び降りる', masked: '[E] 仮面の人に話しかける' };
+// 石のそばに残された手帳
+const L6N_DIARY = [
+  '「十一日め。街の灯りは、ほとんど消えた。話せる相手がいない。」',
+  '「集落の人は食べ物をくれる。言葉は分からない。お礼の言い方も分からない。自分の声を忘れそうになる。」',
+  '「母の味噌汁の匂いを思い出そうとした。思い出せなかった。帰り道のことは、考えるのをやめた。」',
+  '「この石のそばに座っている時間が、長くなった。立ち上がる理由が、今日は見つからない。」',
+  '「これを拾った人へ。ごめんなさい。」\n字はここで終わっている。残りの頁は、すべて白い。',
+];
+const L6N_LABEL = { diary: '[E] 落ちている手帳を読む', despair: '[E] 石のそばに座りこむ', manhole: '[E] マンホールに耳を当てる', restaurant: '[E] レストランの扉を開ける', basement: '[E] 地下への階段を下りる', apart: '[E] アパートに入る', veranda: '[E] ベランダに出る', church: '[E] 教会の扉を開ける', cafe: '[E] 喫茶店に入る', jump: '[E] 上の階から飛び降りる', masked: '[E] 仮面の人に話しかける' };
 SPRITE_LABEL.l6n = s => { const L = l6nL; if (!L || L.busy) return ''; if (s.o === 'trunk') return L.took[s.id] > L.t ? '' : '[E] 車の荷台を調べる'; if (s.o === 'stall') return L.took[s.id] > L.t ? '' : '[E] 屋台の食べ物をもらう'; return L6N_LABEL[s.o] || ''; };
 const L6N_ITEM = ['アーモンドウォーターの瓶', 'アーモンドウォーターの瓶', '切れた懐中電灯', '缶詰', '片方だけの手袋', '乾いたパン', '読めない文字の地図'];
 SPRITE_USE.l6n = s => {
@@ -65,6 +73,7 @@ SPRITE_USE.l6n = s => {
   else if (s.o === 'veranda') l6nGo('Level 685 η', 'ベランダに出ると、下に見えるはずの街が、無かった。');
   else if (s.o === 'church') l6nGo('Level 23 η', '重い扉を押すと、その先は、どこかの正面玄関だった。');
   else if (s.o === 'cafe') l6nGo('Level 🥞 η', 'ドアのベルが鳴った。甘い匂いがする。');
+  else if (s.o === 'diary') { rustle(); readDiary('古い手帳', L6N_DIARY); }
   else if (s.o === 'despair') ask({ name: '石のそば', text: '誰もいない。ここで全部終わりにしてしまいたい、という考えが離れない。', choices: ['立ち上がる', '命を絶とうとする'] }).then(i => { if (i === 1) l6nGo('Level 666 η', '意識が遠くなる。……終わりにはならなかった。知らない夜の町にいる。'); });
   else if (s.o === 'jump') l6nGo('Level 10 η', '飛び降りた。……地面は、いつまでも来なかった。');
 };
