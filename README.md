@@ -185,7 +185,7 @@ LDM（Low Detail Mode：低負荷モード）を ON にすると、映像を粗�
 
 `wiki/` に置いてあります。階層を足したり変えたりしたら、次の順に直します。
 
-1. `wiki/levels.js` に階層を 1 件足す（入口は、ほかの階層の `out` から自動で出る）
+1. `wiki/levels.js` に階層を 1 件足す（入口は、ほかの階層の `out` から自動で出る。一覧は、画面のほうで番号順に並ぶので、どこに足してもよい）
 2. `tools/wiki-maps-client.js` の `MAPS` に地図を 1 件足し、`node tools/wiki-maps.mjs` を動かして http://localhost:8831/__maps を開き、「全部書き出す」を押す（`wiki/maps/` に保存される）
 3. 同じ画面のコンソールで `await WMPHOTO.all(['level0'])` を実行して、実際のゲーム画面の写真（`wiki/photos/`）を撮る（引数なしで全部撮り直す）
 4. `node tools/wiki-check.mjs` で、抜けと食い違いが無いか確かめる

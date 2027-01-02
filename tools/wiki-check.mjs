@@ -17,6 +17,7 @@ const L = box.window.WIKI_LEVELS, M = box.window.WIKI_MAPS, by = new Map(L.map(l
 if (by.size !== L.length) ng('id が重なっている');
 for (const l of L) {
   for (const k of ['no', 'name', 'ja', 'cat', 'safe', 'sum']) if (!l[k]) ng(l.id, k, 'が無い');
+  if (!['safe', 'care', 'danger'].includes(l.safe) || !['num', 'eta', 'etc'].includes(l.cat)) ng(l.id, 'safe か cat の書き方が違う', l.safe, l.cat);
   for (const k of ['traits', 'solve', 'tips']) if (!l[k]?.length) ng(l.id, k, 'が無い');
   if (!l.out.length && !['void', 'frontrooms', 'levelfinal'].includes(l.id)) ng(l.id, '出口が無い');
   if (!Object.values(M).some(m => m.lv === l.id)) ng(l.id, '地図が無い');
