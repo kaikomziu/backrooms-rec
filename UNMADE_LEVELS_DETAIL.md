@@ -936,7 +936,7 @@
 | Level 0.2 | 2 | Level 0・Level 0.3 | いいえ | 白い扉 → 0（戻る） ／ 凍った部屋のラジオ → 0.3 |
 | Level 0.3 | **1** | Level 4 | いいえ | 木の扉 → 4 |
 | Level 0.6η | 10 | Level 0・Level !・Level 1・Level 3・Level 4・Level 8・Level 9・Level 10・Level 11・Level 37 | いいえ | 「Infinity」の扉 → 0 ／ 無と化した廃墟 → ! ／ ちらつく床で外れ落ちると、約 70% は The Void、残りは作ってある階層のどれか |
-| Level 1 | 5 | Level 2・The Hub・Level 20η・Level Fun・Level 14η | いいえ | エレベーター・重い扉 → 2 ／ A と B の扉の手順 → The Hub ／ 電車のロゴの扉 → 20η ／ 明かりのもれる床 → Level Fun ／ ポスター → 14η（まれ） |
+| Level 1 | 6 | Level 2・The Hub・Level 20η・Level Fun・Level 14η・Level 0 | いいえ | エレベーター・重い扉 → 2 ／ A と B の扉の手順 → The Hub ／ 電車のロゴの扉 → 20η ／ 明かりのもれる床 → Level Fun ／ ポスター → 14η（まれ） |
 | The Hub | 8 | Level 0・Level 1・Level 2・Level 3・Level 4・Level 5・Level 6・Level 188 | いいえ | 番号の扉 ／ トンネルの壁の窓 → 188。マイナスの番号の扉は、どれも未作成 |
 | Level 2 | 3 | Level 3・Level 20η・Level 14η | いいえ | 下りの階段 → 3 ／ エレベーターの「上」を何度か押す（1 回 30%） → 20η ／ ポスター → 14η（まれ） |
 | Level 3 | 2 | Level 4・Level 421 | いいえ | 電気室を 3 つ点けると、非常口が開く → 4 ／ 通路のくぼみのボールプール → 421 |

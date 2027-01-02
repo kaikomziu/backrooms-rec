@@ -105,7 +105,7 @@ function render(hh) {
   const useD = !!(w.ryokan || w.singular || w.shady || w.corr || w.tube || w.neon || w.cave || w.suburb || w.field || w.city || w.isVoid || w.white || w.apart || w.forest || w.keep || w.pool || w.sky256 || w.memory || w.park22 || w.hosp || w.ship || (w.tun8n && w.tun8n.on) || (w.boxes && w.boxes.length) || (w.objs && w.objs.length)), cmask = w.ceilMask;
   // water：床はすべて水面。sky：天井の無い所は空の色（[r,g,b] 0〜1023 の明るさ）。floorDark：水の下を通る大きな影
   const water = !!w.water, sky = w.sky, fdk = w.floorDark;
-  const wet = (w.hosp || w.ship) && !LDM ? w.wet : null, gloss = (w.hosp || w.ship) && !LDM && w.gloss ? w.gloss * 255 | 0 : 0;   // wet：水たまりの深さの地図（軍事病院） / gloss：床全体のつや（Level ZH 338）。濃さを wmask に残し、あとで映り込みを重ねる
+  const wet = (w.hosp || w.ship || w.wetFloor) && !LDM ? w.wet : null, gloss = (w.hosp || w.ship) && !LDM && w.gloss ? w.gloss * 255 | 0 : 0;   // wet：水たまりの深さの地図（軍事病院） / gloss：床全体のつや（Level ZH 338）。濃さを wmask に残し、あとで映り込みを重ねる
   const pit = w.pit;
   if (water || wet || gloss) wmask.fill(0);
   if (wet || gloss) w.mirrorOn = !!gloss;
@@ -361,6 +361,8 @@ function render(hh) {
   if (w.parts) renderParts(w, dirX, dirY, plX, plY, F, horizon, eye, VL, fogK);
   // 入口のボールプール（Level 421 へ。js/render/balls.js）
   if (w.jbPits) jbPitsDraw(w, dirX, dirY, plX, plY, F, horizon, eye, LL, VL, fogK);
+  // Level 1：濡れた床に部屋を映す
+  if (w.wetFloor && w.mirrorOn && !LDM) hsMirror(w, F, horizon, eye, tNow);
   // 水面に、壁・窓・空を映す（列ごとに壁の下端で折り返す）
   if (water) waterReflect(w, horizon, tNow);
 

@@ -282,19 +282,23 @@ function rideElevator() {
   setTimeout(() => { animFn = null; enterLevel2('elevator'); }, 9200);
 }
 CELL_USE[T_STAIRWELL] = {
-  label: () => '[E] 階段を上る',
-  use: () => {
+  label: () => { const s = stairDown(); return s ? '[E] 階段を下りる' : '[E] 階段を上る'; },
+  use: c => {
+    const down = level1.downStairs.has(c.i);
     state = 'transition'; setPrompt('');
     fadeTo(1, 1.4);
     for (let k = 0; k < 8; k++) setTimeout(() => stairStep(k), 200 + k * 380);
+    // 上れば Level 0、下れば Level 2
     setTimeout(() => {
-      placePlayer(level1.randomSpot());
-      fadeTo(0, 1.6);
-      state = 'game';
-      toast('上の階に出た。……と思ったが、同じような倉庫が続いている。', 4.5);
+      if (scene !== 'level1') return;
+      if (down) { enterLevel2('door'); return; }
+      arriveLevel0();
+      toast('階段を上りきると、黄ばんだ壁紙の部屋だった。', 4.5);
     }, 3400);
   },
 };
+// いま向き合っている階段が下りかどうか
+function stairDown() { const h = level1 && level1.downStairs; if (!h) return false; for (let d = .3; d < 1.6; d += .15) { const i = Math.floor(cam.y + Math.sin(cam.a) * d) * level1.MW + Math.floor(cam.x + Math.cos(cam.a) * d); if (level1.map[i] === T_STAIRWELL) return h.has(i); } return false; }
 
 // ---------- The Hub への手順 ----------
 CELL_USE[T_STEELDOOR] = {
