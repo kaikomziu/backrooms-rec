@@ -34,8 +34,14 @@ const menus = {
     { ic: '?', label: '操作方法', to: 'controls' },
     { ic: '&#8801;', label: '更新履歴', to: 'history' },
     ...(MP.open ? [{ ic: '&#9673;', label: 'みんなの居場所', note: `${mpCount()} 人`, to: 'world' }] : []),
+    ...(mpCanOpen() ? [{ ic: '&#8644;', label: 'マルチにする', note: '4 人まで', to: 'host' }] : []),
     ...(gcRedHas() ? [{ ic: '&#9679;', label: '3999', note: '赤いボタン', act: gcRed }] : []),
     { ic: '&#9167;', label: 'タイトルへ戻る', to: 'quit' },
+  ],
+  host: () => [
+    { label: 'ID を教えた人だけ', act: () => { resumeGame(); mpOpenSolo(false); } },
+    { label: '部屋一覧にも出す', act: () => { resumeGame(); mpOpenSolo(true); } },
+    { ic: '&#8617;', label: 'やめておく', act: menuBack },
   ],
   settings: () => [
     setMeter('音量', 'volume', 0, 10, 'ゲーム全体の音の大きさ'),
@@ -107,6 +113,7 @@ const menuHead = {
     if (MP.active) rows.push(...(IS_TOUCH ? [['チャット・マイク・身ぶり・無線', '画面のボタン']] : [['チャット', keyName('KeyT')], ['マイク', keyName('KeyV')], ['トランシーバー', `${keyName('KeyG')} を押しながら話す`], ['手を振る・指さす・ライトで合図', '1 ・ 2 ・ 3']]));
     return '<table>' + rows.map(r => `<tr><th>${r[0]}</th><td>${r[1]}</td></tr>`).join('') + '</table>';
   },
+  host: () => '<p>今の場所のまま、部屋を開きます。</p><p class="s">入った人は、あなたと同じ階層に来ます。名前は MULTIPLAYER の画面で変えられます。</p>',
   history: () => { loadHistory(); return `<div class="mHist">${histHtml || '<p>読み込んでいます……</p>'}</div>`; },
   log: () => `<p class="s">エラーや階層の移動、動作の軽さの記録です。この端末の中にだけあり、どこにも送りません。名前・チャット・部屋 ID は入りません。</p><pre class="mLog">${LOG.lines.slice(-60).join('\n').replace(/[&<>]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' })[c])}</pre>`,
   quit: () => {

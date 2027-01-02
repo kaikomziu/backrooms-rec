@@ -19,7 +19,8 @@ function mpSend(obj) { if (MP.active && MP.mesh) MP.mesh.broadcast(obj); }
 const mpKey = () => MP.cur.key + ':' + MP.cur.seed;
 // 壁や扉の変化（鉄の扉を開けた など）を全員に。あとから来た人のために覚えておく
 function mpCells(list) {
-  if (!MP.active || !list.length) return;
+  if (!list.length) return;
+  if (!MP.active) { if (world) (world.soloCells = world.soloCells || []).push(...list); return; }   // 一人の間の分は、あとで部屋を開いたときのために階層ごとに覚えておく
   const k = mpKey();
   (MP.cellLog[k] = MP.cellLog[k] || []).push(...list);
   mpSend({ t: 'cells', k, c: list });
@@ -309,6 +310,39 @@ async function mpCreateRoom(name, roomName, isPublic) {
   mpCloseLobby();
   startGame();
   setTimeout(() => toast(`部屋 ID：${room.$id}　${isPublic ? '（部屋一覧に出ています）' : '（ID を教えた人だけが入れます）'}`, 8), 9000);
+}
+
+// ---------- 一人で遊んでいる途中から、部屋を開く（ポーズメニュー） ----------
+const mpSoloKey = () => MP_WORLDS[scene] ? scene : MP.cur.key;
+const mpCanOpen = () => !MP.active && !!MP_LABEL[mpSoloKey()] && scene !== 'frontrooms';
+async function mpOpenSolo(isPublic) {
+  if (MP.active || MP.opening) return;
+  MP.opening = true;
+  const name = (localStorage.getItem('brrec-name') || 'CAM-' + Math.floor(1000 + Math.random() * 9000)).slice(0, 12);
+  localStorage.setItem('brrec-name', name);
+  toast('部屋を開いています……', 20);
+  try {
+    await mpBackend.init();
+    MP.myId = mpNewId(); MP.name = name;
+    const room = await mpBackend.createRoom({ name: `${name} の部屋`, isPublic, hostId: MP.myId, level: mpSoloKey() });
+    if (scene === 'title') return;                           // 待っている間にタイトルへ戻った
+    await mpJoin(room, true);
+    if (!MP.active) return;
+    if (scene === 'title') return mpLeave();
+    // 今いる階層と、開けた扉などを、部屋の内容にする
+    const key = mpSoloKey(), w = MP_WORLDS[key](), seed = w ? w.seed : 0;
+    MP.cur = { key, seed, at: performance.now() };
+    if (w && w.soloCells) MP.cellLog[mpKey()] = [...w.soloCells];
+    if (level0 && level0 !== w && level0.soloCells) MP.cellLog['level0:' + level0.seed] = [...level0.soloCells];
+    if (key === 'level2') mpL2Edges(level2); else if (key === 'level3') mpL2Edges(level3);
+    MP.started = true;
+    mpBackend.updateRoom(MP.roomId, { level: key });
+    mpInfo();
+    toast(`部屋 ID：${room.$id}　${isPublic ? '（部屋一覧に出ています）' : '（ID を教えた人だけが入れます）'}`, 10);
+  } catch (e) {
+    console.warn('[mp]', e); mpLeave();
+    toast('部屋を開けませんでした。通信を確かめて、もう一度試してください。', 6);
+  } finally { MP.opening = false; }
 }
 
 // ---------- 部屋の記録（途中でやめても、ロビーの「続きから」で戻れる） ----------
