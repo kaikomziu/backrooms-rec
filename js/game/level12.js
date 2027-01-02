@@ -125,6 +125,7 @@ SPRITE_USE.l12table = s => {
 };
 SPRITE_LABEL.l12chair = '[E] 椅子に座る';
 SPRITE_USE.l12chair = () => {
+  if (l12.sat >= 2 && !l12.despair && l20Has('Level 666 η')) { l12.despair = true; return ask({ name: '白い椅子', text: '何時間たったのか分からない。この白い部屋から出るには、自分で終わらせるしかない気がする。', choices: ['考えをふり払う', '自決する'] }).then(i => { if (i === 1) l20Go('Level 666 η', 'l12'); }); }
   const w = level12, s = usableNear(), from = { x: cam.x, y: cam.y, a: cam.a, h: cam.h }, O = WT.C, x = O + s.i * WT.P + w.ch.x, y = O + s.j * WT.P + w.ch.y;
   let da = w.ch.a - cam.a; da = Math.atan2(Math.sin(da), Math.cos(da));
   state = 'transition'; setPrompt(''); rustle(); setTimeout(() => noiseHit(.1, 'bandpass', 900, 5, .1, .005), 700);

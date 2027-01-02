@@ -64,7 +64,7 @@ function mpCatchUp() {
 
 // ---------- 階層の出入りを見張る ----------
 // 自分が別の階層に入ったら、全員に知らせる（受け取って移ったときは MP.cur が先に合っているので送らない）
-const MP_WORLDS = { level162n: () => level162n, level399: () => level399, levelfinal: () => levelfinal, level178n: () => level178n, level17n: () => level17n, leveltag: () => leveltag, levelm10000: () => levelm10000, level72: () => level72, downrooms: () => downrooms, level61n: () => level61n, level43n: () => level43n, level107n: () => level107n, level3999: () => level3999, level01: () => level01, levelfun: () => levelfun, level71: () => level71, gray: () => gray, level06n: () => level06n, level421: () => level421, level188: () => level188, level521: () => level521, level18: () => level18, level17: () => level17, level245: () => level245, level20n: () => level20n, level201n: () => level201n, level901n: () => level901n, level4n: () => level4n, level5n: () => level5n, level14n: () => level14n, level176: () => level176, level263: () => level263, level63: () => level63, level333: () => level333, fantasy: () => fantasy, frontrooms: () => frontrooms, levelrun: () => levelrun, levelm1: () => levelm1, level64: () => level64, levelm15: () => levelm15, levelbox: () => levelbox, level334: () => level334, level393: () => level393, level3645: () => level3645, level958: () => level958, level254: () => level254, expcity: () => expcity, level394: () => level394, level420: () => level420, level8n: () => level8n, level3008n: () => level3008n, level206: () => level206, level336: () => level336, level22n: () => level22n, level382: () => level382, level256: () => level256, level37: () => level37, level0: () => level0, level1: () => level1, hub: () => hub, level2: () => level2, level3: () => level3, level4: () => level4, level5: () => level5, level02: () => level02, level03: () => level03, level6: () => level6, level61: () => level61, level7: () => level7, level8: () => level8, level9: () => level9, level10: () => level10, level11: () => level11, level12: () => level12, level13: () => level13, level14: () => level14, level14old: () => level14old, level338: () => level338, level28: () => level28, void: () => theVoid, level1005: () => level1005, level111: () => level111, level53: () => level53, level110: () => level110, manila: () => null };
+const MP_WORLDS = { level22cn: () => level22cn, level80n: () => level80n, level750n: () => level750n, level109n: () => level109n, level999n: () => level999n, level629n: () => level629n, level364n: () => level364n, level117n: () => level117n, level97n: () => level97n, level19n: () => level19n, level543n: () => level543n, level27n: () => level27n, levelelightn: () => levelelightn, level888n: () => level888n, level500n: () => level500n, level338n: () => level338n, level31n: () => level31n, level2x07n: () => level2x07n, level665n: () => level665n, level258n: () => level258n, level676n: () => level676n, level49n: () => level49n, level696n: () => level696n, level23x3n: () => level23x3n, level693n: () => level693n, level1x2n: () => level1x2n, level424n: () => level424n, level203n: () => level203n, level478n: () => level478n, level995n: () => level995n, level340n: () => level340n, level21n: () => level21n, level10n: () => level10n, level7n: () => level7n, level99n: () => level99n, level47n: () => level47n, level101n: () => level101n, level50n: () => level50n, level45n: () => level45n, level26n: () => level26n, level44n: () => level44n, level113n: () => level113n, level28n: () => level28n, level73n: () => level73n, level57n: () => level57n, level111n: () => level111n, level24n: () => level24n, level18n: () => level18n, level11n: () => level11n, levelm178n: () => levelm178n, level77x2n: () => level77x2n, level196n: () => level196n, levelm999n: () => levelm999n, level36n: () => level36n, level666n: () => level666n, level421x1n: () => level421x1n, level7701n: () => level7701n, levelm25n: () => levelm25n, level20x2n: () => level20x2n, level1x1n: () => level1x1n, level1x5n: () => level1x5n, level35n: () => level35n, level48n: () => level48n, level41n: () => level41n, level2n: () => level2n, level771n: () => level771n, level339n: () => level339n, level100n: () => level100n, levelm2n: () => levelm2n, level1n: () => level1n, level1781n: () => level1781n, level15n: () => level15n, level4848: () => level4848, level353n: () => level353n, level42n: () => level42n, level61x: () => level61x, level30n: () => level30n, level118: () => level118, level77n: () => level77n, level56n: () => level56n, level330: () => level330, level93n: () => level93n, level335n: () => level335n, level4201n: () => level4201n, levelm3n: () => levelm3n, level1216n: () => level1216n, level4049n: () => level4049n, level231n: () => level231n, level16n: () => level16n, level723n: () => level723n, level3n: () => level3n, level66n: () => level66n, level569n: () => level569n, level69n: () => level69n, level23n: () => level23n, level200n: () => level200n, level13n: () => level13n, level9n: () => level9n, level519n: () => level519n, level966n: () => level966n, level6n: () => level6n, levelm753n: () => levelm753n, level162n: () => level162n, level399: () => level399, levelfinal: () => levelfinal, level178n: () => level178n, level17n: () => level17n, leveltag: () => leveltag, levelm10000: () => levelm10000, level72: () => level72, downrooms: () => downrooms, level61n: () => level61n, level43n: () => level43n, level107n: () => level107n, level3999: () => level3999, level01: () => level01, levelfun: () => levelfun, level71: () => level71, gray: () => gray, level06n: () => level06n, level421: () => level421, level188: () => level188, level521: () => level521, level18: () => level18, level17: () => level17, level245: () => level245, level20n: () => level20n, level201n: () => level201n, level901n: () => level901n, level4n: () => level4n, level5n: () => level5n, level14n: () => level14n, level176: () => level176, level263: () => level263, level63: () => level63, level333: () => level333, fantasy: () => fantasy, frontrooms: () => frontrooms, levelrun: () => levelrun, levelm1: () => levelm1, level64: () => level64, levelm15: () => levelm15, levelbox: () => levelbox, level334: () => level334, level393: () => level393, level3645: () => level3645, level958: () => level958, level254: () => level254, expcity: () => expcity, level394: () => level394, level420: () => level420, level8n: () => level8n, level3008n: () => level3008n, level206: () => level206, level336: () => level336, level22n: () => level22n, level382: () => level382, level256: () => level256, level37: () => level37, level0: () => level0, level1: () => level1, hub: () => hub, level2: () => level2, level3: () => level3, level4: () => level4, level5: () => level5, level02: () => level02, level03: () => level03, level6: () => level6, level61: () => level61, level7: () => level7, level8: () => level8, level9: () => level9, level10: () => level10, level11: () => level11, level12: () => level12, level13: () => level13, level14: () => level14, level14old: () => level14old, level338: () => level338, level28: () => level28, void: () => theVoid, level1005: () => level1005, level111: () => level111, level53: () => level53, level110: () => level110, manila: () => null };
 function mpWrap(name, key) {
   const orig = window[name];
   window[name] = function (...args) {
@@ -88,7 +88,7 @@ function mpEntered(key, how) {
   if (MP.isHost) mpBackend.updateRoom(MP.roomId, { level: key });
 }
 // 入る関数の名前から、階層のキーを作る（enterLevel206 → level206、enterHub → hub）。表を 2 つ並べると、書き忘れで全部ずれるため
-['enterDownrooms', 'enterLevel162n', 'enterLevel399', 'enterLevelfinal', 'enterLevel178n', 'enterLevel17n', 'enterLeveltag', 'enterLevelm10000', 'enterLevel72', 'enterLevel61n', 'enterLevel43n', 'enterLevel3999', 'enterLevel01', 'enterLevelfun', 'enterLevel71', 'enterGray', 'enterLevel06n', 'enterLevel421', 'enterLevel107n', 'enterLevel188', 'enterLevel521', 'enterLevel18', 'enterLevel17', 'enterLevel245', 'enterLevel20n', 'enterLevel201n', 'enterLevel901n', 'enterLevel4n', 'enterLevel5n', 'enterLevel14n', 'enterLevel176', 'enterLevel263', 'enterLevel63', 'enterLevel333', 'enterFantasy', 'enterLevelrun', 'enterLevelm1', 'enterLevel64', 'enterLevelm15', 'enterLevelbox', 'enterLevel334', 'enterLevel393', 'enterLevel3645', 'enterLevel958', 'enterLevel254', 'enterExpcity', 'enterLevel394', 'enterLevel420', 'enterLevel8n', 'enterLevel3008n', 'enterLevel206', 'enterLevel336', 'enterLevel22n', 'enterLevel382', 'enterLevel256', 'enterLevel37', 'enterLevel0', 'enterLevel1', 'enterHub', 'enterLevel2', 'enterLevel3', 'enterLevel4', 'enterLevel5', 'enterLevel02', 'enterLevel03', 'enterLevel6', 'enterLevel61', 'enterLevel7', 'enterLevel8', 'enterLevel9', 'enterLevel10', 'enterLevel11', 'enterLevel12', 'enterLevel13', 'enterLevel14', 'enterLevel14old', 'enterLevel338', 'enterLevel28', 'enterVoid', 'enterLevel1005', 'enterLevel111', 'enterLevel53', 'enterLevel110', 'enterManila'].forEach(n => mpWrap(n, n[5].toLowerCase() + n.slice(6)));
+['enterDownrooms', 'enterLevel22cn', 'enterLevel80n', 'enterLevel750n', 'enterLevel109n', 'enterLevel999n', 'enterLevel629n', 'enterLevel364n', 'enterLevel117n', 'enterLevel97n', 'enterLevel19n', 'enterLevel543n', 'enterLevel27n', 'enterLevelelightn', 'enterLevel888n', 'enterLevel500n', 'enterLevel338n', 'enterLevel31n', 'enterLevel2x07n', 'enterLevel665n', 'enterLevel258n', 'enterLevel676n', 'enterLevel49n', 'enterLevel696n', 'enterLevel23x3n', 'enterLevel693n', 'enterLevel1x2n', 'enterLevel424n', 'enterLevel203n', 'enterLevel478n', 'enterLevel995n', 'enterLevel340n', 'enterLevel21n', 'enterLevel10n', 'enterLevel7n', 'enterLevel99n', 'enterLevel47n', 'enterLevel101n', 'enterLevel50n', 'enterLevel45n', 'enterLevel26n', 'enterLevel44n', 'enterLevel113n', 'enterLevel28n', 'enterLevel73n', 'enterLevel57n', 'enterLevel111n', 'enterLevel24n', 'enterLevel18n', 'enterLevel11n', 'enterLevelm178n', 'enterLevel77x2n', 'enterLevel196n', 'enterLevelm999n', 'enterLevel36n', 'enterLevel666n', 'enterLevel421x1n', 'enterLevel7701n', 'enterLevelm25n', 'enterLevel20x2n', 'enterLevel1x1n', 'enterLevel1x5n', 'enterLevel35n', 'enterLevel48n', 'enterLevel41n', 'enterLevel2n', 'enterLevel771n', 'enterLevel339n', 'enterLevel100n', 'enterLevelm2n', 'enterLevel1n', 'enterLevel1781n', 'enterLevel15n', 'enterLevel4848', 'enterLevel353n', 'enterLevel42n', 'enterLevel61x', 'enterLevel30n', 'enterLevel118', 'enterLevel77n', 'enterLevel56n', 'enterLevel330', 'enterLevel93n', 'enterLevel335n', 'enterLevel4201n', 'enterLevelm3n', 'enterLevel1216n', 'enterLevel4049n', 'enterLevel231n', 'enterLevel16n', 'enterLevel723n', 'enterLevel3n', 'enterLevel66n', 'enterLevel569n', 'enterLevel69n', 'enterLevel23n', 'enterLevel200n', 'enterLevel13n', 'enterLevel9n', 'enterLevel519n', 'enterLevel966n', 'enterLevel6n', 'enterLevelm753n', 'enterLevel162n', 'enterLevel399', 'enterLevelfinal', 'enterLevel178n', 'enterLevel17n', 'enterLeveltag', 'enterLevelm10000', 'enterLevel72', 'enterLevel61n', 'enterLevel43n', 'enterLevel3999', 'enterLevel01', 'enterLevelfun', 'enterLevel71', 'enterGray', 'enterLevel06n', 'enterLevel421', 'enterLevel107n', 'enterLevel188', 'enterLevel521', 'enterLevel18', 'enterLevel17', 'enterLevel245', 'enterLevel20n', 'enterLevel201n', 'enterLevel901n', 'enterLevel4n', 'enterLevel5n', 'enterLevel14n', 'enterLevel176', 'enterLevel263', 'enterLevel63', 'enterLevel333', 'enterFantasy', 'enterLevelrun', 'enterLevelm1', 'enterLevel64', 'enterLevelm15', 'enterLevelbox', 'enterLevel334', 'enterLevel393', 'enterLevel3645', 'enterLevel958', 'enterLevel254', 'enterExpcity', 'enterLevel394', 'enterLevel420', 'enterLevel8n', 'enterLevel3008n', 'enterLevel206', 'enterLevel336', 'enterLevel22n', 'enterLevel382', 'enterLevel256', 'enterLevel37', 'enterLevel0', 'enterLevel1', 'enterHub', 'enterLevel2', 'enterLevel3', 'enterLevel4', 'enterLevel5', 'enterLevel02', 'enterLevel03', 'enterLevel6', 'enterLevel61', 'enterLevel7', 'enterLevel8', 'enterLevel9', 'enterLevel10', 'enterLevel11', 'enterLevel12', 'enterLevel13', 'enterLevel14', 'enterLevel14old', 'enterLevel338', 'enterLevel28', 'enterVoid', 'enterLevel1005', 'enterLevel111', 'enterLevel53', 'enterLevel110', 'enterManila'].forEach(n => mpWrap(n, n[5].toLowerCase() + n.slice(6)));
 
 // 誰かが別の階層へ移った → 一緒に移る
 function mpGo(m, fromName) {
@@ -183,6 +183,210 @@ function mpGo(m, fromName) {
     forcedSeed = m.seed; enterLevel399('dev');
   } else if (m.key === 'level162n') {
     forcedSeed = m.seed; enterLevel162n('dev');
+  } else if (m.key === 'levelm753n') {
+    forcedSeed = m.seed; enterLevelm753n('dev');
+  } else if (m.key === 'level6n') {
+    forcedSeed = m.seed; enterLevel6n('dev');
+  } else if (m.key === 'level966n') {
+    forcedSeed = m.seed; enterLevel966n('dev');
+  } else if (m.key === 'level519n') {
+    forcedSeed = m.seed; enterLevel519n('dev');
+  } else if (m.key === 'level9n') {
+    forcedSeed = m.seed; enterLevel9n('dev');
+  } else if (m.key === 'level13n') {
+    forcedSeed = m.seed; enterLevel13n('dev');
+  } else if (m.key === 'level200n') {
+    forcedSeed = m.seed; enterLevel200n('dev');
+  } else if (m.key === 'level23n') {
+    forcedSeed = m.seed; enterLevel23n('dev');
+  } else if (m.key === 'level69n') {
+    forcedSeed = m.seed; enterLevel69n('dev');
+  } else if (m.key === 'level569n') {
+    forcedSeed = m.seed; enterLevel569n('dev');
+  } else if (m.key === 'level66n') {
+    forcedSeed = m.seed; enterLevel66n('dev');
+  } else if (m.key === 'level3n') {
+    forcedSeed = m.seed; enterLevel3n('dev');
+  } else if (m.key === 'level723n') {
+    forcedSeed = m.seed; enterLevel723n('dev');
+  } else if (m.key === 'level16n') {
+    forcedSeed = m.seed; enterLevel16n('dev');
+  } else if (m.key === 'level231n') {
+    forcedSeed = m.seed; enterLevel231n('dev');
+  } else if (m.key === 'level4049n') {
+    forcedSeed = m.seed; enterLevel4049n('dev');
+  } else if (m.key === 'level1216n') {
+    forcedSeed = m.seed; enterLevel1216n('dev');
+  } else if (m.key === 'levelm3n') {
+    forcedSeed = m.seed; enterLevelm3n('dev');
+  } else if (m.key === 'level4201n') {
+    forcedSeed = m.seed; enterLevel4201n('dev');
+  } else if (m.key === 'level335n') {
+    forcedSeed = m.seed; enterLevel335n('dev');
+  } else if (m.key === 'level93n') {
+    forcedSeed = m.seed; enterLevel93n('dev');
+  } else if (m.key === 'level330') {
+    forcedSeed = m.seed; enterLevel330('dev');
+  } else if (m.key === 'level56n') {
+    forcedSeed = m.seed; enterLevel56n('dev');
+  } else if (m.key === 'level77n') {
+    forcedSeed = m.seed; enterLevel77n('dev');
+  } else if (m.key === 'level118') {
+    forcedSeed = m.seed; enterLevel118('dev');
+  } else if (m.key === 'level30n') {
+    forcedSeed = m.seed; enterLevel30n('dev');
+  } else if (m.key === 'level61x') {
+    forcedSeed = m.seed; enterLevel61x('dev');
+  } else if (m.key === 'level42n') {
+    forcedSeed = m.seed; enterLevel42n('dev');
+  } else if (m.key === 'level353n') {
+    forcedSeed = m.seed; enterLevel353n('dev');
+  } else if (m.key === 'level4848') {
+    forcedSeed = m.seed; enterLevel4848('dev');
+  } else if (m.key === 'level15n') {
+    forcedSeed = m.seed; enterLevel15n('dev');
+  } else if (m.key === 'level1781n') {
+    forcedSeed = m.seed; enterLevel1781n('dev');
+  } else if (m.key === 'level1n') {
+    forcedSeed = m.seed; enterLevel1n('dev');
+  } else if (m.key === 'levelm2n') {
+    forcedSeed = m.seed; enterLevelm2n('dev');
+  } else if (m.key === 'level100n') {
+    forcedSeed = m.seed; enterLevel100n('dev');
+  } else if (m.key === 'level339n') {
+    forcedSeed = m.seed; enterLevel339n('dev');
+  } else if (m.key === 'level771n') {
+    forcedSeed = m.seed; enterLevel771n('dev');
+  } else if (m.key === 'level2n') {
+    forcedSeed = m.seed; enterLevel2n('dev');
+  } else if (m.key === 'level41n') {
+    forcedSeed = m.seed; enterLevel41n('dev');
+  } else if (m.key === 'level48n') {
+    forcedSeed = m.seed; enterLevel48n('dev');
+  } else if (m.key === 'level35n') {
+    forcedSeed = m.seed; enterLevel35n('dev');
+  } else if (m.key === 'level1x5n') {
+    forcedSeed = m.seed; enterLevel1x5n('dev');
+  } else if (m.key === 'level1x1n') {
+    forcedSeed = m.seed; enterLevel1x1n('dev');
+  } else if (m.key === 'level20x2n') {
+    forcedSeed = m.seed; enterLevel20x2n('dev');
+  } else if (m.key === 'levelm25n') {
+    forcedSeed = m.seed; enterLevelm25n('dev');
+  } else if (m.key === 'level7701n') {
+    forcedSeed = m.seed; enterLevel7701n('dev');
+  } else if (m.key === 'level421x1n') {
+    forcedSeed = m.seed; enterLevel421x1n('dev');
+  } else if (m.key === 'level666n') {
+    forcedSeed = m.seed; enterLevel666n('dev');
+  } else if (m.key === 'level36n') {
+    forcedSeed = m.seed; enterLevel36n('dev');
+  } else if (m.key === 'levelm999n') {
+    forcedSeed = m.seed; enterLevelm999n('dev');
+  } else if (m.key === 'level196n') {
+    forcedSeed = m.seed; enterLevel196n('dev');
+  } else if (m.key === 'level77x2n') {
+    forcedSeed = m.seed; enterLevel77x2n('dev');
+  } else if (m.key === 'levelm178n') {
+    forcedSeed = m.seed; enterLevelm178n('dev');
+  } else if (m.key === 'level11n') {
+    forcedSeed = m.seed; enterLevel11n('dev');
+  } else if (m.key === 'level18n') {
+    forcedSeed = m.seed; enterLevel18n('dev');
+  } else if (m.key === 'level24n') {
+    forcedSeed = m.seed; enterLevel24n('dev');
+  } else if (m.key === 'level111n') {
+    forcedSeed = m.seed; enterLevel111n('dev');
+  } else if (m.key === 'level57n') {
+    forcedSeed = m.seed; enterLevel57n('dev');
+  } else if (m.key === 'level73n') {
+    forcedSeed = m.seed; enterLevel73n('dev');
+  } else if (m.key === 'level28n') {
+    forcedSeed = m.seed; enterLevel28n('dev');
+  } else if (m.key === 'level113n') {
+    forcedSeed = m.seed; enterLevel113n('dev');
+  } else if (m.key === 'level44n') {
+    forcedSeed = m.seed; enterLevel44n('dev');
+  } else if (m.key === 'level26n') {
+    forcedSeed = m.seed; enterLevel26n('dev');
+  } else if (m.key === 'level45n') {
+    forcedSeed = m.seed; enterLevel45n('dev');
+  } else if (m.key === 'level50n') {
+    forcedSeed = m.seed; enterLevel50n('dev');
+  } else if (m.key === 'level101n') {
+    forcedSeed = m.seed; enterLevel101n('dev');
+  } else if (m.key === 'level47n') {
+    forcedSeed = m.seed; enterLevel47n('dev');
+  } else if (m.key === 'level99n') {
+    forcedSeed = m.seed; enterLevel99n('dev');
+  } else if (m.key === 'level7n') {
+    forcedSeed = m.seed; enterLevel7n('dev');
+  } else if (m.key === 'level10n') {
+    forcedSeed = m.seed; enterLevel10n('dev');
+  } else if (m.key === 'level21n') {
+    forcedSeed = m.seed; enterLevel21n('dev');
+  } else if (m.key === 'level340n') {
+    forcedSeed = m.seed; enterLevel340n('dev');
+  } else if (m.key === 'level995n') {
+    forcedSeed = m.seed; enterLevel995n('dev');
+  } else if (m.key === 'level478n') {
+    forcedSeed = m.seed; enterLevel478n('dev');
+  } else if (m.key === 'level203n') {
+    forcedSeed = m.seed; enterLevel203n('dev');
+  } else if (m.key === 'level424n') {
+    forcedSeed = m.seed; enterLevel424n('dev');
+  } else if (m.key === 'level1x2n') {
+    forcedSeed = m.seed; enterLevel1x2n('dev');
+  } else if (m.key === 'level693n') {
+    forcedSeed = m.seed; enterLevel693n('dev');
+  } else if (m.key === 'level23x3n') {
+    forcedSeed = m.seed; enterLevel23x3n('dev');
+  } else if (m.key === 'level696n') {
+    forcedSeed = m.seed; enterLevel696n('dev');
+  } else if (m.key === 'level49n') {
+    forcedSeed = m.seed; enterLevel49n('dev');
+  } else if (m.key === 'level676n') {
+    forcedSeed = m.seed; enterLevel676n('dev');
+  } else if (m.key === 'level258n') {
+    forcedSeed = m.seed; enterLevel258n('dev');
+  } else if (m.key === 'level665n') {
+    forcedSeed = m.seed; enterLevel665n('dev');
+  } else if (m.key === 'level2x07n') {
+    forcedSeed = m.seed; enterLevel2x07n('dev');
+  } else if (m.key === 'level31n') {
+    forcedSeed = m.seed; enterLevel31n('dev');
+  } else if (m.key === 'level338n') {
+    forcedSeed = m.seed; enterLevel338n('dev');
+  } else if (m.key === 'level500n') {
+    forcedSeed = m.seed; enterLevel500n('dev');
+  } else if (m.key === 'level888n') {
+    forcedSeed = m.seed; enterLevel888n('dev');
+  } else if (m.key === 'levelelightn') {
+    forcedSeed = m.seed; enterLevelelightn('dev');
+  } else if (m.key === 'level27n') {
+    forcedSeed = m.seed; enterLevel27n('dev');
+  } else if (m.key === 'level543n') {
+    forcedSeed = m.seed; enterLevel543n('dev');
+  } else if (m.key === 'level19n') {
+    forcedSeed = m.seed; enterLevel19n('dev');
+  } else if (m.key === 'level97n') {
+    forcedSeed = m.seed; enterLevel97n('dev');
+  } else if (m.key === 'level117n') {
+    forcedSeed = m.seed; enterLevel117n('dev');
+  } else if (m.key === 'level364n') {
+    forcedSeed = m.seed; enterLevel364n('dev');
+  } else if (m.key === 'level629n') {
+    forcedSeed = m.seed; enterLevel629n('dev');
+  } else if (m.key === 'level999n') {
+    forcedSeed = m.seed; enterLevel999n('dev');
+  } else if (m.key === 'level109n') {
+    forcedSeed = m.seed; enterLevel109n('dev');
+  } else if (m.key === 'level750n') {
+    forcedSeed = m.seed; enterLevel750n('dev');
+  } else if (m.key === 'level80n') {
+    forcedSeed = m.seed; enterLevel80n('dev');
+  } else if (m.key === 'level22cn') {
+    forcedSeed = m.seed; enterLevel22cn('dev');
   } else if (m.key === 'level111') {
     forcedSeed = m.seed; enterLevel111('dev');
   } else if (m.key === 'level901n') {
@@ -286,7 +490,7 @@ function mpGo(m, fromName) {
   mpCatchUp();
   if (fromName) setTimeout(() => toast(`${fromName} が ${MP_LABEL[m.key]} へ進んだ。……全員、一緒に移っていた。`, 4.5), 2600);
 }
-const MP_LABEL = { level162n: 'LEVEL 162η', level399: 'LEVEL 399', levelfinal: 'LEVEL 9223372036854775807', level178n: 'LEVEL 178η', level17n: 'LEVEL 17η', leveltag: 'THE T4G G 4M3η', levelm10000: 'LEVEL -10000η', level72: 'LEVEL 72', downrooms: 'LEVEL [REDACTED]', level61n: 'LEVEL 6.1η', level43n: 'LEVEL 43η', level107n: 'LEVEL 107η', level3999: 'LEVEL 3999', level01: 'LEVEL 0.1', levelfun: 'LEVEL FUN', level71: 'LEVEL 71', gray: 'TH3 SH4DY GR3Y', level06n: 'LEVEL 0.6η', level421: 'LEVEL 421', level188: 'LEVEL 188', level521: 'LEVEL 521', level18: 'LEVEL 18', level17: 'LEVEL 17', level245: 'LEVEL 245', level12: 'LEVEL 12', level13: 'LEVEL 13', level14: 'LEVEL 14', level14old: 'LEVEL 14 (OLD)', level338: 'LEVEL ZH 338', level20n: 'LEVEL 20η', level201n: 'LEVEL 20.1η', level901n: 'LEVEL 901η', level4n: 'LEVEL 4η', level5n: 'LEVEL 5η', level14n: 'LEVEL 14η', level176: 'LEVEL 176η', level263: 'LEVEL 263η', level63: 'LEVEL 63η', level333: 'LEVEL 333η', fantasy: 'LEVEL FANTASY', frontrooms: 'THE FRONTROOMS', levelrun: 'LEVEL !', levelm1: 'LEVEL -1η', level64: 'LEVEL 64η', levelm15: 'LEVEL -1.5η', levelbox: 'LEVEL 📦η', level334: 'LEVEL 334η', level393: 'LEVEL 393η', level3645: 'LEVEL 3645η', level958: 'LEVEL 958', level254: 'LEVEL 254η', expcity: 'THE BACKROOMS EXPANSION CITY η', level394: 'LEVEL 394η', level420: 'LEVEL 420η', level8n: 'LEVEL 8η', level3008n: 'LEVEL 3008η', level206: 'LEVEL -206', level336: 'LEVEL ZH 336', level22n: 'LEVEL ??? η', level382: 'LEVEL -382η', level256: 'LEVEL 256η', level37: 'LEVEL 37', level28: 'LEVEL 28', level0: 'LEVEL 0', manila: 'THE MANILA ROOM', level1: 'LEVEL 1', hub: 'THE HUB', level2: 'LEVEL 2', level3: 'LEVEL 3', level4: 'LEVEL 4', level5: 'LEVEL 5', level02: 'LEVEL 0.2', level03: 'LEVEL 0.3', level6: 'LEVEL 6', level61: 'LEVEL 6.1', level7: 'LEVEL 7', level8: 'LEVEL 8', level9: 'LEVEL 9', level10: 'LEVEL 10', level11: 'LEVEL 11', void: 'THE VOID', level1005: 'LEVEL 1005η', level111: 'LEVEL 11.111η', level53: 'LEVEL 53η', level110: 'LEVEL 110η' };
+const MP_LABEL = { level22cn: 'LEVEL 22η', level80n: 'LEVEL 80η', level750n: 'LEVEL 750η', level109n: 'LEVEL 109η', level999n: 'LEVEL 999η', level629n: 'LEVEL 629η', level364n: 'LEVEL 364η', level117n: 'LEVEL 117η', level97n: 'LEVEL 97η', level19n: 'LEVEL 19η', level543n: 'LEVEL 543η', level27n: 'LEVEL 27η', levelelightn: 'LEVEL ELECTRIC LIGHTη', level888n: 'LEVEL 888η', level500n: 'LEVEL 500η', level338n: 'LEVEL 338η', level31n: 'LEVEL 31η', level2x07n: 'LEVEL 2.07η', level665n: 'LEVEL 665η', level258n: 'LEVEL 258η', level676n: 'LEVEL 676η', level49n: 'LEVEL 49η', level696n: 'LEVEL 696η', level23x3n: 'LEVEL 23.3η', level693n: 'LEVEL 693η', level1x2n: 'LEVEL 1.2η', level424n: 'LEVEL 424η', level203n: 'LEVEL 203η', level478n: 'LEVEL 478η', level995n: 'LEVEL 995η', level340n: 'LEVEL 340η', level21n: 'LEVEL 21η', level10n: 'LEVEL 10η', level7n: 'LEVEL 7η', level99n: 'LEVEL 99η', level47n: 'LEVEL 47η', level101n: 'LEVEL 101η', level50n: 'LEVEL 50η', level45n: 'LEVEL 45η', level26n: 'LEVEL 26η', level44n: 'LEVEL 44η', level113n: 'LEVEL 113η', level28n: 'LEVEL 28η', level73n: 'LEVEL 73η', level57n: 'LEVEL 57η', level111n: 'LEVEL 111η', level24n: 'LEVEL 24η', level18n: 'LEVEL 18η', level11n: 'LEVEL 11η', levelm178n: 'LEVEL -178η', level77x2n: 'LEVEL 77.2η', level196n: 'LEVEL 196η', levelm999n: 'LEVEL -999η', level36n: 'LEVEL 36η', level666n: 'LEVEL 666η', level421x1n: 'LEVEL 42.1η', level7701n: 'LEVEL 77.01η', levelm25n: 'LEVEL -25η', level20x2n: 'LEVEL 20.2η', level1x1n: 'LEVEL 1.1η', level1x5n: 'LEVEL 1.5η', level35n: 'LEVEL 35η', level48n: 'LEVEL 48η', level41n: 'LEVEL 41η', level2n: 'LEVEL 2η', level771n: 'LEVEL 77.1η', level339n: 'LEVEL 339η', level100n: 'LEVEL 100η', levelm2n: 'LEVEL -2η', level1n: 'LEVEL 1η', level1781n: 'LEVEL 178.1η', level15n: 'LEVEL 15η', level4848: 'LEVEL 4848', level353n: 'LEVEL 353η', level42n: 'LEVEL 42η', level61x: 'LEVEL 61η', level30n: 'LEVEL 30η', level118: 'LEVEL 118', level77n: 'LEVEL 77η', level56n: 'LEVEL 56η', level330: 'LEVEL 330', level93n: 'LEVEL 93η', level335n: 'LEVEL 335η', level4201n: 'LEVEL 420.1η', levelm3n: 'LEVEL -3η', level1216n: 'LEVEL 1216η', level4049n: 'LEVEL 4049η', level231n: 'LEVEL 23.1η', level16n: 'LEVEL 16η', level723n: 'LEVEL 723η', level3n: 'LEVEL 3η', level66n: 'LEVEL 66η', level569n: 'LEVEL 569η', level69n: 'LEVEL 69η', level23n: 'LEVEL 23η', level200n: 'LEVEL 200η', level13n: 'LEVEL 13η', level9n: 'LEVEL 9η', level519n: 'LEVEL 519η', level966n: 'LEVEL 966η', level6n: 'LEVEL 6η', levelm753n: 'LEVEL -753η', level162n: 'LEVEL 162η', level399: 'LEVEL 399', levelfinal: 'LEVEL 9223372036854775807', level178n: 'LEVEL 178η', level17n: 'LEVEL 17η', leveltag: 'THE T4G G 4M3η', levelm10000: 'LEVEL -10000η', level72: 'LEVEL 72', downrooms: 'LEVEL [REDACTED]', level61n: 'LEVEL 6.1η', level43n: 'LEVEL 43η', level107n: 'LEVEL 107η', level3999: 'LEVEL 3999', level01: 'LEVEL 0.1', levelfun: 'LEVEL FUN', level71: 'LEVEL 71', gray: 'TH3 SH4DY GR3Y', level06n: 'LEVEL 0.6η', level421: 'LEVEL 421', level188: 'LEVEL 188', level521: 'LEVEL 521', level18: 'LEVEL 18', level17: 'LEVEL 17', level245: 'LEVEL 245', level12: 'LEVEL 12', level13: 'LEVEL 13', level14: 'LEVEL 14', level14old: 'LEVEL 14 (OLD)', level338: 'LEVEL ZH 338', level20n: 'LEVEL 20η', level201n: 'LEVEL 20.1η', level901n: 'LEVEL 901η', level4n: 'LEVEL 4η', level5n: 'LEVEL 5η', level14n: 'LEVEL 14η', level176: 'LEVEL 176η', level263: 'LEVEL 263η', level63: 'LEVEL 63η', level333: 'LEVEL 333η', fantasy: 'LEVEL FANTASY', frontrooms: 'THE FRONTROOMS', levelrun: 'LEVEL !', levelm1: 'LEVEL -1η', level64: 'LEVEL 64η', levelm15: 'LEVEL -1.5η', levelbox: 'LEVEL 📦η', level334: 'LEVEL 334η', level393: 'LEVEL 393η', level3645: 'LEVEL 3645η', level958: 'LEVEL 958', level254: 'LEVEL 254η', expcity: 'THE BACKROOMS EXPANSION CITY η', level394: 'LEVEL 394η', level420: 'LEVEL 420η', level8n: 'LEVEL 8η', level3008n: 'LEVEL 3008η', level206: 'LEVEL -206', level336: 'LEVEL ZH 336', level22n: 'LEVEL ??? η', level382: 'LEVEL -382η', level256: 'LEVEL 256η', level37: 'LEVEL 37', level28: 'LEVEL 28', level0: 'LEVEL 0', manila: 'THE MANILA ROOM', level1: 'LEVEL 1', hub: 'THE HUB', level2: 'LEVEL 2', level3: 'LEVEL 3', level4: 'LEVEL 4', level5: 'LEVEL 5', level02: 'LEVEL 0.2', level03: 'LEVEL 0.3', level6: 'LEVEL 6', level61: 'LEVEL 6.1', level7: 'LEVEL 7', level8: 'LEVEL 8', level9: 'LEVEL 9', level10: 'LEVEL 10', level11: 'LEVEL 11', void: 'THE VOID', level1005: 'LEVEL 1005η', level111: 'LEVEL 11.111η', level53: 'LEVEL 53η', level110: 'LEVEL 110η' };
 
 // 高さのちがう所に立てる階層（空島・観覧車の上・駅のホームと電車の床）では、相手の高さも送る
 // 1 つの階層の中が、いくつかの場所に分かれているとき、いまいる場所の名前（同じ場所の人だけが見える）

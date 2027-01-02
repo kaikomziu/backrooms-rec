@@ -213,6 +213,108 @@ main に push すると、`.github/workflows/itch.yml` がゲーム本体（`ind
 - Level 9223372036854775807「本当の最終階層」は、Level -10000η の端で数字があふれると入れます。出口はありません。
 - Level 399「ネオン色の楽園」は、Level 11 の紫の壁と、Level 37 の底の無い穴から、まれに入れます。
 - Level 162η「ネオンパラダイス」は、Level 0 のネオンに照らされた扉と、Level 6.1η の「EXIT」のネオンの扉から入れます。
+- Level -753η「古の浴場」は、Level 8η・3008η・420η・64η・6.1η・178η の大理石の扉や温泉から入れます。
+- Level 6η「壊れかけの街」は、Level 5η の錆びたドア、Level 8η の非常階段などから入れます。
+- Level 966η「東欧の長屋」は、Level 8η・64η・6.1η・178η・-753η・519η の扉や廊下から入れます。
+- Level 519η「裏弓道場」は、Level 8η・420η・176η・6.1η・178η・966η の戸や廊下から入れます。
+- Level 9η「雨の公園」は、Level 8η・17η・53η などから入れます。
+- Level 13η「山の民」は、Level 8η・5η・6.1η・17η などから入れます。
+- Level 200η「完璧なる世界」は、Level 8η・???η・420η・6.1η などから入れます。
+- Level 23η「BackRoom教会」は、Level 5η・6η・8η・107η などから入れます。
+- Level 69η「廃キャンプ場」は、Level 9・20η・64η・178η などから入れます。
+- Level 569η「塩の街」は、Level 3008η・8η・拡張都市 η などから入れます。
+- Level 66η「現代式の古城」は、Level 6.1η・8η・-1η・23η などから入れます。
+- Level 3η「色褪せない記憶」は、Level 8η・53η などから入れます。
+- Level 723η「暗闇と灯り」は、Level 3008η・8η などから入れます。
+- Level 16η「紅葉の渓谷」は、Level 8η・14η・13η・178η などから入れます。
+- Level 23.1η「BackRooms寺院」は、Level 8η・5η などから入れます。
+- Level 4049η「朽ちたトンネル」は、Level 8η・3008η などから入れます。
+- Level 1216η「専用オフィス」は、Level 333η・420η などから入れます。
+- Level -3η「ロッカールーム」は、Level -1η・254η などから入れます。
+- Level 420.1η「ユーラシアの屋敷」は、Level 14η・6.1η などから入れます。
+- Level 335η「ネオン草原」は、Level 8η・334η などから入れます。
+- Level 93η「キノコの森」は、Level 14η・420η などから入れます。
+- Level 330「生ぬるいホテル」は、Level 37・-206 などから入れます。
+- Level 56η「駄菓子屋」は、Level 8η・📦η などから入れます。
+- Level 77η「ネオンの街」は、Level 8η・6.1η などから入れます。
+- Level 118「雪桜」は、Level 6.1η・178η などから入れます。
+- Level 30η「スピーカールーム」は、Level 8η・178η などから入れます。
+- Level 61η「薄暗い通路」は、Level 8η・178η などから入れます。
+- Level 42η「望郷の箱庭」は、Level 178η・17η などから入れます。
+- Level 353η「肌寒い街」は、Level 8η・178η などから入れます。
+- Level 4848「伝統的な村」は、Level 6.1η・178η などから入れます。
+- Level 15η「草原」は、Level 30η・42η などから入れます。
+- Level 178.1η「神々の休憩所」は、Level 6.1η・178η などから入れます。
+- Level 1η「ザ・リミナルルームズ」は、Level -3η・3008η などから入れます。
+- Level -2η「階層ホテル」は、Level 66η・176η などから入れます。
+- Level 100η「発電区画」は、Level 4049η・3008η などから入れます。
+- Level 339η「公共建造物群」は、Level 43η・6.1η などから入れます。
+- Level 77.1η「ネオンのルテティア」は、Level 162η・6.1η などから入れます。
+- Level 2η「工場地帯」は、Level 1η・3η などから入れます。
+- Level 41η「絹の道」は、Level 6.1η・178.1η などから入れます。
+- Level 48η「和室の残影」は、Level 8η・178.1η から入れます。
+- Level 35η「太古社」は、Level 8η・339η などから入れます。
+- Level 1.5η「収容所」は、Level 1η・107η などから入れます。
+- Level 1.1η「逆転」は、Level 1η・-1η から入れます。
+- Level 20.2η「洞門駅」は、Level 20η・20.1η で眠ると入れます。
+- Level -25η「裏住宅地域」は、Level 14・231η などから入れます。
+- Level 77.01η「NEON MALL」は、Level 77.1η などから入れます。
+- Level 42.1η「雪の箱庭」は、Level 48η・20.2η などから入れます。
+- Level 666η「Hell 2」は、Level 6η・12 などから入れます。
+- Level 36η「暗き病院」は、Level 63 などから入れます。
+- Level -999η「最後の裏世界」は、Level 2η・-1η などから入れます。
+- Level 196η「廃れし地域型商店街」は、Level 100η などから入れます。
+- Level 77.2η「魔法の家」を追加。
+- Level -178η「温泉ホステル」を追加。
+- Level 11η「一服分の夜景」を追加。
+- Level 18η「警告色の町」を追加。
+- Level 24η「氷菓子の洞窟」を追加。
+- Level 111η「繁華街」を追加。
+- Level 57η「巨頭村」を追加。
+- Level 73η「孤島の城」を追加。
+- Level 28η「図書館つき研究所」を追加。
+- Level 113η「夕刻の住宅街」を追加。
+- Level 44η「徘徊禁止領域」を追加。
+- Level 26η「グラファイトの商店街」を追加。
+- Level 45η「無限のお化け屋敷」を追加。
+- Level 50η「静かな茶室」を追加。
+- Level 101η「廃れた地下鉄」を追加。
+- Level 47η「視線の監獄」を追加。
+- Level 99η「人類の夜明け」を追加。
+- Level 7η「ジャンクヤード」を追加。
+- Level 10η「落下地点」を追加。
+- Level 21η「錆び果てた工場」を追加。
+- Level 340η「スーパージャングル」を追加。
+- Level 995η「果てない小麦畑」を追加。
+- Level 478η「操られる住宅街」を追加。
+- Level 203η「炬燵の中」を追加。
+- Level 424η「雪の工場通路」を追加。
+- Level 1.2η「扉の続く廊下」を追加。
+- Level 693η「蝕の夜の街」を追加。
+- Level 23.3η「無限の社」を追加。
+- Level 696η「高層階と照葉樹の森」を追加。
+- Level 49η「暗い部屋の迷路」を追加。
+- Level 676η「古書店」を追加。
+- Level 258η「孤島の小屋」を追加。
+- Level 665η「遊歩道の鍾乳洞」を追加。
+- Level 2.07η「海上プラント」を追加。
+- Level 31η「観光地の遊園地」を追加。
+- Level 338η「緑の夜間灯の廊下」を追加。
+- Level 500η「青い団地」を追加。
+- Level 888η「終わらない縁日」を追加。
+- Level Electric Lightη「電灯の塔」を追加。
+- Level 27η「施錠された扉の街」を追加。
+- Level 543η「晩秋の山道」を追加。
+- Level 19η「熱帯の島」を追加。
+- Level 97η「階段と小ホール」を追加。
+- Level 117η「最後に居た場所の気候」を追加。
+- Level 364η「19時の裏路地」を追加。
+- Level 629η「森の舗装路」を追加。
+- Level 999η「旅の終わりの土地」を追加。
+- Level 109η「日没後の遊園地」を追加。
+- Level 750η「退屈かリスクかの部屋」を追加。
+- Level 22η「猫の部屋」を追加。
+- Level 80η「真昼の森林公園」を追加。
 - 非公式のファンゲームです。The Backrooms と各階層（Level 0・The Manila Room・Level 0.1・Level 0.2・Level 0.3・Level 0.6η・Level 1・The Hub・Level 2・Level 3・Level 4・Level 5・Level 6・Level 6.1・Level 7・Level 8・Level 9・Level 10・Level 11・Level 12・Level 13・Level 14・以前の Level 14（The Military Hospital）・Level 17・Level 18・Level 28・Level 37・Level 71・Level 72・TH3 SH4DY GR3Y・Level ZH 336・Level ZH 338・Level !・Level Fun・Level 421・Level 521・Level Fantasy・The Frontrooms・The Void・Level [REDACTED]（The Downrooms）・Level 1005η・Level 4η・Level 5η・Level 6.1η・Level 8η・Level 11.111η・Level 14η・Level 17 η・Level 20η・Level 20.1η・Level 43η・Level 53η・Level 63η・Level 64η・Level 107η・Level 110η・Level 176η・Level 178η・Level 188・Level 245・Level 254η・Level 256η・Level 263η・Level 333η・Level 334η・Level 393η・Level 394η・Level 420η・Level 901η・Level 3008 η・Level 📦 η・Level 3645 η・Level 958・Level 3999・Level -206・Level -1η・Level -1.5η・Level -382η・Level -10000η・Level ??? η・The T4g G 4M3 η・The Backrooms Expansion City η）の設定は、Backrooms Wiki（fandom、CC BY-SA）の記事を元にしています。文章・画像・音はすべてこのゲームのために作ったものです。
 - 階層どうしのつながり方や見た目の一部は、Roblox のゲーム「Backrooms [REDACTED]」にリスペクトを受けています（このゲームとは関係のない非公式の作品で、素材は使っていません）。
 

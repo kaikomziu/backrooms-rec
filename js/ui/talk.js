@@ -21,6 +21,8 @@ function say(who, text, voice = who) {
 }
 // text を渡すと、言い終わったところで選択肢が出る
 function ask(list, who, text) {
+  // { name, text, choices } の形でも呼べる（会話を開いて、選んだら閉じる）
+  if (!Array.isArray(list)) { const o = list; if (!TALK.on) talkOpen(); return ask(o.choices || o.options, o.name || o.title || '', o.text).then(i => { talkClose(); return i; }); }
   return new Promise(done => {
     if (!TALK.on) return; const e = talkEl(), ch = e.querySelector('.ch'), tk = TALK.token;
     const show = () => {

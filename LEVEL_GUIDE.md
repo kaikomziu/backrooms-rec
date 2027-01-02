@@ -193,6 +193,16 @@ b(.05, .7, .05, -.55, .35, -.25, [84, 60, 40]);               // 脚
 - 箱は斜めに置けない。斜め・丸い物は、次の Three.js で作る
 - 同じ物を何度も置くときは、`const chair = (x, y) => { … }` のように関数にする
 
+### くり返す区画の階層は、共通の道具を使える
+
+32×32 マスの区画がどこまでも続く階層なら、`js/world/blockkit.js`（地形）と `js/game/blockkit.js`（動き）を使うと短く書ける。見本は `level966n`（屋内）と `level13n`（屋外）。
+
+- 地形：`bkWorld({ name, seed, wall, floor, walls, floors, sky, lamps, spawn, build })` を呼ぶ。`build(c)` の中の座標は区画の中の値（0〜32）。置く道具は `c.BOX`・`c.solid`（当たりあり）・`c.use`・`c.tube`・`c.lathe`・`c.quad`・`c.person`
+- `c.solid` は、高さがどれだけ低くても通れなくなる。敷物や段のように上を歩く物は `c.BOX` にする
+- 動き：`bkEnter` で入り、毎フレーム `bkTick` を呼ぶと区画の送り返しまでしてくれる。触れる物は `bkUses(階層名, { id: [札, 動き] })`
+- 山並みは `bkRidge`、雨は `bkRain`
+- 行き先がまだ無い扉は、`l20Has` で確かめて、置かない
+
 ## Three.js で物を作る
 
 **ゲームは Three.js で動いていません。** ただし、Three.js で作った物を OBJ というファイルに書き出せば、そのまま置けます。丸い物・斜めの物・細かい物に向いています。

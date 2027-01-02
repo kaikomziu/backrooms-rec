@@ -126,7 +126,7 @@ function levelSeed() {
 // ---------- 記録（REWIND で続きから） ----------
 // 新しい階層に着くたびに、その階層を localStorage に残す
 const SAVE_KEY = 'brrec-save';
-const LEVEL_LABEL = { level162n: 'LEVEL 162η', level399: 'LEVEL 399', levelfinal: 'LEVEL 9223372036854775807', level178n: 'LEVEL 178η', level17n: 'LEVEL 17η', leveltag: 'THE T4G G 4M3η', levelm10000: 'LEVEL -10000η', level72: 'LEVEL 72', downrooms: 'LEVEL [REDACTED]', level61n: 'LEVEL 6.1η', level43n: 'LEVEL 43η', level107n: 'LEVEL 107η', level3999: 'LEVEL 3999', level01: 'LEVEL 0.1', levelfun: 'LEVEL FUN', level71: 'LEVEL 71', gray: 'TH3 SH4DY GR3Y', level06n: 'LEVEL 0.6η', level421: 'LEVEL 421', level188: 'LEVEL 188', level521: 'LEVEL 521', level18: 'LEVEL 18', level17: 'LEVEL 17', level245: 'LEVEL 245', level20n: 'LEVEL 20η', level201n: 'LEVEL 20.1η', level901n: 'LEVEL 901η', level4n: 'LEVEL 4η', level5n: 'LEVEL 5η', level14n: 'LEVEL 14η', level176: 'LEVEL 176η', level263: 'LEVEL 263η', level63: 'LEVEL 63η', level333: 'LEVEL 333η', fantasy: 'LEVEL FANTASY', levelrun: 'LEVEL !', levelm1: 'LEVEL -1η', level64: 'LEVEL 64η', levelm15: 'LEVEL -1.5η', levelbox: 'LEVEL 📦η', level334: 'LEVEL 334η', level393: 'LEVEL 393η', level3645: 'LEVEL 3645η', level958: 'LEVEL 958', level254: 'LEVEL 254η', expcity: 'THE BACKROOMS EXPANSION CITY η', level394: 'LEVEL 394η', level420: 'LEVEL 420η', level8n: 'LEVEL 8η', level3008n: 'LEVEL 3008η', level206: 'LEVEL -206', level336: 'LEVEL ZH 336', level22n: 'LEVEL ??? η', level382: 'LEVEL -382η', level37: 'LEVEL 37', level02: 'LEVEL 0.2', level03: 'LEVEL 0.3', level1: 'LEVEL 1', hub: 'THE HUB', level2: 'LEVEL 2', level3: 'LEVEL 3', level4: 'LEVEL 4', level5: 'LEVEL 5', level6: 'LEVEL 6', level61: 'LEVEL 6.1', level7: 'LEVEL 7', level8: 'LEVEL 8', level9: 'LEVEL 9', level10: 'LEVEL 10', level11: 'LEVEL 11', level13: 'LEVEL 13', level14: 'LEVEL 14', level14old: 'LEVEL 14 (OLD)', level338: 'LEVEL ZH 338', level28: 'LEVEL 28', level1005: 'LEVEL 1005η', level111: 'LEVEL 11.111η', level53: 'LEVEL 53η', level256: 'LEVEL 256η', level110: 'LEVEL 110η' };
+const LEVEL_LABEL = { level22cn: 'LEVEL 22η', level80n: 'LEVEL 80η', level750n: 'LEVEL 750η', level109n: 'LEVEL 109η', level999n: 'LEVEL 999η', level629n: 'LEVEL 629η', level364n: 'LEVEL 364η', level117n: 'LEVEL 117η', level97n: 'LEVEL 97η', level19n: 'LEVEL 19η', level543n: 'LEVEL 543η', level27n: 'LEVEL 27η', levelelightn: 'LEVEL ELECTRIC LIGHTη', level888n: 'LEVEL 888η', level500n: 'LEVEL 500η', level338n: 'LEVEL 338η', level31n: 'LEVEL 31η', level2x07n: 'LEVEL 2.07η', level665n: 'LEVEL 665η', level258n: 'LEVEL 258η', level676n: 'LEVEL 676η', level49n: 'LEVEL 49η', level696n: 'LEVEL 696η', level23x3n: 'LEVEL 23.3η', level693n: 'LEVEL 693η', level1x2n: 'LEVEL 1.2η', level424n: 'LEVEL 424η', level203n: 'LEVEL 203η', level478n: 'LEVEL 478η', level995n: 'LEVEL 995η', level340n: 'LEVEL 340η', level21n: 'LEVEL 21η', level10n: 'LEVEL 10η', level7n: 'LEVEL 7η', level99n: 'LEVEL 99η', level47n: 'LEVEL 47η', level101n: 'LEVEL 101η', level50n: 'LEVEL 50η', level45n: 'LEVEL 45η', level26n: 'LEVEL 26η', level44n: 'LEVEL 44η', level113n: 'LEVEL 113η', level28n: 'LEVEL 28η', level73n: 'LEVEL 73η', level57n: 'LEVEL 57η', level111n: 'LEVEL 111η', level24n: 'LEVEL 24η', level18n: 'LEVEL 18η', level11n: 'LEVEL 11η', levelm178n: 'LEVEL -178η', level77x2n: 'LEVEL 77.2η', level196n: 'LEVEL 196η', levelm999n: 'LEVEL -999η', level36n: 'LEVEL 36η', level666n: 'LEVEL 666η', level421x1n: 'LEVEL 42.1η', level7701n: 'LEVEL 77.01η', levelm25n: 'LEVEL -25η', level20x2n: 'LEVEL 20.2η', level1x1n: 'LEVEL 1.1η', level1x5n: 'LEVEL 1.5η', level35n: 'LEVEL 35η', level48n: 'LEVEL 48η', level41n: 'LEVEL 41η', level2n: 'LEVEL 2η', level771n: 'LEVEL 77.1η', level339n: 'LEVEL 339η', level100n: 'LEVEL 100η', levelm2n: 'LEVEL -2η', level1n: 'LEVEL 1η', level1781n: 'LEVEL 178.1η', level15n: 'LEVEL 15η', level4848: 'LEVEL 4848', level353n: 'LEVEL 353η', level42n: 'LEVEL 42η', level61x: 'LEVEL 61η', level30n: 'LEVEL 30η', level118: 'LEVEL 118', level77n: 'LEVEL 77η', level56n: 'LEVEL 56η', level330: 'LEVEL 330', level93n: 'LEVEL 93η', level335n: 'LEVEL 335η', level4201n: 'LEVEL 420.1η', levelm3n: 'LEVEL -3η', level1216n: 'LEVEL 1216η', level4049n: 'LEVEL 4049η', level231n: 'LEVEL 23.1η', level16n: 'LEVEL 16η', level723n: 'LEVEL 723η', level3n: 'LEVEL 3η', level66n: 'LEVEL 66η', level569n: 'LEVEL 569η', level69n: 'LEVEL 69η', level23n: 'LEVEL 23η', level200n: 'LEVEL 200η', level13n: 'LEVEL 13η', level9n: 'LEVEL 9η', level519n: 'LEVEL 519η', level966n: 'LEVEL 966η', level6n: 'LEVEL 6η', levelm753n: 'LEVEL -753η', level162n: 'LEVEL 162η', level399: 'LEVEL 399', levelfinal: 'LEVEL 9223372036854775807', level178n: 'LEVEL 178η', level17n: 'LEVEL 17η', leveltag: 'THE T4G G 4M3η', levelm10000: 'LEVEL -10000η', level72: 'LEVEL 72', downrooms: 'LEVEL [REDACTED]', level61n: 'LEVEL 6.1η', level43n: 'LEVEL 43η', level107n: 'LEVEL 107η', level3999: 'LEVEL 3999', level01: 'LEVEL 0.1', levelfun: 'LEVEL FUN', level71: 'LEVEL 71', gray: 'TH3 SH4DY GR3Y', level06n: 'LEVEL 0.6η', level421: 'LEVEL 421', level188: 'LEVEL 188', level521: 'LEVEL 521', level18: 'LEVEL 18', level17: 'LEVEL 17', level245: 'LEVEL 245', level20n: 'LEVEL 20η', level201n: 'LEVEL 20.1η', level901n: 'LEVEL 901η', level4n: 'LEVEL 4η', level5n: 'LEVEL 5η', level14n: 'LEVEL 14η', level176: 'LEVEL 176η', level263: 'LEVEL 263η', level63: 'LEVEL 63η', level333: 'LEVEL 333η', fantasy: 'LEVEL FANTASY', levelrun: 'LEVEL !', levelm1: 'LEVEL -1η', level64: 'LEVEL 64η', levelm15: 'LEVEL -1.5η', levelbox: 'LEVEL 📦η', level334: 'LEVEL 334η', level393: 'LEVEL 393η', level3645: 'LEVEL 3645η', level958: 'LEVEL 958', level254: 'LEVEL 254η', expcity: 'THE BACKROOMS EXPANSION CITY η', level394: 'LEVEL 394η', level420: 'LEVEL 420η', level8n: 'LEVEL 8η', level3008n: 'LEVEL 3008η', level206: 'LEVEL -206', level336: 'LEVEL ZH 336', level22n: 'LEVEL ??? η', level382: 'LEVEL -382η', level37: 'LEVEL 37', level02: 'LEVEL 0.2', level03: 'LEVEL 0.3', level1: 'LEVEL 1', hub: 'THE HUB', level2: 'LEVEL 2', level3: 'LEVEL 3', level4: 'LEVEL 4', level5: 'LEVEL 5', level6: 'LEVEL 6', level61: 'LEVEL 6.1', level7: 'LEVEL 7', level8: 'LEVEL 8', level9: 'LEVEL 9', level10: 'LEVEL 10', level11: 'LEVEL 11', level13: 'LEVEL 13', level14: 'LEVEL 14', level14old: 'LEVEL 14 (OLD)', level338: 'LEVEL ZH 338', level28: 'LEVEL 28', level1005: 'LEVEL 1005η', level111: 'LEVEL 11.111η', level53: 'LEVEL 53η', level256: 'LEVEL 256η', level110: 'LEVEL 110η' };
 function loadSave() {
   try {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY));
@@ -183,6 +183,108 @@ function rewindTape() {
     else if (s.level === 'levelfinal') { animFn = null; setPrompt(''); enterLevelfinal('rewind'); }
     else if (s.level === 'level399') { animFn = null; setPrompt(''); enterLevel399('rewind'); }
     else if (s.level === 'level162n') { animFn = null; setPrompt(''); enterLevel162n('rewind'); }
+    else if (s.level === 'levelm753n') { animFn = null; setPrompt(''); enterLevelm753n('rewind'); }
+    else if (s.level === 'level6n') { animFn = null; setPrompt(''); enterLevel6n('rewind'); }
+    else if (s.level === 'level966n') { animFn = null; setPrompt(''); enterLevel966n('rewind'); }
+    else if (s.level === 'level519n') { animFn = null; setPrompt(''); enterLevel519n('rewind'); }
+    else if (s.level === 'level9n') { animFn = null; setPrompt(''); enterLevel9n('rewind'); }
+    else if (s.level === 'level13n') { animFn = null; setPrompt(''); enterLevel13n('rewind'); }
+    else if (s.level === 'level200n') { animFn = null; setPrompt(''); enterLevel200n('rewind'); }
+    else if (s.level === 'level23n') { animFn = null; setPrompt(''); enterLevel23n('rewind'); }
+    else if (s.level === 'level69n') { animFn = null; setPrompt(''); enterLevel69n('rewind'); }
+    else if (s.level === 'level569n') { animFn = null; setPrompt(''); enterLevel569n('rewind'); }
+    else if (s.level === 'level66n') { animFn = null; setPrompt(''); enterLevel66n('rewind'); }
+    else if (s.level === 'level3n') { animFn = null; setPrompt(''); enterLevel3n('rewind'); }
+    else if (s.level === 'level723n') { animFn = null; setPrompt(''); enterLevel723n('rewind'); }
+    else if (s.level === 'level16n') { animFn = null; setPrompt(''); enterLevel16n('rewind'); }
+    else if (s.level === 'level231n') { animFn = null; setPrompt(''); enterLevel231n('rewind'); }
+    else if (s.level === 'level4049n') { animFn = null; setPrompt(''); enterLevel4049n('rewind'); }
+    else if (s.level === 'level1216n') { animFn = null; setPrompt(''); enterLevel1216n('rewind'); }
+    else if (s.level === 'levelm3n') { animFn = null; setPrompt(''); enterLevelm3n('rewind'); }
+    else if (s.level === 'level4201n') { animFn = null; setPrompt(''); enterLevel4201n('rewind'); }
+    else if (s.level === 'level335n') { animFn = null; setPrompt(''); enterLevel335n('rewind'); }
+    else if (s.level === 'level93n') { animFn = null; setPrompt(''); enterLevel93n('rewind'); }
+    else if (s.level === 'level330') { animFn = null; setPrompt(''); enterLevel330('rewind'); }
+    else if (s.level === 'level56n') { animFn = null; setPrompt(''); enterLevel56n('rewind'); }
+    else if (s.level === 'level77n') { animFn = null; setPrompt(''); enterLevel77n('rewind'); }
+    else if (s.level === 'level118') { animFn = null; setPrompt(''); enterLevel118('rewind'); }
+    else if (s.level === 'level30n') { animFn = null; setPrompt(''); enterLevel30n('rewind'); }
+    else if (s.level === 'level61x') { animFn = null; setPrompt(''); enterLevel61x('rewind'); }
+    else if (s.level === 'level42n') { animFn = null; setPrompt(''); enterLevel42n('rewind'); }
+    else if (s.level === 'level353n') { animFn = null; setPrompt(''); enterLevel353n('rewind'); }
+    else if (s.level === 'level4848') { animFn = null; setPrompt(''); enterLevel4848('rewind'); }
+    else if (s.level === 'level15n') { animFn = null; setPrompt(''); enterLevel15n('rewind'); }
+    else if (s.level === 'level1781n') { animFn = null; setPrompt(''); enterLevel1781n('rewind'); }
+    else if (s.level === 'level1n') { animFn = null; setPrompt(''); enterLevel1n('rewind'); }
+    else if (s.level === 'levelm2n') { animFn = null; setPrompt(''); enterLevelm2n('rewind'); }
+    else if (s.level === 'level100n') { animFn = null; setPrompt(''); enterLevel100n('rewind'); }
+    else if (s.level === 'level339n') { animFn = null; setPrompt(''); enterLevel339n('rewind'); }
+    else if (s.level === 'level771n') { animFn = null; setPrompt(''); enterLevel771n('rewind'); }
+    else if (s.level === 'level2n') { animFn = null; setPrompt(''); enterLevel2n('rewind'); }
+    else if (s.level === 'level41n') { animFn = null; setPrompt(''); enterLevel41n('rewind'); }
+    else if (s.level === 'level48n') { animFn = null; setPrompt(''); enterLevel48n('rewind'); }
+    else if (s.level === 'level35n') { animFn = null; setPrompt(''); enterLevel35n('rewind'); }
+    else if (s.level === 'level1x5n') { animFn = null; setPrompt(''); enterLevel1x5n('rewind'); }
+    else if (s.level === 'level1x1n') { animFn = null; setPrompt(''); enterLevel1x1n('rewind'); }
+    else if (s.level === 'level20x2n') { animFn = null; setPrompt(''); enterLevel20x2n('rewind'); }
+    else if (s.level === 'levelm25n') { animFn = null; setPrompt(''); enterLevelm25n('rewind'); }
+    else if (s.level === 'level7701n') { animFn = null; setPrompt(''); enterLevel7701n('rewind'); }
+    else if (s.level === 'level421x1n') { animFn = null; setPrompt(''); enterLevel421x1n('rewind'); }
+    else if (s.level === 'level666n') { animFn = null; setPrompt(''); enterLevel666n('rewind'); }
+    else if (s.level === 'level36n') { animFn = null; setPrompt(''); enterLevel36n('rewind'); }
+    else if (s.level === 'levelm999n') { animFn = null; setPrompt(''); enterLevelm999n('rewind'); }
+    else if (s.level === 'level196n') { animFn = null; setPrompt(''); enterLevel196n('rewind'); }
+    else if (s.level === 'level77x2n') { animFn = null; setPrompt(''); enterLevel77x2n('rewind'); }
+    else if (s.level === 'levelm178n') { animFn = null; setPrompt(''); enterLevelm178n('rewind'); }
+    else if (s.level === 'level11n') { animFn = null; setPrompt(''); enterLevel11n('rewind'); }
+    else if (s.level === 'level18n') { animFn = null; setPrompt(''); enterLevel18n('rewind'); }
+    else if (s.level === 'level24n') { animFn = null; setPrompt(''); enterLevel24n('rewind'); }
+    else if (s.level === 'level111n') { animFn = null; setPrompt(''); enterLevel111n('rewind'); }
+    else if (s.level === 'level57n') { animFn = null; setPrompt(''); enterLevel57n('rewind'); }
+    else if (s.level === 'level73n') { animFn = null; setPrompt(''); enterLevel73n('rewind'); }
+    else if (s.level === 'level28n') { animFn = null; setPrompt(''); enterLevel28n('rewind'); }
+    else if (s.level === 'level113n') { animFn = null; setPrompt(''); enterLevel113n('rewind'); }
+    else if (s.level === 'level44n') { animFn = null; setPrompt(''); enterLevel44n('rewind'); }
+    else if (s.level === 'level26n') { animFn = null; setPrompt(''); enterLevel26n('rewind'); }
+    else if (s.level === 'level45n') { animFn = null; setPrompt(''); enterLevel45n('rewind'); }
+    else if (s.level === 'level50n') { animFn = null; setPrompt(''); enterLevel50n('rewind'); }
+    else if (s.level === 'level101n') { animFn = null; setPrompt(''); enterLevel101n('rewind'); }
+    else if (s.level === 'level47n') { animFn = null; setPrompt(''); enterLevel47n('rewind'); }
+    else if (s.level === 'level99n') { animFn = null; setPrompt(''); enterLevel99n('rewind'); }
+    else if (s.level === 'level7n') { animFn = null; setPrompt(''); enterLevel7n('rewind'); }
+    else if (s.level === 'level10n') { animFn = null; setPrompt(''); enterLevel10n('rewind'); }
+    else if (s.level === 'level21n') { animFn = null; setPrompt(''); enterLevel21n('rewind'); }
+    else if (s.level === 'level340n') { animFn = null; setPrompt(''); enterLevel340n('rewind'); }
+    else if (s.level === 'level995n') { animFn = null; setPrompt(''); enterLevel995n('rewind'); }
+    else if (s.level === 'level478n') { animFn = null; setPrompt(''); enterLevel478n('rewind'); }
+    else if (s.level === 'level203n') { animFn = null; setPrompt(''); enterLevel203n('rewind'); }
+    else if (s.level === 'level424n') { animFn = null; setPrompt(''); enterLevel424n('rewind'); }
+    else if (s.level === 'level1x2n') { animFn = null; setPrompt(''); enterLevel1x2n('rewind'); }
+    else if (s.level === 'level693n') { animFn = null; setPrompt(''); enterLevel693n('rewind'); }
+    else if (s.level === 'level23x3n') { animFn = null; setPrompt(''); enterLevel23x3n('rewind'); }
+    else if (s.level === 'level696n') { animFn = null; setPrompt(''); enterLevel696n('rewind'); }
+    else if (s.level === 'level49n') { animFn = null; setPrompt(''); enterLevel49n('rewind'); }
+    else if (s.level === 'level676n') { animFn = null; setPrompt(''); enterLevel676n('rewind'); }
+    else if (s.level === 'level258n') { animFn = null; setPrompt(''); enterLevel258n('rewind'); }
+    else if (s.level === 'level665n') { animFn = null; setPrompt(''); enterLevel665n('rewind'); }
+    else if (s.level === 'level2x07n') { animFn = null; setPrompt(''); enterLevel2x07n('rewind'); }
+    else if (s.level === 'level31n') { animFn = null; setPrompt(''); enterLevel31n('rewind'); }
+    else if (s.level === 'level338n') { animFn = null; setPrompt(''); enterLevel338n('rewind'); }
+    else if (s.level === 'level500n') { animFn = null; setPrompt(''); enterLevel500n('rewind'); }
+    else if (s.level === 'level888n') { animFn = null; setPrompt(''); enterLevel888n('rewind'); }
+    else if (s.level === 'levelelightn') { animFn = null; setPrompt(''); enterLevelelightn('rewind'); }
+    else if (s.level === 'level27n') { animFn = null; setPrompt(''); enterLevel27n('rewind'); }
+    else if (s.level === 'level543n') { animFn = null; setPrompt(''); enterLevel543n('rewind'); }
+    else if (s.level === 'level19n') { animFn = null; setPrompt(''); enterLevel19n('rewind'); }
+    else if (s.level === 'level97n') { animFn = null; setPrompt(''); enterLevel97n('rewind'); }
+    else if (s.level === 'level117n') { animFn = null; setPrompt(''); enterLevel117n('rewind'); }
+    else if (s.level === 'level364n') { animFn = null; setPrompt(''); enterLevel364n('rewind'); }
+    else if (s.level === 'level629n') { animFn = null; setPrompt(''); enterLevel629n('rewind'); }
+    else if (s.level === 'level999n') { animFn = null; setPrompt(''); enterLevel999n('rewind'); }
+    else if (s.level === 'level109n') { animFn = null; setPrompt(''); enterLevel109n('rewind'); }
+    else if (s.level === 'level750n') { animFn = null; setPrompt(''); enterLevel750n('rewind'); }
+    else if (s.level === 'level80n') { animFn = null; setPrompt(''); enterLevel80n('rewind'); }
+    else if (s.level === 'level22cn') { animFn = null; setPrompt(''); enterLevel22cn('rewind'); }
     else if (s.level === 'level111') { animFn = null; setPrompt(''); enterLevel111('rewind'); }
     else if (s.level === 'level53') { animFn = null; setPrompt(''); enterLevel53('rewind'); }
     else if (s.level === 'level901n') { animFn = null; setPrompt(''); enterLevel901n('rewind'); }

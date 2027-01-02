@@ -59,7 +59,7 @@ function enterFrontrooms(how) {
   const w = buildFrontrooms(levelSeed(), how); w.seed = lastSeed; frontrooms = w; world = w; scene = 'frontrooms'; animFn = null; fxFilter = ''; moveMul = 1; lightLevel = 1; resetVideoLight();
   const L = lR = { how, t: 0, n: tapeLevels.size, msg: {}, quiet: 0, busy: false, bird: 1, amb: 1, far: 5, walk: 0, talk: 0 }; setLevelName('THE FRONTROOMS'); placePlayer(w.spawn); L.px = cam.x; L.py = cam.y; if (humGain) humGain.gain.setTargetAtTime(0, actx.currentTime, .5);
   state = 'transition'; fadeTo(0, 3.4, '#fffaf0'); setTimeout(() => { if (frOn(L) && state === 'transition' && !L.busy) state = 'game'; }, 1600);
-  const m = { l3999: '振り返ると、窓の中でゲーム機の明かりが瞬いている。……どこにでもある、町のゲームセンターだ。朝だ。', fantasy: '目を開けると、アスファルトの上に立っていた。……社も、平原も、もう無い。朝だ。', l420: '目を開けると、丸太ではなく、朝の道に立っていた。……思い出の中と、同じ角だ。', l8n: '光のほうへ泳いで、顔を上げると、朝の道に立っていた。……服は、少しも濡れていない。', l3n: '自動ドアを抜けると、店も駐車場も消えて、朝の道に立っていた。', expcity: '長い飛行のあと、扉が開いた。……そこは空港ではなく、朝の、見慣れた道だった。' };
+  const m = { lm999: '最後の段を下りると、見慣れたマンションの階段の下にいた。……朝の光が差している。', l3999: '振り返ると、窓の中でゲーム機の明かりが瞬いている。……どこにでもある、町のゲームセンターだ。朝だ。', fantasy: '目を開けると、アスファルトの上に立っていた。……社も、平原も、もう無い。朝だ。', l420: '目を開けると、丸太ではなく、朝の道に立っていた。……思い出の中と、同じ角だ。', l8n: '光のほうへ泳いで、顔を上げると、朝の道に立っていた。……服は、少しも濡れていない。', l3n: '自動ドアを抜けると、店も駐車場も消えて、朝の道に立っていた。', expcity: '長い飛行のあと、扉が開いた。……そこは空港ではなく、朝の、見慣れた道だった。' };
   setTimeout(() => { if (frOn(L)) toast(m[how] || '気がつくと、朝の道に立っていた。……知っている町だ。', 5.5); }, 2200);
 }
 const frSay = (id, s, sec = 4.5) => { const L = lR; if (L.msg[id] || L.quiet > L.t) return false; L.msg[id] = true; L.quiet = L.t + sec + 1; toast(s, sec); return true; };
