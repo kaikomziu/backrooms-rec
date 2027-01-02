@@ -174,7 +174,7 @@ function z01Out(label, text, to, snd) {
     const L = l01; L.busy = true; state = 'transition'; setPrompt(''); snd(); toast(text, 4); fadeTo(1, 1.3); setTimeout(() => { if (!z01On(L)) return; z01Clean(); l20Gate(to, text, () => { if (!z01On(L)) return; L.busy = false; state = 'game'; fadeTo(0, 1); }, 'l01'); }, 1900);
   } };
 }
-CELL_USE[T_Z01DARK] = z01Out('[E] 暗い廊下へ進む', '灯りのない廊下を、手さぐりで進む。……うしろの赤い光が、小さくなっていく。', 'Level 0.7', () => { for (let k = 0; k < 4; k++) setTimeout(() => noiseHit(.12, 'lowpass', 300, 1, .24), k * 420); });
+CELL_USE[T_Z01DARK] = z01Out('[E] 暗い廊下へ進む', '灯りのない廊下を、手さぐりで進む。……うしろの赤い光が、小さくなっていく。', 'Level 0.7 η', () => { for (let k = 0; k < 4; k++) setTimeout(() => noiseHit(.12, 'lowpass', 300, 1, .24), k * 420); });
 CELL_USE[T_Z01GLASS] = z01Out('[E] ガラスの扉を開ける', 'ガラスの扉を、押し開けた。……冷たい空気が、流れ込んでくる。', 'Level 1.1', () => noiseHit(.6, 'bandpass', 700, 4, .22, .05));
 CELL_USE[T_Z01TORN] = z01Out('[E] 裂け目をくぐる', '裂けた壁に、体を押し込んだ。……赤い色が、背中のほうへ遠ざかっていく。', 'Level 0.2', () => { rustle(); setTimeout(rustle, 400); });
 

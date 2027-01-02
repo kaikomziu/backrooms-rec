@@ -72,3 +72,5 @@ footer { padding: 24px 20px 40px; border-top: 1px solid var(--line); background:
   .ways li, dl { grid-template-columns: 1fr; } dl { gap: 0; } dd { margin-bottom: 12px; } .pin { min-width: 16px; height: 16px; font-size: 10px; line-height: 14px; padding: 0 3px; }
   .list { grid-template-columns: 1fr; }
 }
+
+.photo { margin: 12px 0 20px; } .photo img { display: block; width: 100%; max-width: 640px; height: auto; border-radius: 6px; } .photo figcaption { margin-top: 4px; }

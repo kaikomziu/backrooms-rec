@@ -28,14 +28,6 @@
   - 見え方：扉の向こうへは進めなかった
 - 設定：Level -2 の壁が黄色い部分へ外れ落ちると Level 13 へ ／ Level -2 の階段を上ると Level 14 へ（以前の Level 14 へも）
 
-#### Level -1
-
-- 理由：2 つの階層（Level 13・The Hub）の行き先
-- **Level 13** から：壁の赤い部分へ外れ落ちる
-  - 見え方：湿った、コンクリートの匂い
-- **The Hub** から：マイナスの番号の茶色い扉
-  - 見え方：扉の向こうへは進めなかった
-
 #### Level 20
 
 - **Level 3008η** から：倉庫に長くいる（今は、かならず Level 1 に着く）
@@ -58,24 +50,11 @@
   - 見え方：枝を払うと、その先の空気だけが、違う匂いをしている
 - ほかに出てくる所：Level 20η の電車
 
-#### Level 232η
-
-- 理由：Level 394η は、使える出口が Level 420η の 1 つだけ
-- **Level 394η** から：止まっている風車の小屋の階段を上る
-  - 見え方：四角い穴をくぐると、よその家の中だった
-
 #### Level 601 N
 
 - 理由：Level 394η は、使える出口が Level 420η の 1 つだけ
 - **Level 394η** から：小屋の窓から麦色の場所を見たあと、小屋を出る
   - 見え方：見渡すかぎりの、麦畑だ
-
-#### Level -111η
-
-- 理由：Level 394η は、使える出口が Level 420η の 1 つだけ
-- **Level 394η** から：真っ白な風車に近寄る
-  - 見え方：足もとの地面が無くなった
-- ほかに出てくる所：Level 20η の電車
 
 #### Level 146η
 
@@ -91,22 +70,6 @@
   - 見え方：香の匂いのする、暗い板の間
 - 設定：虚空に浮かぶ寺院らしい（Level 254η の扉の名前から）
 
-#### Level 204η
-
-- 理由：Level 263η は、使える出口が Level 333η の 1 つだけ
-- **Level 263η** から：白いソファに、目を閉じて深く腰掛ける
-- 設定：段ボールに囲まれた空洞を進むと Level 📦η へ
-
-#### Level 612η
-
-- 理由：Level 263η は、使える出口が Level 333η の 1 つだけ
-- **Level 263η** から：小さい木箱を開ける
-
-#### Level 140η
-
-- 理由：Level 263η は、使える出口が Level 333η の 1 つだけ
-- **Level 263η** から：ワードローブの中に長くいる（設定では不確実）
-
 #### Level 123η
 
 - 理由：Level 333η は、使える出口が Level 334η の 1 つだけ
@@ -118,13 +81,6 @@
 - 理由：Level 63η は、使える出口が Level 64η の 1 つだけ
 - **Level 63η** から：ゴミの山の崩落に呑まれる（作るまでは、SIGNAL LOST になる）
   - 見え方：山が、頭の上から覆いかぶさってくる
-
-#### Level 0.7
-
-- 理由：Level 0.1 の出口が、今は 1 つ（Level 0.2 への裂け目）しか無い
-- **Level 0.1** から：灯りのない廊下を進む（奥の荒れた所の壁に 2 か所。作ると現れる）
-  - 見え方：灯りのない廊下が、口を開けている。……赤い光も、中までは届いていない
-- Level 0.7 か Level 1.1 を作ると、もとの設定に無い Level 0.2 への裂け目は、自動で消える
 
 #### Level 1.1
 
@@ -152,10 +108,6 @@
 - **Level 3999** から：ゲームコーナーの、赤い画面の撃ち合いのゲームを遊ぶ（作ると、筐体ごと現れる）
   - 見え方：銃を構えた手が、画面いっぱいに映った。……操作しているのは、自分の手だ
 
-#### Level 450
-
-- **Level 6.1η** から：地上 1 階の、通りへ出る扉を開ける（いくつかのうちのどれか）
-
 #### Level 11.5
 
 - **Level 6.1η** から：地下 1 階の、地下街への扉を開ける（作ると、扉ごと現れる）
@@ -168,14 +120,6 @@
 
 - **Level 178η** から：終わらない廊下の「出口」の扉（作ると現れる）
 
-#### Level 399η
-
-- **Level 178η** から：終わらない廊下の「秘湯」の暖簾（作ると現れる）
-
-#### Level 25η
-
-- **Level 178η** から：雷雨のときに玄関の戸を引く（作ると現れる）
-
 #### Level 34η
 
 - 設定：Level 178η で、閉めた押し入れに 24 時間居る（まだゲームに無い）
@@ -183,10 +127,6 @@
 #### Level 87η
 
 - 設定：Level 178η で、5 日続けて花に水をやる（まだゲームに無い）
-
-#### Level 494η
-
-- 設定：Level 178η で、将棋か囲碁のことを 24 時間考える（まだゲームに無い）
 
 #### Level 503η
 
@@ -228,25 +168,11 @@
 
 - **The Backrooms Expansion City η** から：空港の飛行機に乗る（作るまでは、案内板に「欠航」と出る）
 
-#### Level 226η
-
-- **The Backrooms Expansion City η** から：地下鉄に乗る（作るまでは、路線図に「運休中」と出る）
-
-#### Level 810η
-
-- **The Backrooms Expansion City η** から：地下鉄に乗る（作るまでは、路線図に「運休中」と出る）
-
 #### Level 695η
 
 - **The Backrooms Expansion City η** から：街の南の端から、山へ分け入る
   - 見え方：いくつ越えても、次の山が見える
 - 設定：Level 958 へ（入り方は、設定に階層名があるだけ）
-
-#### Level 375η
-
-- **The Backrooms Expansion City η** から：マンション「みどり荘」に入る（25%）
-  - 見え方：階段を上っても上っても、同じ階の表札が並んでいる
-- 設定：Level 375η のベランダから飛び降りると、低い確率で Level 11 へ
 
 #### The Express η
 
@@ -268,44 +194,10 @@
 - **Level 8η** から：黄色いタイル張りの通路を進む
   - 見え方：黄色いタイルが、足もとから壁、天井まで続いている
 
-#### Level 670η
-
-- **Level 8η** から：木製のかね折れ階段を上る
-  - 見え方：踊り場で直角に折れて、また上り。……同じ踊り場を、もう何度も通った気がする
-- ほかに出てくる所：設定では Level 8η への入口
-
-#### Level 1165η
-
-- **Level 8η** から：ひび割れたコンクリートの通路を進む（行き先は、いくつかのうちのどれか）
-  - 見え方：ひび割れが、進むほど深くなる。割れ目の向こうに、別の街の明かりが見えた
-- ほかに出てくる所：Level 20η の電車、設定では Level 8η への入口
-
 #### Level 5963η
 
 - **Level 8η** から：ひび割れたコンクリートの通路を進む（行き先は、いくつかのうちのどれか）
   - 見え方：ひび割れが、進むほど深くなる。割れ目の向こうに、別の街の明かりが見えた
-
-#### Level 75η
-
-- **Level 8η** から：朽ちた木の床の通路を進む（行き先は、いくつかのうちのどれか）
-  - 見え方：朽ちた床板が、足の下でたわむ
-- 設定：Level 178η で、扉を壊して開ける（まだゲームに無い）
-
-#### Level 68η
-
-- **Level 8η** から：日の差し込む階段を上る
-  - 見え方：まぶしい。……本物の、昼の光だ
-- ほかに出てくる所：Level 20η の電車
-
-#### Level 264η
-
-- **Level 8η** から：カビ臭い木製のドアを開ける
-  - 見え方：湿った空気が、顔にかかった。奥に、誰かの部屋がある
-
-#### Level 294η
-
-- **Level 8η** から：「P 駐車場」の案内に沿って進む
-  - 見え方：天井が低くなり、白線の引かれた床が広がる。車は、一台も無い
 
 #### Level 295η
 
@@ -359,11 +251,6 @@
 
 - **Level 14** から：枝がはしごのように出ている木に登り、飛び降りて着地する
   - 見え方：森の音がすべて消え、まぶしい。まわりに、もう木は無い
-
-#### Level -14η
-
-- **Level 14** から：地面に突き立てられた炎の剣に触れる
-  - 見え方：視界のすべてが白く燃える
 
 #### Level 48
 
@@ -425,21 +312,10 @@
 - **Level 64η** から：「前衛芸術展」の貼り紙をたどった先の、展示室の扉を開ける（扉と貼り紙は、作ると現れる）
   - 見え方：矢印は、この扉で終わっていた。……中は、絵の具の匂いがする
 
-#### Level 137η
-
-- **Level 5η** から：夜に逆手で二礼二拍一礼をして、鳥居をくぐる
-  - 見え方：目の前に、同じ形の別の鳥居
-
 #### Level 40η
 
 - **Level 420η** から：支配する考えを三度選ぶ（行き先は、いくつかのうちのどれか）
   - 見え方：だれも、怒鳴らなかった。ただ、草原のほうが、静かに遠ざかっていった
-
-#### Level 46η
-
-- **Level 420η** から：長く歩くと現れる白い物に、体を押しつける
-  - 見え方：冷たい布のように、ゆっくり沈みこんだ
-- ほかに出てくる所：設定では Level 8η への入口
 
 #### Level ZH 336.1
 
@@ -469,22 +345,9 @@
 - **Level 18** から：学校の廊下の、奥の扉を開ける
   - 見え方：扉の先は、知らない廊下。暗くて、奥が見えない
 
-#### Level 52
-
-- **Level 18** から：学校の廊下で、目を閉じて、高校を思い浮かべる
-
-#### Level 142
-
-- **Level 18** から：にせの床をすり抜けて落ちる（作ると、約 20%。ほかは Level 17 で目が覚める）
-
 #### A Long Forgotten Exclamation
 
 - **Level 18** から：病院の待合室の、ゆらいで見える診察室の扉にさわる
-
-#### Level 27
-
-- **Level 17** から：板張りの細い廊下へ入る
-  - 見え方：細い廊下は、どこまでも板張りのまま続いている
 
 #### Level 54
 
@@ -535,35 +398,15 @@
 - **Level 📦η** から：たたんだ段ボールの上で眠る（寝床は、作ると現れる）
   - 見え方：床の固さが、少しずつ分からなくなる
 
-#### Level 600η
-
-- **Level 📦η** から：クレヨンで、床に似顔絵を描く（クレヨンは、作ると現れる）
-  - 見え方：床の顔が、こちらを見た
-
-#### Level 128η
-
-- **Level 📦η** から：クレヨンで、床にひらがなを書く
-  - 見え方：字が、床から浮き上がってくる
-
 #### Level 775η
 
 - **Level 📦η** から：クレヨンで、床に丸い太陽を描く
   - 見え方：段ボールの部屋が、少しずつ明るくなる
 
-#### Level 774η
-
-- **Level 📦η** から：落ちている古い携帯電話の電源を入れる（作ると現れる）
-  - 見え方：白い光が、段ボールの色を消していく
-
 #### Level 4635η
 
 - **Level 📦η** から：明かりを消して、携帯ゲーム機で遊ぶ
   - 見え方：顔を上げても、画面の外が見えない
-
-#### Level 194η
-
-- **Level 📦η** から：マルチプレイで、目の前の人を突き飛ばす
-  - 見え方：相手の姿が無い。段ボールも、無い
 
 #### Level 977η
 
@@ -616,11 +459,6 @@
 
 - **Level 107η** から：落ちているポスター（ぼやけた、だれかの家の写真）に触れる（作ると、ポスターが自動で現れる）
   - 見え方：ポスターに触れた指が、紙の向こうへ、すっと沈んだ
-
-#### Level 252η
-
-- **Level 107η** から：まっすぐ高く積まれたクッキーに触れる（作ると、[E] が現れる。塔は、もう立っている）
-  - 見え方：積まれたクッキーが、上から順に、静かに消えていった
 
 #### Level 73
 
@@ -930,9 +768,9 @@
 
 | 階層 | 数 | 行き先 | 来た所へ戻るだけか | 行き方・メモ |
 |---|---|---|---|---|
-| Level 0 | 12 | Level 1・The Manila Room・Level 0.1・Level 0.2・Level 0.6η・Level 20η・Level 8η・Level 1005η・Level 188・Level 421・Level 14η・Level 162η | いいえ | 階段・床の穴 → 1 ／ 時々現れる入口 → Manila ／ 白い扉 → 0.2 ／ 駅の入口の階段 → 20η ／ 白いパネルの通路 → 8η ／ 青い部屋で目を閉じる → 1005η ／ 壁の窓 → 188 ／ 壁の通気口 → 0.1 ／ バケツの水を 6 回続けて飲む → 0.6η ／ ボールプール → 421 ／ ポスター → 14η（まれ）。床を踏み破ると The Void ／ ネオンに照らされた扉 → 162η |
+| Level 0 | 43 | Level 1・The Manila Room・Level 0.1・Level 0.2・Level 0.6η・Level 20η・Level 8η・Level 1005η・Level 188・Level 421・Level 14η・Level 162η・Level 0.01η・Level 0.7η・Level 0.89η・Level 0.91η・Level -0η・Level -0.1η・Level 0.4η・Level 0.43η・Level 0.0η・Level 0.12η・Level 0.66η・Level 0.01・Level 0.11・Level 0.41・Level 0.66・Level 0.7・Level 0.8・Level 0.98・Level 0.1 Zenith Station・Level 0.2 Remodeled Mess・Level 0.5・Level 27・Level 0.0・Level 0.-1・Level 0.002・Level 46・Level 160η・Level 860η・Level 825η・Level 320η・Level 25η | いいえ | 階段・床の穴 → 1 ／ 時々現れる入口 → Manila ／ 白い扉 → 0.2 ／ 駅の入口の階段 → 20η ／ 白いパネルの通路 → 8η ／ 青い部屋で目を閉じる → 1005η ／ 壁の窓 → 188 ／ 壁の通気口 → 0.1 ／ バケツの水を 6 回続けて飲む → 0.6η ／ ボールプール → 421 ／ ポスター → 14η（まれ）。床を踏み破ると The Void ／ ネオンに照らされた扉 → 162η |
 | The Manila Room | **1** | Level 0 | **はい** | どの出口も Level 0 へ戻る（入ってきた入口は消える） |
-| Level 0.1 | **1** | Level 0.2 | いいえ | 奥の荒れた所の、白い壁が見える裂け目 → 0.2（0.7 も 1.1 も無いあいだだけ。もとの設定には無い出口） |
+| Level 0.1 | **1** | Level 0.2・Level 0.7η | いいえ | 奥の荒れた所の、白い壁が見える裂け目 → 0.2（0.7 も 1.1 も無いあいだだけ。もとの設定には無い出口） |
 | Level 0.2 | 2 | Level 0・Level 0.3 | いいえ | 白い扉 → 0（戻る） ／ 凍った部屋のラジオ → 0.3 |
 | Level 0.3 | **1** | Level 4 | いいえ | 木の扉 → 4 |
 | Level 0.6η | 10 | Level 0・Level !・Level 1・Level 3・Level 4・Level 8・Level 9・Level 10・Level 11・Level 37 | いいえ | 「Infinity」の扉 → 0 ／ 無と化した廃墟 → ! ／ ちらつく床で外れ落ちると、約 70% は The Void、残りは作ってある階層のどれか |
@@ -950,14 +788,14 @@
 | Level 10 | 2 | Level 11・Level 958 | いいえ | 延べ 100 km（遊んで約 5 分）歩くと街が現れる → 11 ／ 彷徨っていると、まれに → 958（出ると Level 10 へ戻る） |
 | Level 11 | 23 | Level 0・Level 1・Level 2・Level 3・Level 4・Level 5・Level 6.1・Level 12・Level 13・Level 20η・Level -206・Level 1005η・Level 11.111η・Level ??? η・Level !・Level Fantasy・The Backrooms Expansion City η・Level 521・Level 3999・Level 6.1η・Level 178η・Level 399・Level 478η | いいえ | ビルの奥 → 0〜5 ／ ビルの隙間の、紫に光る壁 → 3999 ／ 裏口 → 6.1 ／ 内側の街の壁 → 12 ／ マンション → 13 ／ 郊外・車 → 20η ／ 輝くマンホール → -206 ／ 青い床で眠る → 1005η ／ 個室ブース → 11.111η ／ 遊園地の門 → ??? η ／ 地下街の明るい通路 → 拡張都市 η ／ ビルの隙間の「!」の扉 → Level ! ／ 弓具店で弓を 2 つ持ち、転送装置に入る → Level Fantasy ／ 案内図の近くの広告の招待カード → 521。白い両開きの扉・外側の街の壁は The Void ／ 「ビュッフェ」の建物の奥の扉 → 6.1η ／ 京風の屋敷 → 178η ／ 紫に光る壁から、まれに → 399 |
 | Level 12 | 2 | Level 666η・Level 13 | いいえ | 約 1 時間（ゲーム内）たつと、自動で移る |
-| Level 13 | 8 | Level 0・Level 1・Level 2・Level 3・Level 4・Level 5・Level 14・Level ! | いいえ | エレベーター → 0〜5 のどれか ／ パイプ → 3 ／ 床へ外れ落ちる → 14 ／ 非常口 → Level ! |
+| Level 13 | 9 | Level 0・Level 1・Level 2・Level 3・Level 4・Level 5・Level 14・Level !・Level -1 | いいえ | エレベーター → 0〜5 のどれか ／ パイプ → 3 ／ 床へ外れ落ちる → 14 ／ 非常口 → Level ! |
 | Level ! | 12 | Level 0・Level 1・Level 2・Level 4・Level 6・Level 9・Level 10・Level 11・Level 13・Level 17・Level 37・Level Fantasy | いいえ | 廊下の端の扉 → Level Fantasy のほかのどれか（選べない。約 55% は 0） ／ 「Fantasy」と書かれた壁 → Level Fantasy |
 | Level Fantasy | 2 | The Frontrooms・Level 20η | いいえ | 社の番人に、帰りたいと頼む → The Frontrooms ／ 里の真ん中の駅 → 20η |
 | The Frontrooms | 0 | なし | いいえ | 結末「帰還」になり、タイトルへ戻る。設定にある Level 20η・4η・110η・3008η への道は、現実に帰る結末にしたので入れていない |
-| Level 14 | 5 | Level 28・Level ZH 338・以前の Level 14・Level Fantasy・Level -25η | いいえ | 遠くまで歩く → 28 ／ ショッピングモール → ZH 338 ／ 乱れている木を叩く → 以前の Level 14 ／ 光の漏れる地面へ外れ落ちる → Level Fantasy |
+| Level 14 | 6 | Level 28・Level ZH 338・以前の Level 14・Level Fantasy・Level -25η・Level -14η | いいえ | 遠くまで歩く → 28 ／ ショッピングモール → ZH 338 ／ 乱れている木を叩く → 以前の Level 14 ／ 光の漏れる地面へ外れ落ちる → Level Fantasy |
 | 以前の Level 14 | 2 | Level 2・Level ZH 336 | いいえ | 正面玄関 → 2 ／ 「336」の包帯に水をかける（水が要る） → ZH 336 |
-| Level 17 | 4 | Level 245・Level 2・Level 7・Level 18 | いいえ | ロシア語の扉 → 245 ／ 揺らいで見える管 → 2 ／ 水につかった廊下に約 30 秒いる・船倉の外への扉 → 7 ／ 客室のベッドで眠る → 18 |
-| Level 18 | 2 | Level 17・Level ??? η | いいえ | 虚空へ落ちる → 17 ／ 遊園地の切符売り場 → ??? η |
+| Level 17 | 5 | Level 245・Level 2・Level 7・Level 18・Level 27 | いいえ | ロシア語の扉 → 245 ／ 揺らいで見える管 → 2 ／ 水につかった廊下に約 30 秒いる・船倉の外への扉 → 7 ／ 客室のベッドで眠る → 18 |
+| Level 18 | 4 | Level 17・Level ??? η・Level 52・Level 142 | いいえ | 虚空へ落ちる → 17 ／ 遊園地の切符売り場 → ??? η |
 | Level 28 | **1** | Level ZH 338 | ZH 338 の通気口から来たときだけ、はい | 物語を進めて騎士と約束し、カビの生えたパンを食べる。**条件が長い** |
 | Level 399 | 2 | Level 37・Level 11 | いいえ | 青緑に輝く水 → 37 ／ 回転扉 → 来る前の階層（CheatMenu などからは 11）。外れ落ちる先の Level Critical・399.1 は、作ると現れる |
 | Level 162η | 12 | Level 1・Level 4・Level 11・Level 37・Level 399・Level 0・Level 0.1・Level 77η・Level 77.1η・Level 77.01η・Level 77.2η・Level -178η | いいえ | 番号の扉 → 1・4・11・37・399 ／ 通路の継ぎ目 → 0・0.1・1。「EXIT」の扉の Level 77η・77.01η・77.1η・77.2η と、「銭湯」の -178η は、作ると現れる |
@@ -969,12 +807,12 @@
 | Level [REDACTED] | 0 | なし（The Void へ落ちるだけ） | いいえ | 亜階層 5 で足を踏みはずすか、中心の机の記録を読むと、The Void へ落ちる。設定でも「出口は無い」とされている |
 | Level 1005η | 2 | Level 11.111η・Level 0 | いいえ | 一部の絵本 → 11.111η ／ 積み木で転ぶ → 0。黒い壁は The Void |
 | Level 4η | 6 | Level 4・Level 5η・Level 8η・Level 0.6η・Level 6.1η・Level 258η | いいえ | 灰色にちらつく壁 → 0.6η ／ ものおきのはしご → 4 ／ 二礼二拍一礼 → 5η ／ 暗い通路 → 8η ／ 騒がしい扉 → 6.1η の地上 4 階 |
-| Level 5η | 9 | Level 8η・Level 20η・Level 6.1η・Level 17η・Level 6η・Level 13η・Level 23η・Level 23.1η・Level 696η | いいえ | 洞窟・洞穴・地下への階段 → 8η ／ 朽ちた駅舎 → 20η ／ 廃墟のレストラン → 6.1η ／ 道を外れて長く歩く → 17η |
-| Level 6.1η | 25 | Level 11・The Backrooms Expansion City η・Level 256η・Level 3999・Level 8η・Level 420η・Level !・Level [REDACTED]・Level 178η・Level 162η・Level -753η・Level 200η・Level 13η・Level 519η・Level 966η・Level 23η・Level 66η・Level 420.1η・Level 77η・Level 118・Level 4848・Level 339η・Level 77.1η・Level 178.1η・Level 41η | いいえ | 地上 1 階の扉 → 11・拡張都市 η・256η・3999・8η ／ 地上 2 階の木の扉 → 420η ／ 見回りの人に 2 度注意される → ! か [REDACTED]。地上 3 階・地下 1・4・5 階の扉と、教会か寺院への案内は、行き先を作ると現れる ／ 地上 3 階・地下 5 階の格子の引き戸 → 178η ／ 2 階の「EXIT」のネオンの扉 → 162η |
-| Level 8η | 28 | Level 0・Level 20η・Level 4η・Level 5η・Level 3008η・Level 3645η・Level 64η・Level 43η・The Frontrooms・Level 6.1η・Level 178η・Level -753η・Level 6η・Level 3η・Level 9η・Level 13η・Level 16η・Level 23η・Level 23.1η・Level 519η・Level 723η・Level 66η・Level 200η・Level 569η・Level 966η・Level 4049η・Level 56η・Level 335η | いいえ | 小さなトンネル・階段 → 20η ／ ピンク色のドア → 4η ／ 苔むした石のドア → 5η ／ 「ホームセンター →」 → 3008η ／ 蔓の生い茂る通路 → 3645η ／ 白く光って見える壁 → 64η ／ ひび割れたコンクリートの通路 → 43η ／ 透けて見える壁 → 0。下水の流れは、ほとんど The Void で、約 2% だけ The Frontrooms ／ 看板のあるドア → 6.1η（行き来できる） ／ 木の床の通路 → 178η |
+| Level 5η | 10 | Level 8η・Level 20η・Level 6.1η・Level 17η・Level 6η・Level 13η・Level 23η・Level 23.1η・Level 696η・Level 137η | いいえ | 洞窟・洞穴・地下への階段 → 8η ／ 朽ちた駅舎 → 20η ／ 廃墟のレストラン → 6.1η ／ 道を外れて長く歩く → 17η |
+| Level 6.1η | 26 | Level 11・The Backrooms Expansion City η・Level 256η・Level 3999・Level 8η・Level 420η・Level !・Level [REDACTED]・Level 178η・Level 162η・Level -753η・Level 200η・Level 13η・Level 519η・Level 966η・Level 23η・Level 66η・Level 420.1η・Level 77η・Level 118・Level 4848・Level 339η・Level 77.1η・Level 178.1η・Level 41η・Level 450 | いいえ | 地上 1 階の扉 → 11・拡張都市 η・256η・3999・8η ／ 地上 2 階の木の扉 → 420η ／ 見回りの人に 2 度注意される → ! か [REDACTED]。地上 3 階・地下 1・4・5 階の扉と、教会か寺院への案内は、行き先を作ると現れる ／ 地上 3 階・地下 5 階の格子の引き戸 → 178η ／ 2 階の「EXIT」のネオンの扉 → 162η |
+| Level 8η | 41 | Level 0・Level 20η・Level 4η・Level 5η・Level 3008η・Level 3645η・Level 64η・Level 43η・The Frontrooms・Level 6.1η・Level 178η・Level -753η・Level 6η・Level 3η・Level 9η・Level 13η・Level 16η・Level 23η・Level 23.1η・Level 519η・Level 723η・Level 66η・Level 200η・Level 569η・Level 966η・Level 4049η・Level 56η・Level 335η・Level 264η・Level 670η・Level 294η・Level 77η・Level 35η・Level 1165η・Level 48η・Level 61η・Level 75η・Level 353η・Level 68η・Level 30η・Level 77.01η | いいえ | 小さなトンネル・階段 → 20η ／ ピンク色のドア → 4η ／ 苔むした石のドア → 5η ／ 「ホームセンター →」 → 3008η ／ 蔓の生い茂る通路 → 3645η ／ 白く光って見える壁 → 64η ／ ひび割れたコンクリートの通路 → 43η ／ 透けて見える壁 → 0。下水の流れは、ほとんど The Void で、約 2% だけ The Frontrooms ／ 看板のあるドア → 6.1η（行き来できる） ／ 木の床の通路 → 178η |
 | Level 11.111η | 2 | Level 901η・来た階層 | いいえ | 壁を壊す → 901η ／ 扉 → 来た階層（分からないときは Level 0） |
 | Level 14η | 5 | Level 420η・Level 17η・Level 16η・Level 93η・Level 420.1η | いいえ | 野営地の壁に、炭で太陽を描いて手を当てる → 420η ／ 真夜中に、道の無い所を歩き続ける（まれに） → 17η |
-| Level 178η | 18 | Level 3999・Level 20η・Level 8η・Level 17η・Level 420η・Level Fantasy・Level -753η・Level 69η・Level 519η・Level 966η・Level 118・Level 4848・Level 42η・Level 30η・Level 61η・Level 353η・Level 178.1η・Level 888η | いいえ | 廊下の「遊技場」 → 3999 ／ 廊下の「電車」 → 20η ／ 炊事場の排気口 → 8η ／ 雨の中庭に居続ける → 17η ／ 経本を唱える・温泉で古い言葉を話す → 420η ／ 襖に体を預ける → Fantasy |
+| Level 178η | 20 | Level 3999・Level 20η・Level 8η・Level 17η・Level 420η・Level Fantasy・Level -753η・Level 69η・Level 519η・Level 966η・Level 118・Level 4848・Level 42η・Level 30η・Level 61η・Level 353η・Level 178.1η・Level 888η・Level 399η・Level 25η | いいえ | 廊下の「遊技場」 → 3999 ／ 廊下の「電車」 → 20η ／ 炊事場の排気口 → 8η ／ 雨の中庭に居続ける → 17η ／ 経本を唱える・温泉で古い言葉を話す → 420η ／ 襖に体を預ける → Fantasy |
 | Level 17η | 7 | Level 958・Level 20η・Level 9η・Level 13η・Level 42η・Level 15η・Level 11η | いいえ | 満月に森を歩く、または道の無い所を長く歩き続ける → 958（まれに 20η） ／ 満月の嵐の中を歩き続ける → The Void |
 | Level 20η | 19 | Level 4・Level 9・Level 11・Level 8η・Level 64η・Level -1.5η・Level 14η・Level 53η・Level 420η・Level 3008η・Level ??? η・Level 20.1η・Level 17η・Level Fantasy・The Backrooms Expansion City η・Level 178η・Level 6η・Level 69η・Level 20.2η | いいえ | 電車（時間帯で変わる） ／ 階段 → 20.1η ／ 駅舎の外を歩き続ける → 17η。駅舎の外は約 36% で The Void ／ 運行表の列車 → 178η |
 | Level 20.1η | 26 | Level 0・Level 1・Level 4・Level 6.1・Level 10・Level 11・Level 13・Level 37・Level 958・Level -206・Level 2・Level 7・Level 9・Level 12・Level 14・Level 17・Level 28・Level ZH 336・Level 3・Level 5・Level 6・Level 8・以前の Level 14・Level ZH 338・Level 20η・Level 20.2η | いいえ | 12〜14 番線の電車 ／ 階段 → 20η |
@@ -994,19 +832,19 @@
 | Level 256η | 3 | Level -382η・The Backrooms Expansion City η・Level 9η | いいえ | 落ち続ける → -382η ／ 大きな島の、地下シェルターのハッチ → 拡張都市 η（地下街）。透けた地面は約 2% で The Void |
 | Level 43η | 9 | The Backrooms Expansion City η・Level 📦η・Level 176η・Level 6.1η・Level 17η・Level 339η・Level 113η・Level 44η・Level 995η | いいえ | 主要道へ出るすき間（3 か所） → 拡張都市 η ／ 大きな段ボール（2 か所） → 📦η ／ 公園のベンチで眠る → 176η ／ 段ボールの寝床で眠る → 17η。339η・113η・44η・995η・UNDERGROUND η への出口は、行き先を作ると現れる ／ 「大衆食堂」「食堂」「お食事処」ののれん → 6.1η |
 | Level 176η | 9 | Level 263η・Level 6・Level 9・Level 5・Level 333η・Level 3・Level 519η・Level -2η・Level 500η | いいえ | 丸と三角の印の扉（1111）の奥の、遺跡のポスター → 263η ／ はじめから開いている扉・音のする扉 → 6・9・5・333η・3 のどれか（扉ごとに決まっている） |
-| Level 263η | **1** | Level 333η | いいえ | 古いベビーカーに触れる → 333η |
+| Level 263η | **1** | Level 333η・Level 204η・Level 612η・Level 140η | いいえ | 古いベビーカーに触れる → 333η |
 | Level 333η | **1** | Level 334η・Level 1216η | いいえ | 壁紙で隠された扉 → 334η。雲が動いている壁に手をつくと The Void |
 | Level 334η | 4 | Level 63η・Level 333η・The T4g G 4M3 η・Level 335η | いいえ | 書斎の祈る場所で祈る → 63η ／ 気持ちが底まで落ちたまま、1 分ほど過ごす → The T4g G 4M3 η ／ 光のもれる四角い継ぎ目 → 333η（設定には無い。閉じ込められないように、ゲームとして足した扉）。設定では、怪我をすると拡張都市 η の病院へ行ける（まだ入れていない） |
 | Level 393η | 3 | Level 3645η・Level 394η・Level 10 | いいえ | 川べりの花びらの渦 → 3645η ／ 田んぼに入って抜け落ちる → 394η か 10（約 15% で The Void） |
-| Level 394η | **1** | Level 420η | いいえ | 風車の隣の小屋に長くいる |
-| Level 420η | 13 | Level 3008η・Level 20η・The Frontrooms・Level 6.1η・Level 178η・Level -753η・Level 519η・Level 200η・Level 4049η・Level 93η・Level 1216η・Level 28η・Level 995η | いいえ | 光る枠 → 3008η ／ 7 分ほどいると、まれに現れる駅 → 20η ／ 湖の丸太で故郷を思い出す（2 回目から約 16%） → The Frontrooms ／ 食堂を建てて、みんなと食べる（まれ） → 6.1η の地上 2 階か地下 4 階 ／ 鳥居をくぐる、または温泉で眠る → 178η |
+| Level 394η | **1** | Level 420η・Level 232η・Level -111η | いいえ | 風車の隣の小屋に長くいる |
+| Level 420η | 14 | Level 3008η・Level 20η・The Frontrooms・Level 6.1η・Level 178η・Level -753η・Level 519η・Level 200η・Level 4049η・Level 93η・Level 1216η・Level 28η・Level 995η・Level 46η | いいえ | 光る枠 → 3008η ／ 7 分ほどいると、まれに現れる駅 → 20η ／ 湖の丸太で故郷を思い出す（2 回目から約 16%） → The Frontrooms ／ 食堂を建てて、みんなと食べる（まれ） → 6.1η の地上 2 階か地下 4 階 ／ 鳥居をくぐる、または温泉で眠る → 178η |
 | Level 901η | 8 | Level 7・Level 37・Level 8・Level 3・Level 5・Level 6・以前の Level 14・Level ZH 338 | いいえ | フェーズ 4 で本を水に落とす → 7・37・8 のどれか ／ フェーズ 5 の壁の裂け目 → 読んだ悪魔の本で決まる（読んでいなければ 6） |
 | Level 3008η | 15 | Level 0・Level 8η・Level 20η・Level 420η・Level 1・Level 📦η・Level 107η・The Frontrooms・Level 6.1η・Level 178η・Level -753η・Level 569η・Level 723η・Level 100η・Level 1η | いいえ | 裏口 → 8η ／ 黄色い壁紙の通路 → 0 ／ 「電車はこちら」 → 20η ／ 光る枠 → 420η ／ 倉庫に長くいる → 1 ／ 棚の下の、段ボールの空洞 → 📦η ／ フードコートのクッキーの包みを見て、横の電話をかける → 107η ／ 「出口」の自動ドア → The Frontrooms ／ フードコートかレストランで食べ終える → 6.1η の地上のどこか ／ 木の扉 → 178η |
-| Level 📦η | 4 | Level 4η・Level 333η・Level Fun・Level 56η | いいえ | 段ボールが消えるときに、その箱の中にいる → 4η ／ 怒鳴り声が聞こえているあいだに、3 回声を出して謝る → 333η ／ 1 つの箱の壁を 3 枚破り、天井が落ちたときに中にいる → Level Fun |
-| Level 107η | 8 | Level 394η・Level 393η・Level 420η・Level 256η・Level 3645η・Level 4η・Level 23η・Level 1.5η | いいえ | 落ちているポスターに触れる → 絵の階層（1 回に 5 枚。1 枚は着いた所の近く）。1.5η・158η・906η のポスター、祈りの場所 → 23η、高く積まれたクッキー → 252η は、行き先を作ると現れる |
+| Level 📦η | 8 | Level 4η・Level 333η・Level Fun・Level 56η・Level 600η・Level 128η・Level 774η・Level 194η | いいえ | 段ボールが消えるときに、その箱の中にいる → 4η ／ 怒鳴り声が聞こえているあいだに、3 回声を出して謝る → 333η ／ 1 つの箱の壁を 3 枚破り、天井が落ちたときに中にいる → Level Fun |
+| Level 107η | 9 | Level 394η・Level 393η・Level 420η・Level 256η・Level 3645η・Level 4η・Level 23η・Level 1.5η・Level 252η | いいえ | 落ちているポスターに触れる → 絵の階層（1 回に 5 枚。1 枚は着いた所の近く）。1.5η・158η・906η のポスター、祈りの場所 → 23η、高く積まれたクッキー → 252η は、行き先を作ると現れる |
 | Level 3999 | 3 | The Frontrooms・Level 6.1η・Level 178η | いいえ | 大きな窓を通り抜ける → The Frontrooms（結末は「本当の終わり」）。水たまり → 4000 と、撃ち合いの筐体 → 522 は、行き先を作ると現れる。一度来ると、赤いボタンでどの階層からでも戻って来られる ／ フードコートの「万国ビュッフェ」の扉 → 6.1η（行き来できる） ／ 「御宿」の扉 → 178η |
 | Level 3645η | 3 | Level 958・The Backrooms Expansion City η・Level 393η | いいえ | さまよう → 958（まれに。出ると 3645η へ戻る） ／ 場ちがいな人工物 → 拡張都市 η（展望台） ／ 花びらの浮く小川 → 393η |
-| The Backrooms Expansion City η | 7 | Level 11・Level 3645η・Level 3999・The Frontrooms・Level 26η・Level 696η・Level 999η | いいえ | 地下街の東の通路 → 11 の地下街 ／ 地下鉄 → 3645η ／ 空港の便 → 3999・The Frontrooms |
+| The Backrooms Expansion City η | 10 | Level 11・Level 3645η・Level 3999・The Frontrooms・Level 26η・Level 696η・Level 999η・Level 375η・Level 226η・Level 810η | いいえ | 地下街の東の通路 → 11 の地下街 ／ 地下鉄 → 3645η ／ 空港の便 → 3999・The Frontrooms |
 | Level 958 | 3 | Level 10・Level 3645η・Level 20.1η | **はい** | 着いた所から遠くまで歩くと、来る前の階層へ戻る（この 3 つのうち、来た所だけ） |
 | Level -206 | 3 | Level 11・Level 6.1・Level 330 | いいえ | 地上への梯子 → 11 ／ 上り階段の廊下 → 6.1 |
 | Level -1η | 18 | Level -1.5η・Level 2・Level 3・Level 5・Level 6・Level 7・Level 8・Level 14・以前の Level 14・Level 17・Level !・Level ZH 338・Level 3008η・Level 254η・Level -10000η・Level 66η・Level -3η・Level 1.1η | いいえ | 地下 3 階の『🛅🛅🛅』の扉 → -1.5η ／ 地下 1 階のエレベーター・通路の突き当たりの扉 → 危険な階層のどれか（選べない。約 20% で、似た別の階層へずれる。エレベーターは約 4% で 254η） ／ 踊り場の磨かれた手すり → -10000η（-999η が無いあいだの、この作品だけの行き先） |
@@ -1046,7 +884,7 @@
 | Level -2η | 4 | Level 0・Level -3η・Level 178η・Level 2η | いいえ | 客室の扉と玄関 |
 | Level 100η | 6 | Level 178η・Level 42η・Level Electric Light η・Level 196η・Level 101η・Level Bangs | いいえ | 送電線と扉 |
 | Level 339η | 9 | Level 178η・Level 399・Level 176η・Level 43η・Level 420η・Level 3008η・Level 35η・Level 340η・Level The White Building η | いいえ | 広場・扉・門 |
-| Level 77.1η | 12 | Level 77.01η・Level 0・Level 6・Level 9・Level 11・Level 77η・The Backrooms Expansion City η・Level 13η・Level 420η・Level 966η・Level -753η・Level 20η | いいえ | 駅・地下鉄・地下 |
+| Level 77.1η | 13 | Level 77.01η・Level 0・Level 6・Level 9・Level 11・Level 77η・The Backrooms Expansion City η・Level 13η・Level 420η・Level 966η・Level -753η・Level 20η・Level 450 | いいえ | 駅・地下鉄・地下 |
 | Level 2η | 10 | Level 6.1η・Level 966η・Level 8η・Level 1η・Level -1η・Level 3η・Level 999η・Level -999η・Level 424η・Level 2.07η | いいえ | 扉・階段・床 |
 | Level 41η | 6 | Level 11・Level 77η・Level 77.1η・Level 420.1η・The Backrooms Expansion City η・Level 103 | いいえ | 扉・ネオン・噴水 |
 | Level 48η | 5 | Level 399・Level 43η・Level 49η・Level 665η・Level 42.1η | いいえ | 掛け軸と奥 |
@@ -1055,7 +893,7 @@
 | Level 1.1η | 11 | Level -1η・Level 1η・Level 2η・Level 3η・Level 4η・Level 5η・Level 6η・Level 8η・Level 9η・Level 7η・Level 10η | いいえ | 貯蔵庫とエレベーター |
 | Level 20.2η | 34 | Level 693η・Level 111η・Level 57η・Level 73η・Level 11・The Backrooms Expansion City η・Level 100η・Level 399・Level 42η・Level 420η・Level 420.1η・Level 77.1η・Level -753η・Level 5η・Level 23η・Level 519η・Level 77η・Level 966η・Level 178η・Level 6.1η・Level 13η・Level 37・Level 35η・Level 188・Level 66η・Level 23.1η・Level 4η・Level 178.1η・Level 339η・Level 6η・Level 64η・Level 2η・Level 61η・Level 1η | いいえ | 列車と非常階段 |
 | Level -25η | 7 | Level 66η・Level 256η・Level 14・Level 420.1η・Level 1216η・Level -1.5η・Level 750η | いいえ | 建物・絵・エレベーター |
-| Level 77.01η | 11 | Level 77η・Level 11・Level Fantasy・Level 200η・Level 256η・Level 339η・Level 420η・Level 420.1η・Level 966η・The Backrooms Expansion City η・Level 6η | いいえ | 扉 |
+| Level 77.01η | 12 | Level 77η・Level 11・Level Fantasy・Level 200η・Level 256η・Level 339η・Level 420η・Level 420.1η・Level 966η・The Backrooms Expansion City η・Level 6η・Level 450 | いいえ | 扉 |
 | Level 42.1η | 8 | Level 4・Level 420η・Level 966η・Level 966.11η・Level 26η・Level 45η・Level 50η・Level 113η | いいえ | 建物・通り・祈り |
 | Level 666η | 2 | Level Fun・The Err0r η | いいえ | 亀裂・扉・魔法陣 |
 | Level 36η | 7 | The Hub・Level 0・Level 4・Level 11・Level 420η・Level -25η・Level 44.4η | いいえ | 治療と受付 |
@@ -1067,7 +905,7 @@
 | Level 18η | 2 | Level 17η・Level 339η | いいえ | 扉ほか |
 | Level 24η | 6 | Level 8η・Level 26η・Level 66η・Level -753η・Level 420η・Level 1216η | いいえ | 扉ほか |
 | Level 111η | 3 | Level 31η・Level 20η・Level 20.2η | いいえ | 扉ほか |
-| Level 57η | 13 | Level 11・Level 339η・Level 6η・Level 42η・Level 6.1η・Level 16η・Level 17η・Level 3645η・Level 23.1η・Level 35η・The Backrooms Expansion City η・Level 549・Level 1165 η | いいえ | 扉ほか |
+| Level 57η | 14 | Level 11・Level 339η・Level 6η・Level 42η・Level 6.1η・Level 16η・Level 17η・Level 3645η・Level 23.1η・Level 35η・The Backrooms Expansion City η・Level 549・Level 1165 η・Level 1165η | いいえ | 扉ほか |
 | Level 73η | 3 | Level 66η・Level -753η・Level 7 | いいえ | 扉ほか |
 | Level 28η | 9 | Level 676η・Level 1216η・Level 23η・Level 41η・Level 77.01η・Level 200η・Level 420η・Level 11・Level 66η | いいえ | 扉ほか |
 | Level 113η | 4 | Level 6.1η・Level 8η・Level 56η・Level 966η | いいえ | 扉ほか |
@@ -1084,7 +922,7 @@
 | Level 340η | 4 | Level 15η・Level 6.1η・Level 411 η・Level 341 η | いいえ | 扉ほか |
 | Level 995η | 6 | Level 6.1η・Level 8η・Level 66η・Level 966η・Level 16η・Level 234 η | いいえ | 扉ほか |
 | Level 478η | 4 | Level 56η・Level 1444 η・Level 483 η・Level 2013 η | いいえ | 扉ほか |
-| Level 203η | 4 | Level 117η・Level ZH 336・Level 336 η・Level 204 η | いいえ | 扉ほか |
+| Level 203η | 5 | Level 117η・Level ZH 336・Level 336 η・Level 204 η・Level 204η | いいえ | 扉ほか |
 | Level 424η | 3 | Level 24η・Level 249 η・Level -620 η | いいえ | 扉ほか |
 | Level 1.2η | 4 | Level 1.5η・Level 6.1η・Level 1η・Level 411 η | いいえ | 扉ほか |
 | Level 693η | 6 | Level 339η・Level 5η・Level 4049η・Level 629η・Level -7596 η・Level Growth η | いいえ | 扉ほか |
@@ -1097,7 +935,7 @@
 | Level 2.07η | 3 | Level 2η・Level 2.04 η・Level 2.02 η | いいえ | 扉ほか |
 | Level 31η | 10 | Level 109η・Level 37・Level 49η・Level 1.5η・Level 6.1η・Level 8η・Level 37.5・Level 278・Level 308・Level 455 | いいえ | 扉ほか |
 | Level 338η | 4 | Level 339η・Level -3η・Level -666 η・The Insanity town η | いいえ | 扉ほか |
-| Level 500η | 5 | Level 0・Level 61η・Level 62 η・Level 501 η・Level 75 η | いいえ | 扉ほか |
+| Level 500η | 6 | Level 0・Level 61η・Level 62 η・Level 501 η・Level 75 η・Level 75η | いいえ | 扉ほか |
 | Level 888η | 3 | Level 42η・Level 500η・Level 138 | いいえ | 扉ほか |
 | Level Electric Light η | 4 | Level 12・Level 34 η・The star η・Level 3.14 η | いいえ | 扉ほか |
 | Level 27η | 9 | Level 0・Level 30η・Level 77.01η・Level 66η・Level -753η・Level 334η・Level -2η・Level 2η・Level 337 η | いいえ | 扉ほか |
@@ -1111,7 +949,68 @@
 | Level 109η | 7 | Level 11・Level 4・Level 420η・Level 110η・Level 5・Level 45η・Level 6 | いいえ | 扉ほか |
 | Level 750η | 5 | Level 999η・Level 4η・Level 11・Level 233・Level 420.2 η | いいえ | 扉ほか |
 | Level 22η | 2 | Level 4η・Level 11 | いいえ | 扉ほか |
-| Level 80η | 3 | Level 5η・Level 42η・Level 90 η | いいえ | 扉ほか |
+| Level 80η | 4 | Level 5η・Level 42η・Level 90 η・Level 90η | いいえ | 扉ほか |
+| Level 774η | 6 | Level 77.2η・Level 420.1η・Level 8η・Level 6η・Level 6.1η・Level 280 η | いいえ | 扉ほか |
+| Level 137η | 5 | Level 494η・Level 178η・Level 66η・Level 75η・Level 324 η | いいえ | 扉ほか |
+| Level -111η | 6 | Level 20η・Level 11・Level -8 η・Level -39 η・A Long Forgotten Exclamation・Level 892 η | いいえ | 扉ほか |
+| Level 194η | 5 | Level 0・Level 521・Level 4・Level 4η・Level 283 η | いいえ | 扉ほか |
+| Level 52 | 3 | Level 11・Level 53η・Level 53 | いいえ | 扉ほか |
+| Level 46η | 7 | Level 11・Level 1・Level 4・Level 5・Level 8η・Level 6.1η・Level 0 | いいえ | 扉ほか |
+| Level 494η | 5 | Level 93η・Level 178η・Level 137η・Level 452 η・Level 468 η | いいえ | 扉ほか |
+| Level 450 | 3 | Level 11・Level 0・Level 966η | いいえ | 扉ほか |
+| Level 140η | 6 | Level 0・Level 142・Level 5・Level -16 η・Level 140.1 η・Level 4112 | いいえ | 扉ほか |
+| Level 252η | 3 | Level 0・Level 4・Level 188 | いいえ | 扉ほか |
+| Level 294η | 6 | Level 11・Level 9・Level 1・Level 4・Level 251 η・Level 295 η | いいえ | 扉ほか |
+| Level 1165η | 8 | Level 0・Level 8η・Level 66η・Level 450・Level 339η・Level 11・The Backrooms Expansion City η・The Backrooms Expansion City η | いいえ | 扉ほか |
+| Level 560η | 7 | Level 37・Level 8η・Level 665η・Level 499 η・Level 906 η・Level 358 η・Level 930 η | いいえ | 扉ほか |
+| Level 810η | 6 | Level 0・Level 8η・Level 424η・Level 11・Level 571 η・Level 234 η | いいえ | 扉ほか |
+| Level 375η | 8 | Level 11・Level !・Level 14・Level 999η・Level 3η・Level 9223372036854775807・Level 517.5 η・Level 60 η | いいえ | 扉ほか |
+| Level 142 | 2 | Level 11・Level 18 | いいえ | 扉ほか |
+| Level -14η | 6 | Level 0・Level 14η・Level 14・以前の Level 14・Level -14・Level -11 η | いいえ | 扉ほか |
+| Level 670η | 6 | Level 0・Level 8η・Level 24η・Level 68η・Level 324 η・Level 343 η | いいえ | 扉ほか |
+| Level 75η | 8 | Level 178η・Level 23.1η・Level 42.1η・Level 6.1η・Level 76 η・Level 483 η・Level 95 η・Level 324 η | いいえ | 扉ほか |
+| Level 264η | 2 | Level !・Level 0 η | いいえ | 扉ほか |
+| Level -1 | 4 | Level 0・Level 2・Level -2η・Level -2 | いいえ | 扉ほか |
+| Level 90η | 6 | Level 8η・Level 6.1η・Level 11・Level 20・Level 55・Level 503 η | いいえ | 扉ほか |
+| Level 226η | 4 | Level 8η・Level 41η・Level 6.1η・Level 151 η | いいえ | 扉ほか |
+| Level 128η | 2 | Level 11・Level 30η | いいえ | 扉ほか |
+| Level 600η | 2 | Level 7・Level 23η | いいえ | 扉ほか |
+| Level 232η | 2 | Level -14η・Level 233 η | いいえ | 扉ほか |
+| Level 399η | 3 | Level -753η・Level 178η・Level 400 η | いいえ | 扉ほか |
+| Level 204η | 4 | Level 90η・Level 📦η・Level 205 η・Level 234 η | いいえ | 扉ほか |
+| Level 612η | 1 | Level -43 η | いいえ | 扉ほか |
+| Level 68η | 8 | Level 17η・Level 57η・Level 995η・Level 66η・Level 420η・Level 420.1η・Level -14η・Level 1079 | いいえ | 扉ほか |
+| Level 0.01η | 1 | Level 0 η | いいえ | L0 の見慣れない扉 |
+| Level 0.0η | 6 | The Frontrooms・Level 7η・Level 5η・TH3 SH4DY GR3Y・The Frontrooms・TH3 SH4DY GR3Y | いいえ | L0 の見慣れない扉 |
+| Level 0.12η | 2 | Level 429 η・Level 0 η | いいえ | L0 の見慣れない扉 |
+| Level 0.4η | 4 | Level 0.1・Level 0.43η・Level 0 η・Level 135.1 η | いいえ | L0 の見慣れない扉 |
+| Level 0.43η | 2 | Level 0.4η・Level 0 η | いいえ | L0 の見慣れない扉 |
+| Level 0.66η | 3 | Level 0.66・Level -1・Level 0 η | いいえ | L0 の見慣れない扉 |
+| Level 0.7η | 5 | The Manila Room・Level 11・Level 4・The Manila Room・Level 0 η | いいえ | L0 の見慣れない扉 |
+| Level 0.89η | 4 | Level 0.1・Level 0.2・Level 0.6η・Level 0 η | いいえ | L0 の見慣れない扉 |
+| Level 0.91η | 4 | Level 0.89η・The Frontrooms・Level 0 η・The Frontrooms | いいえ | L0 の見慣れない扉 |
+| Level -0η | 1 | Level 0 η | いいえ | L0 の見慣れない扉 |
+| Level -0.1η | 2 | Level 1・Level 0.1 | いいえ | L0 の見慣れない扉 |
+| Level 0.01 | 4 | Level 28・Level 0 η・Level 529・Level 221 | いいえ | L0 の見慣れない扉 |
+| Level 0.11 | 4 | Level 7・Level 35・Level 0 η・Level 7.5 | いいえ | L0 の見慣れない扉 |
+| Level 0.41 | 2 | Level 0.98・Level 0 η | いいえ | L0 の見慣れない扉 |
+| Level 0.66 | 3 | Level 1・Level 1.5・Level 0 η | いいえ | L0 の見慣れない扉 |
+| Level 0.7 | 3 | Level 1・Level 2・Level 0 η | いいえ | L0 の見慣れない扉 |
+| Level 0.8 | 4 | Level 0.11・Level 7・Level 37・Level 0 η | いいえ | L0 の見慣れない扉 |
+| Level 0.98 | 2 | Level 4・Level 0 η | いいえ | L0 の見慣れない扉 |
+| Level 0.1 Zenith Station | 1 | Level 0 η | いいえ | L0 の見慣れない扉 |
+| Level 0.2 Remodeled Mess | 1 | Level 0 η | いいえ | L0 の見慣れない扉 |
+| Level 0.5 | 2 | Level 1・Level 0 η | いいえ | L0 の見慣れない扉 |
+| Level 27 | 1 | Level 0 η | いいえ | L0 の見慣れない扉 |
+| Level 0.0 | 1 | Level 0 η | いいえ | L0 の見慣れない扉 |
+| Level 0.-1 | 2 | Level 0.-1・Level 0 η | いいえ | L0 の見慣れない扉 |
+| Level 0.002 | 1 | Level 0 η | いいえ | L0 の見慣れない扉 |
+| Level 46 | 4 | Level 7・Level 4・Level α・Level 149 | いいえ | L0 の見慣れない扉 |
+| Level 160η | 6 | Level 1η・Level 8η・Level 18η・Level 20η・Level 53η・Level 0 η | いいえ | L0 の見慣れない扉 |
+| Level 860η | 3 | Level 36η・Level 36.8 η・Level 0 η | いいえ | L0 の見慣れない扉 |
+| Level 825η | 3 | Level 999η・Level 0 η・The End | いいえ | L0 の見慣れない扉 |
+| Level 320η | 2 | Level 1・Level 0 η | いいえ | L0 の見慣れない扉 |
+| Level 25η | 4 | Level 1・Level 27η・Level 0 η・Level 34 η | いいえ | L0 の見慣れない扉 |
 | Level 6η | 6 | Level 666η・Level 6.1η・Level 8η・Level 23η・Level 7η・Level 10η | いいえ | レストランの扉 → 6.1η ／ 地下への階段 → 8η。教会の扉 → 23η。アパートの 167η、喫茶店の 🥞η、暗い道の 7η、飛び降りの 10η、ベランダの 685η は、作ると現れる |
 | Level -753η | 7 | Level 178η・Level 420η・Level 8η・Level 6.1・Level 6.1η・Level 6η・Level 966η | いいえ | 浴場で潜る → 178η ／ 食堂の窓・広場の光の門 → 420η ／ 細い廊下の先 → 8η ／ 食堂に長く居続ける → 6.1 か 6.1η。劇場の壁をよじ登る → 6η。木の扉の 966η、地下への階段の 4009 は、作ると現れる |
 | Level -1.5η | 4 | Level -382η・Level -1η・Level 1.5η・Level -25η | いいえ | 地下 2 階の『Cheese Pudding』の扉 → -382η ／ 地下 1 階の『Basements Lobby』の扉 → -1η |

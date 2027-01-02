@@ -187,7 +187,8 @@ LDM（Low Detail Mode：低負荷モード）を ON にすると、映像を粗�
 
 1. `wiki/levels.js` に階層を 1 件足す（入口は、ほかの階層の `out` から自動で出る）
 2. `tools/wiki-maps-client.js` の `MAPS` に地図を 1 件足し、`node tools/wiki-maps.mjs` を動かして http://localhost:8831/__maps を開き、「全部書き出す」を押す（`wiki/maps/` に保存される）
-3. `node tools/wiki-check.mjs` で、抜けと食い違いが無いか確かめる
+3. 同じ画面のコンソールで `await WMPHOTO.all(['level0'])` を実行して、実際のゲーム画面の写真（`wiki/photos/`）を撮る（引数なしで全部撮り直す）
+4. `node tools/wiki-check.mjs` で、抜けと食い違いが無いか確かめる
 
 ## OBJ ファイル（3D モデル）の置き方
 
@@ -285,6 +286,67 @@ main に push すると、`.github/workflows/itch.yml` がゲーム本体（`ind
 - Level 10η「落下地点」を追加。
 - Level 21η「錆び果てた工場」を追加。
 - Level 340η「スーパージャングル」を追加。
+- Level 0.01η「青い商業施設」を追加。
+- Level 0.0η「城の見える公園」を追加。
+- Level 0.12η「木の家」を追加。
+- Level 0.4η「雨の屋敷」を追加。
+- Level 0.43η「落ちた日の景色」を追加。
+- Level 0.66η「赤い図書館」を追加。
+- Level 0.7η「和のマニラルーム」を追加。
+- Level 0.89η「壊れたロビー」を追加。
+- Level 0.91η「黒いロビー」を追加。
+- Level -0η「紫のロビー」を追加。
+- Level -0.1η「閉店した喫茶店」を追加。
+- Level 0.01「出口のような廊下」を追加。
+- Level 0.11「水浸しの部屋」を追加。
+- Level 0.41「朽ちたロビー」を追加。
+- Level 0.66「凍ったロビー」を追加。
+- Level 0.7「狭い通路」を追加。
+- Level 0.8「浸水したロビー」を追加。
+- Level 0.98「のっぺりした迷路」を追加。
+- Level 0.1 Zenith Station「星の見える基地」を追加。
+- Level 0.2 Remodeled Mess「改装されたロビー」を追加。
+- Level 0.5「水没した医務室」を追加。
+- Level 27「洞窟の温泉」を追加。
+- Level 0.0「見覚えのあるアパート」を追加。
+- Level 0.-1「赤い月の野原」を追加。
+- Level 0.002「瞬く大廊下」を追加。
+- Level 46「砂漠の遺跡」を追加。
+- Level 160η「蒸し暑い柱の階」を追加。
+- Level 860η「誰もいないパーティー」を追加。
+- Level 825η「錆びた鉄塔の野」を追加。
+- Level 320η「階段と廊下の迷宮」を追加。
+- Level 25η「作りかけの階層」を追加。
+- Level 774η「秘密基地」を追加。
+- Level 137η「杉沢村」を追加。
+- Level -111η「悠か忘却の都市」を追加。
+- Level 194η「ザ・プレイルーム」を追加。
+- Level 52「学校」を追加。
+- Level 46η「無限の廊下」を追加。
+- Level 494η「対局」を追加。
+- Level 450「叶えられた街」を追加。
+- Level 140η「衣装の部屋々」を追加。
+- Level 252η「聞いている部屋」を追加。
+- Level 294η「終わらない駐車場」を追加。
+- Level 1165η「とある路地」を追加。
+- Level 560η「タイルの迷路」を追加。
+- Level 810η「雪のトンネル」を追加。
+- Level 375η「自分の家だと思うマンション」を追加。
+- Level 142「アースジャンプスタジオ」を追加。
+- Level -14η「穏やかな枯れ森」を追加。
+- Level 670η「階段の続く家」を追加。
+- Level 75η「重なる古い日本家屋」を追加。
+- Level 264η「タイルの監獄」を追加。
+- Level -1「黒い扉の廊下」を追加。
+- Level 90η「改修工事」を追加。
+- Level 226η「終わらないトイレ通路」を追加。
+- Level 128η「ひらがなの商店街」を追加。
+- Level 600η「冷たい海の廃墟」を追加。
+- Level 232η「初夏の麦畑と湖」を追加。
+- Level 399η「無限の銭湯」を追加。
+- Level 204η「音のない扉の部屋」を追加。
+- Level 612η「果てない道と草原」を追加。
+- Level 68η「果てない果樹園」を追加。
 - Level 995η「果てない小麦畑」を追加。
 - Level 478η「操られる住宅街」を追加。
 - Level 203η「炬燵の中」を追加。
@@ -315,7 +377,7 @@ main に push すると、`.github/workflows/itch.yml` がゲーム本体（`ind
 - Level 750η「退屈かリスクかの部屋」を追加。
 - Level 22η「猫の部屋」を追加。
 - Level 80η「真昼の森林公園」を追加。
-- 非公式のファンゲームです。The Backrooms と各階層（Level 0・The Manila Room・Level 0.1・Level 0.2・Level 0.3・Level 0.6η・Level 1・The Hub・Level 2・Level 3・Level 4・Level 5・Level 6・Level 6.1・Level 7・Level 8・Level 9・Level 10・Level 11・Level 12・Level 13・Level 14・以前の Level 14（The Military Hospital）・Level 17・Level 18・Level 28・Level 37・Level 71・Level 72・TH3 SH4DY GR3Y・Level ZH 336・Level ZH 338・Level !・Level Fun・Level 421・Level 521・Level Fantasy・The Frontrooms・The Void・Level [REDACTED]（The Downrooms）・Level 1005η・Level 4η・Level 5η・Level 6.1η・Level 8η・Level 11.111η・Level 14η・Level 17 η・Level 20η・Level 20.1η・Level 43η・Level 53η・Level 63η・Level 64η・Level 107η・Level 110η・Level 176η・Level 178η・Level 188・Level 245・Level 254η・Level 256η・Level 263η・Level 333η・Level 334η・Level 393η・Level 394η・Level 420η・Level 901η・Level 3008 η・Level 📦 η・Level 3645 η・Level 958・Level 3999・Level -206・Level -1η・Level -1.5η・Level -382η・Level -10000η・Level ??? η・The T4g G 4M3 η・The Backrooms Expansion City η）の設定は、Backrooms Wiki（fandom、CC BY-SA）の記事を元にしています。文章・画像・音はすべてこのゲームのために作ったものです。
+- 非公式のファンゲームです。The Backrooms と各階層（Level 0・The Manila Room・Level 0.1・Level 0.2・Level 0.3・Level 0.6η・Level 1・The Hub・Level 2・Level 3・Level 4・Level 5・Level 6・Level 6.1・Level 7・Level 8・Level 9・Level 10・Level 11・Level 12・Level 13・Level 14・以前の Level 14（The Military Hospital）・Level 17・Level 18・Level 28・Level 37・Level 71・Level 72・TH3 SH4DY GR3Y・Level ZH 336・Level ZH 338・Level !・Level Fun・Level 421・Level 521・Level Fantasy・The Frontrooms・The Void・Level [REDACTED]（The Downrooms）・Level 1005η・Level 4η・Level 5η・Level 6.1η・Level 8η・Level 11.111η・Level 14η・Level 17 η・Level 20η・Level 20.1η・Level 43η・Level 53η・Level 63η・Level 64η・Level 107η・Level 110η・Level 176η・Level 178η・Level 188・Level 245・Level 254η・Level 256η・Level 263η・Level 333η・Level 334η・Level 393η・Level 394η・Level 420η・Level 901η・Level 3008 η・Level 📦 η・Level 3645 η・Level 958・Level 3999・Level -206・Level -1η・Level -1.5η・Level -382η・Level -10000η・Level ??? η・The T4g G 4M3 η・Level 0.01η・Level 0.0η・Level 0.12η・Level 0.4η・Level 0.43η・Level 0.66η・Level 0.7η・Level 0.89η・Level 0.91η・Level -0η・Level -0.1η・Level 0.01・Level 0.11・Level 0.41・Level 0.66・Level 0.7・Level 0.8・Level 0.98・Level 0.1 Zenith Station・Level 0.2 Remodeled Mess・Level 0.5・Level 27・Level 0.0・Level 0.-1・Level 0.002・Level 46・Level 160η・Level 860η・Level 825η・Level 320η・Level 25η・The Backrooms Expansion City η）の設定は、Backrooms Wiki（fandom、CC BY-SA）の記事を元にしています。一部の階層は Backrooms Wikidot（CC BY-SA 3.0）と Backrooms Freewriting Wiki（CC BY-SA）の記事を元にしています。文章・画像・音はすべてこのゲームのために作ったものです。
 - 階層どうしのつながり方や見た目の一部は、Roblox のゲーム「Backrooms [REDACTED]」にリスペクトを受けています（このゲームとは関係のない非公式の作品で、素材は使っていません）。
 
 ## 手元で動かす

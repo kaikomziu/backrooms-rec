@@ -25,7 +25,7 @@ function bkTick(key, dt) {
 }
 // 触れる物の表を登録する。table：{ id: [札（文字か関数）, 使ったとき] }
 function bkUses(key, table) {
-  SPRITE_LABEL[key] = s => { const L = bkL; if (!L || L.busy || !table[s.o]) return ''; const t = table[s.o][0]; return typeof t === 'function' ? t(s, L) : '[E] ' + t; };
+  SPRITE_LABEL[key] = s => { const L = bkL; if (!L || L.busy || !table[s.o]) return ''; const t = table[s.o][0]; return typeof t === 'function' ? t(s, L) : t.startsWith('[E]') ? t : '[E] ' + t; };
   SPRITE_USE[key] = s => { const L = bkL; if (L && !L.busy && table[s.o]) table[s.o][1](s, L); };
 }
 // 何度も取れる物（少し時間がたつと、また使える）
