@@ -12,7 +12,7 @@ function updateLevel07n(dt) {
   setPrompt(useLabel());
 }
 bkUses('level07n', {
-  kanji: bkAny('特徴の違う襖を開ける', ['The Manila Room', 'Level 0 η'], '襖の先は、また別の静けさだった。'),
+  kanji: bkAny('特徴の違う襖を開ける', ['The Manila Room', 'Level 0'], '襖の先は、また別の静けさだった。'),
   green: bkAny('緑の引き戸を開ける', ['Level 11', 'Level 4'], '戸の外に出た。'),
   doc: bkNote('本棚の資料を読む', ['階層の出方をまとめた手書きの紙。「扉をよく見ること」。', '「ここは休むための部屋。長くいすぎないように」と書いてある。']),
   fridge: bkTake('和風の冷蔵庫を開ける', ['アーモンドウォーター', '冷えた麦茶', 'おにぎり'], i => `${i}があった。`, 45),

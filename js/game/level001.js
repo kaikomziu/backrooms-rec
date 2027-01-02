@@ -13,6 +13,6 @@ function updateLevel001(dt) {
 }
 bkUses('level001', {
   crawl: bkAny('天井裏の隙間に入る', ['Level 28'], '這って進んだ先は、別の場所だった。'),
-  hum: bkAny('蛍光灯のハム音に耳を澄ます', ['Level 0 η'], '気づくと、いつものロビーだった。'),
+  hum: bkAny('蛍光灯のハム音に耳を澄ます', ['Level 0'], '気づくと、いつものロビーだった。'),
   long: bkAny('果てまで歩き続ける', ['Level 529', 'Level 221'], '廊下が、ふっと途切れた。'),
 });

@@ -12,7 +12,7 @@ function updateLevel25n(dt) {
   setPrompt(useLabel());
 }
 bkUses('level25n', {
-  paper: bkAny('黄ばんだ壁紙を抜ける', ['Level 0 η'], '紙をくぐるように、ロビーに出た。'),
+  paper: bkAny('黄ばんだ壁紙を抜ける', ['Level 0'], '紙をくぐるように、ロビーに出た。'),
   stair: bkAny('ときどき現れる階段を登る', ['Level 1'], '登りきると、倉庫だった。'),
   blue: bkAny('青く変色した壁を抜ける', ['Level 34 η', 'Level 27 η'], '青の向こうへ抜けた。'),
   lamp: bkNote('つながっていない照明を見る', '配線が切れているのに、点いている。'),

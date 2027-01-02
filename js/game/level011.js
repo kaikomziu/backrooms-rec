@@ -12,6 +12,6 @@ function updateLevel011(dt) {
   setPrompt(useLabel());
 }
 bkUses('level011', {
-  beige: bkAny('ベージュの壁を抜ける', ['Level 35', 'Level 0 η'], '壁の向こうは、乾いていた。'),
+  beige: bkAny('ベージュの壁を抜ける', ['Level 35', 'Level 0'], '壁の向こうは、乾いていた。'),
   blue: bkAny('青く光る通り道に入る', ['Level 7.5', 'Level 7'], '光を抜けると、潮の匂いがした。'),
 });

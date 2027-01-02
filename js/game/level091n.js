@@ -12,7 +12,7 @@ function updateLevel091n(dt) {
   setPrompt(useLabel());
 }
 bkUses('level091n', {
-  wall: bkAny('壁を抜ける', ['Level 0 η', 'Level 0 η', 'Level 0.89 η'], '抜けた先は、少し明るかった。'),
-  thick: bkAny('霧の濃いほうへ突き進む', ['The Frontrooms', 'Level 0 η'], '霧が、急に晴れた。'),
+  wall: bkAny('壁を抜ける', ['Level 0', 'Level 0.89 η'], '抜けた先は、少し明るかった。'),
+  thick: bkAny('霧の濃いほうへ突き進む', ['The Frontrooms', 'Level 0'], '霧が、急に晴れた。'),
   dizzy: bkNote('立ち止まる', 'めまいと吐き気。長くはいられない。'),
 });

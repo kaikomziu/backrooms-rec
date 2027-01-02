@@ -13,6 +13,6 @@ function updateLevel860n(dt) {
 }
 bkUses('level860n', {
   bed: bkAny('「寝室」で眠る', ['Level 36.8 η', 'Level 36 η'], '目を覚ますと、白いベッドの上だった。'),
-  balloon: bkAny('風船を逆にたどる', ['Level 0 η'], '風船が途切れた先は、黄色かった。'),
+  balloon: bkAny('風船を逆にたどる', ['Level 0'], '風船が途切れた先は、黄色かった。'),
   art: bkNote('白黒の肖像を見る', 'どれも違う人の顔。この会場で、人の気配はこれだけだ。'),
 });

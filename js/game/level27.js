@@ -12,7 +12,7 @@ function updateLevel27(dt) {
   setPrompt(useLabel());
 }
 bkUses('level27', {
-  stair: bkAny('滝の横の階段を上る', ['Level 0 η'], '流れに沿って歩くと、黄色い明かりが見えた。'),
+  stair: bkAny('滝の横の階段を上る', ['Level 0'], '流れに沿って歩くと、黄色い明かりが見えた。'),
   soak: bkNote('足を浸す', '温かい。頭が、すっきりしてくる。'),
   drink: bkTake('温泉の水を汲む', ['ミネラルの多い温かい水'], i => `${i}を飲んだ。元気が出る。`, 45),
 });

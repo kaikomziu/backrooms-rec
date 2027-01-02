@@ -6,7 +6,7 @@ function buildLevel01w(seed) {
     build: c => {
       const { solid, BOX, lathe, Q } = c, p = bkProps(c, T);
       for (const [x, y] of [[3, 3], [11, 6], [19, 3], [27, 6], [5, 14], [21, 13], [29, 18], [3, 22], [13, 21], [19, 27], [27, 27], [5, 29]]) { p.desk(x, y, [150, 156, 168]); p.glow(x + .2, y + .2, x + .8, y + .22, .36, .6, [90, 200, 255], 1); }
-      bkGate(c, p, 12.5, 2.5, 'walk', ['Level 0 η'], 'ring', [220, 200, 110]);
+      bkGate(c, p, 12.5, 2.5, 'walk', ['Level 0'], 'ring', [220, 200, 110]);
       c.use(9.5, 9.5, 'screen');
       c.use(22.5, 27.5, 'star');
     } });

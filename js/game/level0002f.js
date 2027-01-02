@@ -12,6 +12,6 @@ function updateLevel0002f(dt) {
   setPrompt(useLabel());
 }
 bkUses('level0002f', {
-  back: bkAny('瞬きに合わせて目を閉じる', ['Level 0 η'], '目を開けると、明かりは落ち着いていた。'),
+  back: bkAny('瞬きに合わせて目を閉じる', ['Level 0'], '目を開けると、明かりは落ち着いていた。'),
   meal: bkTake('広間の食事を調べる', ['缶詰', 'アーモンドウォーター'], i => `${i}があった。`, 45),
 });

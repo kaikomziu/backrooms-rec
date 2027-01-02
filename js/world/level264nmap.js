@@ -7,7 +7,7 @@ function buildLevel264n(seed) {
       const { solid, BOX, lathe, Q } = c, p = bkProps(c, T);
       BOX(14.02, 14.6, 14.04, 14.9, .12, .42, p.P([150, 156, 150])); p.glow(15.94, 15.94, 16.06, 16.06, .001, .004, [70, 80, 76], .1);
       bkGate(c, p, 14.6, 14.5, 'despair', ['Level !'], 'hole', [70, 60, 60]);
-      bkGate(c, p, 17.4, 14.5, 'stay', ['Level 0 η'], 'hole', [200, 190, 120]);
+      bkGate(c, p, 17.4, 14.5, 'stay', ['Level 0'], 'hole', [200, 190, 120]);
       bkGate(c, p, 17.4, 17.4, 'break', ['The Void'], 'hole', [40, 40, 60]);
       c.use(14.5, 16, 'wallm');
     } });

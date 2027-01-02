@@ -12,7 +12,7 @@ function updateLevel0m1f(dt) {
   setPrompt(useLabel());
 }
 bkUses('level0m1f', {
-  tower: bkAny('石の塔の戸を開ける', ['Level 0.-1', 'Level 0 η'], '塔の中は、黄色い廊下につながっていた。'),
+  tower: bkAny('石の塔の戸を開ける', ['Level 0.-1', 'Level 0'], '塔の中は、黄色い廊下につながっていた。'),
   moon: bkNote('月を見上げる', '少しも動かない。'),
   light: bkTake('小屋の懐中電灯を調べる', ['予備の電池'], i => `${i}が入っていた。`, 45),
 });

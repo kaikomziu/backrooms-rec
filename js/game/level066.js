@@ -13,6 +13,6 @@ function updateLevel066(dt) {
 }
 bkUses('level066', {
   cold: bkAny('「COLD」の扉を開ける', ['Level 1.5', 'Level 1'], '扉の先は、少しだけ暖かかった。'),
-  hot: bkAny('「HOT」の扉を開ける', ['Level 0 η'], '熱気のあと、いつもの湿ったカーペット。'),
+  hot: bkAny('「HOT」の扉を開ける', ['Level 0'], '熱気のあと、いつもの湿ったカーペット。'),
   frost: bkNote('霜のついた壁に触れる', '手袋ごと貼りつきそうになる。'),
 });

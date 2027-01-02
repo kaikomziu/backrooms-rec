@@ -12,6 +12,6 @@ function updateLevel05w(dt) {
   setPrompt(useLabel());
 }
 bkUses('level05w', {
-  up: bkAny('乾いた非常扉を開ける', ['Level 0 η', 'Level 1'], '扉の先には、床があった。'),
+  up: bkAny('乾いた非常扉を開ける', ['Level 0', 'Level 1'], '扉の先には、床があった。'),
   chart: bkNote('濡れたカルテを読む', '文字はにじんで読めない。日付だけが、何度も書き直されている。'),
 });

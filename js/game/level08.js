@@ -14,5 +14,5 @@ function updateLevel08(dt) {
 bkUses('level08', {
   blue: bkAny('「立入禁止」の青い扉を開ける', ['Level 0.11'], '扉の先も、水の匂いがした。'),
   dive: bkAny('深い所へ潜る', ['Level 7', 'Level 37'], '水の底を抜けた。'),
-  dry: bkAny('乾いた部屋のほうへ戻る', ['Level 0 η'], '水が引いて、ロビーになった。'),
+  dry: bkAny('乾いた部屋のほうへ戻る', ['Level 0'], '水が引いて、ロビーになった。'),
 });

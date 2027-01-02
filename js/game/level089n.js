@@ -12,7 +12,7 @@ function updateLevel089n(dt) {
   setPrompt(useLabel());
 }
 bkUses('level089n', {
-  eyes: bkAny('壊れた穴に入って目を閉じる', ['Level 0 η'], '目を開けると、壊れていなかった。'),
+  eyes: bkAny('壊れた穴に入って目を閉じる', ['Level 0'], '目を開けると、壊れていなかった。'),
   wall: bkAny('崩れた壁を抜ける', ['Level 0.1', 'Level 0.2', 'Level 0.6η'], 'どこかの亜階層に出た。'),
   hole: bkNote('四角く消えた所を見る', 'はじめから何も無かったように、切り取られている。'),
 });

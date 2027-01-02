@@ -757,7 +757,7 @@ const MAPS = [
   { id: 'level264n', lv: 'level264n', seed: 9119, go: () => dev.level264n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [200, 202, 190]; return [[150, 152, 138]][w.floorVar[i]]; });
     for (const [t, x, y] of [['タイルの監獄', 48, 60]]) m.text(t, x, y, 15);
-    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '座りこんで、すべてを諦める → L!', 46.6, 46.5); m.mark('exit', '長い時間、じっと待つ → L0η', 49.4, 46.5); m.mark('exit', '床のタイルをはがす → The Void', 49.4, 49.4); } },
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '座りこんで、すべてを諦める → L!', 46.6, 46.5); m.mark('exit', '長い時間、じっと待つ → L0', 49.4, 46.5); m.mark('exit', '床のタイルをはがす → The Void', 49.4, 49.4); } },
   { id: 'levelm1a', lv: 'levelm1a', seed: 9120, go: () => dev.levelm1a(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [206, 206, 204]; return [[104, 104, 108]][w.floorVar[i]]; });
     for (const [t, x, y] of [['黒い扉の廊下', 48, 60]]) m.text(t, x, y, 15);
@@ -801,7 +801,7 @@ const MAPS = [
   { id: 'level001n', lv: 'level001n', seed: 9100, go: () => dev.level001n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['青い商業施設', 48, 60]]) m.text(t, x, y, 15);
-    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '「0」と書かれた扉を開ける → L0η', 44.5, 34.5); } },
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '「0」と書かれた扉を開ける → L0', 44.5, 34.5); } },
   { id: 'level00n', lv: 'level00n', seed: 9101, go: () => dev.level00n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['城の見える公園', 48, 60]]) m.text(t, x, y, 15);
@@ -809,7 +809,7 @@ const MAPS = [
   { id: 'level012n', lv: 'level012n', seed: 9102, go: () => dev.level012n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['木の家', 48, 60]]) m.text(t, x, y, 15);
-    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '庭の柵を飛び越える → L429η', 44.5, 34.5); m.mark('exit', '階段下の扉を開ける → L0η', 52.5, 50.5); } },
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '庭の柵を飛び越える → L429η', 44.5, 34.5); m.mark('exit', '階段下の扉を開ける → L0', 52.5, 50.5); } },
   { id: 'level04n', lv: 'level04n', seed: 9103, go: () => dev.level04n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['雨の屋敷', 48, 60]]) m.text(t, x, y, 15);
@@ -817,11 +817,11 @@ const MAPS = [
   { id: 'level043n', lv: 'level043n', seed: 9104, go: () => dev.level043n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['落ちた日の景色', 48, 60]]) m.text(t, x, y, 15);
-    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '黄色い扉に入る → L0.4η', 44.5, 34.5); m.mark('exit', 'ずっと遠くまで歩く → L0η', 52.5, 50.5); } },
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '黄色い扉に入る → L0.4η', 44.5, 34.5); m.mark('exit', 'ずっと遠くまで歩く → L0', 52.5, 50.5); } },
   { id: 'level066n', lv: 'level066n', seed: 9105, go: () => dev.level066n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['赤い図書館', 48, 60]]) m.text(t, x, y, 15);
-    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '赤みの薄いほうへ引き返す → L0η', 44.5, 34.5); m.mark('exit', '赤い階段を上り続ける → L0.66', 52.5, 50.5); } },
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '赤みの薄いほうへ引き返す → L0', 44.5, 34.5); m.mark('exit', '赤い階段を上り続ける → L0.66', 52.5, 50.5); } },
   { id: 'level07n', lv: 'level07n', seed: 9106, go: () => dev.level07n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['和のマニラルーム', 48, 60]]) m.text(t, x, y, 15);
@@ -829,15 +829,15 @@ const MAPS = [
   { id: 'level089n', lv: 'level089n', seed: 9107, go: () => dev.level089n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['壊れたロビー', 48, 60]]) m.text(t, x, y, 15);
-    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '壊れた穴に入って目を閉じる → L0η', 44.5, 34.5); m.mark('exit', '崩れた壁を抜ける → L0.1', 52.5, 50.5); } },
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '壊れた穴に入って目を閉じる → L0', 44.5, 34.5); m.mark('exit', '崩れた壁を抜ける → L0.1', 52.5, 50.5); } },
   { id: 'level091n', lv: 'level091n', seed: 9108, go: () => dev.level091n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['黒いロビー', 48, 60]]) m.text(t, x, y, 15);
-    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '壁を抜ける → L0η', 44.5, 34.5); m.mark('exit', '霧の濃いほうへ突き進む → The Frontrooms', 52.5, 50.5); } },
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '壁を抜ける → L0', 44.5, 34.5); m.mark('exit', '霧の濃いほうへ突き進む → The Frontrooms', 52.5, 50.5); } },
   { id: 'levelm0n', lv: 'levelm0n', seed: 9109, go: () => dev.levelm0n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['紫のロビー', 48, 60]]) m.text(t, x, y, 15);
-    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '床の破れ目に踏み込む → The Void', 44.5, 34.5); m.mark('exit', '壁の薄い所を抜ける → L0η', 52.5, 50.5); } },
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '床の破れ目に踏み込む → The Void', 44.5, 34.5); m.mark('exit', '壁の薄い所を抜ける → L0', 52.5, 50.5); } },
   { id: 'levelm01n', lv: 'levelm01n', seed: 9110, go: () => dev.levelm01n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['閉店した喫茶店', 48, 60]]) m.text(t, x, y, 15);
@@ -845,7 +845,7 @@ const MAPS = [
   { id: 'level001', lv: 'level001', seed: 9111, go: () => dev.level001(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['出口のような廊下', 48, 60]]) m.text(t, x, y, 15);
-    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '天井裏の隙間に入る → L28', 44.5, 34.5); m.mark('exit', '蛍光灯のハム音に耳を澄ます → L0η', 52.5, 50.5); m.mark('exit', '果てまで歩き続ける → L529', 36.5, 42.5); } },
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '天井裏の隙間に入る → L28', 44.5, 34.5); m.mark('exit', '蛍光灯のハム音に耳を澄ます → L0', 52.5, 50.5); m.mark('exit', '果てまで歩き続ける → L529', 36.5, 42.5); } },
   { id: 'level011', lv: 'level011', seed: 9112, go: () => dev.level011(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['水浸しの部屋', 48, 60]]) m.text(t, x, y, 15);
@@ -853,43 +853,43 @@ const MAPS = [
   { id: 'level041', lv: 'level041', seed: 9113, go: () => dev.level041(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['朽ちたロビー', 48, 60]]) m.text(t, x, y, 15);
-    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '欠けた場所に踏み込む → The Void', 44.5, 34.5); m.mark('exit', '壁を抜けてみる → L0η', 52.5, 50.5); } },
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '欠けた場所に踏み込む → The Void', 44.5, 34.5); m.mark('exit', '壁を抜けてみる → L0', 52.5, 50.5); } },
   { id: 'level066', lv: 'level066', seed: 9114, go: () => dev.level066(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['凍ったロビー', 48, 60]]) m.text(t, x, y, 15);
-    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '「COLD」の扉を開ける → L1.5', 44.5, 34.5); m.mark('exit', '「HOT」の扉を開ける → L0η', 52.5, 50.5); } },
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '「COLD」の扉を開ける → L1.5', 44.5, 34.5); m.mark('exit', '「HOT」の扉を開ける → L0', 52.5, 50.5); } },
   { id: 'level07', lv: 'level07', seed: 9115, go: () => dev.level07(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['狭い通路', 48, 60]]) m.text(t, x, y, 15);
-    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '放送を無視して右へ曲がる → L0η', 44.5, 34.5); m.mark('exit', '周波数が合うのを待って扉を開ける → L1', 52.5, 50.5); } },
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '放送を無視して右へ曲がる → L0', 44.5, 34.5); m.mark('exit', '周波数が合うのを待って扉を開ける → L1', 52.5, 50.5); } },
   { id: 'level08', lv: 'level08', seed: 9116, go: () => dev.level08(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['浸水したロビー', 48, 60]]) m.text(t, x, y, 15);
-    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '「立入禁止」の青い扉を開ける → L0.11', 44.5, 34.5); m.mark('exit', '深い所へ潜る → L7', 52.5, 50.5); m.mark('exit', '乾いた部屋のほうへ戻る → L0η', 36.5, 42.5); } },
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '「立入禁止」の青い扉を開ける → L0.11', 44.5, 34.5); m.mark('exit', '深い所へ潜る → L7', 52.5, 50.5); m.mark('exit', '乾いた部屋のほうへ戻る → L0', 36.5, 42.5); } },
   { id: 'level098', lv: 'level098', seed: 9117, go: () => dev.level098(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['のっぺりした迷路', 48, 60]]) m.text(t, x, y, 15);
-    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '明かりが揺らいだ瞬間に壁を抜ける → L0η', 44.5, 34.5); } },
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '明かりが揺らいだ瞬間に壁を抜ける → L0', 44.5, 34.5); } },
   { id: 'level01w', lv: 'level01w', seed: 9118, go: () => dev.level01w(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['星の見える基地', 48, 60]]) m.text(t, x, y, 15);
-    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '黄色い区画へ歩いていく → L0η', 44.5, 34.5); } },
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '黄色い区画へ歩いていく → L0', 44.5, 34.5); } },
   { id: 'level02w', lv: 'level02w', seed: 9119, go: () => dev.level02w(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['改装されたロビー', 48, 60]]) m.text(t, x, y, 15);
-    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '来たときと同じ扉を探して開ける → L0η', 44.5, 34.5); } },
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '来たときと同じ扉を探して開ける → L0', 44.5, 34.5); } },
   { id: 'level05w', lv: 'level05w', seed: 9120, go: () => dev.level05w(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['水没した医務室', 48, 60]]) m.text(t, x, y, 15);
-    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '乾いた非常扉を開ける → L0η', 44.5, 34.5); } },
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '乾いた非常扉を開ける → L0', 44.5, 34.5); } },
   { id: 'level27', lv: 'level27', seed: 9121, go: () => dev.level27(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['洞窟の温泉', 48, 60]]) m.text(t, x, y, 15);
-    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '滝の横の階段を上る → L0η', 44.5, 34.5); } },
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '滝の横の階段を上る → L0', 44.5, 34.5); } },
   { id: 'level00f', lv: 'level00f', seed: 9122, go: () => dev.level00f(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['見覚えのあるアパート', 48, 60]]) m.text(t, x, y, 15);
-    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '玄関の扉を開ける → L0η', 44.5, 34.5); } },
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '玄関の扉を開ける → L0', 44.5, 34.5); } },
   { id: 'level0m1f', lv: 'level0m1f', seed: 9123, go: () => dev.level0m1f(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['赤い月の野原', 48, 60]]) m.text(t, x, y, 15);
@@ -897,7 +897,7 @@ const MAPS = [
   { id: 'level0002f', lv: 'level0002f', seed: 9124, go: () => dev.level0002f(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['瞬く大廊下', 48, 60]]) m.text(t, x, y, 15);
-    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '瞬きに合わせて目を閉じる → L0η', 44.5, 34.5); } },
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '瞬きに合わせて目を閉じる → L0', 44.5, 34.5); } },
   { id: 'level46', lv: 'level46', seed: 9125, go: () => dev.level46(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['砂漠の遺跡', 48, 60]]) m.text(t, x, y, 15);
@@ -905,23 +905,147 @@ const MAPS = [
   { id: 'level160n', lv: 'level160n', seed: 9126, go: () => dev.level160n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['蒸し暑い柱の階', 48, 60]]) m.text(t, x, y, 15);
-    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '黄ばんだ扉に入る → L0η', 44.5, 34.5); m.mark('exit', '鉄の扉に入る → L8η', 52.5, 50.5); m.mark('exit', '電車の扉の形をした扉に入る → L20η', 36.5, 42.5); } },
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '黄ばんだ扉に入る → L0', 44.5, 34.5); m.mark('exit', '鉄の扉に入る → L8η', 52.5, 50.5); m.mark('exit', '電車の扉の形をした扉に入る → L20η', 36.5, 42.5); } },
   { id: 'level860n', lv: 'level860n', seed: 9127, go: () => dev.level860n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['誰もいないパーティー', 48, 60]]) m.text(t, x, y, 15);
-    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '「寝室」で眠る → L36.8η', 44.5, 34.5); m.mark('exit', '風船を逆にたどる → L0η', 52.5, 50.5); } },
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '「寝室」で眠る → L36.8η', 44.5, 34.5); m.mark('exit', '風船を逆にたどる → L0', 52.5, 50.5); } },
   { id: 'level825n', lv: 'level825n', seed: 9128, go: () => dev.level825n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['錆びた鉄塔の野', 48, 60]]) m.text(t, x, y, 15);
-    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '青白い水たまりに飛び込む → L0η', 44.5, 34.5); m.mark('exit', '落とし穴に落ちる → The Void', 52.5, 50.5); m.mark('exit', '先の曇った鉄塔に登る → The End', 36.5, 42.5); } },
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '青白い水たまりに飛び込む → L0', 44.5, 34.5); m.mark('exit', '落とし穴に落ちる → The Void', 52.5, 50.5); m.mark('exit', '先の曇った鉄塔に登る → The End', 36.5, 42.5); } },
   { id: 'level320n', lv: 'level320n', seed: 9129, go: () => dev.level320n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['階段と廊下の迷宮', 48, 60]]) m.text(t, x, y, 15);
-    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '黄色いドアを開ける → L0η', 44.5, 34.5); m.mark('exit', '黄色い壁を抜ける → L1', 52.5, 50.5); } },
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '黄色いドアを開ける → L0', 44.5, 34.5); m.mark('exit', '黄色い壁を抜ける → L1', 52.5, 50.5); } },
   { id: 'level25n', lv: 'level25n', seed: 9130, go: () => dev.level25n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
     for (const [t, x, y] of [['作りかけの階層', 48, 60]]) m.text(t, x, y, 15);
-    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '黄ばんだ壁紙を抜ける → L0η', 44.5, 34.5); m.mark('exit', 'ときどき現れる階段を登る → L1', 52.5, 50.5); m.mark('exit', '青く変色した壁を抜ける → L34η', 36.5, 42.5); } },
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '黄ばんだ壁紙を抜ける → L0', 44.5, 34.5); m.mark('exit', 'ときどき現れる階段を登る → L1', 52.5, 50.5); m.mark('exit', '青く変色した壁を抜ける → L34η', 36.5, 42.5); } },
+  { id: 'level149n', lv: 'level149n', seed: 9200, go: () => dev.level149n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['不可能網路', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', 'エレベーターの扉をこじ開ける → L110η', 44.5, 34.5); m.mark('exit', '防火ドアを開く → L150η', 52.5, 50.5); m.mark('exit', '名札のある扉を開く → L51η', 36.5, 42.5); } },
+  { id: 'level221n', lv: 'level221n', seed: 9201, go: () => dev.level221n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['海の見える島', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '足元の草をじっと見下ろす → L222η', 44.5, 34.5); m.mark('exit', '振り向いてみる → L7', 52.5, 50.5); } },
+  { id: 'level429n', lv: 'level429n', seed: 9202, go: () => dev.level429n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['要求過多の住宅地', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', 'エントランスの扉を開ける → L-429η', 44.5, 34.5); m.mark('exit', '細い路地を通り抜ける → L310η', 52.5, 50.5); } },
+  { id: 'level135p1n', lv: 'level135p1n', seed: 9203, go: () => dev.level135p1n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['雨音の唄', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '傘のいらない店に入る → L26η', 44.5, 34.5); m.mark('exit', 'ビニール傘に、そっと触れる → L80η', 52.5, 50.5); } },
+  { id: 'level33n', lv: 'level33n', seed: 9204, go: () => dev.level33n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['夏は再び', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '工事の音がする部屋を調べる → L1', 44.5, 34.5); } },
+  { id: 'level40n', lv: 'level40n', seed: 9205, go: () => dev.level40n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['刑務所', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '厳重な扉が開くのを待つ → L40.1η', 44.5, 34.5); } },
+  { id: 'level55n', lv: 'level55n', seed: 9206, go: () => dev.level55n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['帰りたい森', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '古井戸に入る → The Void', 44.5, 34.5); m.mark('exit', '水路に流されてみる → L37', 52.5, 50.5); m.mark('exit', 'マンホールを開ける → L8η', 36.5, 42.5); } },
+  { id: 'level158n', lv: 'level158n', seed: 9207, go: () => dev.level158n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['空っぽの商業施設', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '売り場の服にくるまる → L140η', 44.5, 34.5); m.mark('exit', '両開きのガラス扉を開ける → L475η', 52.5, 50.5); m.mark('exit', '店のバックヤードに入る → L-3η', 36.5, 42.5); } },
+  { id: 'level167n', lv: 'level167n', seed: 9208, go: () => dev.level167n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['ホームメイロ', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '洋風の玄関を開ける → L420η', 44.5, 34.5); m.mark('exit', '和風の引き戸を開ける → L178η', 52.5, 50.5); m.mark('exit', '豪華な扉を開ける → L420.1η', 36.5, 42.5); } },
+  { id: 'level195n', lv: 'level195n', seed: 9209, go: () => dev.level195n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['金属の森', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '坑道の入口へ戻る → L2', 44.5, 34.5); m.mark('exit', '金属の回廊を進む → L8', 52.5, 50.5); } },
+  { id: 'level295n', lv: 'level295n', seed: 9210, go: () => dev.level295n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['これ以上ない廊下', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '緑色のドアを開ける → L15η', 44.5, 34.5); m.mark('exit', '寒いほうへ進み続ける → L24η', 52.5, 50.5); m.mark('exit', '黄色いマークの扉を開ける → L76η', 36.5, 42.5); } },
+  { id: 'level386n', lv: 'level386n', seed: 9211, go: () => dev.level386n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['乗り換え通路', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '古い路線名の表示に従う → L3η', 44.5, 34.5); m.mark('exit', '知らない言葉の放送を追う → L202η', 52.5, 50.5); m.mark('exit', '休まず歩き続ける → L8η', 36.5, 42.5); } },
+  { id: 'level522n', lv: 'level522n', seed: 9212, go: () => dev.level522n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['知識迷宮', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '本の間の道を抜ける → L1986η', 44.5, 34.5); m.mark('exit', '静かな通路を引き返す → L555η', 52.5, 50.5); } },
+  { id: 'level545n', lv: 'level545n', seed: 9213, go: () => dev.level545n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['雨の夜光街', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', 'オフィスビルに入る → L139η', 44.5, 34.5); m.mark('exit', '車の中で眠る → L94.00007 N', 52.5, 50.5); m.mark('exit', 'ゴミの散る路地を進む → L490η', 36.5, 42.5); m.mark('exit', '明るい大通りへ出る → The Backrooms Expansion Cityη', 52.5, 50.5); } },
+  { id: 'level555n', lv: 'level555n', seed: 9214, go: () => dev.level555n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['果てのない図書館', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '本のない棚に入る → The Void', 44.5, 34.5); m.mark('exit', '本棚をすり抜ける → L1986η', 52.5, 50.5); m.mark('exit', '「よわがいめ」という本を読む → L-22η', 36.5, 42.5); m.mark('exit', '本棚の迷路へさまよう → L522η', 36.5, 49.5); } },
+  { id: 'level568n', lv: 'level568n', seed: 9215, go: () => dev.level568n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['おやすみの森', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '月へ向かって飛びこむ → L24', 44.5, 34.5); m.mark('exit', '光るキノコに顔を寄せる → L23', 52.5, 50.5); m.mark('exit', '廃墟の割れ窓をくぐる → L569η', 36.5, 42.5); } },
+  { id: 'level570n', lv: 'level570n', seed: 9216, go: () => dev.level570n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['レモン街', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '「Grandma」の店に入る → L107η', 44.5, 34.5); m.mark('exit', '「symmetry」の店に入る → L131η', 52.5, 50.5); m.mark('exit', '青い扉を通る → L571η', 36.5, 42.5); } },
+  { id: 'level616n', lv: 'level616n', seed: 9217, go: () => dev.level616n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['裏道', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', 'トンネルに入る → L95η', 44.5, 34.5); m.mark('exit', '舗装のない横道へ入る → L13η', 52.5, 50.5); m.mark('exit', '停まったスポーツカーに乗る → L617η', 36.5, 42.5); } },
+  { id: 'level685n', lv: 'level685n', seed: 9218, go: () => dev.level685n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['こわれたベランダ', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '反対側の端のドアを開ける → L966η', 44.5, 34.5); m.mark('exit', 'ガラス戸を割って部屋に入る → L6η', 52.5, 50.5); } },
+  { id: 'level695n', lv: 'level695n', seed: 9219, go: () => dev.level695n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['川', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '表札のある民家に入る → L5η', 44.5, 34.5); m.mark('exit', '上流へさかのぼる → The Frontrooms', 52.5, 50.5); m.mark('exit', '下流へ戻る → The Backrooms Expansion Cityη', 36.5, 42.5); } },
+  { id: 'level775n', lv: 'level775n', seed: 9220, go: () => dev.level775n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['楽園への道', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '道の先の光へ歩く → L399', 44.5, 34.5); m.mark('exit', '道を踏み外してみる → L55η', 52.5, 50.5); } },
+  { id: 'level906n', lv: 'level906n', seed: 9221, go: () => dev.level906n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['水族館', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '出口の自動ドアを通る → L37', 44.5, 34.5); } },
+  { id: 'level980n', lv: 'level980n', seed: 9222, go: () => dev.level980n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['沢山の部屋部屋', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '「プール」に潜る → L-753η', 44.5, 34.5); m.mark('exit', '木目の扉を抜け落ちる → L488η', 52.5, 50.5); m.mark('exit', '白い扉を開ける → L6.1η', 36.5, 42.5); } },
+  { id: 'levelpancake', lv: 'levelpancake', seed: 9223, go: () => dev.levelpancake(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['パンケーキの釜戸', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '食事を済ませて、行き先を頼む → L1', 44.5, 34.5); m.mark('exit', '入口の扉をすり抜ける → L399', 52.5, 50.5); } },
+  { id: 'levelfog', lv: 'levelfog', seed: 9224, go: () => dev.levelfog(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['この道', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', 'ひたすら道を歩く → L???η', 44.5, 34.5); } },
+  { id: 'levelerooms', lv: 'levelerooms', seed: 9225, go: () => dev.levelerooms(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['融合する中継地', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '白いドアを開ける → The Frontrooms', 44.5, 34.5); m.mark('exit', '原型の残る壁をすり抜ける → L4', 52.5, 50.5); m.mark('exit', '崩れかけた構造に触れる → The Void', 36.5, 42.5); } },
+  { id: 'level1250n', lv: 'level1250n', seed: 9226, go: () => dev.level1250n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['民ノ道駅', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '切符を持って改札を通る → L1250.1η', 44.5, 34.5); m.mark('exit', '「出口」の扉をくぐる → L11', 52.5, 50.5); m.mark('exit', '地下通路への階段を降りる → L8η', 36.5, 42.5); } },
+  { id: 'level4635n', lv: 'level4635n', seed: 9227, go: () => dev.level4635n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['衰退の遊戯室', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '「避難経路」の扉を開ける → L!', 44.5, 34.5); m.mark('exit', '深いボールプールに潜る → L421', 52.5, 50.5); m.mark('exit', '天井板を外して調べる → L100η', 36.5, 42.5); } },
+  { id: 'level966p11n', lv: 'level966p11n', seed: 9228, go: () => dev.level966p11n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['コンピューター室', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '来た道の合板扉を開ける → L966η', 44.5, 34.5); } },
+  { id: 'levelm100n', lv: 'levelm100n', seed: 9229, go: () => dev.levelm100n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['凍てついた山脈', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '泡立つ泉に飛びこむ → L8', 44.5, 34.5); m.mark('exit', 'アーモンドウォーターの泉に潜る → The Void', 52.5, 50.5); m.mark('exit', '雲の切れ間の月へ跳ぶ → L399', 36.5, 42.5); } },
+  { id: 'levelm27n', lv: 'levelm27n', seed: 9230, go: () => dev.levelm27n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
+    m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 88, 70]; return [[150, 142, 112]][w.floorVar[i]]; });
+    for (const [t, x, y] of [['足元にご注意', 48, 60]]) m.text(t, x, y, 15);
+    m.mark('spawn', '着く場所', w.spawn.x, w.spawn.y); m.mark('exit', '壁をすり抜ける → L0', 44.5, 34.5); m.mark('exit', '金属の扉をくぐる → L61η', 52.5, 50.5); m.mark('exit', '階段の吹き抜けをのぞきこむ → L64η', 36.5, 42.5); } },
   { id: 'levelm753n', lv: 'levelm753n', seed: 753, go: () => dev.levelm753n(), t: '1 区画（この形が、くり返し続く）', fix: '間取りはいつも同じ。', draw(w, m) {
     m.view(32, 32, 65, 65, 900); m.paint((x, y) => { const i = (y | 0) * w.MW + (x | 0); if (w.map[i]) return [96, 82, 64]; return [[168, 154, 130], [150, 176, 176], [190, 162, 120], [166, 110, 86]][w.floorVar[i]]; });
     for (const [t, x, y] of [['大浴場（円堂）', 40, 37], ['円形劇場', 56, 40], ['天幕の広場', 40, 56], ['食堂', 56, 52], ['工房・トイレ', 53, 60]]) m.text(t, x, y, 15);

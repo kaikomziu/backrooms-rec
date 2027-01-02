@@ -7,7 +7,7 @@ function buildLevel066(seed) {
       const { solid, BOX, lathe, Q } = c, p = bkProps(c, T);
       for (const [x, y] of [[3, 3], [11, 6], [19, 3], [27, 6], [5, 14], [21, 13], [29, 18], [3, 22], [13, 21], [19, 27], [27, 27], [5, 29]]) { for (let i = 0; i < 4; i++) BOX(x + i * .22, y + .02, x + i * .22 + .06, y + .08, .82 - i % 2 * .12, 1, p.P([220, 238, 248])); }
       bkGate(c, p, 12.5, 2.5, 'cold', ['Level 1.5', 'Level 1'], 'door', [90, 140, 210]);
-      bkGate(c, p, 20.5, 18.5, 'hot', ['Level 0 η'], 'door', [210, 90, 60]);
+      bkGate(c, p, 20.5, 18.5, 'hot', ['Level 0'], 'door', [210, 90, 60]);
       c.use(9.5, 9.5, 'frost');
     } });
 }

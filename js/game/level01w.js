@@ -12,7 +12,7 @@ function updateLevel01w(dt) {
   setPrompt(useLabel());
 }
 bkUses('level01w', {
-  walk: bkAny('黄色い区画へ歩いていく', ['Level 0 η'], '歩くうちに、壁が黄色くなった。'),
+  walk: bkAny('黄色い区画へ歩いていく', ['Level 0'], '歩くうちに、壁が黄色くなった。'),
   screen: bkNote('観測画面を見る', '「出発まで 0 秒」のまま止まっている。'),
   star: bkNote('窓の外を見る', '右上に、小さく明るい星。'),
 });

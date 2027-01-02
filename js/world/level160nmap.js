@@ -6,7 +6,7 @@ function buildLevel160n(seed) {
     build: c => {
       const { solid, BOX, lathe, Q } = c, p = bkProps(c, T);
       for (const [x, y] of [[3, 3], [11, 6], [19, 3], [27, 6], [5, 14], [21, 13], [29, 18], [3, 22], [13, 21], [19, 27], [27, 27], [5, 29]]) { BOX(x, y, x + 1.8, y + .14, .9, .96, p.P([110, 100, 86])); solid(x + 2.2, y + 1, x + 2.45, y + 1.2, 0, .5, p.P([206, 186, 160])); BOX(x + 2.23, y + 1.02, x + 2.42, y + 1.18, .5, .68, p.P([214, 196, 170])); }
-      bkGate(c, p, 12.5, 2.5, 'yellow', ['Level 0 η', 'Level 1 η'], 'door', [200, 176, 80]);
+      bkGate(c, p, 12.5, 2.5, 'yellow', ['Level 0', 'Level 1 η'], 'door', [200, 176, 80]);
       bkGate(c, p, 20.5, 18.5, 'iron', ['Level 8 η', 'Level 18 η'], 'door', [120, 124, 130]);
       bkGate(c, p, 4.5, 10.5, 'train', ['Level 20 η', 'Level 53 η'], 'door', [70, 120, 90]);
       c.use(9.5, 9.5, 'doll');

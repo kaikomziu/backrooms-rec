@@ -12,7 +12,7 @@ function updateLevel07(dt) {
   setPrompt(useLabel());
 }
 bkUses('level07', {
-  left: bkAny('放送を無視して右へ曲がる', ['Level 0 η'], '右の角を曲がると、黄色い部屋に出た。'),
+  left: bkAny('放送を無視して右へ曲がる', ['Level 0'], '右の角を曲がると、黄色い部屋に出た。'),
   signal: bkAny('周波数が合うのを待って扉を開ける', ['Level 1', 'Level 2'], '雑音が止み、扉が開いた。'),
   radio: bkNote('壊れていない機械を見る', '「その場で待て。周波数を調整中」。触らないでおく。'),
 });

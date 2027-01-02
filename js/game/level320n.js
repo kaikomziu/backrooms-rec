@@ -12,7 +12,7 @@ function updateLevel320n(dt) {
   setPrompt(useLabel());
 }
 bkUses('level320n', {
-  door: bkAny('黄色いドアを開ける', ['Level 0 η'], 'ドアの先は、黄色いロビーだった。'),
+  door: bkAny('黄色いドアを開ける', ['Level 0'], 'ドアの先は、黄色いロビーだった。'),
   wall: bkAny('黄色い壁を抜ける', ['Level 1'], '抜けた先は、コンクリートの倉庫だった。'),
   vend: bkTake('自販機を使う', ['ペットボトルの水', '菓子パン'], i => `${i}が出てきた。`, 45),
 });

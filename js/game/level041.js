@@ -13,6 +13,6 @@ function updateLevel041(dt) {
 }
 bkUses('level041', {
   chunk: bkAny('欠けた場所に踏み込む', ['The Void'], '欠けた先には、何も無かった。'),
-  noclip: bkAny('壁を抜けてみる', ['Level 0 η', 'Level 0.98'], 'どこかへ抜けた。'),
+  noclip: bkAny('壁を抜けてみる', ['Level 0', 'Level 0.98'], 'どこかへ抜けた。'),
   wire: bkNote('垂れ下がった照明を見る', '引きちぎられたようにぶら下がっている。'),
 });

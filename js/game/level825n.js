@@ -12,7 +12,7 @@ function updateLevel825n(dt) {
   setPrompt(useLabel());
 }
 bkUses('level825n', {
-  pool: bkAny('青白い水たまりに飛び込む', ['Level 0 η'], '水の底は、湿ったカーペットだった。'),
+  pool: bkAny('青白い水たまりに飛び込む', ['Level 0'], '水の底は、湿ったカーペットだった。'),
   pit: bkAny('落とし穴に落ちる', ['The Void'], '足が滑った。'),
   tower: bkAny('先の曇った鉄塔に登る', ['The End', 'Level 999 η'], '雲の中で、手すりの感触が変わった。'),
 });

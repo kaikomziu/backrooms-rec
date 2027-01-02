@@ -12,7 +12,7 @@ function updateLevel00f(dt) {
   setPrompt(useLabel());
 }
 bkUses('level00f', {
-  out: bkAny('玄関の扉を開ける', ['Level 0 η'], '扉の外は、黄色い廊下だった。'),
+  out: bkAny('玄関の扉を開ける', ['Level 0'], '扉の外は、黄色い廊下だった。'),
   photo: bkNote('棚の写真立てを見る', '写っている人の顔は、ぼやけている。なのに、知っている気がする。'),
   floor: bkNote('階段の表示を見る', '6 階建て。どの階も、同じ間取りだ。'),
 });

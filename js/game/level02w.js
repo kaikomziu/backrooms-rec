@@ -12,7 +12,7 @@ function updateLevel02w(dt) {
   setPrompt(useLabel());
 }
 bkUses('level02w', {
-  door: bkAny('来たときと同じ扉を探して開ける', ['Level 0 η'], '扉の向こうは、元のロビーだった。'),
+  door: bkAny('来たときと同じ扉を探して開ける', ['Level 0'], '扉の向こうは、元のロビーだった。'),
   touch: bkNote('白い壁に触れる', '壁が、ぼろりと崩れた。下は作りかけの骨組みだ。'),
   wifi: bkNote('コンセントを調べる', '電気も無線も、きちんと通っている。'),
 });

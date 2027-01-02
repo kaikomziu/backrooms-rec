@@ -12,6 +12,6 @@ function updateLevel098(dt) {
   setPrompt(useLabel());
 }
 bkUses('level098', {
-  flux: bkAny('明かりが揺らいだ瞬間に壁を抜ける', ['Level 0 η', 'Level 4'], '一瞬だけ、世界がぶれた。'),
+  flux: bkAny('明かりが揺らいだ瞬間に壁を抜ける', ['Level 0', 'Level 4'], '一瞬だけ、世界がぶれた。'),
   smooth: bkNote('壁を叩く', '音も返らない。傷ひとつ、つかない。'),
 });

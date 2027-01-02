@@ -54,6 +54,7 @@ function bkWorld(o) {
     // 立っている人（顔は描かない）
     c.person = (x, y, col, tex) => { c.lathe(x, y, 0, [[.14, 0], [.12, .2], [.095, .38], [.13, .45], [.04, .48]], tex, col, 9, 16); c.lathe(x, y, .47, [[.02, 0], [.08, .045], [.09, .1], [.06, .16], [.01, .18]], tex, [206, 166, 134], 9, 16); c.solid(x - .09, y - .09, x + .09, y + .09, 0, .02, { col }); };
     o.build(c);
+    if (typeof bkExtraPut === 'function') bkExtraPut(c, o);
   }
   w.spawn = { x: P + o.spawn[0], y: P + o.spawn[1], a: o.spawn[2] };
   return w;

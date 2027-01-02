@@ -13,6 +13,6 @@ function updateLevelm0n(dt) {
 }
 bkUses('levelm0n', {
   floor: bkAny('床の破れ目に踏み込む', ['The Void'], '床が抜けた。'),
-  wall: bkAny('壁の薄い所を抜ける', ['Level 0 η'], '紫が、黄色に戻った。'),
+  wall: bkAny('壁の薄い所を抜ける', ['Level 0'], '紫が、黄色に戻った。'),
   voice: bkNote('笑い声のほうを向く', ['「私たちは完全なる姿となった」……誰もいない。', '男と女の笑い声が、急に止んだ。']),
 });

@@ -12,7 +12,7 @@ function updateLevel066n(dt) {
   setPrompt(useLabel());
 }
 bkUses('level066n', {
-  back: bkAny('赤みの薄いほうへ引き返す', ['Level 0 η'], '赤さが抜けると、黄色い壁だった。'),
+  back: bkAny('赤みの薄いほうへ引き返す', ['Level 0'], '赤さが抜けると、黄色い壁だった。'),
   up: bkAny('赤い階段を上り続ける', ['Level 0.66', 'Level -1'], '上った先は、寒かった。'),
   book: bkNote('赤い本を開く', ['読めない文字。挿絵は、医学書のようだ。', 'ページをめくるたび、赤が嫌になっていく。閉じる。']),
 });

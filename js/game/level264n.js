@@ -15,7 +15,7 @@ function updateLevel264n(dt) {
 }
 bkUses('level264n', {
   despair: bkAny('座りこんで、すべてを諦める', ['Level !'], '諦めた瞬間、床が抜けた。赤い警報が鳴っている。'),
-  stay: bkAny('長い時間、じっと待つ', ['Level 0 η'], 'いつの間にか、黄色い部屋にいた。'),
+  stay: bkAny('長い時間、じっと待つ', ['Level 0'], 'いつの間にか、黄色い部屋にいた。'),
   break: bkAny('床のタイルをはがす', ['The Void'], 'タイルの下は、暗い虚空だった。'),
   wallm: bkNote('壁の傷を読む', '「十三日目」……その先の正の字は、途中で終わっている。'),
 });

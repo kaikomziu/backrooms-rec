@@ -6,8 +6,8 @@ function buildLevel012n(seed) {
     build: c => {
       const { solid, BOX, lathe, Q } = c, p = bkProps(c, T);
       for (const [x, y] of [[3, 3], [19, 3], [11, 19], [27, 11], [3, 27]]) { p.bed(x, y, [200, 196, 184]); p.table(x + 2.5, y + 2, [120, 84, 52]); } for (const [x, y] of [[3, 3], [11, 6], [19, 3], [27, 6], [5, 14], [21, 13], [29, 18], [3, 22], [13, 21], [19, 27], [27, 27], [5, 29]]) { BOX(x + 2, y + .1, x + 2.06, y + .16, .4, .8, p.P([210, 120, 44])); BOX(x + 2.16, y + .1, x + 2.22, y + .16, .44, .78, p.P([196, 100, 40])); }
-      bkGate(c, p, 12.5, 2.5, 'fence', ['Level 429 η', 'Level 0 η'], 'ring', [140, 200, 130]);
-      bkGate(c, p, 20.5, 18.5, 'under', ['Level 0 η'], 'door', [90, 62, 40]);
+      bkGate(c, p, 12.5, 2.5, 'fence', ['Level 429 η', 'Level 0'], 'ring', [140, 200, 130]);
+      bkGate(c, p, 20.5, 18.5, 'under', ['Level 0'], 'door', [90, 62, 40]);
       c.use(9.5, 9.5, 'bath');
     } });
 }

@@ -12,7 +12,7 @@ function updateLevel160n(dt) {
   setPrompt(useLabel());
 }
 bkUses('level160n', {
-  yellow: bkAny('黄ばんだ扉に入る', ['Level 0 η', 'Level 1 η'], '扉の先は、見慣れた黄色だった。'),
+  yellow: bkAny('黄ばんだ扉に入る', ['Level 0', 'Level 1 η'], '扉の先は、見慣れた黄色だった。'),
   iron: bkAny('鉄の扉に入る', ['Level 8 η', 'Level 18 η'], '重い扉が閉まった。'),
   train: bkAny('電車の扉の形をした扉に入る', ['Level 20 η', 'Level 53 η'], '発車の音がした。'),
   doll: bkNote('顔のない人形を見る', '口もないのに、こちらを向いて会釈した。'),

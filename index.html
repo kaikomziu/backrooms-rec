@@ -17,7 +17,7 @@
 <script>
 // 版番号。js/core/version.js と同じにする（node tools/version.mjs 番号 で両方変わる）。
 // 全部のファイル名に ?v=番号 を付けて読むので、ブラウザに残った前の版のファイルとは混ざらない
-const BUILD = '0.113.0';
+const BUILD = '0.114.0';
 function loadFiles(list) {
   document.write(list.trim().split(/\s+/).map(f => f.endsWith('.css') ? `<link rel="stylesheet" href="${f}?v=${BUILD}">` : `<script src="${f}?v=${BUILD}"><\/script>`
     // このページだけ前の版が残っていたら、1 度だけ取り直す
@@ -696,6 +696,69 @@ js/world/level066map.js
 js/game/level066.js
 js/world/level07map.js
 js/game/level07.js
+js/world/level149nmap.js
+js/game/level149n.js
+js/world/level221nmap.js
+js/game/level221n.js
+js/world/level429nmap.js
+js/game/level429n.js
+js/world/level135p1nmap.js
+js/game/level135p1n.js
+js/world/level33nmap.js
+js/game/level33n.js
+js/world/level40nmap.js
+js/game/level40n.js
+js/world/level55nmap.js
+js/game/level55n.js
+js/world/level158nmap.js
+js/game/level158n.js
+js/world/level167nmap.js
+js/game/level167n.js
+js/world/level195nmap.js
+js/game/level195n.js
+js/world/level295nmap.js
+js/game/level295n.js
+js/world/level386nmap.js
+js/game/level386n.js
+js/world/level522nmap.js
+js/game/level522n.js
+js/world/level545nmap.js
+js/game/level545n.js
+js/world/level555nmap.js
+js/game/level555n.js
+js/world/level568nmap.js
+js/game/level568n.js
+js/world/level570nmap.js
+js/game/level570n.js
+js/world/level616nmap.js
+js/game/level616n.js
+js/world/level685nmap.js
+js/game/level685n.js
+js/world/level695nmap.js
+js/game/level695n.js
+js/world/level775nmap.js
+js/game/level775n.js
+js/world/level906nmap.js
+js/game/level906n.js
+js/world/level980nmap.js
+js/game/level980n.js
+js/world/levelpancakemap.js
+js/game/levelpancake.js
+js/world/levelfogmap.js
+js/game/levelfog.js
+js/world/leveleroomsmap.js
+js/game/levelerooms.js
+js/world/level1250nmap.js
+js/game/level1250n.js
+js/world/level4635nmap.js
+js/game/level4635n.js
+js/world/level966p11nmap.js
+js/game/level966p11n.js
+js/world/levelm100nmap.js
+js/game/levelm100n.js
+js/world/levelm27nmap.js
+js/game/levelm27n.js
+js/game/extra33.js
 js/net/backend.js
 js/net/mesh.js
 js/net/sfu.js

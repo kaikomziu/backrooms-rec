@@ -12,7 +12,7 @@ function updateLevel012n(dt) {
   setPrompt(useLabel());
 }
 bkUses('level012n', {
-  fence: bkAny('庭の柵を飛び越える', ['Level 429 η', 'Level 0 η'], '柵の向こうに着地すると、景色が変わった。'),
-  under: bkAny('階段下の扉を開ける', ['Level 0 η'], '扉の先は、来る前の場所だった。'),
+  fence: bkAny('庭の柵を飛び越える', ['Level 429 η', 'Level 0'], '柵の向こうに着地すると、景色が変わった。'),
+  under: bkAny('階段下の扉を開ける', ['Level 0'], '扉の先は、来る前の場所だった。'),
   bath: bkNote('浴槽をのぞく', '黒い、ぬるいものが溜まっている。触らないでおく。'),
 });
