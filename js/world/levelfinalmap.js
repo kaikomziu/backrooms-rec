@@ -1,8 +1,9 @@
 // ---------- Level 9223372036854775807（本当の最終階層）の地形 ----------
-// ・どこまでも平らなコンクリートの真ん中に、柱を回る 29 段の階段がひとつだけある。段は扇形の四角い面（l2Kit）
+// ・どこまでも平らなコンクリートの真ん中に、柱を回り続ける階段（290 段）がひとつだけある。段は扇形の四角い面（l2Kit）
+// ・段と柱は最初に全部作り、描くのは自分の高さの近くだけ（f807Window）。上は遠くまで出して、どこまでも続いて見せる
 // ・まわりには、動かない人影がひしめく（f807Crowd。区画ごとの乱数で、いつも同じ場所に立つ）
 // ・高さは、マス目ではなく「階段をどれだけ回ったか」で決まる（js/game/levelfinal.js の f807Block）
-const F807 = { N: 64, C: 32, D: Math.PI * 2 / 14, H: .09, STEPS: 29, R0: .42, R1: 1.6, A0: Math.PI / 2 };
+const F807 = { N: 64, C: 32, D: Math.PI * 2 / 14, H: .09, STEPS: 290, R0: .42, R1: 1.6, A0: Math.PI / 2 };
 let f807T = null;
 function f807Tex() {
   if (f807T) return f807T; const a = makeFbm(7), b = makeFbm(31), z = k => (rnd() - .5) * k, gray = f => withMip(makeTex((x, y) => { const v = f(x, y); return [v, v, v]; }));
@@ -17,23 +18,33 @@ function buildLevelfinal(seed) {
   Object.assign(w, { ryokan: true, open: true, boxes: [], sprites: [], parts, panes: [], beams: [], wraiths: [], solids: [], ceilMask: new Uint8Array(N * N), sky: [196, 196, 196], skyLow: [112, 112, 112], boxMin: 1.2, spawn: { x: C - 2.2, y: C + 5.5, a: -1.2 }, off: { x: 0, y: 0 } });
   const lit = (p, n) => Math.max(.28, .66 + .24 * n[2] + .2 * n[0] - .1 * n[1]) * (.86 + .14 * Math.min(1, p[2] / 2.6)), mesh = (x, y, r, far) => { const B = l2Kit(w, [], lit); parts.push({ x, y, r, far, q: B.Q }); return B; };
   // 階段：上・下・蹴込み・外側の 4 面
-  const at = (a, r, z) => [C + Math.cos(a) * r, C + Math.sin(a) * r, z], U = [0, 0, 1, 0, 1, 1, 0, 1], B = mesh(C, C, 4, 40);
+  const at = (a, r, z) => [C + Math.cos(a) * r, C + Math.sin(a) * r, z], U = [0, 0, 1, 0, 1, 1, 0, 1], B = l2Kit(w, [], lit), P = l2Kit(w, [], lit);
   for (let k = 0; k < STEPS; k++) {
     const a = A0 + k * D, b = a + D, z = (k + 1) * H, y = z - .075, m = a + D / 2, c = [214, 214, 214];
     B.quad([at(a, R0, z), at(a, R1, z), at(b, R1, z), at(b, R0, z)], U, [0, 0, 1], T.stone, c); B.quad([at(a, R0, y), at(b, R0, y), at(b, R1, y), at(a, R1, y)], U, [0, 0, -1], T.stone, c);
     B.quad([at(a, R0, z), at(a, R1, z), at(a, R1, y), at(a, R0, y)], U, [Math.sin(a), -Math.cos(a), 0], T.stone, c); B.quad([at(a, R1, z), at(b, R1, z), at(b, R1, y), at(a, R1, y)], U, [Math.cos(m), Math.sin(m), 0], T.stone, c);
   }
-  B.lathe([C, C, 0], [0, 0, 1], [[R0, 0], [R0, STEPS * H + 1.4], [.01, STEPS * H + 1.45]], T.stone, [190, 190, 190], 18);
+  // 中心の柱：14 段（1 周）ぶんの高さに区切る。段と同じように、近い所だけ描く
+  const top = STEPS * H + 1.4, cut = [];
+  for (let z = 0; z < top; z += 14 * H) { cut.push(P.Q.length); const z1 = Math.min(top, z + 14 * H); P.lathe([C, C, 0], [0, 0, 1], z1 < top ? [[R0, z], [R0, z1]] : [[R0, z], [R0, z1], [.01, z1 + .05]], T.stone, [190, 190, 190], 18); }
+  cut.push(P.Q.length);
+  parts.push({ x: C, y: C, r: 4, far: 40, q: [], dyn: () => f807Window(w, B.Q, P.Q, cut) });
   // 大きな楕円の開口をもつ、湾曲した壁と、細い縦長の窓
   for (let k = 0; k < 34; k++) {
     const a = -Math.PI * .98 + k * Math.PI * .96 / 34, b = a + Math.PI * .96 / 34, r = 3.3, W = mesh(C + Math.cos(a) * r, C + Math.sin(a) * r, .6, 36), n = [-Math.cos(a), -Math.sin(a), 0], slit = k % 3 === 1 && k > 3 && k < 31, q = (z0, z1) => { for (const s of [1, -1]) W.quad([at(a, r, z1), at(b, r, z1), at(b, r, z0), at(a, r, z0)], [0, 0, .3, 0, .3, z1 - z0, 0, z1 - z0], n.map(v => v * s), T.wall, [200, 200, 200]); };
     const hole = Math.abs(k - 17) < 9 ? Math.sqrt(1 - ((k - 17) / 9) ** 2) : 0; if (hole) { if (1.5 - hole * 1.25 > 0) q(0, 1.5 - hole * 1.25); q(1.5 + hole * 1.25, 3.8); } else if (slit) { q(0, .5); q(2.9, 3.8); } else q(0, 3.8);
   }
-  // 「終わり」：29 段目の先に浮かぶ、色の無いもの
+  // 「終わり」：最後の段の先に浮かぶ、色の無いもの
   const ea = A0 + STEPS * D + D * .8, z = STEPS * H, E = mesh(C + Math.cos(ea) * 1, C + Math.sin(ea) * 1, 1.4, 40), tx = -Math.sin(ea), ty = Math.cos(ea);
   E.quad([at(ea, R0 - .1, z + 1.25), at(ea, R1 + .35, z + 1.25), at(ea, R1 + .35, z - .15), at(ea, R0 - .1, z - .15)], U, [-tx, -ty, 0], T.end[0], [200, 200, 200], null, [1.2, 1.2, 1.2]); w.end = E.Q[0]; w.end.two = true;
   w.crowd = { x: C, y: C, r: 30, far: 60, ext: true, q: [], dyn: () => f807Crowd(w, T) }; parts.push(w.crowd);
   return w;
+}
+// いまの高さの下 2 周と、上 10 周（LDM は 5 周）ぶんの段と柱
+function f807Window(w, steps, pillar, cut) {
+  const { H, STEPS } = F807, cur = Math.max(0, Math.round((cam.h - w.eye) / H)), lo = Math.max(0, cur - 28), hi = Math.min(STEPS, cur + (LDM ? 70 : 140));
+  if (w.win807 !== lo * 1000 + hi) { w.win807 = lo * 1000 + hi; w.winQ = steps.slice(lo * 4, hi * 4).concat(pillar.slice(cut[Math.floor(lo / 14)], cut[Math.min(cut.length - 1, Math.ceil(hi / 14) + 1)])); }
+  return w.winQ;
 }
 // カメラを向く人影。2 マス角の区画ごとに 1 体まで
 function f807Crowd(w, T) {

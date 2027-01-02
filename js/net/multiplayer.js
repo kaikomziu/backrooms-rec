@@ -293,7 +293,7 @@ const MP_LABEL = { level162n: 'LEVEL 162η', level399: 'LEVEL 399', levelfinal: 
 const mpZone = () => scene === 'expcity' && cnL ? (cnDeck() ? 'deck' : cnL.zone) : scene === 'levelm15' && lm15 ? 'b' + lm15.f : scene === 'level61n' && l61n ? 'f' + l61n.f : scene === 'gray' && grL ? grL.sub : scene === 'downrooms' && dnL ? 'd' + dnL.sub : undefined;
 // 奥へ同じ地形をくり返す階層（Level 71。world.offY がくり返したぶん）では、くり返しも足した位置を送る
 const mpPosY = () => cam.y + (world.offY || 0);
-const mpHigh = () => scene === 'levelm10000' || scene === 'level72' || scene === 'gray' || scene === 'level8' || scene === 'level71' || scene === 'level107n' || scene === 'level188' || scene === 'levelm1' || scene === 'level63' || scene === 'fantasy' || scene === 'level393' || scene === 'level256' || scene === 'level254' || scene === 'level22n' || scene === 'level20n' || scene === 'level201n';
+const mpHigh = () => scene === 'levelfinal' || scene === 'levelm10000' || scene === 'level72' || scene === 'gray' || scene === 'level8' || scene === 'level71' || scene === 'level107n' || scene === 'level188' || scene === 'levelm1' || scene === 'level63' || scene === 'fantasy' || scene === 'level393' || scene === 'level256' || scene === 'level254' || scene === 'level22n' || scene === 'level20n' || scene === 'level201n';
 // 二月駅の電車で走っているあいだは別の場所にいるので、駅に残った人とは互いに見えない（-99 は「ここにはいない」の印）
 const mpRiding = () => scene === 'level421' || scene === 'level06n' || scene === 'level521' || scene === 'frontrooms' || scene === 'level901n' || (scene === 'level201n' && !!(l21n && l21n.riding)) || scene === 'level20n' && !!(l20n && l20n.ride && l20n.ride.away);
 
